@@ -77,6 +77,12 @@ describe("the packed package", () => {
         "dist/components/button/button.css",
         "dist/components/button/Button.js",
         "dist/components/button/Button.d.ts",
+        "dist/components/chips/chips.css",
+        "dist/components/chips/Badge.js",
+        "dist/components/chips/ChoiceChip.js",
+        "dist/components/chips/ChoiceChipGroup.js",
+        "dist/components/chips/MenuChip.js",
+        "dist/components/chips/SegmentedControl.js",
         "dist/components/field/field.css",
         "dist/components/field/Field.js",
         "dist/components/field/Input.js",
@@ -99,7 +105,18 @@ describe("the packed package", () => {
 });
 
 describe("the package entry", () => {
-  it.each(["Button", "Field", "Input", "Textarea", "Select"])("exports %s", async (name) => {
+  it.each([
+    "Button",
+    "Field",
+    "Input",
+    "Textarea",
+    "Select",
+    "Badge",
+    "MenuChip",
+    "ChoiceChip",
+    "ChoiceChipGroup",
+    "SegmentedControl",
+  ])("exports %s", async (name) => {
     const entry: Record<string, unknown> = await import("../src/index.js");
     expect(typeof entry[name]).toBe("function");
   });
@@ -108,5 +125,6 @@ describe("the package entry", () => {
     const css = readFileSync(join(root, "src", "components.css"), "utf8");
     expect(css).toContain('@import "./components/button/button.css";');
     expect(css).toContain('@import "./components/field/field.css";');
+    expect(css).toContain('@import "./components/chips/chips.css";');
   });
 });

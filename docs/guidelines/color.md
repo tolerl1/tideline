@@ -32,17 +32,26 @@ or mode by setting both attributes on its own element.
 
 ## Accent
 
-The accent marks what you can act on and what is selected. It doesn't mean good or bad.
+The accent marks what you can act on and where focus is. It doesn't mean good or bad, and it
+doesn't mean selected (see Selection below).
 
-| Token           | Use it for                                                                                                                         |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `--accent`      | Fills and outlines: the submit button of a form or sheet, the focus ring (`--ring`), selected indicators, meter fills. Never text. |
-| `--on-accent`   | Text and icons on an `--accent` fill.                                                                                              |
-| `--accent-soft` | A tinted background for a selected or highlighted item, such as a selected chip or list row.                                       |
-| `--accent-text` | Accent-colored text: links, the label of a selected item, an accent number.                                                        |
+| Token           | Use it for                                                                                                    |
+| --------------- | ------------------------------------------------------------------------------------------------------------- |
+| `--accent`      | Fills and outlines: the submit button of a form or sheet, the focus ring (`--ring`), meter fills. Never text. |
+| `--on-accent`   | Text and icons on an `--accent` fill.                                                                         |
+| `--accent-soft` | A tinted background for a highlighted item, such as the current list row or a search match.                   |
+| `--accent-text` | Accent-colored text: links, an accent number.                                                                 |
 
 `--accent` is never used for text. In dark mode it is too dark to read as text, so
 `--accent-text` holds a lighter shade. In light mode the two are the same.
+
+## Selection
+
+Selected means the ink inversion: a `--foreground` fill with `--card` text (the same pair as
+`--primary` and `--primary-foreground`). Pressed choice chips, the chosen option of a segmented
+control, and any other "this one is chosen" state use it, in every palette and mode. Don't show
+selection with `--accent` or `--accent-soft`: those mark what's actionable and what's
+highlighted, which can differ from what's chosen.
 
 ## Status colors
 

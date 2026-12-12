@@ -22,6 +22,17 @@ export type { StartThemeOptions, ThemeChoice, ThemeMode, ThemeStorage } from "./
 export { useTheme } from "./theme/react.js";
 export { Button } from "./components/button/Button.js";
 export type { ButtonProps, ButtonSize, ButtonVariant } from "./components/button/Button.js";
+export { Badge } from "./components/chips/Badge.js";
+export type { BadgeProps } from "./components/chips/Badge.js";
+export { ChoiceChip } from "./components/chips/ChoiceChip.js";
+export type { ChoiceChipProps } from "./components/chips/ChoiceChip.js";
+export { ChoiceChipGroup } from "./components/chips/ChoiceChipGroup.js";
+export type { ChoiceChipGroupProps } from "./components/chips/ChoiceChipGroup.js";
+export { MenuChip } from "./components/chips/MenuChip.js";
+export type { MenuChipProps } from "./components/chips/MenuChip.js";
+export type { ChipOption } from "./components/chips/options.js";
+export { SegmentedControl } from "./components/chips/SegmentedControl.js";
+export type { SegmentedControlProps } from "./components/chips/SegmentedControl.js";
 export { Field } from "./components/field/Field.js";
 export type { FieldProps } from "./components/field/Field.js";
 export { Input } from "./components/field/Input.js";

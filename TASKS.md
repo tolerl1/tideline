@@ -9,6 +9,11 @@ here.
 
 ## Later
 
+- [ ] Give the theme tests' "nothing changed" checks a positive control instead of a fixed
+      50 ms wait — `src/theme/theme.browser.test.ts`
+- [ ] Decide on a server snapshot for `useTheme` if an app renders on the server —
+      `src/theme/react.ts`
+
 - [ ] Test that the breakpoint literals in `src/tailwind.css` match `src/tokens/base.css`, and
       export the breakpoints to JS if the theme runtime needs them — `test/tailwind.test.ts`
 - [ ] Derive the Tailwind scale-mapping test's names from `base.css` / `semantic.css` instead of

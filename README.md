@@ -86,7 +86,8 @@ show it with no flash of the wrong mode.
    }
    ```
 
-Both default to the key `tideline.theme`. React 19 is a peer dependency.
+Both default to the key `tideline.theme`. React 19 is a peer dependency. `useTheme` reads the
+saved choice on the client, so in server-rendered apps use it only in client components.
 
 With Tailwind v4, add the optional theme after the tokens to get utilities such as `bg-card`,
 `text-accent-text` and `rounded-lg`:

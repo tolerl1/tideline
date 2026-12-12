@@ -1,6 +1,6 @@
 # Theme runtime
 
-Status: building
+Status: in review
 
 ## Goal
 
@@ -34,7 +34,7 @@ bar color follows `--card`, so a new palette is still token values only.
 
 ## Approach
 
-`src/theme/theme.ts` mirrors the reference behavior: `readTheme`, `resolveMode`, `applyTheme`,
+`src/theme/theme.ts` holds `readTheme`, `resolveMode`, `applyTheme`,
 `setTheme` and `startTheme` around one per-page store, plus `useTheme` (`useSyncExternalStore`)
 in `src/theme/react.ts`. Instead of a hardcoded per-palette bar color, `applyTheme` and the boot
 script read `--card` from the loaded CSS: a classic script after the stylesheet link only runs

@@ -1,6 +1,6 @@
 # Tokens and palettes
 
-Status: building
+Status: in review
 
 ## Goal
 

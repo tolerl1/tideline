@@ -36,7 +36,7 @@ the agent for the owner to review.
 - D-018 Theme helpers take an app-chosen storage key, default `tideline.theme`. (agent's call)
 - D-019 Build: `tsc` plus a CSS copy script, no bundler; CI runs on Node 26. Vitest browser mode
   and the Playwright browser cache arrive in F2 with the first browser test, so F0's CI doesn't
-  download a browser it doesn't use. (agent's call)
+  download a browser it doesn't use. (agent's call; superseded in part by D-023)
 - D-020 `--accent-text` is the token for accent-colored text: the same as `--accent` in light
   mode; in dark mode `#759ac0` (Olympic Coast) and `#6897c5` (Puget Sound), which pass 4.5:1 on
   every dark surface. `--accent` itself is never used for text. (user)

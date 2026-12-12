@@ -127,6 +127,11 @@
   background-color: var(--muted);
 }
 
+[data-theme="dark"] .tl-button[data-variant="ghost"]:hover,
+[data-theme="dark"] .tl-button[data-variant="ghost"][aria-expanded="true"] {
+  background-color: color-mix(in oklab, var(--muted) 50%, transparent);
+}
+
 .tl-button[data-variant="danger"] {
   background-color: color-mix(in oklab, var(--danger) 10%, transparent);
   color: var(--danger);

@@ -1,0 +1,13 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/button.md?raw";
+import * as ButtonStories from "./button.stories.tsx";
+
+<Meta of={ButtonStories} />
+
+<Canvas of={ButtonStories.Variants} />
+
+## Props
+
+<ArgTypes of={ButtonStories} />
+
+<Markdown>{guide}</Markdown>

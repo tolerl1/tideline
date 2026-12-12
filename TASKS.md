@@ -9,6 +9,12 @@ here.
 
 ## Later
 
+- [ ] The Pages workflow's `paths` list misses `test/color.ts` and `test/token-names.ts`, which
+      the token pages import: add them (or move the shared helpers under `stories/support/`) and
+      update `test/pages.test.ts` — `.github/workflows/pages.yml`
+- [ ] Cover the catalog contrast page's "✗ Fail" path with a known failing pair —
+      `stories/tokens/token-pages.browser.test.tsx`
+
 - [ ] Storybook's props tables (Controls, Docs args) need TypeScript 6's JS API, which
       TypeScript 7 doesn't have. Before F3's component docs: decide whether to add
       `@typescript/typescript6` as the `typescript` alias (Storybook's documented fix) or go

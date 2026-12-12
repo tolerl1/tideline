@@ -14,7 +14,7 @@ React components and usage guidelines that apps install and build on.
 
 - TypeScript 7 on Node 26 (`.nvmrc`), managed with pnpm 12 (`packageManager` in `package.json`).
   `pnpm-lock.yaml` is committed.
-- Before you push, run: `pnpm check` (format check, lint, type check, build, tests).
+- Before you push, run: `pnpm check` (format check, lint, type check, build, catalog build, tests).
 - Catalog: `pnpm storybook` (dev) and `pnpm build-storybook`. Stories live in `stories/`, use
   CSF factories (`preview.meta(...)`, `meta.story(...)`) and made-up sample content only.
   Guideline pages render the Markdown in `docs/guidelines/` raw, so it stays the one source.

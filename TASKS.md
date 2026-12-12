@@ -22,4 +22,13 @@ here.
       a sample — `test/tailwind.test.ts`
 - [ ] Before upgrading to Storybook 12: its react-docgen props tables (D-041) go away, so move
       to TypeScript 6 alongside 7 or another docgen — `.storybook/main.ts`, `package.json`
+- [ ] Scope the button's dark-mode hover rules (ghost, danger) to the nearest `data-theme`, so a
+      light subtree inside a dark page gets light hovers, and add a nested-scope contrast test —
+      `src/components/button/button.css`, `src/components/button/Button.browser.test.tsx`
+- [ ] Clear forced states with `whileForced` in the button's focus and pressed tests —
+      `src/components/button/Button.browser.test.tsx`
+- [ ] Spread Button's `rest` props before its own `data-*` attributes, so a caller's
+      `data-variant` can't override the variant — `src/components/button/Button.tsx`
+- [ ] Drop or rename the runtime "requires a name for icon-only buttons" test; `tsc` is the real
+      check — `src/components/button/Button.browser.test.tsx`
 - [ ] F4–F7: see `docs/PLAN.md`

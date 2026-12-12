@@ -38,6 +38,10 @@ mode-specific component rules follow the nearest `data-theme`, not the page's.
   `docs/guidelines/inputs.md`. Test: <filled in later>
 - AC-9: Field, Input, Textarea and Select are exported from the package entry, and their CSS
   ships in `components.css`. Test: <filled in later>
+- AC-10 (added by the owner during the build): when the toolbar's mode is dark, docs pages use
+  Storybook's dark docs theme, and its light theme when light, so props tables, code blocks and
+  other docs blocks stay readable in every palette and mode, with no per-element patches.
+  Test: <filled in later>
 
 ## Approach
 
@@ -57,7 +61,7 @@ tokens already resolve per section.
 
 ## Decisions
 
-- D-049 to D-054: see `DECISIONS.md`.
+- D-049 to D-055: see `DECISIONS.md`.
 
 ## Tasks
 
@@ -66,5 +70,7 @@ tokens already resolve per section.
       `Button.browser.test.tsx`, `test/`, `AGENTS.md`, `TASKS.md`
 - [x] T3: Field, Input, Textarea, Select with CSS and browser tests — `src/components/field/`,
       `src/components.css`, `src/index.ts`, `test/package.test.ts`
+- [x] T3b: Docs theme follows the toolbar's mode (AC-10) — `.storybook/`, `stories/support/`,
+      `test/catalog.test.ts`
 - [ ] T4: Stories, docs page, inputs guideline, `color.md`, README — `stories/components/`,
       `docs/guidelines/`, `test/token-names.ts`, `README.md`

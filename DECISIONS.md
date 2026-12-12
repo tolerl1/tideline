@@ -110,3 +110,5 @@ the agent for the owner to review.
   4.5:1 there; `--positive` and `--warning` text stay cards-only. (user)
 - D-054 Select's arrow is a CSS mask filled with `--muted-foreground`, so it follows every
   palette and mode. (user)
+- D-055 Docs pages switch Storybook's whole docs theme (light or dark) with the toolbar's mode,
+  instead of patching docs blocks one by one. (user)

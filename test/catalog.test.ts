@@ -30,3 +30,17 @@ describe("the Button docs page", () => {
     }
   });
 });
+
+describe("docs pages in dark mode", () => {
+  const preview = readFileSync(join(root, ".storybook", "preview.tsx"), "utf8");
+  const css = readFileSync(join(root, ".storybook", "preview.css"), "utf8");
+
+  it("switch Storybook's docs theme with the toolbar's mode", () => {
+    expect(preview).toContain("docs: { container: ThemedDocsContainer }");
+    expect(preview).toContain("followDocsMode(globals);");
+  });
+
+  it("don't patch individual docs blocks", () => {
+    expect(css).not.toMatch(/sbdocs-content|docblock|!important/);
+  });
+});

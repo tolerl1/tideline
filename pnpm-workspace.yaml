@@ -1,0 +1,4 @@
+# Single-package repo. pnpm reads its settings from this file.
+
+# Dependency cooldown: never install a version public for less than 7 days (in minutes).
+minimumReleaseAge: 10080

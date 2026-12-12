@@ -1,0 +1,10 @@
+{
+  "enabledPlugins": {
+    "factory@claude-factory": true
+  },
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  }
+}

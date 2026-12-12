@@ -1,0 +1,64 @@
+// Builds and packs the package the way an installer would see it, then checks what ships.
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+const root = join(import.meta.dirname, "..");
+const workdir = mkdtempSync(join(tmpdir(), "tideline-pack-"));
+
+/** Every value in an `exports` map, flattened to file paths. */
+function exportTargets(map: unknown): string[] {
+  if (typeof map === "string") {
+    return [map];
+  }
+  if (typeof map === "object" && map !== null) {
+    return Object.values(map).flatMap(exportTargets);
+  }
+  return [];
+}
+
+let files: string[] = [];
+let manifest: unknown;
+
+beforeAll(() => {
+  execFileSync("pnpm", ["run", "build"], { cwd: root, stdio: "pipe" });
+  execFileSync("pnpm", ["pack", "--pack-destination", workdir], { cwd: root, stdio: "pipe" });
+  const tarball = execFileSync("sh", ["-c", "ls *.tgz"], { cwd: workdir, encoding: "utf8" }).trim();
+  files = execFileSync("tar", ["-tzf", join(workdir, tarball)], { encoding: "utf8" })
+    .split("\n")
+    .filter(Boolean)
+    .map((path) => path.replace(/^package\//, ""));
+  manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+});
+
+afterAll(() => {
+  rmSync(workdir, { recursive: true, force: true });
+});
+
+describe("the packed package", () => {
+  it("contains the compiled entry and its type declarations", () => {
+    expect(files).toContain("dist/index.js");
+    expect(files).toContain("dist/index.d.ts");
+  });
+
+  it("ships only dist, LICENSE, README.md and package.json", () => {
+    const stray = files.filter(
+      (path) =>
+        !path.startsWith("dist/") && !["LICENSE", "README.md", "package.json"].includes(path),
+    );
+    expect(stray).toEqual([]);
+    expect(files).toEqual(expect.arrayContaining(["LICENSE", "README.md", "package.json"]));
+  });
+
+  it("contains every file its exports map points to", () => {
+    const exportsMap =
+      typeof manifest === "object" && manifest !== null && "exports" in manifest
+        ? manifest.exports
+        : undefined;
+    const targets = exportTargets(exportsMap).map((target) => target.replace(/^\.\//, ""));
+    expect(targets.length).toBeGreaterThan(0);
+    expect(targets.filter((target) => !files.includes(target))).toEqual([]);
+  });
+});

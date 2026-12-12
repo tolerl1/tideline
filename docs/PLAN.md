@@ -1,0 +1,86 @@
+# tideline
+
+## Goal
+
+A personal design system for my apps, shipped as the package `@tolerl1/tideline`. It provides
+domain-neutral design tokens (color, type, spacing, radius, shadow), two palettes (Olympic Coast,
+the default, and Puget Sound), each with a light and a dark mode, React components styled only
+through semantic tokens, and usage guidelines. Version 1 is done when an app can install it from
+`github:tolerl1/tideline`, set `data-palette` and `data-theme`, use all nine component families,
+and define its own aliases on top. A Storybook catalog on GitHub Pages shows every component in
+every palette and mode.
+
+## Constraints
+
+- Public from day one under the MIT license. It holds only visual tokens, components, guidelines
+  and made-up sample content.
+- Components use semantic tokens only, never raw color values. A test enforces this.
+- Adding a palette means adding token values only. No component changes.
+- No registry publishing yet. The build is registry-agnostic (standard `exports` and `files`, no
+  registry-specific config), so adding public npm or GitHub Packages later is a small change.
+- GitHub Actions minutes are limited. CI runs on pull requests only, with concurrency and
+  cancel-in-progress, and caches pnpm and the Playwright browser. The Pages deploy runs only when
+  catalog files change.
+- Breakpoints can't be CSS variables inside `@media`. Component CSS uses literal breakpoint values;
+  the breakpoint tokens exist for JS and docs only.
+
+## Stack
+
+- Language: TypeScript 7 — type-checked components and theme helpers
+- Components: React 19 (peer dependency) with plain CSS — work in any React app, no Tailwind needed
+- Build: `tsc` plus a small script that copies the CSS — ESM with no bundler, works with any registry
+- Package manager: pnpm 12, with a 7-day cooldown on new package versions (`minimumReleaseAge`)
+- Tests: Vitest 5. Node tests for packaging and tokens; browser mode
+  (`@vitest/browser-playwright`, `vitest-browser-react`, `playwright`) for components
+- Lint and format: oxlint with oxlint-tsgolint (type-aware rules), and oxfmt
+- Catalog: Storybook (`@storybook/react-vite`), deployed to GitHub Pages
+- Font: Geist Variable (`@fontsource-variable/geist`, SIL OFL), through an optional `fonts.css`
+
+Tool versions are pinned to the newest release that has been public for at least 7 days.
+
+## Architecture
+
+- `src/tokens/base.css`: values that don't change with palette or mode: spacing (a 4px scale),
+  radius (base 0.625rem, with sm, md, lg, xl and 2xl), type (family, sizes, weights,
+  line-heights), shadow (sm, md, lg) and breakpoint values (for JS and docs only).
+- `src/tokens/palettes/<name>.css`: one file per palette, scoped by `[data-palette]` and
+  `[data-theme]`. It sets only the core colors: background, foreground, card, secondary,
+  muted-foreground, border, input, accent, accent-soft, positive, warning, danger and info.
+- `src/tokens/semantic.css`: derived roles (surface, text, ring, chart-1 to chart-5 and so on), all
+  `var()` of the core colors. Components read only these.
+- `src/components/<name>/`: a `.tsx` and a `.css` per component. Class names start with `tl-`. The
+  CSS uses semantic tokens only.
+- `src/theme/`: `readTheme`, `applyTheme`, `useTheme` and `theme-boot.js`. The app can set the
+  storage key. The browser-bar color is read from `--card`.
+- `tailwind.css`: an optional Tailwind v4 `@theme inline` file that maps the tokens to utilities.
+- Package exports: `.` (components and theme helpers), `./tokens.css`, `./components.css`,
+  `./tailwind.css`, `./fonts.css` and `./theme-boot.js`.
+- `.storybook/`: a toolbar to switch palette and mode, and docs pages for the guidelines.
+
+## Features
+
+Built in order with `/factory:feature`. Each is one PR.
+
+- [ ] F0: Foundation — skeleton, tests, checks, CI, agent rules
+- [ ] F1: Tokens and palettes — both palettes in light and dark, base scales, semantic layer,
+      Tailwind file, AA contrast tests, a raw-color guard, and the color rules guideline
+- [ ] F2: Theme runtime and Storybook — theme helpers and boot script, Vitest browser mode,
+      Storybook with the palette and mode toolbar, token pages, and the Pages deploy
+- [ ] F3: Buttons, inputs, chips — with their usage guidelines
+- [ ] F4: Cards, list rows, meters — with their usage guidelines
+- [ ] F5: Sheets/modals and toasts — focus trap, Escape to close, reduced motion, with guidelines
+- [ ] F6: Nav — sidebar on desktop, bottom bar at 760px and narrower, with guidelines
+- [ ] F7: v0.1.0 — verify that a sample app outside the repo installs from GitHub with npm and
+      pnpm, then write the changelog and tag the release
+
+## Not doing
+
+- Publishing to npm or GitHub Packages, or release automation.
+- App-specific tokens or aliases (apps define their own).
+- Data tables, charts, date pickers and icon sets.
+- Visual regression testing.
+
+## Owner-only steps
+
+- Repo Settings → Pages → Source: "GitHub Actions": before F2 merges.
+- Choose a registry, when ready (after v1).

@@ -20,7 +20,7 @@ function exportTargets(map: unknown): string[] {
 }
 
 let files: string[] = [];
-let manifest: { exports: unknown };
+let manifest: unknown;
 
 beforeAll(() => {
   execFileSync("pnpm", ["run", "build"], { cwd: root, stdio: "pipe" });
@@ -30,7 +30,7 @@ beforeAll(() => {
     .split("\n")
     .filter(Boolean)
     .map((path) => path.replace(/^package\//, ""));
-  manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as { exports: unknown };
+  manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 });
 
 afterAll(() => {
@@ -45,14 +45,19 @@ describe("the packed package", () => {
 
   it("ships only dist, LICENSE, README.md and package.json", () => {
     const stray = files.filter(
-      (path) => !path.startsWith("dist/") && !["LICENSE", "README.md", "package.json"].includes(path),
+      (path) =>
+        !path.startsWith("dist/") && !["LICENSE", "README.md", "package.json"].includes(path),
     );
     expect(stray).toEqual([]);
     expect(files).toEqual(expect.arrayContaining(["LICENSE", "README.md", "package.json"]));
   });
 
   it("contains every file its exports map points to", () => {
-    const targets = exportTargets(manifest.exports).map((target) => target.replace(/^\.\//, ""));
+    const exportsMap =
+      typeof manifest === "object" && manifest !== null && "exports" in manifest
+        ? manifest.exports
+        : undefined;
+    const targets = exportTargets(exportsMap).map((target) => target.replace(/^\.\//, ""));
     expect(targets.length).toBeGreaterThan(0);
     expect(targets.filter((target) => !files.includes(target))).toEqual([]);
   });

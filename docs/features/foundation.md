@@ -1,11 +1,14 @@
 # Foundation
+
 Status: building
 
 ## Goal
+
 Give tideline a working package skeleton: build, tests, a single check command, CI on pull
 requests, and agent rules, so every later feature starts from a green, installable base.
 
 ## Acceptance criteria
+
 - AC-1: Given a fresh clone, when `pnpm install && pnpm build` runs, then `dist/` holds the
   compiled ESM entry and its type declarations. Test: <filled in later>
 - AC-2: Given a build, when the package is packed (`pnpm pack`), then the tarball holds only
@@ -23,6 +26,7 @@ requests, and agent rules, so every later feature starts from a green, installab
   Test: <filled in later>
 
 ## Approach
+
 A single-package pnpm repo. `tsc` compiles `src/` to `dist/` and a short Node script copies the
 CSS, so there's no bundler. `package.json` uses standard `exports` and `files`, and a `prepare`
 script builds when the package is installed from GitHub. The one real test packs the package and
@@ -32,13 +36,16 @@ mode or tsup) was the alternative; it lost because CSS and ESM need no bundling,
 means a smaller supply chain.
 
 ## Out of scope
+
 - Tokens, components, theme helpers, Storybook and the Pages deploy (F1 and F2).
 - Vitest browser mode and the Playwright browser cache: added in F2 with the first browser test.
 
 ## Decisions
+
 - D-001 to D-019: see `DECISIONS.md`.
 
 ## Tasks
+
 - [ ] T1: Plan, feature doc, decisions — `docs/`, `DECISIONS.md`
 - [ ] T2: Package skeleton, build and pack test — `package.json`, `pnpm-workspace.yaml`,
       `tsconfig*.json`, `scripts/copy-css.mjs`, `src/index.ts`, `test/package.test.ts`,

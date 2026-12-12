@@ -1,6 +1,7 @@
 # tideline
 
 ## Goal
+
 A personal design system for my apps, shipped as the package `@tolerl1/tideline`. It provides
 domain-neutral design tokens (color, type, spacing, radius, shadow), two palettes (Olympic Coast,
 the default, and Puget Sound), each with a light and a dark mode, React components styled only
@@ -10,6 +11,7 @@ and define its own aliases on top. A Storybook catalog on GitHub Pages shows eve
 every palette and mode.
 
 ## Constraints
+
 - Public from day one under the MIT license. It holds only visual tokens, components, guidelines
   and made-up sample content.
 - Components use semantic tokens only, never raw color values. A test enforces this.
@@ -23,6 +25,7 @@ every palette and mode.
   the breakpoint tokens exist for JS and docs only.
 
 ## Stack
+
 - Language: TypeScript 7 — type-checked components and theme helpers
 - Components: React 19 (peer dependency) with plain CSS — work in any React app, no Tailwind needed
 - Build: `tsc` plus a small script that copies the CSS — ESM with no bundler, works with any registry
@@ -36,6 +39,7 @@ every palette and mode.
 Tool versions are pinned to the newest release that has been public for at least 7 days.
 
 ## Architecture
+
 - `src/tokens/base.css`: values that don't change with palette or mode: spacing (a 4px scale),
   radius (base 0.625rem, with sm, md, lg, xl and 2xl), type (family, sizes, weights,
   line-heights), shadow (sm, md, lg) and breakpoint values (for JS and docs only).
@@ -54,6 +58,7 @@ Tool versions are pinned to the newest release that has been public for at least
 - `.storybook/`: a toolbar to switch palette and mode, and docs pages for the guidelines.
 
 ## Features
+
 Built in order with `/factory:feature`. Each is one PR.
 
 - [ ] F0: Foundation — skeleton, tests, checks, CI, agent rules
@@ -69,11 +74,13 @@ Built in order with `/factory:feature`. Each is one PR.
       pnpm, then write the changelog and tag the release
 
 ## Not doing
+
 - Publishing to npm or GitHub Packages, or release automation.
 - App-specific tokens or aliases (apps define their own).
 - Data tables, charts, date pickers and icon sets.
 - Visual regression testing.
 
 ## Owner-only steps
+
 - Repo Settings → Pages → Source: "GitHub Actions": before F2 merges.
 - Choose a registry, when ready (after v1).

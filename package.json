@@ -8,6 +8,9 @@
     "type": "git",
     "url": "git+https://github.com/tolerl1/tideline.git"
   },
+  "files": [
+    "dist"
+  ],
   "type": "module",
   "sideEffects": [
     "*.css"
@@ -19,13 +22,6 @@
     },
     "./package.json": "./package.json"
   },
-  "files": [
-    "dist"
-  ],
-  "engines": {
-    "node": ">=22"
-  },
-  "packageManager": "pnpm@12.27.0",
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json && node scripts/copy-css.mjs",
     "prepare": "pnpm run build",
@@ -43,5 +39,9 @@
     "oxlint-tsgolint": "7.0.2009",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
-  }
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@12.27.0"
 }

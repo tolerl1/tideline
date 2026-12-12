@@ -70,8 +70,8 @@ Space and need no custom key handling.
 
 ## Tasks
 
-- [ ] T1: Doc, decisions, plan (tick F3c; add the picker sheet to F5) — `docs/`, `DECISIONS.md`
-- [ ] T2: Empty-error fix with a test that fails first — `Field.tsx`, `Field.browser.test.tsx`,
+- [x] T1: Doc, decisions, plan (tick F3c; add the picker sheet to F5) — `docs/`, `DECISIONS.md`
+- [x] T2: Empty-error fix with a test that fails first — `Field.tsx`, `Field.browser.test.tsx`,
       `docs/guidelines/inputs.md`, `TASKS.md`
 - [ ] T3: Badge, MenuChip, ChoiceChip, ChoiceChipGroup, SegmentedControl with CSS and browser
       tests — `src/components/chips/`, `src/components.css`, `src/index.ts`,

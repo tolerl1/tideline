@@ -21,7 +21,10 @@ export interface FieldProps extends ComponentPropsWithRef<"div"> {
   label: ReactNode;
   /** Help text below the control, such as the expected format. Stays visible with an error. */
   hint?: ReactNode;
-  /** An error message below the hint. Setting it marks the control invalid. */
+  /**
+   * An error message below the hint. Setting it marks the control invalid; an empty or
+   * whitespace-only string counts as no error.
+   */
   error?: ReactNode;
   /** One control: `Input`, `Textarea` or `Select`. */
   children: ReactNode;
@@ -39,8 +42,8 @@ export function Field({ label, hint, error, className, children, ...rest }: Fiel
   const id = `${base}-control`;
   const hintId = `${base}-hint`;
   const errorId = `${base}-error`;
-  const hasHint = hint !== undefined && hint !== null && hint !== false;
-  const hasError = error !== undefined && error !== null && error !== false;
+  const hasHint = isPresent(hint);
+  const hasError = isPresent(error);
   const describedBy =
     [hasHint ? hintId : null, hasError ? errorId : null]
       .filter((part) => part !== null)
@@ -63,6 +66,17 @@ export function Field({ label, hint, error, className, children, ...rest }: Fiel
       ) : null}
     </div>
   );
+}
+
+/**
+ * Whether a hint or error has something to show. Empty and whitespace-only strings count as
+ * nothing, so form code can clear an error with `""`.
+ */
+function isPresent(node: ReactNode): boolean {
+  if (typeof node === "string") {
+    return node.trim() !== "";
+  }
+  return node !== undefined && node !== null && node !== false;
 }
 
 /** The accessibility attributes a control takes from its props and its Field. */

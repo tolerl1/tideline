@@ -109,6 +109,23 @@ describe("wiring", () => {
     await expect.element(input).toHaveAccessibleDescription("Full name. Used for the logbook.");
   });
 
+  it.each([
+    ["empty", ""],
+    ["whitespace-only", "  \n "],
+  ])("treats an %s error and hint as none", async (_label, blank) => {
+    const screen = await render(
+      <Field label="Harbor" hint={blank} error={blank}>
+        <Input />
+      </Field>,
+    );
+    const input = screen.getByRole("textbox", { name: "Harbor" });
+    await expect.element(input).not.toHaveAttribute("aria-invalid");
+    await expect.element(input).not.toHaveAttribute("aria-describedby");
+    const field = input.element().closest(".tl-field");
+    expect(field?.querySelectorAll(".tl-field__hint, .tl-field__error").length).toBe(0);
+    expect(paint(getComputedStyle(input.element()).borderTopColor)).toEqual(resolveToken("input"));
+  });
+
   it("works alone with aria-label", async () => {
     const screen = await render(
       <>

@@ -56,7 +56,7 @@ the agent for the owner to review.
   (agent's call)
 - D-028 Type scale: 12, 14, 16, 18, 20, 24 and 30px (in rem); weights 400 to 700; line-heights
   1.25 and 1.5. (agent's call)
-- D-029 `@fontsource-variable/geist` is an optional peer dependency used only by `fonts.css`;
-  apps that import `fonts.css` install it themselves. (user)
+- D-029 `@fontsource-variable/geist` is a regular dependency, imported by `fonts.css`, so apps
+  get Geist without an extra install step. (user)
 - D-030 The raw-color guard allows `transparent`, `currentColor` and the CSS-wide keywords; it
   flags real color values and named colors. (user)

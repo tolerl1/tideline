@@ -16,7 +16,9 @@ export function stripComments(css: string): string {
 export function readRules(path: string): Rule[] {
   const css = stripComments(readFileSync(path, "utf8"));
   return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector = "", body = ""]) => ({
-    selectors: selector
+    // Text before a block can include statements such as @import or @custom-variant; keep only
+    // what follows the last one.
+    selectors: (selector.split(";").at(-1) ?? "")
       .split(",")
       .map((part) => part.trim())
       .filter(Boolean),

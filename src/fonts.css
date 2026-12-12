@@ -1,0 +1,6 @@
+/*
+ * Loads Geist Variable, the font --font-sans names. Optional: without it, --font-sans falls back
+ * to the system font. @fontsource-variable/geist is a dependency of tideline, so it installs
+ * with the package.
+ */
+@import "@fontsource-variable/geist";

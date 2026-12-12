@@ -73,7 +73,7 @@ Space and need no custom key handling.
 - [x] T1: Doc, decisions, plan (tick F3c; add the picker sheet to F5) — `docs/`, `DECISIONS.md`
 - [x] T2: Empty-error fix with a test that fails first — `Field.tsx`, `Field.browser.test.tsx`,
       `docs/guidelines/inputs.md`, `TASKS.md`
-- [ ] T3: Badge, MenuChip, ChoiceChip, ChoiceChipGroup, SegmentedControl with CSS and browser
+- [x] T3: Badge, MenuChip, ChoiceChip, ChoiceChipGroup, SegmentedControl with CSS and browser
       tests — `src/components/chips/`, `src/components.css`, `src/index.ts`,
       `test/package.test.ts`
 - [ ] T4: Stories, docs page, chips guideline, `color.md` — `stories/components/`,

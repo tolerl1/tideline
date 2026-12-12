@@ -1,0 +1,32 @@
+import addonDocs from "@storybook/addon-docs";
+import { definePreview } from "@storybook/react-vite";
+import { GLOBALS_UPDATED, SET_GLOBALS } from "storybook/internal/core-events";
+import { addons } from "storybook/preview-api";
+import "../src/fonts.css";
+import "../src/tokens.css";
+import "./preview.css";
+import { applyGlobals, globalTypes, initialGlobals } from "../stories/support/globals.js";
+
+// Docs pages have no story to decorate, so follow toolbar changes from the channel as well.
+const channel = addons.getChannel();
+for (const event of [SET_GLOBALS, GLOBALS_UPDATED]) {
+  channel.on(event, ({ globals }: { globals: Record<string, unknown> }) => {
+    applyGlobals(globals);
+  });
+}
+
+export default definePreview({
+  addons: [addonDocs()],
+  globalTypes,
+  initialGlobals,
+  decorators: [
+    (Story, { globals }) => {
+      applyGlobals(globals);
+      return <Story />;
+    },
+  ],
+  parameters: {
+    layout: "padded",
+    backgrounds: { disable: true },
+  },
+});

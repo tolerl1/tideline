@@ -4,7 +4,9 @@ import { GLOBALS_UPDATED, SET_GLOBALS } from "storybook/internal/core-events";
 import { addons } from "storybook/preview-api";
 import "../src/fonts.css";
 import "../src/tokens.css";
+import "../src/components.css";
 import "./preview.css";
+import { spellOutOptionsEnhancer } from "../stories/support/arg-types.js";
 import { applyGlobals, globalTypes, initialGlobals } from "../stories/support/globals.js";
 
 // Docs pages have no story to decorate, so follow toolbar changes from the channel as well.
@@ -19,6 +21,7 @@ export default definePreview({
   addons: [addonDocs()],
   globalTypes,
   initialGlobals,
+  argTypesEnhancers: [spellOutOptionsEnhancer],
   decorators: [
     (Story, { globals }) => {
       applyGlobals(globals);

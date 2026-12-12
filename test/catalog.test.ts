@@ -13,3 +13,20 @@ describe("the color guideline page", () => {
     expect(page).toContain('<Meta title="Guidelines/Color" />');
   });
 });
+
+describe("the Button docs page", () => {
+  const page = readFileSync(join(root, "stories", "components", "button.mdx"), "utf8");
+
+  it("shows the props table and renders docs/guidelines/button.md itself", () => {
+    expect(page).toContain("<ArgTypes of={ButtonStories} />");
+    expect(page).toContain('import guide from "../../docs/guidelines/button.md?raw";');
+    expect(page).toContain("<Markdown>{guide}</Markdown>");
+  });
+
+  it("has stories for every variant, size and state", () => {
+    const stories = readFileSync(join(root, "stories", "components", "button.stories.tsx"), "utf8");
+    for (const name of ["Playground", "Variants", "Sizes", "States"]) {
+      expect(stories).toContain(`export const ${name} = meta.story(`);
+    }
+  });
+});

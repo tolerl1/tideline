@@ -25,6 +25,8 @@ describe("the Pages workflow", () => {
       "stories/**",
       ".storybook/**",
       "docs/guidelines/**",
+      "test/color.ts",
+      "test/token-names.ts",
       "package.json",
       "pnpm-lock.yaml",
       ".github/workflows/pages.yml",

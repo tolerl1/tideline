@@ -40,6 +40,26 @@ Use the semantic tokens (`var(--card)`, `var(--accent)`, `var(--positive)`, `var
 `var(--radius-lg)` and so on) and alias them for your app's own names. See
 [the color guideline](docs/guidelines/color.md) for what each color means and when to use it.
 
+## Use the components
+
+Import the component styles after the tokens, then use the React components:
+
+```css
+@import "@tolerl1/tideline/tokens.css";
+@import "@tolerl1/tideline/components.css";
+```
+
+```tsx
+import { Button } from "@tolerl1/tideline";
+
+<Button variant="accent" type="submit">
+  Save
+</Button>;
+```
+
+Each component has a guideline in [`docs/guidelines/`](docs/guidelines/) and a page with every
+variant and its props in the catalog. Components so far: [Button](docs/guidelines/button.md).
+
 ## Theme: palette and mode per device
 
 tideline can save each device's choice (mode `system`, `light` or `dark`, plus a palette) and

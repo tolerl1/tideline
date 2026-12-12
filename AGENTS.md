@@ -37,6 +37,7 @@ React components and usage guidelines that apps install and build on.
 - Dev, from F2b: Storybook (`storybook`, `@storybook/react-vite`, `@storybook/addon-docs`)
 - Dev: `@types/react`, `@types/react-dom`
 - Dev, from F3: `vitest-browser-react`
+- Dev: `react-docgen` (Storybook props tables)
 - Runtime: `@fontsource-variable/geist` (imported by `fonts.css`)
 
 ## Code

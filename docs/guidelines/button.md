@@ -1,0 +1,69 @@
+# Button
+
+A button starts an action: save a form, open a sheet, delete an item. If it takes the reader to
+another page, use a link instead (or the `link` variant, which is still a button underneath).
+
+```tsx
+import { Button } from "@tolerl1/tideline";
+import "@tolerl1/tideline/tokens.css";
+import "@tolerl1/tideline/components.css";
+
+<Button variant="accent" type="submit">
+  Save
+</Button>;
+```
+
+## Choosing a variant
+
+| Variant     | Use it for                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------------ |
+| `primary`   | The main action of a page or section, such as "New trip" in a page header. An ink fill.    |
+| `accent`    | The action that submits a form or sheet: Save, Apply, Done. One per form.                  |
+| `outline`   | Secondary actions next to a primary one, and actions in page headers and toolbars.         |
+| `secondary` | Quiet actions that still need a visible shape, such as "Show more" under a list.           |
+| `ghost`     | Low-emphasis actions in dense places: table rows, card corners, icon-only toolbar buttons. |
+| `danger`    | Destructive actions that can't be undone: Delete, Remove. On cards only (see below).       |
+| `link`      | An action that reads as part of a sentence, such as "Edit" after a value.                  |
+
+Use one `primary` or `accent` button per area. If everything stands out, nothing does: the rest
+are `outline`, `secondary` or `ghost`.
+
+## Sizes
+
+`md` (the default) fits most places. `sm` and `xs` are for dense rows and inline actions, `lg`
+for a lone call to action. On phones and touch screens every size grows to at least 44px tall
+(and icon-only buttons 44px wide), so you don't need a separate mobile size.
+
+## Icons
+
+Pass an icon as `iconStart` or `iconEnd` to sit beside the label. The label names the button;
+the icon is decorative and hidden from screen readers. An icon-only button needs `iconOnly` and
+an `aria-label` (or `aria-labelledby`); TypeScript refuses it without one.
+
+```tsx
+<Button iconStart={<PlusIcon />}>Add stop</Button>
+<Button variant="ghost" iconOnly aria-label="More options">
+  <DotsIcon />
+</Button>
+```
+
+## States
+
+- **Disabled:** use `disabled` only when the reason is visible nearby (an empty required field,
+  for example). A disabled button can't be focused, so it can't explain itself.
+- **Invalid:** `aria-invalid="true"` shows a danger border, for a button that stands in for a
+  form field (such as a picker) whose value is wrong.
+- **Pressed:** a button nudges down 1px while pressed, except one that opens a menu or dialog
+  (`aria-haspopup`).
+- **Focus:** keyboard focus shows a 2px `--ring` outline, offset 2px.
+
+## Rules
+
+1. **Buttons are `type="button"` unless you say otherwise.** Set `type="submit"` on the one
+   button that submits a form, so other buttons in it never submit by accident.
+2. **Write labels as verbs.** "Save trip", not "OK". Keep them short; buttons don't wrap.
+3. **Danger buttons sit on cards.** Their label is tested for contrast on `--card` only: on the
+   page background it is too faint in light mode. In a page header, use `outline` or `ghost`
+   and confirm the destructive step in a sheet.
+4. **Don't restyle variants with raw colors.** If a button needs another color, it needs another
+   variant, added to tideline with tokens and contrast tests.

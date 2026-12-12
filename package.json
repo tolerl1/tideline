@@ -21,6 +21,7 @@
       "default": "./dist/index.js"
     },
     "./tokens.css": "./dist/tokens.css",
+    "./components.css": "./dist/components.css",
     "./fonts.css": "./dist/fonts.css",
     "./tailwind.css": "./dist/tailwind.css",
     "./theme-boot.js": "./dist/theme/theme-boot.js",
@@ -53,10 +54,12 @@
     "oxlint-tsgolint": "7.0.2009",
     "playwright": "1.65.2",
     "react": "19.3.1",
+    "react-docgen": "8.0.4",
     "react-dom": "19.3.1",
     "storybook": "11.0.2",
     "typescript": "7.0.2",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "vitest-browser-react": "2.3.0"
   },
   "peerDependencies": {
     "react": "^19",

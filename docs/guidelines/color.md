@@ -34,12 +34,12 @@ or mode by setting both attributes on its own element.
 
 The accent marks what you can act on and what is selected. It doesn't mean good or bad.
 
-| Token           | Use it for                                                                                                    |
-| --------------- | ------------------------------------------------------------------------------------------------------------- |
-| `--accent`      | Fills and outlines: the main button, the focus ring (`--ring`), selected indicators, meter fills. Never text. |
-| `--on-accent`   | Text and icons on an `--accent` fill.                                                                         |
-| `--accent-soft` | A tinted background for a selected or highlighted item, such as a selected chip or list row.                  |
-| `--accent-text` | Accent-colored text: links, the label of a selected item, an accent number.                                   |
+| Token           | Use it for                                                                                                                         |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `--accent`      | Fills and outlines: the submit button of a form or sheet, the focus ring (`--ring`), selected indicators, meter fills. Never text. |
+| `--on-accent`   | Text and icons on an `--accent` fill.                                                                                              |
+| `--accent-soft` | A tinted background for a selected or highlighted item, such as a selected chip or list row.                                       |
+| `--accent-text` | Accent-colored text: links, the label of a selected item, an accent number.                                                        |
 
 `--accent` is never used for text. In dark mode it is too dark to read as text, so
 `--accent-text` holds a lighter shade. In light mode the two are the same.
@@ -65,11 +65,14 @@ Each status also has a soft background derived from the card color: `--positive-
    so it still reads for people who can't tell the colors apart.
 2. **Accent is for interaction, status is for state.** Don't use `--accent` to mean "good", and
    don't use a status color for a button that isn't about that status (a delete button is
-   `--danger`; a save button is `--accent`).
+   `--danger`; the Save button that submits a form is `--accent`). Other main actions use the
+   ink `--primary` fill; see the button guideline (`docs/guidelines/button.md`).
 3. **Text uses `--accent-text`, never `--accent`.** On an accent fill, text is `--on-accent`.
 4. **Status text appears only on cards.** `--positive`, `--warning`, `--danger` and
-   `--info-text` as text are tested only against `--card`. Elsewhere, show status with an icon,
-   a marker, a fill, or a soft background with `--foreground` text.
+   `--info-text` as text are tested against `--card`, and `--danger` also on its own soft tint
+   (`--danger-soft`). Elsewhere, show status with an icon, a marker, a fill, or a soft
+   background with `--foreground` text. Danger buttons follow the same rule: put them on cards,
+   not on the page background.
 5. **Use `--danger` sparingly.** It is for real problems and destructive actions, not for every
    number that goes down.
 6. **No raw colors.** Component CSS refers only to tokens; a test enforces this. Apps that need
@@ -110,6 +113,7 @@ UI parts such as the focus ring and input borders need 3:1. A new palette must p
 | `--warning`            | `--card`          | 4.5:1   |
 | `--danger`             | `--card`          | 4.5:1   |
 | `--info-text`          | `--card`          | 4.5:1   |
+| `--danger`             | `--danger-soft`   | 4.5:1   |
 | `--ring`               | `--background`    | 3:1     |
 | `--ring`               | `--card`          | 3:1     |
 | `--input`              | `--background`    | 3:1     |

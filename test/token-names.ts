@@ -45,7 +45,7 @@ export const DERIVED_COLOR_TOKENS = [
 /**
  * The foreground/background pairs the color rules allow, with the contrast each must reach:
  * 4.5:1 for text, 3:1 for UI parts such as the focus ring and input borders.
- * Keep in step with docs/guidelines/color.md.
+ * docs/guidelines/color.md lists the same pairs; test/guidelines.test.ts keeps them in step.
  */
 export const CONTRAST_PAIRS: ReadonlyArray<readonly [string, string, number]> = [
   // Body text on every surface, including the soft tints.

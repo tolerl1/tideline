@@ -5,8 +5,8 @@ here.
 
 ## Now
 
-- [ ] F1: Tokens and palettes — `src/tokens/`, `tailwind.css`, `test/`
+- [ ] F2: Theme runtime and Storybook — `src/theme/`, `.storybook/`, `.github/workflows/`
 
 ## Later
 
-- [ ] F2–F7: see `docs/PLAN.md`
+- [ ] F3–F7: see `docs/PLAN.md`

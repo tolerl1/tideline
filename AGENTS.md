@@ -28,11 +28,12 @@ React components and usage guidelines that apps install and build on.
 
 ### Approved packages
 
-- Runtime peer: `react`, `react-dom` (from F2)
+- Runtime peer: `react`, `react-dom` at `^19` (dev copies pinned exactly)
 - Dev: `typescript`, `@types/node`, `vitest`, `oxlint`, `oxlint-tsgolint`, `oxfmt`
 - Dev: `@vitest/browser-playwright`, `playwright` (browser tests)
-- Dev, from F2: Storybook (`storybook`, `@storybook/react-vite`)
-- Dev, from F3: `vitest-browser-react`, `@types/react`, `@types/react-dom`
+- Dev, from F2b: Storybook (`storybook`, `@storybook/react-vite`, `@storybook/addon-docs`)
+- Dev: `@types/react`, `@types/react-dom`
+- Dev, from F3: `vitest-browser-react`
 - Runtime: `@fontsource-variable/geist` (imported by `fonts.css`)
 
 ## Code
@@ -44,6 +45,8 @@ React components and usage guidelines that apps install and build on.
 - Palettes are selected with `data-palette` and `data-theme` on the root element.
 - Breakpoints can't be CSS variables in `@media`: use literal values (601px, 761px, 1001px) in
   component CSS. The breakpoint tokens are for JS and docs only.
+- `src/theme/theme-boot.js` is a plain classic script that repeats a few constants from
+  `src/theme/theme.ts` (default key, palettes, default palette); a test keeps them in step.
 - Component class names start with `tl-`. Each component has a `.tsx` and a `.css` in
   `src/components/<name>/`.
 - The package must stay registry-agnostic: standard `exports` and `files`, no registry config.

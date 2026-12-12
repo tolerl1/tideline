@@ -5,7 +5,7 @@ here.
 
 ## Now
 
-- [ ] F2b: Storybook catalog and Pages — `.storybook/`, `stories/`, `.github/workflows/pages.yml`
+- [ ] F3: Buttons, inputs, chips — `src/components/`, `stories/`
 
 ## Later
 
@@ -19,4 +19,4 @@ here.
 - [ ] Derive the Tailwind scale-mapping test's names from `base.css` / `semantic.css` instead of
       a sample — `test/tailwind.test.ts`
 
-- [ ] F3–F7: see `docs/PLAN.md`
+- [ ] F4–F7: see `docs/PLAN.md`

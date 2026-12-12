@@ -66,7 +66,7 @@ Built in order with `/factory:feature`. Each is one PR.
       Tailwind file, AA contrast tests, a raw-color guard, and the color rules guideline
 - [x] F2: Theme runtime — theme helpers, useTheme and the no-flash boot script; system mode
       follows the device live; the browser bar follows --card
-- [ ] F2b: Storybook catalog — palette and mode toolbar, token pages, the color guideline as a
+- [x] F2b: Storybook catalog — palette and mode toolbar, token pages, the color guideline as a
       docs page, and the Pages deploy
 - [ ] F3: Buttons, inputs, chips — with their usage guidelines. Matches the reference design's
       shapes, sizes, spacing and states, using tideline tokens only

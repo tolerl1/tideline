@@ -1,53 +1,12 @@
-/* The catalog page itself follows the chosen palette and mode, tokens only. */
+/*
+ * The catalog page itself follows the chosen palette and mode, tokens only. Docs blocks (props
+ * tables, code samples) are drawn by Storybook's light or dark docs theme, which follows the
+ * toolbar's mode (stories/support/docs-theme.tsx), so they need no patches here.
+ */
 body,
 .sb-show-main,
 .sbdocs.sbdocs-wrapper {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
-}
-
-.sbdocs.sbdocs-content p,
-.sbdocs.sbdocs-content li,
-.sbdocs.sbdocs-content th,
-.sbdocs.sbdocs-content td,
-.sbdocs.sbdocs-content h1,
-.sbdocs.sbdocs-content h2,
-.sbdocs.sbdocs-content h3,
-.sbdocs.sbdocs-content strong {
-  color: var(--foreground);
-}
-
-.sbdocs.sbdocs-content table tr {
-  background: var(--card);
-}
-
-.sbdocs.sbdocs-content table tr:nth-of-type(2n) {
-  background: var(--secondary);
-}
-
-.sbdocs.sbdocs-content table th,
-.sbdocs.sbdocs-content table td {
-  border-color: var(--border);
-}
-
-.sbdocs.sbdocs-content code {
-  background: var(--secondary);
-  color: var(--foreground);
-  border-color: var(--border);
-}
-
-/*
- * Code samples: Storybook's highlighter sets light-theme colors inline, so they need !important
- * to follow the palette. One readable color on the card beats unreadable highlighting in dark.
- */
-.sbdocs.sbdocs-content .docblock-source {
-  background: var(--card) !important;
-  border-color: var(--border) !important;
-}
-
-.sbdocs.sbdocs-content .docblock-source *,
-.sbdocs.sbdocs-content .docblock-source button {
-  color: var(--foreground) !important;
-  background: transparent !important;
 }

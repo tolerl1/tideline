@@ -71,7 +71,7 @@ Built in order with `/factory:feature`. Each is one PR.
 - [x] F3a: Buttons — with their usage guideline, plus the shared component setup (components
       stylesheet, state-contrast tests, props tables). Matches the reference design's shapes,
       sizes, spacing and states, using tideline tokens only
-- [ ] F3b: Inputs — field (label, hint, error), text input, textarea, select, with their usage
+- [x] F3b: Inputs — field (label, hint, error), text input, textarea, select, with their usage
       guideline. Matches the reference design's shapes, sizes, spacing and states, using
       tideline tokens only
 - [ ] F3c: Chips — badge, menu chip, choice chip, segmented control, with their usage

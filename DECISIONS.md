@@ -44,7 +44,8 @@ the agent for the owner to review.
 - D-021 `--on-accent` is the text color on accent fills: `#ffffff` in every palette and mode.
   (agent's call)
 - D-022 Status colors (positive, warning, danger, info-text) appear as text only on cards.
-  Elsewhere they are icons, markers or fills. (user)
+  Elsewhere they are icons, markers or fills. (user) (Amended by D-053: `--danger` error text
+  may also sit on `--background`.)
 - D-023 Vitest browser mode (Playwright Chromium, headless shell) starts in F1 for the contrast
   tests; this replaces the "browser mode in F2" part of D-019. `vitest-browser-react` arrives
   with React in F3. (user)
@@ -97,3 +98,19 @@ the agent for the owner to review.
   their label falls below 4.5:1 (Olympic Coast 4.35:1 at rest and 3.71:1 on hover; Puget Sound
   3.88:1 on hover), so colors stay as designed and the guideline places them on cards;
   page-header actions use primary, outline or ghost. (user)
+- D-049 `Field` wraps a control (`Input`, `Textarea`, `Select`) and wires its label, hint and
+  error through React context; the controls also work alone with an `aria-label`. (user)
+- D-050 Mode-specific component values are custom properties set in
+  `:where(:root, [data-theme="light"])` and `:where([data-theme="dark"])` scope blocks (dark
+  after light), never `[data-theme] .x` selectors, so a section's own `data-theme` decides.
+  (agent's call)
+- D-051 Fields are at least 44px tall at every width, as in the reference design. Disabled
+  fields show at 50% opacity, like buttons. (agent's call)
+- D-052 Hint and error text are 14px, and both show at once. (agent's call)
+- D-053 Error text in `--danger` may sit on `--background` as well as cards, because it passes
+  4.5:1 there; `--positive` and `--warning` text stay cards-only. (user)
+- D-054 Select's arrow is a CSS mask filled with `--muted-foreground`, so it follows every
+  palette and mode. (user)
+- D-055 Docs pages switch Storybook's whole docs theme (light or dark) with the toolbar's mode,
+  instead of patching docs blocks one by one. Storybook's own required-prop asterisk measures
+  3.45:1 in its light docs theme; it stays as Storybook draws it. (user)

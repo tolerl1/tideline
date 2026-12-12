@@ -77,6 +77,11 @@ describe("the packed package", () => {
         "dist/components/button/button.css",
         "dist/components/button/Button.js",
         "dist/components/button/Button.d.ts",
+        "dist/components/field/field.css",
+        "dist/components/field/Field.js",
+        "dist/components/field/Input.js",
+        "dist/components/field/Select.js",
+        "dist/components/field/Textarea.js",
         "dist/theme/theme-boot.js",
       ]),
     );
@@ -94,8 +99,14 @@ describe("the packed package", () => {
 });
 
 describe("the package entry", () => {
-  it("exports Button", async () => {
+  it.each(["Button", "Field", "Input", "Textarea", "Select"])("exports %s", async (name) => {
     const entry: Record<string, unknown> = await import("../src/index.js");
-    expect(typeof entry["Button"]).toBe("function");
+    expect(typeof entry[name]).toBe("function");
+  });
+
+  it("bundles every component's stylesheet into components.css", () => {
+    const css = readFileSync(join(root, "src", "components.css"), "utf8");
+    expect(css).toContain('@import "./components/button/button.css";');
+    expect(css).toContain('@import "./components/field/field.css";');
   });
 });

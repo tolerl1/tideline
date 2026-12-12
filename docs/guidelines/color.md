@@ -68,11 +68,12 @@ Each status also has a soft background derived from the card color: `--positive-
    `--danger`; the Save button that submits a form is `--accent`). Other main actions use the
    ink `--primary` fill; see the button guideline (`docs/guidelines/button.md`).
 3. **Text uses `--accent-text`, never `--accent`.** On an accent fill, text is `--on-accent`.
-4. **Status text appears only on cards.** `--positive`, `--warning`, `--danger` and
-   `--info-text` as text are tested against `--card`, and `--danger` also on its own soft tint
-   (`--danger-soft`). Elsewhere, show status with an icon, a marker, a fill, or a soft
-   background with `--foreground` text. Danger buttons follow the same rule: put them on cards,
-   not on the page background.
+4. **Status text appears on cards, except error text.** `--positive`, `--warning` and
+   `--info-text` as text are tested only against `--card`; elsewhere, show those states with an
+   icon, a marker, a fill, or a soft background with `--foreground` text. `--danger` text, such
+   as a field's error message, may also sit on `--background` and on its own soft tint
+   (`--danger-soft`), because it passes there. Danger buttons are different: their tinted fill
+   is too faint on the light page background, so put them on cards.
 5. **Use `--danger` sparingly.** It is for real problems and destructive actions, not for every
    number that goes down.
 6. **No raw colors.** Component CSS refers only to tokens; a test enforces this. Apps that need
@@ -113,6 +114,7 @@ UI parts such as the focus ring and input borders need 3:1. A new palette must p
 | `--warning`            | `--card`          | 4.5:1   |
 | `--danger`             | `--card`          | 4.5:1   |
 | `--info-text`          | `--card`          | 4.5:1   |
+| `--danger`             | `--background`    | 4.5:1   |
 | `--danger`             | `--danger-soft`   | 4.5:1   |
 | `--ring`               | `--background`    | 3:1     |
 | `--ring`               | `--card`          | 3:1     |

@@ -27,6 +27,6 @@ describe("docs/guidelines/color.md", () => {
 
   it("states the two text rules", () => {
     expect(guide).toContain("**Text uses `--accent-text`, never `--accent`.**");
-    expect(guide).toContain("**Status text appears only on cards.**");
+    expect(guide).toContain("**Status text appears on cards, except error text.**");
   });
 });

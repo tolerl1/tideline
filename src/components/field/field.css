@@ -1,0 +1,102 @@
+/*
+ * Field, Input, Textarea and Select. Shapes, sizes and states follow the reference design's
+ * fields; colors are tokens only.
+ */
+.tl-field {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+}
+
+.tl-field__label {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+.tl-field__hint,
+.tl-field__error {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+.tl-field__hint {
+  color: var(--muted-foreground);
+}
+
+.tl-field__error {
+  color: var(--danger);
+}
+
+/* The control itself: the same box for Input, Textarea and Select. */
+.tl-control {
+  box-sizing: border-box;
+  min-block-size: 2.75rem;
+  margin: 0;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  background-color: var(--card);
+  color: var(--foreground);
+  font: inherit;
+  /* 16px text keeps phones from zooming in on focus. */
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+}
+
+.tl-control::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+
+.tl-control:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.tl-control[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.tl-control:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tl-textarea {
+  display: block;
+  padding-block: 0.5rem;
+  resize: vertical;
+}
+
+/* Select: the native arrow differs per browser, so hide it and draw one. */
+.tl-select {
+  position: relative;
+  display: inline-grid;
+}
+
+.tl-select__control {
+  appearance: none;
+  inline-size: 100%;
+  padding-inline-end: 2.5rem;
+}
+
+/* A down-pointing triangle, masked so it takes the token's color in every palette and mode. */
+.tl-select::after {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 0.625rem;
+  inline-size: 0.625rem;
+  block-size: 0.3125rem;
+  translate: 0 -50%;
+  background-color: var(--muted-foreground);
+  content: "";
+  mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 5'><path d='M0 0h10L5 5z'/></svg>")
+    center / contain no-repeat;
+  pointer-events: none;
+}
+
+.tl-select:has(> .tl-control:disabled)::after {
+  opacity: 0.5;
+}

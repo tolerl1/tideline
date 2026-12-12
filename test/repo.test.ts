@@ -7,7 +7,7 @@ const root = join(import.meta.dirname, "..");
 const read = (path: string): string => readFileSync(join(root, path), "utf8");
 
 describe("the check command", () => {
-  it("chains format check, lint, type check, build and tests so any failure fails it", () => {
+  it("chains format check, lint, type check, build, Storybook build and tests so any failure fails it", () => {
     const manifest: unknown = JSON.parse(read("package.json"));
     const scripts =
       typeof manifest === "object" && manifest !== null && "scripts" in manifest
@@ -26,6 +26,7 @@ describe("the check command", () => {
       "pnpm run lint",
       "pnpm run typecheck",
       "pnpm run build",
+      "pnpm run build-storybook",
       "pnpm run test",
     ]);
   });

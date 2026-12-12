@@ -37,6 +37,58 @@ Use the semantic tokens (`var(--card)`, `var(--accent)`, `var(--positive)`, `var
 `var(--radius-lg)` and so on) and alias them for your app's own names. See
 [the color guideline](docs/guidelines/color.md) for what each color means and when to use it.
 
+## Theme: palette and mode per device
+
+tideline can save each device's choice (mode `system`, `light` or `dark`, plus a palette) and
+show it with no flash of the wrong mode.
+
+1. Serve `node_modules/@tolerl1/tideline/dist/theme/theme-boot.js` as a static file (copy it into
+   your public folder), and load it in `<head>` right after your stylesheet. It's a separate
+   file, not inline, so it works under a Content-Security-Policy that blocks inline scripts:
+
+   ```html
+   <meta name="theme-color" content="#ffffff" />
+   <link rel="stylesheet" href="/styles.css" />
+   <script src="/theme-boot.js" data-storage-key="my-app.theme"></script>
+   ```
+
+   It sets `data-theme` and `data-palette` from the saved choice before the first paint, and
+   colors the browser's bar with `--card`.
+
+2. When the app starts, hand over to the runtime with the same key. In `system` mode it follows
+   the device's setting live:
+
+   ```ts
+   import { startTheme } from "@tolerl1/tideline";
+
+   startTheme({ storageKey: "my-app.theme" });
+   ```
+
+3. Read and change the choice from React:
+
+   ```tsx
+   import { useTheme } from "@tolerl1/tideline";
+
+   function AppearancePicker() {
+     const [choice, setChoice] = useTheme();
+     return (
+       <select
+         value={choice.mode}
+         onChange={(event) =>
+           setChoice({ ...choice, mode: event.target.value as "system" | "light" | "dark" })
+         }
+       >
+         <option value="system">Match device</option>
+         <option value="light">Light</option>
+         <option value="dark">Dark</option>
+       </select>
+     );
+   }
+   ```
+
+Both default to the key `tideline.theme`. React 19 is a peer dependency. `useTheme` reads the
+saved choice on the client, so in server-rendered apps use it only in client components.
+
 With Tailwind v4, add the optional theme after the tokens to get utilities such as `bg-card`,
 `text-accent-text` and `rounded-lg`:
 

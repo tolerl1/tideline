@@ -5,12 +5,15 @@ here.
 
 ## Now
 
-- [ ] F2: Theme runtime and Storybook — `src/theme/`, `.storybook/`, `.github/workflows/`
+- [ ] F2b: Storybook catalog and Pages — `.storybook/`, `stories/`, `.github/workflows/pages.yml`
 
 ## Later
 
-- [ ] CI: on a Playwright cache hit, also run `pnpm exec playwright install-deps chromium` instead
-      of relying on the runner image's libraries — `.github/workflows/ci.yml`
+- [ ] Give the theme tests' "nothing changed" checks a positive control instead of a fixed
+      50 ms wait — `src/theme/theme.browser.test.ts`
+- [ ] Decide on a server snapshot for `useTheme` if an app renders on the server —
+      `src/theme/react.ts`
+
 - [ ] Test that the breakpoint literals in `src/tailwind.css` match `src/tokens/base.css`, and
       export the breakpoints to JS if the theme runtime needs them — `test/tailwind.test.ts`
 - [ ] Derive the Tailwind scale-mapping test's names from `base.css` / `semantic.css` instead of

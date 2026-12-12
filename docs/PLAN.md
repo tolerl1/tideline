@@ -64,12 +64,19 @@ Built in order with `/factory:feature`. Each is one PR.
 - [x] F0: Foundation — skeleton, tests, checks, CI, agent rules
 - [x] F1: Tokens and palettes — both palettes in light and dark, base scales, semantic layer,
       Tailwind file, AA contrast tests, a raw-color guard, and the color rules guideline
-- [ ] F2: Theme runtime and Storybook — theme helpers and boot script, Vitest browser mode,
-      Storybook with the palette and mode toolbar, token pages, and the Pages deploy
-- [ ] F3: Buttons, inputs, chips — with their usage guidelines
-- [ ] F4: Cards, list rows, meters — with their usage guidelines
-- [ ] F5: Sheets/modals and toasts — focus trap, Escape to close, reduced motion, with guidelines
-- [ ] F6: Nav — sidebar on desktop, bottom bar at 760px and narrower, with guidelines
+- [x] F2: Theme runtime — theme helpers, useTheme and the no-flash boot script; system mode
+      follows the device live; the browser bar follows --card
+- [ ] F2b: Storybook catalog — palette and mode toolbar, token pages, the color guideline as a
+      docs page, and the Pages deploy
+- [ ] F3: Buttons, inputs, chips — with their usage guidelines. Matches the reference design's
+      shapes, sizes, spacing and states, using tideline tokens only
+- [ ] F4: Cards, list rows, meters — with their usage guidelines. Matches the reference design's
+      shapes, sizes, spacing and states, using tideline tokens only
+- [ ] F5: Sheets/modals and toasts — focus trap, Escape to close, reduced motion, with
+      guidelines. Matches the reference design's shapes, sizes, spacing and states, using
+      tideline tokens only
+- [ ] F6: Nav — sidebar on desktop, bottom bar at 760px and narrower, with guidelines. Matches
+      the reference design's shapes, sizes, spacing and states, using tideline tokens only
 - [ ] F7: v0.1.0 — verify that a sample app outside the repo installs from GitHub with npm and
       pnpm, then write the changelog and tag the release
 

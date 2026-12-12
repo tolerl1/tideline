@@ -1,10 +1,25 @@
 /**
- * tideline's package entry. Components and theme helpers are exported from here as they land;
- * tokens ship as CSS (`@tolerl1/tideline/tokens.css`).
+ * tideline's package entry: palette names, theme helpers and (as they land) components.
+ * Tokens ship as CSS (`@tolerl1/tideline/tokens.css`); the no-flash boot script ships as
+ * `@tolerl1/tideline/theme-boot.js`.
  */
 
 export { DEFAULT_PALETTE, PALETTES, THEMES } from "./tokens/palettes.js";
 export type { Palette, Theme } from "./tokens/palettes.js";
+export {
+  DEFAULT_STORAGE_KEY,
+  DEFAULT_THEME,
+  THEME_MODES,
+  applyTheme,
+  getTheme,
+  readTheme,
+  resolveMode,
+  setTheme,
+  startTheme,
+  subscribeTheme,
+} from "./theme/theme.js";
+export type { StartThemeOptions, ThemeChoice, ThemeMode, ThemeStorage } from "./theme/theme.js";
+export { useTheme } from "./theme/react.js";
 
 /** The data attribute that selects a palette on the root element. */
 export const PALETTE_ATTRIBUTE = "data-palette";

@@ -43,7 +43,10 @@ const noTransitions = document.createElement("style");
 noTransitions.textContent = "*, *::before, *::after { transition: none !important; }";
 document.head.append(noTransitions);
 
-/** Never rendered: tsc fails the build if an unnamed icon-only button type-checks. */
+/**
+ * Never rendered. The real check is `pnpm typecheck`, which covers this file: if an unnamed
+ * icon-only button ever type-checks, the `@ts-expect-error` below becomes an error.
+ */
 function unnamedIconButton(): React.ReactNode {
   return (
     // @ts-expect-error -- an icon-only button needs aria-label or aria-labelledby

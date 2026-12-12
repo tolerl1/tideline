@@ -163,7 +163,9 @@ export async function whileForced<R>(
   read: () => R,
 ): Promise<R> {
   await forceStates(element, states);
-  const result = read();
-  await forceStates(element, []);
-  return result;
+  try {
+    return read();
+  } finally {
+    await forceStates(element, []);
+  }
 }

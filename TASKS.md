@@ -5,7 +5,7 @@ here.
 
 ## Now
 
-- [ ] F2: Theme runtime and Storybook — `src/theme/`, `.storybook/`, `.github/workflows/`
+- [ ] F2b: Storybook catalog and Pages — `.storybook/`, `stories/`, `.github/workflows/pages.yml`
 
 ## Later
 

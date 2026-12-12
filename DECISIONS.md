@@ -31,7 +31,8 @@ the agent for the owner to review.
 - D-013 Commits and PRs carry no AI attribution (set in `.claude/settings.json`). (user)
 - D-014 Spacing is a 4px scale. (agent's call)
 - D-015 Shadow is a three-step scale (sm, md, lg). (agent's call)
-- D-016 Component styling is a neutral, minimal base look expressed in tideline tokens. (agent's call)
+- D-016 Components match the reference design's shapes, sizes, spacing and states, using
+  tideline tokens only. (user)
 - D-017 Puget Sound uses the same positive, warning and danger values as Olympic Coast. (agent's call)
 - D-018 Theme helpers take an app-chosen storage key, default `tideline.theme`. (agent's call)
 - D-019 Build: `tsc` plus a CSS copy script, no bundler; CI runs on Node 26. Vitest browser mode
@@ -60,3 +61,15 @@ the agent for the owner to review.
   get Geist without an extra install step. (user)
 - D-030 The raw-color guard allows `transparent`, `currentColor` and the CSS-wide keywords; it
   flags real color values and named colors. (user)
+- D-031 React as a peer dependency (`react`, `react-dom` at `^19`), with exact-pinned dev copies
+  for tests and Storybook (`react`/`react-dom` 19.3.1, `@types/react` 19.3.3, `@types/react-dom`
+  19.3.0), starting in F2. (user)
+- D-032 Storybook includes `@storybook/addon-docs`; `pnpm check` also builds Storybook. (user)
+- D-033 The browser bar color (`meta[name="theme-color"]`) is read from `--card` at runtime, not
+  hardcoded per palette, so a new palette stays token values only. (agent's call)
+- D-034 The boot script takes its storage key from `data-storage-key` on its script tag; the
+  runtime takes it from `startTheme({ storageKey })`. Both default to `tideline.theme`. (agent's call)
+- D-035 F2 is split into F2 (theme runtime) and F2b (Storybook catalog and Pages) to keep each PR
+  under about 1,000 lines. (agent's call)
+- D-036 CI installs Chromium's system libraries on a Playwright cache hit too, instead of relying
+  on the runner image. (user)

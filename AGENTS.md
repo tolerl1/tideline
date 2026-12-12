@@ -47,6 +47,10 @@ React components and usage guidelines that apps install and build on.
   apps define their own aliases.
 - A new palette is token values only: one file under `src/tokens/palettes/`, no component changes.
 - Palettes are selected with `data-palette` and `data-theme` on the root element.
+- Mode-specific component values are `--tl-*` custom properties set in
+  `:where(:root, [data-theme="light"])` and then `:where([data-theme="dark"])` blocks, so a
+  section with its own `data-theme` gets its own values. Never write `[data-theme] .x`
+  selectors in component CSS (a test enforces this).
 - Breakpoints can't be CSS variables in `@media`: use literal values (601px, 761px, 1001px) in
   component CSS. The breakpoint tokens are for JS and docs only.
 - `src/theme/theme-boot.js` is a plain classic script that repeats a few constants from

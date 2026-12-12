@@ -2,6 +2,22 @@
  * Button. Shapes, sizes and states follow the reference design; colors are tokens only.
  * Variant and size are data attributes: data-variant, data-size, data-icon-only.
  */
+/*
+ * Mode-specific values, set on every element that picks a mode, so a section with its own
+ * data-theme gets its own values (D-050). Keep the dark block after the light one: both have
+ * zero specificity, and a dark root (:root[data-theme="dark"]) matches both, so the later
+ * block must be the dark one.
+ */
+:where(:root, [data-theme="light"]) {
+  --tl-button-ghost-hover: var(--muted);
+  --tl-button-danger-hover: color-mix(in oklab, var(--danger) 20%, transparent);
+}
+
+:where([data-theme="dark"]) {
+  --tl-button-ghost-hover: color-mix(in oklab, var(--muted) 50%, transparent);
+  --tl-button-danger-hover: color-mix(in oklab, var(--danger) 15%, transparent);
+}
+
 .tl-button {
   --tl-button-height: 2rem;
   --tl-button-padding: 0.625rem;
@@ -124,12 +140,7 @@
 
 .tl-button[data-variant="ghost"]:hover,
 .tl-button[data-variant="ghost"][aria-expanded="true"] {
-  background-color: var(--muted);
-}
-
-[data-theme="dark"] .tl-button[data-variant="ghost"]:hover,
-[data-theme="dark"] .tl-button[data-variant="ghost"][aria-expanded="true"] {
-  background-color: color-mix(in oklab, var(--muted) 50%, transparent);
+  background-color: var(--tl-button-ghost-hover);
 }
 
 .tl-button[data-variant="danger"] {
@@ -138,11 +149,7 @@
 }
 
 .tl-button[data-variant="danger"]:hover {
-  background-color: color-mix(in oklab, var(--danger) 20%, transparent);
-}
-
-[data-theme="dark"] .tl-button[data-variant="danger"]:hover {
-  background-color: color-mix(in oklab, var(--danger) 15%, transparent);
+  background-color: var(--tl-button-danger-hover);
 }
 
 .tl-button[data-variant="link"] {

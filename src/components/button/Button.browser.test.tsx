@@ -338,3 +338,38 @@ describe.each(combinations)("%s in %s mode", (palette, theme) => {
     },
   );
 });
+
+/** The painted hover fill of each mode-specific variant inside a section of the given mode. */
+async function hoverFills(
+  pageMode: "light" | "dark",
+  section: "light" | "dark",
+): Promise<string[]> {
+  root.dataset.palette = "olympic-coast";
+  root.dataset.theme = pageMode;
+  const screen = await render(
+    <div
+      data-palette="olympic-coast"
+      data-theme={section}
+      style={{ background: "var(--card)", padding: "8px" }}
+    >
+      <Button variant="ghost">Ghost</Button>
+      <Button variant="danger">Danger</Button>
+    </div>,
+  );
+  const fills = await sequentially(["Ghost", "Danger"], async (name) => {
+    const button = screen.getByRole("button", { name }).element();
+    return whileForced(button, ["hover"], () => paintedBackground(button).join());
+  });
+  await screen.unmount();
+  return fills;
+}
+
+describe("a section with its own mode", () => {
+  it.each([
+    ["light", "dark"],
+    ["dark", "light"],
+  ] as const)("hovers like a %s page inside a %s page", async (section, pageMode) => {
+    const alone = await hoverFills(section, section);
+    expect(await hoverFills(pageMode, section)).toEqual(alone);
+  });
+});

@@ -61,8 +61,8 @@ tokens already resolve per section.
 
 ## Tasks
 
-- [ ] T1: Doc, decisions, plan tick — `docs/`, `DECISIONS.md`, `TASKS.md`
-- [ ] T2: Nested-theme fix for Button, scope guard test, AGENTS.md rule — `button.css`,
+- [x] T1: Doc, decisions, plan tick — `docs/`, `DECISIONS.md`, `TASKS.md`
+- [x] T2: Nested-theme fix for Button, scope guard test, AGENTS.md rule — `button.css`,
       `Button.browser.test.tsx`, `test/`, `AGENTS.md`, `TASKS.md`
 - [ ] T3: Field, Input, Textarea, Select with CSS and browser tests — `src/components/field/`,
       `src/components.css`, `src/index.ts`, `test/package.test.ts`

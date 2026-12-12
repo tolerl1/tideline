@@ -11,18 +11,18 @@ any palette and mode, with the color guideline readable alongside.
 
 - AC-1: Given the toolbar, when palette or mode changes, then the preview's root element gets
   the matching `data-palette` and `data-theme`, and every story and docs page re-renders in it.
-  Test: <filled in later>
+  Test: `stories/support/globals.browser.test.ts` › the catalog toolbar (all tests); docs-page re-render checked by hand in the built catalog (Playwright)
 - AC-2: Token pages show every core and derived color (name plus live resolved value), the
   spacing, radius, type and shadow scales, and every contrast pair with its live ratio and
-  pass/fail, using made-up sample text only. Test: <filled in later>
+  pass/fail, using made-up sample text only. Test: `stories/tokens/token-pages.browser.test.tsx` › the color page, the scales page, the contrast page (all tests)
 - AC-3: The color guideline renders as a docs page from `docs/guidelines/color.md` (one source).
-  Test: <filled in later>
-- AC-4: `pnpm check` builds Storybook, so a broken catalog fails the PR. Test: <filled in later>
+  Test: `test/catalog.test.ts` › renders docs/guidelines/color.md itself; the Storybook build in `pnpm check`
+- AC-4: `pnpm check` builds Storybook, so a broken catalog fails the PR. Test: `test/repo.test.ts` › chains format check, lint, type check, build, Storybook build and tests so any failure fails it
 - AC-5: The Pages workflow runs only on pushes to `main` that touch catalog files (`src/`,
   `stories/`, `.storybook/`, `docs/guidelines/`, `package.json`, `pnpm-lock.yaml`, the workflow
   itself) or on manual dispatch. Build and deploy jobs are separate, deploy alone gets
   `pages: write` and `id-token: write`, actions are SHA-pinned, and pnpm is cached.
-  Test: <filled in later>
+  Test: `test/pages.test.ts` › the Pages workflow (all tests)
 
 ## Approach
 
@@ -40,13 +40,13 @@ raw and renders it with addon-docs' `Markdown` block, so there is one source.
 
 ## Decisions
 
-- D-032: see `DECISIONS.md`. D-037 and later: see `DECISIONS.md`.
+- D-032, D-037 to D-039: see `DECISIONS.md`.
 
 ## Tasks
 
-- [ ] T1: Doc and plan tick — `docs/`, `TASKS.md`
-- [ ] T2: Storybook setup, toolbar and decorator — `.storybook/`, `stories/support/`,
+- [x] T1: Doc and plan tick — `docs/`, `TASKS.md`
+- [x] T2: Storybook setup, toolbar and decorator — `.storybook/`, `stories/support/`,
       `package.json`
-- [ ] T3: Token pages and the guideline page — `stories/`
-- [ ] T4: Storybook build in `pnpm check` — `package.json`, `test/repo.test.ts`, `.gitignore`
-- [ ] T5: Pages workflow — `.github/workflows/pages.yml`, `test/pages.test.ts`
+- [x] T3: Token pages and the guideline page — `stories/`
+- [x] T4: Storybook build in `pnpm check` — `package.json`, `test/repo.test.ts`, `.gitignore`
+- [x] T5: Pages workflow — `.github/workflows/pages.yml`, `test/pages.test.ts`

@@ -9,6 +9,11 @@ here.
 
 ## Later
 
+- [ ] Storybook's props tables (Controls, Docs args) need TypeScript 6's JS API, which
+      TypeScript 7 doesn't have. Before F3's component docs: decide whether to add
+      `@typescript/typescript6` as the `typescript` alias (Storybook's documented fix) or go
+      without props tables — `package.json`
+
 - [ ] Give the theme tests' "nothing changed" checks a positive control instead of a fixed
       50 ms wait — `src/theme/theme.browser.test.ts`
 - [ ] Decide on a server snapshot for `useTheme` if an app renders on the server —

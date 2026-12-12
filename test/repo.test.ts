@@ -38,6 +38,12 @@ describe("the dependency cooldown", () => {
   });
 });
 
+describe("dependency install scripts", () => {
+  it("decides esbuild's install script, so installs in CI don't fail on an undecided build", () => {
+    expect(read("pnpm-workspace.yaml")).toMatch(/^allowBuilds:\n {2}esbuild: false$/m);
+  });
+});
+
 describe("the agent settings", () => {
   it("turn off AI attribution and keep the factory plugin enabled", () => {
     expect(JSON.parse(read(".claude/settings.json"))).toMatchObject({

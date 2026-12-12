@@ -52,7 +52,7 @@ describe("the packed package", () => {
     expect(files).toEqual(expect.arrayContaining(["LICENSE", "README.md", "package.json"]));
   });
 
-  it("exports the token, font and Tailwind stylesheets", () => {
+  it("exports the token, font and Tailwind stylesheets and the boot script", () => {
     const exportsMap =
       typeof manifest === "object" && manifest !== null && "exports" in manifest
         ? manifest.exports
@@ -61,6 +61,7 @@ describe("the packed package", () => {
       "./tokens.css": "./dist/tokens.css",
       "./fonts.css": "./dist/fonts.css",
       "./tailwind.css": "./dist/tailwind.css",
+      "./theme-boot.js": "./dist/theme/theme-boot.js",
     });
     expect(files).toEqual(
       expect.arrayContaining([
@@ -71,6 +72,7 @@ describe("the packed package", () => {
         "dist/tokens/palettes/puget-sound.css",
         "dist/fonts.css",
         "dist/tailwind.css",
+        "dist/theme/theme-boot.js",
       ]),
     );
   });

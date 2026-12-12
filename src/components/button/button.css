@@ -1,0 +1,188 @@
+/*
+ * Button. Shapes, sizes and states follow the reference design; colors are tokens only.
+ * Variant and size are data attributes: data-variant, data-size, data-icon-only.
+ */
+.tl-button {
+  --tl-button-height: 2rem;
+  --tl-button-padding: 0.625rem;
+  --tl-button-icon-padding: 0.5rem;
+  --tl-button-gap: 0.375rem;
+  --tl-button-icon: 1rem;
+
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tl-button-gap);
+  box-sizing: border-box;
+  block-size: var(--tl-button-height);
+  padding-inline: var(--tl-button-padding);
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  background-clip: padding-box;
+  background-color: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  text-decoration: none;
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    color 150ms,
+    transform 150ms;
+}
+
+.tl-button:has(> [data-icon="inline-start"]) {
+  padding-inline-start: var(--tl-button-icon-padding);
+}
+
+.tl-button:has(> [data-icon="inline-end"]) {
+  padding-inline-end: var(--tl-button-icon-padding);
+}
+
+.tl-button__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.tl-button__icon > svg:not([width]) {
+  inline-size: var(--tl-button-icon);
+  block-size: var(--tl-button-icon);
+}
+
+/* Sizes. */
+.tl-button[data-size="xs"] {
+  --tl-button-height: 1.5rem;
+  --tl-button-padding: 0.5rem;
+  --tl-button-icon-padding: 0.375rem;
+  --tl-button-gap: 0.25rem;
+  --tl-button-icon: 0.75rem;
+  border-radius: min(var(--radius-md), 10px);
+  font-size: var(--text-xs);
+}
+
+.tl-button[data-size="sm"] {
+  --tl-button-height: 1.75rem;
+  --tl-button-icon-padding: 0.375rem;
+  --tl-button-gap: 0.25rem;
+  --tl-button-icon: 0.875rem;
+  border-radius: min(var(--radius-md), 12px);
+}
+
+.tl-button[data-size="lg"] {
+  --tl-button-height: 2.25rem;
+}
+
+.tl-button[data-icon-only] {
+  inline-size: var(--tl-button-height);
+  padding-inline: 0;
+}
+
+/* Variants. Hover darkens or tints the fill, as in the reference design. */
+.tl-button[data-variant="primary"] {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.tl-button[data-variant="primary"]:hover {
+  background-color: color-mix(in oklab, var(--primary) 80%, transparent);
+}
+
+.tl-button[data-variant="accent"] {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.tl-button[data-variant="accent"]:hover {
+  background-color: color-mix(in oklab, var(--accent) 85%, transparent);
+}
+
+.tl-button[data-variant="outline"] {
+  border-color: var(--input);
+  background-color: var(--background);
+}
+
+.tl-button[data-variant="outline"]:hover,
+.tl-button[data-variant="outline"][aria-expanded="true"] {
+  background-color: var(--muted);
+}
+
+.tl-button[data-variant="secondary"] {
+  background-color: var(--secondary);
+  color: var(--secondary-foreground);
+}
+
+.tl-button[data-variant="secondary"]:hover {
+  background-color: color-mix(in oklch, var(--secondary), var(--foreground) 5%);
+}
+
+.tl-button[data-variant="ghost"]:hover,
+.tl-button[data-variant="ghost"][aria-expanded="true"] {
+  background-color: var(--muted);
+}
+
+.tl-button[data-variant="danger"] {
+  background-color: color-mix(in oklab, var(--danger) 10%, transparent);
+  color: var(--danger);
+}
+
+.tl-button[data-variant="danger"]:hover {
+  background-color: color-mix(in oklab, var(--danger) 20%, transparent);
+}
+
+[data-theme="dark"] .tl-button[data-variant="danger"]:hover {
+  background-color: color-mix(in oklab, var(--danger) 15%, transparent);
+}
+
+.tl-button[data-variant="link"] {
+  color: var(--primary);
+  text-underline-offset: 4px;
+}
+
+.tl-button[data-variant="link"]:hover {
+  text-decoration: underline;
+}
+
+/* States. */
+.tl-button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.tl-button:active:not([aria-haspopup]) {
+  transform: translateY(1px);
+}
+
+.tl-button[aria-invalid="true"] {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--danger) 20%, transparent);
+}
+
+.tl-button:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+  cursor: default;
+}
+
+/* Phones and touch screens: every button is a comfortable tap target. */
+@media (max-width: 760px), (pointer: coarse) {
+  .tl-button {
+    min-block-size: 2.75rem;
+  }
+
+  .tl-button[data-icon-only] {
+    min-inline-size: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-button {
+    transition: none;
+  }
+}

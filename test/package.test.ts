@@ -52,13 +52,14 @@ describe("the packed package", () => {
     expect(files).toEqual(expect.arrayContaining(["LICENSE", "README.md", "package.json"]));
   });
 
-  it("exports the token, font and Tailwind stylesheets and the boot script", () => {
+  it("exports the token, component, font and Tailwind stylesheets and the boot script", () => {
     const exportsMap =
       typeof manifest === "object" && manifest !== null && "exports" in manifest
         ? manifest.exports
         : undefined;
     expect(exportsMap).toMatchObject({
       "./tokens.css": "./dist/tokens.css",
+      "./components.css": "./dist/components.css",
       "./fonts.css": "./dist/fonts.css",
       "./tailwind.css": "./dist/tailwind.css",
       "./theme-boot.js": "./dist/theme/theme-boot.js",
@@ -72,6 +73,10 @@ describe("the packed package", () => {
         "dist/tokens/palettes/puget-sound.css",
         "dist/fonts.css",
         "dist/tailwind.css",
+        "dist/components.css",
+        "dist/components/button/button.css",
+        "dist/components/button/Button.js",
+        "dist/components/button/Button.d.ts",
         "dist/theme/theme-boot.js",
       ]),
     );
@@ -85,5 +90,12 @@ describe("the packed package", () => {
     const targets = exportTargets(exportsMap).map((target) => target.replace(/^\.\//, ""));
     expect(targets.length).toBeGreaterThan(0);
     expect(targets.filter((target) => !files.includes(target))).toEqual([]);
+  });
+});
+
+describe("the package entry", () => {
+  it("exports Button", async () => {
+    const entry: Record<string, unknown> = await import("../src/index.js");
+    expect(typeof entry["Button"]).toBe("function");
   });
 });

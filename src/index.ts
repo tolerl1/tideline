@@ -20,6 +20,8 @@ export {
 } from "./theme/theme.js";
 export type { StartThemeOptions, ThemeChoice, ThemeMode, ThemeStorage } from "./theme/theme.js";
 export { useTheme } from "./theme/react.js";
+export { Button } from "./components/button/Button.js";
+export type { ButtonProps, ButtonSize, ButtonVariant } from "./components/button/Button.js";
 
 /** The data attribute that selects a palette on the root element. */
 export const PALETTE_ATTRIBUTE = "data-palette";

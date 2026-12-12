@@ -25,9 +25,9 @@ tests, React component tests, and docs pages with props tables and guidelines.
 - AC-6: Keyboard focus shows a 2px solid `--ring` outline with a 2px offset, at least 3:1
   against `--card` and `--background`, in every palette and mode. Test: <filled in later>
 - AC-7: In every palette and mode, each variant's label meets 4.5:1 against its own resolved
-  background, at rest, on hover and when pressed, on both `--card` and `--background`. Disabled
-  is exempt. If a variant fails on the background, report the variant and ratio to the owner
-  before changing any color. Test: <filled in later>
+  background, at rest, on hover and when pressed, on both `--card` and `--background`, except
+  `danger`, which belongs on cards and is tested on `--card` only (D-048, the owner's decision
+  after the background ratios were reported). Disabled is exempt. Test: <filled in later>
 - AC-8: Variants `primary` (ink), `accent` (`--on-accent` text), `outline`, `secondary`, `ghost`,
   `danger` (`--danger` text on its own tint) and `link` match the reference's hover and pressed
   looks (pressed moves down 1px) and its invalid look (danger border). CSS uses tokens only
@@ -54,15 +54,15 @@ in dark palettes.
 
 ## Decisions
 
-- D-040 to D-047: see `DECISIONS.md`.
+- D-040 to D-048: see `DECISIONS.md`.
 
 ## Tasks
 
 - [ ] T1: Docs, decisions, plan split, Pages paths fix — `docs/`, `DECISIONS.md`, `TASKS.md`,
       `.github/workflows/pages.yml`, `test/pages.test.ts`
-- [ ] T2: react-docgen and vitest-browser-react; docs page template — `package.json`,
+- [x] T2: react-docgen and vitest-browser-react; docs page template — `package.json`,
       `.storybook/main.ts`
-- [ ] T3: Button and `components.css`, with behavior, geometry and contrast tests —
+- [x] T3: Button and `components.css`, with behavior, geometry and contrast tests —
       `src/components/`, `src/index.ts`, `package.json`, `test/`
 - [ ] T4: Story, docs page, button guideline, `color.md` updates — `stories/`,
       `docs/guidelines/`

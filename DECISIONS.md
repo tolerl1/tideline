@@ -93,3 +93,7 @@ the agent for the owner to review.
   tested pairs. (agent's call)
 - D-047 Button label contrast is tested on both `--card` and `--background`, since buttons also
   sit on the page background (page-header actions). (user)
+- D-048 Danger buttons belong on cards only, like status text. On the light page background
+  their label falls below 4.5:1 (Olympic Coast 4.35:1 at rest and 3.71:1 on hover; Puget Sound
+  3.88:1 on hover), so colors stay as designed and the guideline places them on cards;
+  page-header actions use primary, outline or ghost. (user)

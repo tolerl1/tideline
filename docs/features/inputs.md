@@ -64,7 +64,7 @@ tokens already resolve per section.
 - [x] T1: Doc, decisions, plan tick — `docs/`, `DECISIONS.md`, `TASKS.md`
 - [x] T2: Nested-theme fix for Button, scope guard test, AGENTS.md rule — `button.css`,
       `Button.browser.test.tsx`, `test/`, `AGENTS.md`, `TASKS.md`
-- [ ] T3: Field, Input, Textarea, Select with CSS and browser tests — `src/components/field/`,
+- [x] T3: Field, Input, Textarea, Select with CSS and browser tests — `src/components/field/`,
       `src/components.css`, `src/index.ts`, `test/package.test.ts`
 - [ ] T4: Stories, docs page, inputs guideline, `color.md`, README — `stories/components/`,
       `docs/guidelines/`, `test/token-names.ts`, `README.md`

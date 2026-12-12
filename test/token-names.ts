@@ -1,0 +1,72 @@
+// Token names shared by the Node and browser token tests.
+
+/** The color tokens every palette file must set, in light and in dark. */
+export const CORE_COLOR_TOKENS = [
+  "background",
+  "foreground",
+  "card",
+  "secondary",
+  "muted-foreground",
+  "border",
+  "input",
+  "accent",
+  "accent-soft",
+  "accent-text",
+  "on-accent",
+  "positive",
+  "warning",
+  "danger",
+  "info",
+  "info-text",
+  "shadow-color",
+] as const;
+
+/** The color roles semantic.css derives from the core colors. */
+export const DERIVED_COLOR_TOKENS = [
+  "card-foreground",
+  "popover",
+  "popover-foreground",
+  "primary",
+  "primary-foreground",
+  "secondary-foreground",
+  "muted",
+  "ring",
+  "positive-soft",
+  "warning-soft",
+  "danger-soft",
+  "info-soft",
+  "chart-1",
+  "chart-2",
+  "chart-3",
+  "chart-4",
+  "chart-5",
+] as const;
+
+/**
+ * The foreground/background pairs the color rules allow, with the contrast each must reach:
+ * 4.5:1 for text, 3:1 for UI parts such as the focus ring and input borders.
+ * Keep in step with docs/guidelines/color.md.
+ */
+export const CONTRAST_PAIRS: ReadonlyArray<readonly [string, string, number]> = [
+  // Body text on every surface, including the soft tints.
+  ...["background", "card", "secondary", "accent-soft"].map(
+    (bg) => ["foreground", bg, 4.5] as const,
+  ),
+  ...["positive-soft", "warning-soft", "danger-soft", "info-soft"].map(
+    (bg) => ["foreground", bg, 4.5] as const,
+  ),
+  // Secondary text on the main surfaces.
+  ...["background", "card", "secondary"].map((bg) => ["muted-foreground", bg, 4.5] as const),
+  // Accent-colored text; --accent itself is never text.
+  ...["background", "card", "secondary", "accent-soft"].map(
+    (bg) => ["accent-text", bg, 4.5] as const,
+  ),
+  // Text on filled buttons.
+  ["on-accent", "accent", 4.5],
+  ["primary-foreground", "primary", 4.5],
+  // Status text appears only on cards.
+  ...["positive", "warning", "danger", "info-text"].map((fg) => [fg, "card", 4.5] as const),
+  // UI parts: the focus ring and input borders against the surfaces they sit on.
+  ...["background", "card"].map((bg) => ["ring", bg, 3] as const),
+  ...["background", "card"].map((bg) => ["input", bg, 3] as const),
+];

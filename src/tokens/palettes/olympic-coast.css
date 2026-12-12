@@ -1,0 +1,49 @@
+/*
+ * Olympic Coast, the default palette: misty greys, wet-road ink and a deep lake blue.
+ * The :where(:root) selectors make it the fallback when no data-palette is set; they carry no
+ * specificity, so any [data-palette] rule wins whatever the file order.
+ */
+:where(:root),
+[data-palette="olympic-coast"] {
+  color-scheme: light;
+  --background: #dde4ea;
+  --foreground: #1c2328;
+  --card: #fbfcfd;
+  --secondary: #eaeff3;
+  --muted-foreground: #56626c;
+  --border: #b9c5cf;
+  --input: #6b7b89;
+  --accent: #2a5276;
+  --accent-soft: #e1eaf2;
+  --accent-text: #2a5276;
+  --on-accent: #ffffff;
+  --positive: #2f6b4a;
+  --warning: #9a6412;
+  --danger: #b42318;
+  --info: #2a5276;
+  --info-text: #2a5276;
+  --shadow-color: #1c2328;
+}
+
+/* Olympic Coast in dark mode: twilight over the water. */
+:where(:root[data-theme="dark"]),
+[data-palette="olympic-coast"][data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0f1922;
+  --foreground: #e3eaf0;
+  --card: #16222d;
+  --secondary: #1f2d3a;
+  --muted-foreground: #93a4b3;
+  --border: #31465a;
+  --input: #62798d;
+  --accent: #3f73a8;
+  --accent-soft: #1a2f45;
+  --accent-text: #759ac0;
+  --on-accent: #ffffff;
+  --positive: #6fae86;
+  --warning: #e0ae4c;
+  --danger: #f97066;
+  --info: #3f73a8;
+  --info-text: #759ac0;
+  --shadow-color: #000000;
+}

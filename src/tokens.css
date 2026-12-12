@@ -1,0 +1,8 @@
+/*
+ * Every tideline token: scales, palettes and the semantic roles built on them.
+ * Select a palette and mode with data-palette and data-theme on the root element.
+ */
+@import "./tokens/base.css";
+@import "./tokens/palettes/olympic-coast.css";
+@import "./tokens/palettes/puget-sound.css";
+@import "./tokens/semantic.css";

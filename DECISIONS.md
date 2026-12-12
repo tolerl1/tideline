@@ -73,3 +73,8 @@ the agent for the owner to review.
   under about 1,000 lines. (agent's call)
 - D-036 CI installs Chromium's system libraries on a Playwright cache hit too, instead of relying
   on the runner image. (user)
+- D-037 The Pages workflow never cancels a deploy halfway (`cancel-in-progress: false`); a
+  newer push waits. (agent's call)
+- D-038 The catalog sends no telemetry to Storybook (`disableTelemetry`). (agent's call)
+- D-039 Docs pages have no story to decorate, so the catalog also follows toolbar changes through
+  the preview channel's globals events. (agent's call)

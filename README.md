@@ -4,8 +4,11 @@ A personal design system: domain-neutral design tokens, two palettes (Olympic Co
 Sound, each with light and dark modes), React components that use semantic tokens only, and usage
 guidelines.
 
-> Status: early. Tokens and palettes are in place; components and the Storybook catalog land
-> feature by feature (see [docs/PLAN.md](docs/PLAN.md)).
+> Status: early. Tokens, palettes, the theme runtime and the catalog are in place; components
+> land feature by feature (see [docs/PLAN.md](docs/PLAN.md)).
+
+**Catalog:** <https://tolerl1.github.io/tideline/>: every token in every palette and mode, with
+a toolbar to switch them, and the usage guidelines.
 
 ## Install in an app
 
@@ -107,7 +110,8 @@ pnpm install     # also builds dist/ through the prepare script
 pnpm build       # compile src/ to dist/ and copy the CSS
 pnpm test        # run the Node and browser tests
 pnpm format      # format everything with oxfmt
-pnpm check       # everything CI runs: format check, lint, type check, build, tests
+pnpm storybook   # the catalog at http://localhost:6006
+pnpm check       # everything CI runs: format check, lint, type check, build, catalog build, tests
 ```
 
 Browser tests run in Playwright's headless Chromium. Install it once with

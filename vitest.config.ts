@@ -15,7 +15,7 @@ export default defineConfig({
       {
         test: {
           name: "browser",
-          include: ["src/**/*.browser.test.{ts,tsx}"],
+          include: ["src/**/*.browser.test.{ts,tsx}", "stories/**/*.browser.test.{ts,tsx}"],
           browser: {
             enabled: true,
             headless: true,

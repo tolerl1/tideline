@@ -14,7 +14,10 @@ React components and usage guidelines that apps install and build on.
 
 - TypeScript 7 on Node 26 (`.nvmrc`), managed with pnpm 12 (`packageManager` in `package.json`).
   `pnpm-lock.yaml` is committed.
-- Before you push, run: `pnpm check` (format check, lint, type check, build, tests).
+- Before you push, run: `pnpm check` (format check, lint, type check, build, catalog build, tests).
+- Catalog: `pnpm storybook` (dev) and `pnpm build-storybook`. Stories live in `stories/`, use
+  CSF factories (`preview.meta(...)`, `meta.story(...)`) and made-up sample content only.
+  Guideline pages render the Markdown in `docs/guidelines/` raw, so it stays the one source.
 - Format with `pnpm format`. Lint is oxlint with type-aware rules (oxlint-tsgolint).
 - Commit scopes: `tokens`, `theme`, `components`, `storybook`, `ci`, `build`, `docs`.
 
@@ -68,7 +71,9 @@ React components and usage guidelines that apps install and build on.
 ## CI and Actions minutes
 
 - CI runs on pull requests only, with concurrency and cancel-in-progress, and caches pnpm (and
-  the Playwright browser). The Pages deploy runs only when catalog files change.
+  the Playwright browser). The Pages deploy (`.github/workflows/pages.yml`) runs only on pushes
+  to `main` that touch catalog files; keep its `paths` list in step when the catalog reads new
+  folders (a test checks the list).
 - No macOS runners.
 
 ## Owner-only steps

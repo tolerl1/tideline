@@ -1,6 +1,8 @@
 # Decisions
 
-Newest last. (user) = decided by the owner; (agent's call) = reversible, decided while building.
+Choices made while building tideline, newest at the bottom. IDs are stable; code comments and
+tests can refer to them. (user) = decided by the owner; (agent's call) = reversible, decided by
+the agent for the owner to review.
 
 - D-001 License and visibility: public from day one, MIT. Only visual tokens, components,
   guidelines and made-up sample content. (user)

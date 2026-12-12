@@ -36,3 +36,11 @@ describe("the dependency cooldown", () => {
     expect(read("pnpm-workspace.yaml")).toMatch(/^minimumReleaseAge: 10080$/m);
   });
 });
+
+describe("the agent settings", () => {
+  it("turn off AI attribution in commits and pull requests", () => {
+    expect(JSON.parse(read(".claude/settings.json"))).toMatchObject({
+      attribution: { commit: "", pr: "", sessionUrl: false },
+    });
+  });
+});

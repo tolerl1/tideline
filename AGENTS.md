@@ -1,0 +1,76 @@
+# tideline: notes for coding agents
+
+tideline is a public, MIT-licensed personal design system (`@tolerl1/tideline`): tokens, palettes,
+React components and usage guidelines that apps install and build on.
+
+## Before you write code
+
+1. Read `README.md`, `TASKS.md`, `DECISIONS.md` and `docs/PLAN.md`.
+2. This repo is public. Everything in it is generic and standalone: no other app's names, data,
+   API code or secrets, and no mention of where a design came from. Sample content is made up.
+3. `.devcontainer/` is local-only: never modify, format or commit it.
+
+## Stack and commands
+
+- TypeScript 7 on Node 26 (`.nvmrc`), managed with pnpm 12 (`packageManager` in `package.json`).
+  `pnpm-lock.yaml` is committed.
+- Before you push, run: `pnpm check` (format check, lint, type check, build, tests).
+- Format with `pnpm format`. Lint is oxlint with type-aware rules (oxlint-tsgolint).
+- Commit scopes: `tokens`, `theme`, `components`, `storybook`, `ci`, `build`, `docs`.
+
+## Dependencies
+
+- Add only packages on the approved list. For anything else, ask first: what it does, why it's
+  needed, and the alternative without it. When the user approves one, add it here in the same PR.
+- 7-day cooldown, enforced by `minimumReleaseAge: 10080` in `pnpm-workspace.yaml`. Pin each tool
+  to the newest version that has been public for at least 7 days; check before pinning.
+- GitHub Actions are pinned to full commit SHAs with the tag in a comment.
+
+### Approved packages
+
+- Runtime peer: `react`, `react-dom` (from F2)
+- Dev: `typescript`, `@types/node`, `vitest`, `oxlint`, `oxlint-tsgolint`, `oxfmt`
+- Dev, from F2: `@vitest/browser-playwright`, `vitest-browser-react`, `playwright`,
+  `@types/react`, `@types/react-dom`, Storybook (`storybook`, `@storybook/react-vite`)
+- Font: `@fontsource-variable/geist` (from F1)
+
+## Code
+
+- Components use semantic tokens only (`--accent`, `--positive`, `--warning`, `--danger`,
+  `--info` and the surface/text roles), never raw color values. Token names stay domain-neutral;
+  apps define their own aliases.
+- A new palette is token values only: one file under `src/tokens/palettes/`, no component changes.
+- Palettes are selected with `data-palette` and `data-theme` on the root element.
+- Breakpoints can't be CSS variables in `@media`: use literal values (601px, 761px, 1001px) in
+  component CSS. The breakpoint tokens are for JS and docs only.
+- Component class names start with `tl-`. Each component has a `.tsx` and a `.css` in
+  `src/components/<name>/`.
+- The package must stay registry-agnostic: standard `exports` and `files`, no registry config.
+  Apps install from `github:tolerl1/tideline`, which runs `prepare` to build.
+- `dist/` is generated: never edit or commit it.
+
+## Tests
+
+- Node tests live in `test/*.test.ts`. Component tests (from F2) run in Vitest browser mode
+  next to the component as `*.test.tsx`.
+- Tests never touch a network service or real data.
+
+## Security and data
+
+- Never commit secrets, `.env` files, or content copied from other apps.
+
+## CI and Actions minutes
+
+- CI runs on pull requests only, with concurrency and cancel-in-progress, and caches pnpm (and
+  the Playwright browser from F2). The Pages deploy runs only when catalog files change.
+- No macOS runners.
+
+## Owner-only steps
+
+- Repo Settings → Pages → Source: "GitHub Actions" (before F2 merges).
+- Choosing and setting up a package registry.
+
+## Not doing
+
+- Registry publishing or release automation, app-specific tokens, data tables, charts, date
+  pickers, icon sets, visual regression testing.

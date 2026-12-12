@@ -5,8 +5,6 @@ import { useFieldControl, withClass } from "./Field.js";
 export interface InputProps extends ComponentPropsWithRef<"input"> {
   /** The kind of text it takes: `text` unless set (`email`, `number`, `search` and so on). */
   type?: string;
-  /** Marks the value as wrong. Inside a Field, an `error` does this for you. */
-  "aria-invalid"?: boolean | "true" | "false";
 }
 
 /**

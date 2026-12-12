@@ -49,3 +49,22 @@ describe("Button's props table", () => {
     expect(props["type"]?.default).toBe('"button"');
   });
 });
+
+describe("the field components' props tables", () => {
+  it("lists Field's props with descriptions", () => {
+    const props = propsOf("components/field/Field.tsx");
+    expect(Object.keys(props)).toEqual(["label", "hint", "error", "children"]);
+    expect(Object.values(props).filter((prop) => prop.description === "")).toEqual([]);
+  });
+
+  it.each([
+    ["components/field/Input.tsx", { type: '"text"' }],
+    ["components/field/Textarea.tsx", { rows: "3" }],
+  ])("shows %s's defaults", (file, defaults) => {
+    const props = propsOf(file);
+    for (const [name, value] of Object.entries(defaults)) {
+      expect(props[name]?.default).toBe(value);
+      expect(props[name]?.description).not.toBe("");
+    }
+  });
+});

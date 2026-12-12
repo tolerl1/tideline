@@ -5,8 +5,6 @@ import { useFieldControl, withClass } from "./Field.js";
 export interface SelectProps extends ComponentPropsWithRef<"select"> {
   /** The `<option>` elements (and `<optgroup>`s) to choose from. */
   children: ReactNode;
-  /** Marks the value as wrong. Inside a Field, an `error` does this for you. */
-  "aria-invalid"?: boolean | "true" | "false";
 }
 
 /**

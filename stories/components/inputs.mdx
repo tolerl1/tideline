@@ -1,0 +1,26 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/inputs.md?raw";
+import { Input, Select, Textarea } from "../../src/index.js";
+import * as InputStories from "./inputs.stories.tsx";
+
+<Meta of={InputStories} />
+
+<Canvas of={InputStories.Controls} />
+
+## Field props
+
+<ArgTypes of={InputStories} />
+
+## Input props
+
+<ArgTypes of={Input} />
+
+## Textarea props
+
+<ArgTypes of={Textarea} />
+
+## Select props
+
+<ArgTypes of={Select} />
+
+<Markdown>{guide}</Markdown>

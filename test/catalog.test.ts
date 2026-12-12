@@ -44,3 +44,31 @@ describe("docs pages in dark mode", () => {
     expect(css).not.toMatch(/sbdocs-content|docblock|!important/);
   });
 });
+
+describe("the Inputs docs page", () => {
+  const page = readFileSync(join(root, "stories", "components", "inputs.mdx"), "utf8");
+
+  it("shows a props table for Field and each control, and renders docs/guidelines/inputs.md", () => {
+    for (const block of [
+      "<ArgTypes of={InputStories} />",
+      "<ArgTypes of={Input} />",
+      "<ArgTypes of={Textarea} />",
+      "<ArgTypes of={Select} />",
+    ]) {
+      expect(page).toContain(block);
+    }
+    expect(page).toContain('import guide from "../../docs/guidelines/inputs.md?raw";');
+    expect(page).toContain("<Markdown>{guide}</Markdown>");
+  });
+
+  it("has stories for the controls and their states, on card and background", () => {
+    const stories = readFileSync(join(root, "stories", "components", "inputs.stories.tsx"), "utf8");
+    for (const name of ["Playground", "Controls", "States"]) {
+      expect(stories).toContain(`export const ${name} = meta.story(`);
+    }
+    expect(stories).toContain('["card", "background"]');
+    for (const state of ["error=", "disabled", "placeholder=", "aria-label="]) {
+      expect(stories).toContain(state);
+    }
+  });
+});

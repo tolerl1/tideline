@@ -64,8 +64,10 @@ export const CONTRAST_PAIRS: ReadonlyArray<readonly [string, string, number]> = 
   // Text on filled buttons.
   ["on-accent", "accent", 4.5],
   ["primary-foreground", "primary", 4.5],
-  // Status text appears only on cards, or on its own soft tint (D-046).
+  // Status text appears on cards. Error text in --danger may also sit on the page and on its own
+  // soft tint (D-046, D-053).
   ...["positive", "warning", "danger", "info-text"].map((fg) => [fg, "card", 4.5] as const),
+  ["danger", "background", 4.5],
   ["danger", "danger-soft", 4.5],
   // UI parts: the focus ring and input borders against the surfaces they sit on.
   ...["background", "card"].map((bg) => ["ring", bg, 3] as const),

@@ -5,8 +5,6 @@ import { useFieldControl, withClass } from "./Field.js";
 export interface TextareaProps extends ComponentPropsWithRef<"textarea"> {
   /** Visible lines of text before it scrolls. People can drag it taller. */
   rows?: number;
-  /** Marks the value as wrong. Inside a Field, an `error` does this for you. */
-  "aria-invalid"?: boolean | "true" | "false";
 }
 
 /**

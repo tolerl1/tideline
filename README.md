@@ -58,7 +58,8 @@ import { Button } from "@tolerl1/tideline";
 ```
 
 Each component has a guideline in [`docs/guidelines/`](docs/guidelines/) and a page with every
-variant and its props in the catalog. Components so far: [Button](docs/guidelines/button.md).
+variant and its props in the catalog. Components so far: [Button](docs/guidelines/button.md),
+and [Field, Input, Textarea and Select](docs/guidelines/inputs.md).
 
 ## Theme: palette and mode per device
 

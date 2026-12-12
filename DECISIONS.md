@@ -37,3 +37,26 @@ the agent for the owner to review.
 - D-019 Build: `tsc` plus a CSS copy script, no bundler; CI runs on Node 26. Vitest browser mode
   and the Playwright browser cache arrive in F2 with the first browser test, so F0's CI doesn't
   download a browser it doesn't use. (agent's call)
+- D-020 `--accent-text` is the token for accent-colored text: the same as `--accent` in light
+  mode; in dark mode `#759ac0` (Olympic Coast) and `#6897c5` (Puget Sound), which pass 4.5:1 on
+  every dark surface. `--accent` itself is never used for text. (user)
+- D-021 `--on-accent` is the text color on accent fills: `#ffffff` in every palette and mode.
+  (agent's call)
+- D-022 Status colors (positive, warning, danger, info-text) appear as text only on cards.
+  Elsewhere they are icons, markers or fills. (user)
+- D-023 Vitest browser mode (Playwright Chromium, headless shell) starts in F1 for the contrast
+  tests; this replaces the "browser mode in F2" part of D-019. `vitest-browser-react` arrives
+  with React in F3. (user)
+- D-024 Palette files are self-contained: every core token is set explicitly per mode, so
+  Puget Sound repeats the status values. (agent's call)
+- D-025 `--info-text` takes `--accent-text`'s value, as its own token. (agent's call)
+- D-026 Soft status backgrounds (`--positive-soft` and so on) are derived with `color-mix`
+  against the card color, not set per palette. (agent's call)
+- D-027 `--shadow-color` is a palette token: the foreground value in light, `#000000` in dark.
+  (agent's call)
+- D-028 Type scale: 12, 14, 16, 18, 20, 24 and 30px (in rem); weights 400 to 700; line-heights
+  1.25 and 1.5. (agent's call)
+- D-029 `@fontsource-variable/geist` is an optional peer dependency used only by `fonts.css`;
+  apps that import `fonts.css` install it themselves. (user)
+- D-030 The raw-color guard allows `transparent`, `currentColor` and the CSS-wide keywords; it
+  flags real color values and named colors. (user)

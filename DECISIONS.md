@@ -78,3 +78,18 @@ the agent for the owner to review.
 - D-038 The catalog sends no telemetry to Storybook (`disableTelemetry`). (agent's call)
 - D-039 Docs pages have no story to decorate, so the catalog also follows toolbar changes through
   the preview channel's globals events. (agent's call)
+- D-040 No cache-warming workflow on `main` for now; each new PR downloads its packages and
+  browser again. (user)
+- D-041 `react-docgen` 8.0.4 (dev) generates Storybook's props tables; no TypeScript 6 alias.
+  (user)
+- D-042 Buttons are at least 44px tall (and icon-only buttons 44px wide) at 760px and narrower or
+  on touch screens (`pointer: coarse`); reference sizes otherwise. (user)
+- D-043 The `primary` button is the ink fill. The `accent` variant is for the submit action of
+  forms and sheets (Save, Apply); other actions use primary, outline or ghost. (user)
+- D-044 F3 is split into F3a (buttons), F3b (inputs) and F3c (chips). (agent's call)
+- D-045 Every component's focus ring is a 2px solid `--ring` outline with a 2px offset, which
+  stays at 3:1 or better in every palette. (agent's call)
+- D-046 Status text may also sit on its own soft tint; `--danger` on `--danger-soft` joins the
+  tested pairs. (agent's call)
+- D-047 Button label contrast is tested on both `--card` and `--background`, since buttons also
+  sit on the page background (page-header actions). (user)

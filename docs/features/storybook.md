@@ -1,6 +1,6 @@
 # Storybook catalog
 
-Status: in review
+Status: done
 
 ## Goal
 

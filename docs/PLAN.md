@@ -68,8 +68,15 @@ Built in order with `/factory:feature`. Each is one PR.
       follows the device live; the browser bar follows --card
 - [x] F2b: Storybook catalog — palette and mode toolbar, token pages, the color guideline as a
       docs page, and the Pages deploy
-- [ ] F3: Buttons, inputs, chips — with their usage guidelines. Matches the reference design's
-      shapes, sizes, spacing and states, using tideline tokens only
+- [x] F3a: Buttons — with their usage guideline, plus the shared component setup (components
+      stylesheet, state-contrast tests, props tables). Matches the reference design's shapes,
+      sizes, spacing and states, using tideline tokens only
+- [ ] F3b: Inputs — field (label, hint, error), text input, textarea, select, with their usage
+      guideline. Matches the reference design's shapes, sizes, spacing and states, using
+      tideline tokens only
+- [ ] F3c: Chips — badge, menu chip, choice chip, segmented control, with their usage
+      guideline. Matches the reference design's shapes, sizes, spacing and states, using
+      tideline tokens only
 - [ ] F4: Cards, list rows, meters — with their usage guidelines. Matches the reference design's
       shapes, sizes, spacing and states, using tideline tokens only
 - [ ] F5: Sheets/modals and toasts — focus trap, Escape to close, reduced motion, with

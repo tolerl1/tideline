@@ -20,7 +20,7 @@ The package name is `@tolerl1/tideline`.
 
 ## Develop
 
-Requires Node 26 (see `.nvmrc`) and pnpm 12 (the exact version is pinned in `package.json`).
+Develop on Node 26 (see `.nvmrc`); apps installing the package need Node 22 or newer and pnpm 12 (the exact version is pinned in `package.json`).
 
 ```sh
 pnpm install     # also builds dist/ through the prepare script

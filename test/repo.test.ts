@@ -38,9 +38,10 @@ describe("the dependency cooldown", () => {
 });
 
 describe("the agent settings", () => {
-  it("turn off AI attribution in commits and pull requests", () => {
+  it("turn off AI attribution and keep the factory plugin enabled", () => {
     expect(JSON.parse(read(".claude/settings.json"))).toMatchObject({
       attribution: { commit: "", pr: "", sessionUrl: false },
+      enabledPlugins: { "factory@claude-factory": true },
     });
   });
 });

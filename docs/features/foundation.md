@@ -21,7 +21,7 @@ requests, and agent rules, so every later feature starts from a green, installab
   Test: the CI run on this PR (`.github/workflows/ci.yml`)
 - AC-5: `AGENTS.md`, `CLAUDE.md` (`@AGENTS.md`), `TASKS.md`, `DECISIONS.md` and
   `.claude/settings.json` (attribution off, factory plugin kept) exist, and `pnpm-workspace.yaml`
-  sets `minimumReleaseAge: 10080`. Test: `test/repo.test.ts` › refuses package versions public for less than 7 days; turn off AI attribution in commits and pull requests (rule files checked in review)
+  sets `minimumReleaseAge: 10080`. Test: `test/repo.test.ts` › refuses package versions public for less than 7 days; turn off AI attribution and keep the factory plugin enabled (rule files checked in review)
 - AC-6: `README.md` explains how to install from GitHub, set up, build and check.
   Test: checked in review (`README.md`)
 

@@ -5,8 +5,6 @@ here.
 
 ## Now
 
-- [ ] F3c: Chips — `src/components/`, `stories/`
-
 ## Later
 
 - [ ] Cover the catalog contrast page's "✗ Fail" path with a known failing pair —

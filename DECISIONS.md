@@ -114,3 +114,14 @@ the agent for the owner to review.
 - D-055 Docs pages switch Storybook's whole docs theme (light or dark) with the toolbar's mode,
   instead of patching docs blocks one by one. Storybook's own required-prop asterisk measures
   3.45:1 in its light docs theme; it stays as Storybook draws it. (user)
+- D-056 MenuChip is only the trigger; apps open their own menu or sheet. F5 gains a picker
+  sheet (a grid of choice chips in a sheet), so MenuChip plus that sheet recreates the reference
+  design's pattern. (user)
+- D-057 ChoiceChipGroup and SegmentedControl take an options array, controlled, with
+  `label: ReactNode`. (user)
+- D-058 Groups are single-select for now; multiple selection can come later as a new prop
+  without breaking anything. (agent's call)
+- D-059 "Selected" is the ink inversion everywhere (`--foreground` fill, `--card` text), as in
+  the reference design; `--accent-soft` is for highlighted, not selected, items. (agent's call)
+- D-060 Pressing a group's already-selected option keeps it selected: a group never ends with
+  nothing selected. (user)

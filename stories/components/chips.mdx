@@ -1,0 +1,30 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/chips.md?raw";
+import { Badge, ChoiceChip, ChoiceChipGroup, SegmentedControl } from "../../src/index.js";
+import * as ChipStories from "./chips.stories.tsx";
+
+<Meta of={ChipStories} />
+
+<Canvas of={ChipStories.AllStates} />
+
+## MenuChip props
+
+<ArgTypes of={ChipStories} />
+
+## ChoiceChipGroup props
+
+<ArgTypes of={ChoiceChipGroup} />
+
+## SegmentedControl props
+
+<ArgTypes of={SegmentedControl} />
+
+## ChoiceChip props
+
+<ArgTypes of={ChoiceChip} />
+
+## Badge props
+
+<ArgTypes of={Badge} />
+
+<Markdown>{guide}</Markdown>

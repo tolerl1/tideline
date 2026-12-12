@@ -10,9 +10,9 @@ export interface SegmentedControlProps extends Omit<
   /** What the control switches, such as "Sort by". Read by screen readers, not shown. */
   legend: ReactNode;
   /** The options, in order: two to four short ones. */
-  options: readonly ChipOption[];
+  options: ChipOption[];
   /** The chosen option's value. */
-  value?: string | undefined;
+  value?: string;
   /** Called with an option's value when someone chooses a different one. */
   onChange: (value: string) => void;
 }

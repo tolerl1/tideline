@@ -68,3 +68,22 @@ describe("the field components' props tables", () => {
     }
   });
 });
+
+describe("the chips' props tables", () => {
+  it.each([
+    ["components/chips/MenuChip.tsx", ["children", "expanded", "aria-haspopup"]],
+    ["components/chips/ChoiceChip.tsx", ["children", "pressed", "onPressedChange"]],
+    ["components/chips/ChoiceChipGroup.tsx", ["legend", "options", "value", "onChange"]],
+    ["components/chips/SegmentedControl.tsx", ["legend", "options", "value", "onChange"]],
+    ["components/chips/Badge.tsx", ["children"]],
+  ])("%s lists its props with descriptions", (file, names) => {
+    const props = propsOf(file);
+    for (const name of names) {
+      expect(props[name]?.description).toBeTruthy();
+    }
+  });
+
+  it("shows the option list's element type", () => {
+    expect(propsOf("components/chips/SegmentedControl.tsx")["options"]?.type).toBe("ChipOption[]");
+  });
+});

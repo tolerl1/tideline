@@ -72,3 +72,40 @@ describe("the Inputs docs page", () => {
     }
   });
 });
+
+describe("the Chips docs page", () => {
+  const page = readFileSync(join(root, "stories", "components", "chips.mdx"), "utf8");
+
+  it("shows a props table for each chip and renders docs/guidelines/chips.md", () => {
+    for (const block of [
+      "<ArgTypes of={ChipStories} />",
+      "<ArgTypes of={ChoiceChipGroup} />",
+      "<ArgTypes of={SegmentedControl} />",
+      "<ArgTypes of={ChoiceChip} />",
+      "<ArgTypes of={Badge} />",
+    ]) {
+      expect(page).toContain(block);
+    }
+    expect(page).toContain('import guide from "../../docs/guidelines/chips.md?raw";');
+    expect(page).toContain("<Markdown>{guide}</Markdown>");
+  });
+
+  it("has stories for every chip and state, on card and background", () => {
+    const stories = readFileSync(join(root, "stories", "components", "chips.stories.tsx"), "utf8");
+    for (const name of ["Playground", "AllStates"]) {
+      expect(stories).toContain(`export const ${name} = meta.story(`);
+    }
+    expect(stories).toContain('["card", "background"]');
+    for (const part of [
+      "<Badge>",
+      "<MenuChip",
+      "expanded={",
+      "<ChoiceChip ",
+      "<ChoiceChipGroup",
+      "<SegmentedControl",
+      "disabled: true",
+    ]) {
+      expect(stories).toContain(part);
+    }
+  });
+});

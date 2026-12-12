@@ -25,6 +25,13 @@ describe("docs/guidelines/color.md", () => {
     expect(missing).toEqual([]);
   });
 
+  it("says selected means the ink inversion, not the accent", () => {
+    expect(guide).toContain(
+      "Selected means the ink inversion: a `--foreground` fill with `--card` text",
+    );
+    expect(guide).not.toMatch(/selected (chip|indicators|item)/);
+  });
+
   it("states the two text rules", () => {
     expect(guide).toContain("**Text uses `--accent-text`, never `--accent`.**");
     expect(guide).toContain("**Status text appears on cards, except error text.**");

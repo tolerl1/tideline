@@ -11,9 +11,9 @@ export interface ChoiceChipGroupProps extends Omit<
   /** What the group chooses, such as "Category". Read by screen readers, not shown. */
   legend: ReactNode;
   /** The choices, in order. */
-  options: readonly ChipOption[];
+  options: ChipOption[];
   /** The chosen option's value, or nothing before a first choice. */
-  value?: string | undefined;
+  value?: string;
   /** Called with an option's value when someone chooses a different one. */
   onChange: (value: string) => void;
 }

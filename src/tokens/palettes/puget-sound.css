@@ -1,0 +1,42 @@
+/* Puget Sound: a slate navy with blue-tinted greys. */
+[data-palette="puget-sound"] {
+  color-scheme: light;
+  --background: #e4e9ef;
+  --foreground: #0f1c2b;
+  --card: #ffffff;
+  --secondary: #edf1f5;
+  --muted-foreground: #556273;
+  --border: #bcc8d5;
+  --input: #697a8e;
+  --accent: #1f4f7a;
+  --accent-soft: #e2ecf6;
+  --accent-text: #1f4f7a;
+  --on-accent: #ffffff;
+  --positive: #2f6b4a;
+  --warning: #9a6412;
+  --danger: #b42318;
+  --info: #1f4f7a;
+  --info-text: #1f4f7a;
+  --shadow-color: #0f1c2b;
+}
+
+[data-palette="puget-sound"][data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0c141e;
+  --foreground: #e5ecf3;
+  --card: #14202e;
+  --secondary: #1d2b3c;
+  --muted-foreground: #91a2b5;
+  --border: #2f4660;
+  --input: #607995;
+  --accent: #3b78b4;
+  --accent-soft: #182c43;
+  --accent-text: #6897c5;
+  --on-accent: #ffffff;
+  --positive: #6fae86;
+  --warning: #e0ae4c;
+  --danger: #f97066;
+  --info: #3b78b4;
+  --info-text: #6897c5;
+  --shadow-color: #000000;
+}

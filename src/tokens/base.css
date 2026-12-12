@@ -1,0 +1,56 @@
+/*
+ * Scales that don't change with palette or mode: type, spacing, radius and breakpoints.
+ * Anything color-dependent (including shadows) lives in semantic.css so it follows the palette.
+ */
+:root {
+  /* Type. Load the font itself with fonts.css, or let the system fallback take over. */
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+
+  /* Spacing: a 4px scale. */
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Radius. */
+  --radius: 0.625rem;
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-full: 9999px;
+
+  /*
+   * Breakpoints, for JS and docs only: CSS variables don't work inside @media, so component CSS
+   * writes these values literally. Phone tables stack at 600px and narrower; the bottom bar
+   * replaces the sidebar at 760px and narrower.
+   */
+  --breakpoint-sm: 601px;
+  --breakpoint-md: 761px;
+  --breakpoint-lg: 1001px;
+}

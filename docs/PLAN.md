@@ -61,8 +61,8 @@ Tool versions are pinned to the newest release that has been public for at least
 
 Built in order with `/factory:feature`. Each is one PR.
 
-- [ ] F0: Foundation — skeleton, tests, checks, CI, agent rules
-- [ ] F1: Tokens and palettes — both palettes in light and dark, base scales, semantic layer,
+- [x] F0: Foundation — skeleton, tests, checks, CI, agent rules
+- [x] F1: Tokens and palettes — both palettes in light and dark, base scales, semantic layer,
       Tailwind file, AA contrast tests, a raw-color guard, and the color rules guideline
 - [ ] F2: Theme runtime and Storybook — theme helpers and boot script, Vitest browser mode,
       Storybook with the palette and mode toolbar, token pages, and the Pages deploy

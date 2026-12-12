@@ -52,6 +52,29 @@ describe("the packed package", () => {
     expect(files).toEqual(expect.arrayContaining(["LICENSE", "README.md", "package.json"]));
   });
 
+  it("exports the token, font and Tailwind stylesheets", () => {
+    const exportsMap =
+      typeof manifest === "object" && manifest !== null && "exports" in manifest
+        ? manifest.exports
+        : undefined;
+    expect(exportsMap).toMatchObject({
+      "./tokens.css": "./dist/tokens.css",
+      "./fonts.css": "./dist/fonts.css",
+      "./tailwind.css": "./dist/tailwind.css",
+    });
+    expect(files).toEqual(
+      expect.arrayContaining([
+        "dist/tokens.css",
+        "dist/tokens/base.css",
+        "dist/tokens/semantic.css",
+        "dist/tokens/palettes/olympic-coast.css",
+        "dist/tokens/palettes/puget-sound.css",
+        "dist/fonts.css",
+        "dist/tailwind.css",
+      ]),
+    );
+  });
+
   it("contains every file its exports map points to", () => {
     const exportsMap =
       typeof manifest === "object" && manifest !== null && "exports" in manifest

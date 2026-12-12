@@ -30,9 +30,10 @@ React components and usage guidelines that apps install and build on.
 
 - Runtime peer: `react`, `react-dom` (from F2)
 - Dev: `typescript`, `@types/node`, `vitest`, `oxlint`, `oxlint-tsgolint`, `oxfmt`
-- Dev, from F2: `@vitest/browser-playwright`, `vitest-browser-react`, `playwright`,
-  `@types/react`, `@types/react-dom`, Storybook (`storybook`, `@storybook/react-vite`)
-- Font: `@fontsource-variable/geist` (from F1)
+- Dev: `@vitest/browser-playwright`, `playwright` (browser tests)
+- Dev, from F2: Storybook (`storybook`, `@storybook/react-vite`)
+- Dev, from F3: `vitest-browser-react`, `@types/react`, `@types/react-dom`
+- Runtime: `@fontsource-variable/geist` (imported by `fonts.css`)
 
 ## Code
 
@@ -51,8 +52,10 @@ React components and usage guidelines that apps install and build on.
 
 ## Tests
 
-- Node tests live in `test/*.test.ts`. Component tests (from F2) run in Vitest browser mode
-  next to the component as `*.test.tsx`.
+- Node tests live in `test/*.test.ts`. Browser tests run in Vitest browser mode (headless
+  Chromium) next to the code as `*.browser.test.ts` / `*.browser.test.tsx`.
+- Contrast pairs live in `test/token-names.ts`; `docs/guidelines/color.md` must list the same
+  pairs (a test checks this).
 - Tests never touch a network service or real data.
 
 ## Security and data
@@ -62,7 +65,7 @@ React components and usage guidelines that apps install and build on.
 ## CI and Actions minutes
 
 - CI runs on pull requests only, with concurrency and cancel-in-progress, and caches pnpm (and
-  the Playwright browser from F2). The Pages deploy runs only when catalog files change.
+  the Playwright browser). The Pages deploy runs only when catalog files change.
 - No macOS runners.
 
 ## Owner-only steps

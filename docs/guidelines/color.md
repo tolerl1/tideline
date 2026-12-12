@@ -1,0 +1,116 @@
+# Color
+
+tideline's colors are semantic: each token names a job, not a hue. Components use these tokens
+only, never raw values, and every palette sets the same tokens. Pick a token by what you mean,
+and the palette decides what it looks like.
+
+## Choosing a palette and mode
+
+Set both attributes on the root element:
+
+```html
+<html data-palette="olympic-coast" data-theme="dark">
+```
+
+- `data-palette`: `olympic-coast` (the default) or `puget-sound`.
+- `data-theme`: `light` (the default) or `dark`.
+
+With no attributes you get Olympic Coast in light mode. A subtree can show a different palette
+or mode by setting both attributes on its own element.
+
+## Surfaces and text
+
+| Token                | Use it for                                                               |
+| -------------------- | ------------------------------------------------------------------------ |
+| `--background`       | The page behind everything.                                              |
+| `--card`             | Raised surfaces: cards, sheets, popovers, list containers.               |
+| `--secondary`        | Quiet fills: secondary buttons, input backgrounds, tracks, hover states. |
+| `--foreground`       | Body text and icons, on any surface.                                     |
+| `--muted-foreground` | Secondary text: hints, captions, timestamps, placeholder text.           |
+| `--border`           | Dividers and card outlines. Decorative, so it has no contrast minimum.   |
+| `--input`            | Borders of form controls, which must be visible (3:1).                   |
+
+## Accent
+
+The accent marks what you can act on and what is selected. It doesn't mean good or bad.
+
+| Token           | Use it for                                                                                                    |
+| --------------- | ------------------------------------------------------------------------------------------------------------- |
+| `--accent`      | Fills and outlines: the main button, the focus ring (`--ring`), selected indicators, meter fills. Never text. |
+| `--on-accent`   | Text and icons on an `--accent` fill.                                                                         |
+| `--accent-soft` | A tinted background for a selected or highlighted item, such as a selected chip or list row.                  |
+| `--accent-text` | Accent-colored text: links, the label of a selected item, an accent number.                                   |
+
+`--accent` is never used for text. In dark mode it is too dark to read as text, so
+`--accent-text` holds a lighter shade. In light mode the two are the same.
+
+## Status colors
+
+Status colors describe the state of something. They never decorate.
+
+| Token                    | Means                                               | Use it for                                                                                                 |
+| ------------------------ | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `--positive`             | A good outcome, or a value moving the way you want. | Success messages, completed steps, values that are on track.                                               |
+| `--warning`              | Needs attention soon. Not broken yet.               | Approaching or past a soft limit, something due soon, a recoverable problem.                               |
+| `--danger`               | Something is wrong, or an action can't be undone.   | Errors, failed actions, a hard limit exceeded, delete and other destructive buttons.                       |
+| `--info` / `--info-text` | Neutral information, neither good nor bad.          | Tips, notices, "for your information" messages. `--info` is the fill or marker; `--info-text` is the text. |
+
+Each status also has a soft background derived from the card color: `--positive-soft`,
+`--warning-soft`, `--danger-soft` and `--info-soft`. Text on a soft background uses
+`--foreground`.
+
+## Rules
+
+1. **Color is never the only signal.** Pair every status color with text, an icon or a shape,
+   so it still reads for people who can't tell the colors apart.
+2. **Accent is for interaction, status is for state.** Don't use `--accent` to mean "good", and
+   don't use a status color for a button that isn't about that status (a delete button is
+   `--danger`; a save button is `--accent`).
+3. **Text uses `--accent-text`, never `--accent`.** On an accent fill, text is `--on-accent`.
+4. **Status text appears only on cards.** `--positive`, `--warning`, `--danger` and
+   `--info-text` as text are tested only against `--card`. Elsewhere, show status with an icon,
+   a marker, a fill, or a soft background with `--foreground` text.
+5. **Use `--danger` sparingly.** It is for real problems and destructive actions, not for every
+   number that goes down.
+6. **No raw colors.** Component CSS refers only to tokens; a test enforces this. Apps that need
+   their own names alias a tideline token instead of adding a color:
+
+   ```css
+   :root {
+     --task-done: var(--positive);
+     --task-overdue: var(--danger);
+   }
+   ```
+
+## Tested contrast pairs
+
+Every palette and mode is tested in a browser against these pairs. Text needs 4.5:1 (WCAG AA);
+UI parts such as the focus ring and input borders need 3:1. A new palette must pass all of them.
+
+| Foreground             | Background        | Minimum |
+| ---------------------- | ----------------- | ------- |
+| `--foreground`         | `--background`    | 4.5:1   |
+| `--foreground`         | `--card`          | 4.5:1   |
+| `--foreground`         | `--secondary`     | 4.5:1   |
+| `--foreground`         | `--accent-soft`   | 4.5:1   |
+| `--foreground`         | `--positive-soft` | 4.5:1   |
+| `--foreground`         | `--warning-soft`  | 4.5:1   |
+| `--foreground`         | `--danger-soft`   | 4.5:1   |
+| `--foreground`         | `--info-soft`     | 4.5:1   |
+| `--muted-foreground`   | `--background`    | 4.5:1   |
+| `--muted-foreground`   | `--card`          | 4.5:1   |
+| `--muted-foreground`   | `--secondary`     | 4.5:1   |
+| `--accent-text`        | `--background`    | 4.5:1   |
+| `--accent-text`        | `--card`          | 4.5:1   |
+| `--accent-text`        | `--secondary`     | 4.5:1   |
+| `--accent-text`        | `--accent-soft`   | 4.5:1   |
+| `--on-accent`          | `--accent`        | 4.5:1   |
+| `--primary-foreground` | `--primary`       | 4.5:1   |
+| `--positive`           | `--card`          | 4.5:1   |
+| `--warning`            | `--card`          | 4.5:1   |
+| `--danger`             | `--card`          | 4.5:1   |
+| `--info-text`          | `--card`          | 4.5:1   |
+| `--ring`               | `--background`    | 3:1     |
+| `--ring`               | `--card`          | 3:1     |
+| `--input`              | `--background`    | 3:1     |
+| `--input`              | `--card`          | 3:1     |

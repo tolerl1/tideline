@@ -44,7 +44,8 @@ the agent for the owner to review.
 - D-021 `--on-accent` is the text color on accent fills: `#ffffff` in every palette and mode.
   (agent's call)
 - D-022 Status colors (positive, warning, danger, info-text) appear as text only on cards.
-  Elsewhere they are icons, markers or fills. (user)
+  Elsewhere they are icons, markers or fills. (user) (Amended by D-053: `--danger` error text
+  may also sit on `--background`.)
 - D-023 Vitest browser mode (Playwright Chromium, headless shell) starts in F1 for the contrast
   tests; this replaces the "browser mode in F2" part of D-019. `vitest-browser-react` arrives
   with React in F3. (user)
@@ -111,4 +112,5 @@ the agent for the owner to review.
 - D-054 Select's arrow is a CSS mask filled with `--muted-foreground`, so it follows every
   palette and mode. (user)
 - D-055 Docs pages switch Storybook's whole docs theme (light or dark) with the toolbar's mode,
-  instead of patching docs blocks one by one. (user)
+  instead of patching docs blocks one by one. Storybook's own required-prop asterisk measures
+  3.45:1 in its light docs theme; it stays as Storybook draws it. (user)

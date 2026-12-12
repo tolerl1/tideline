@@ -31,7 +31,8 @@ import "@tolerl1/tideline/components.css";
   there's an error, so don't repeat it in the error.
 - **Error:** set `error` to say what's wrong and how to fix it ("Pick a harbor on the coast").
   The control gets a danger border and `aria-invalid`, and screen readers read the hint and
-  error with it. Clear the error as soon as the value is fixed.
+  error with it. Clear the error as soon as the value is fixed, by passing `undefined` (not an
+  empty string, which still counts as an error for now).
 - **Ids:** inside a Field, the Field picks the control's `id` (the label points at it), so
   don't set one on the control. Its own `aria-describedby` is kept and added to the Field's.
 

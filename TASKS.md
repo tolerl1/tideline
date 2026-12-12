@@ -27,4 +27,9 @@ here.
       `data-variant` can't override the variant — `src/components/button/Button.tsx`
 - [ ] Drop or rename the runtime "requires a name for icon-only buttons" test; `tsc` is the real
       check — `src/components/button/Button.browser.test.tsx`
+- [ ] Treat an empty-string `hint` or `error` on Field as absent (no invalid state, no empty
+      paragraph), with a test, then drop the note in the inputs guideline —
+      `src/components/field/Field.tsx`, `docs/guidelines/inputs.md`
+- [ ] Render `ThemedDocsContainer` in a browser test and check the docs theme switches, instead
+      of string-matching `preview.tsx` — `stories/support/docs-theme.browser.test.ts`
 - [ ] F4–F7: see `docs/PLAN.md`

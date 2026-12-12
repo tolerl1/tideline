@@ -5,7 +5,6 @@ here.
 
 ## Now
 
-- [ ] F3b: Inputs — `src/components/`, `stories/`
 - [ ] F3c: Chips — `src/components/`, `stories/`
 
 ## Later

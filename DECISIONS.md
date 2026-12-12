@@ -97,3 +97,16 @@ the agent for the owner to review.
   their label falls below 4.5:1 (Olympic Coast 4.35:1 at rest and 3.71:1 on hover; Puget Sound
   3.88:1 on hover), so colors stay as designed and the guideline places them on cards;
   page-header actions use primary, outline or ghost. (user)
+- D-049 `Field` wraps a control (`Input`, `Textarea`, `Select`) and wires its label, hint and
+  error through React context; the controls also work alone with an `aria-label`. (user)
+- D-050 Mode-specific component values are custom properties set in
+  `:where(:root, [data-theme="light"])` and `:where([data-theme="dark"])` scope blocks (dark
+  after light), never `[data-theme] .x` selectors, so a section's own `data-theme` decides.
+  (agent's call)
+- D-051 Fields are at least 44px tall at every width, as in the reference design. Disabled
+  fields show at 50% opacity, like buttons. (agent's call)
+- D-052 Hint and error text are 14px, and both show at once. (agent's call)
+- D-053 Error text in `--danger` may sit on `--background` as well as cards, because it passes
+  4.5:1 there; `--positive` and `--warning` text stay cards-only. (user)
+- D-054 Select's arrow is a CSS mask filled with `--muted-foreground`, so it follows every
+  palette and mode. (user)

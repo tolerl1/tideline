@@ -20,5 +20,6 @@ here.
       export the breakpoints to JS if the theme runtime needs them — `test/tailwind.test.ts`
 - [ ] Derive the Tailwind scale-mapping test's names from `base.css` / `semantic.css` instead of
       a sample — `test/tailwind.test.ts`
-
+- [ ] Before upgrading to Storybook 12: its react-docgen props tables (D-041) go away, so move
+      to TypeScript 6 alongside 7 or another docgen — `.storybook/main.ts`, `package.json`
 - [ ] F4–F7: see `docs/PLAN.md`

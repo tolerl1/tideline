@@ -85,7 +85,7 @@ more to get wrong. The button fix is one custom property in the existing light a
 ## Tasks
 
 - [x] T0: Doc, decisions and plan tick; mark the tabs doc done — `docs/`, `DECISIONS.md`
-- [ ] T1: Outline border, test first — `src/components/button/`, `docs/guidelines/button.md`
+- [x] T1: Outline border, test first — `src/components/button/`, `docs/guidelines/button.md`
 - [ ] T2: Menu with browser tests — `src/components/menu/`, `src/components.css`, `src/index.ts`
 - [ ] T3: High-contrast test — `src/components/forced-colors.browser.test.tsx`
 - [ ] T4: Stories, docs page, guideline, README — `stories/components/`, `docs/guidelines/`

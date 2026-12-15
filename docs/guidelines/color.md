@@ -20,15 +20,15 @@ or mode by setting both attributes on its own element.
 
 ## Surfaces and text
 
-| Token                | Use it for                                                               |
-| -------------------- | ------------------------------------------------------------------------ |
-| `--background`       | The page behind everything.                                              |
-| `--card`             | Raised surfaces: cards, sheets, popovers, list containers.               |
-| `--secondary`        | Quiet fills: secondary buttons, input backgrounds, tracks, hover states. |
-| `--foreground`       | Body text and icons, on any surface.                                     |
-| `--muted-foreground` | Secondary text: hints, captions, timestamps, placeholder text.           |
-| `--border`           | Dividers and card outlines. Decorative, so it has no contrast minimum.   |
-| `--input`            | Borders of form controls, which must be visible (3:1).                   |
+| Token                | Use it for                                                                                                   |
+| -------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `--background`       | The page behind everything.                                                                                  |
+| `--card`             | Raised surfaces: cards, sheets, popovers, list containers.                                                   |
+| `--secondary`        | Quiet fills: secondary buttons, input backgrounds, tracks, hover states.                                     |
+| `--foreground`       | Body text and icons, on any surface.                                                                         |
+| `--muted-foreground` | Secondary text: hints, captions, timestamps, placeholder text. Also an outline button's border in dark mode. |
+| `--border`           | Dividers and card outlines. Decorative, so it has no contrast minimum.                                       |
+| `--input`            | Borders of form controls, which must be visible (3:1).                                                       |
 
 ## Accent
 

@@ -16,7 +16,8 @@ export type TooltipPlacement = "top" | "bottom" | "start" | "end";
 export interface TooltipProps extends Omit<ComponentPropsWithRef<"span">, "children"> {
   /**
    * The tooltip's plain text, kept short. The same text as the element's `aria-label` isn't read
-   * out twice; any other text becomes the element's description. Empty text shows no tooltip.
+   * out twice; any other text becomes the element's description. A name from `aria-labelledby`
+   * isn't compared, so don't repeat it. Empty text shows no tooltip.
    */
   text: string;
   /**

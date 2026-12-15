@@ -38,7 +38,8 @@ A tooltip never appears on a tap or a long press, so people on phones don't see 
 
 When `text` is the same as the element's `aria-label`, screen readers skip the tooltip, so nobody
 hears the name twice. Any other text becomes the element's description, read after its name, through
-`aria-describedby`. Don't repeat a button's visible text: it would be read twice.
+`aria-describedby`. Don't repeat a button's visible text, or a name it gets from
+`aria-labelledby`: it would be read twice.
 
 ## Behavior
 

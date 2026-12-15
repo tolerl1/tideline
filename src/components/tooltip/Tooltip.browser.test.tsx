@@ -489,6 +489,31 @@ it("without anchor positioning, hides when a box inside the page scrolls, or on 
     expect(isOpen()).toBe(false);
   }));
 
+it("without anchor positioning, hides when a box inside a sheet scrolls", async () =>
+  withoutAnchors(async () => {
+    await render(
+      <Sheet open title="Trip" onClose={() => {}}>
+        <div data-testid="scroller" style={{ overflow: "auto", blockSize: 100 }}>
+          <div style={{ blockSize: 400 }}>
+            <Tooltip text={LONG}>
+              <Button iconOnly aria-label="Add">
+                +
+              </Button>
+            </Tooltip>
+          </div>
+        </div>
+      </Sheet>,
+    );
+    await userEvent.keyboard("{Shift}");
+    const button = query('[aria-label="Add"]');
+    button.blur();
+    button.focus({ focusVisible: true });
+    await expect.poll(isOpen).toBe(true);
+    await wait(150);
+    query('[data-testid="scroller"]').scrollBy(0, 5);
+    await expect.poll(isOpen).toBe(false);
+  }));
+
 describe("the look", () => {
   it("is a small ink label that wraps", async () => {
     const place = await placeAt({ top: 300, left: 600 });

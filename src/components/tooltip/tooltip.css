@@ -36,12 +36,12 @@
   overflow-wrap: anywhere;
 }
 
-/* Fills the gap to the element, so the pointer can cross it without leaving. */
+/* Fills the 4px gap to the element (past the 1px border), so the pointer can cross it without leaving. */
 .tl-tooltip__text::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: calc(-0.25rem - 1px);
+  inset: -5px;
 }
 
 /*
@@ -59,7 +59,7 @@
     position-area: self-block-start span-all;
     position-try-fallbacks: flip-block;
     position-visibility: anchors-visible;
-    margin: 0.25rem 0.5rem;
+    margin: 4px 8px;
   }
 
   .tl-tooltip__text[data-placement="bottom"] {
@@ -69,24 +69,24 @@
   .tl-tooltip__text[data-placement="start"] {
     position-area: self-inline-start span-all;
     position-try-fallbacks: flip-inline, --tl-tooltip-above, --tl-tooltip-below;
-    margin: 0.5rem 0.25rem;
+    margin: 8px 4px;
   }
 
   .tl-tooltip__text[data-placement="end"] {
     position-area: self-inline-end span-all;
     position-try-fallbacks: flip-inline, --tl-tooltip-above, --tl-tooltip-below;
-    margin: 0.5rem 0.25rem;
+    margin: 8px 4px;
   }
 }
 
 @position-try --tl-tooltip-above {
   position-area: self-block-start span-all;
-  margin: 0.25rem 0.5rem;
+  margin: 4px 8px;
 }
 
 @position-try --tl-tooltip-below {
   position-area: self-block-end span-all;
-  margin: 0.25rem 0.5rem;
+  margin: 4px 8px;
 }
 
 @keyframes tl-tooltip-fade {

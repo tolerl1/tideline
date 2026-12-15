@@ -47,8 +47,7 @@ import "@tolerl1/tideline/components.css";
 ## Look
 
 A soft tint of the tone with a 1px border and mark in its full color, 14px corners, and 14px ink
-text. The tint is 14% over `--card` in light mode, and 10% over `--background` in dark, the most
-that keeps buttons and focus rings inside it at 3:1.
+text. The tint is 14% over `--card` in light mode, and 10% over `--background` in dark, which keeps button borders and focus rings inside it at 3:1 or better.
 
 ## Rules
 

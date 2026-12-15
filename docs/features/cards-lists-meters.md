@@ -79,7 +79,7 @@ gains `:not(:disabled)`, so one forced-hover test covers every control.
 ## Tasks
 
 - [x] T0: Doc, decisions, plan; mark the chips doc done — `docs/`, `DECISIONS.md`
-- [ ] T1: Disabled hover fix with a test — `chips.css`, `button.css`, browser tests, `TASKS.md`
+- [x] T1: Disabled hover fix with a test — `chips.css`, `button.css`, browser tests, `TASKS.md`
 - [ ] T2: Move `withClass` with a unit test — `src/components/class-name.ts`,
       `test/class-name.test.ts`, every component, `TASKS.md`
 - [ ] T3: Card — `src/components/card/`

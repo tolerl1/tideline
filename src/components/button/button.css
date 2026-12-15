@@ -106,7 +106,7 @@
   color: var(--primary-foreground);
 }
 
-.tl-button[data-variant="primary"]:hover {
+.tl-button[data-variant="primary"]:hover:not(:disabled) {
   background-color: color-mix(in oklab, var(--primary) 80%, transparent);
 }
 
@@ -115,7 +115,7 @@
   color: var(--on-accent);
 }
 
-.tl-button[data-variant="accent"]:hover {
+.tl-button[data-variant="accent"]:hover:not(:disabled) {
   background-color: color-mix(in oklab, var(--accent) 85%, transparent);
 }
 
@@ -124,7 +124,7 @@
   background-color: var(--background);
 }
 
-.tl-button[data-variant="outline"]:hover,
+.tl-button[data-variant="outline"]:hover:not(:disabled),
 .tl-button[data-variant="outline"][aria-expanded="true"] {
   background-color: var(--muted);
 }
@@ -134,11 +134,11 @@
   color: var(--secondary-foreground);
 }
 
-.tl-button[data-variant="secondary"]:hover {
+.tl-button[data-variant="secondary"]:hover:not(:disabled) {
   background-color: color-mix(in oklch, var(--secondary), var(--foreground) 5%);
 }
 
-.tl-button[data-variant="ghost"]:hover,
+.tl-button[data-variant="ghost"]:hover:not(:disabled),
 .tl-button[data-variant="ghost"][aria-expanded="true"] {
   background-color: var(--tl-button-ghost-hover);
 }
@@ -148,7 +148,7 @@
   color: var(--danger);
 }
 
-.tl-button[data-variant="danger"]:hover {
+.tl-button[data-variant="danger"]:hover:not(:disabled) {
   background-color: var(--tl-button-danger-hover);
 }
 
@@ -157,7 +157,7 @@
   text-underline-offset: 4px;
 }
 
-.tl-button[data-variant="link"]:hover {
+.tl-button[data-variant="link"]:hover:not(:disabled) {
   text-decoration: underline;
 }
 

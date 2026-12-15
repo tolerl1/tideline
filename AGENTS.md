@@ -85,7 +85,6 @@ React components and usage guidelines that apps install and build on.
 
 - Examples, stories, docs and component APIs are domain-neutral: everyday examples (storage
   used, tasks done, messages), never one kind of app's content (D-061).
-- No Owner section in this file; the repo is public.
 
 ## Watch for
 

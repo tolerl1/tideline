@@ -45,11 +45,14 @@ export function Toast({
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [shown, setShown] = useState(message);
-  // A new message: nothing is holding it yet.
+  // The bar goes away with its message, so nothing holds it any more. A message that replaces
+  // another keeps the same bar, still under the pointer or holding focus.
   if (shown !== message) {
     setShown(message);
-    setHovered(false);
-    setFocused(false);
+    if (message === null) {
+      setHovered(false);
+      setFocused(false);
+    }
   }
   const dismiss = useRef(onDismiss);
   dismiss.current = onDismiss;

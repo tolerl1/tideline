@@ -290,6 +290,23 @@ describe("Toast", () => {
     expect(Date.now() - left).toBeLessThan(900);
   });
 
+  it("stays paused when a new message arrives while hovered", async () => {
+    const onDismiss = vi.fn<() => void>();
+    const screen = await render(<Messages initial={MOVED} duration={400} onDismiss={onDismiss} />);
+    await settledBar();
+    await userEvent.hover(screen.getByText("Photo moved to Archive"));
+    // A new message replaces the text under the pointer; the bar stays where it is.
+    screen
+      .getByRole("button", { name: "Move more" })
+      .element()
+      .dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await expect.element(screen.getByText("Two photos moved")).toBeVisible();
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    expect(onDismiss).not.toHaveBeenCalled();
+    await parkPointer();
+    await vi.waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1), { timeout: 1000 });
+  });
+
   it("pauses while focus is inside it", async () => {
     const onDismiss = vi.fn<() => void>();
     const screen = await render(<Messages initial={MOVED} duration={400} onDismiss={onDismiss} />);

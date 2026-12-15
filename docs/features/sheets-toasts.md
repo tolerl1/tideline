@@ -80,7 +80,7 @@ One folder each for `sheet/` (Sheet and PickerSheet) and `toast/`, plain CSS wit
 Sheet wraps the native `<dialog>` with `showModal()`: the browser makes the page behind inert,
 puts the dialog on top, sends Escape as a `cancel` event and returns focus on close, so no dialog
 package is needed. Sheet is controlled: `cancel` and backdrop clicks call `onClose`, and only
-`open` closes it. Scroll lock is a CSS rule (`:root:has(.tl-sheet[open])`). Toast keeps one
+`open` closes it. Scroll lock is a CSS rule (`:root:has(.tl-sheet:modal)`). Toast keeps one
 message at a time; its timer lives in an effect keyed on the message. The toast offset is a
 custom property with a 20px fallback, so F6's bottom nav can raise it only when it's on the page.
 

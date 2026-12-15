@@ -1,9 +1,15 @@
+// oxlint-disable eslint/no-underscore-dangle -- Storybook's own name for its state
 // Serves the built catalog and opens its docs pages in one browser.
 import { existsSync, readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { chromium, webkit, type Browser, type Page } from "playwright";
 import { chosenEngine } from "../engines.js";
+
+declare global {
+  /** Storybook's own state, with one render per story on the page. */
+  var __STORYBOOK_PREVIEW__: { storyRenders: Array<{ isPending: () => boolean }> } | undefined;
+}
 
 const CATALOG = join(import.meta.dirname, "..", "..", "storybook-static");
 const TYPES: Record<string, string> = {
@@ -47,6 +53,26 @@ export interface Catalog {
   close: () => Promise<void>;
 }
 
+/**
+ * Waits until every story on the page has finished rendering. Storybook reloads the page if the
+ * toolbar changes before that, which goes back to the palette and mode in the address.
+ *
+ * @param page - A docs page.
+ */
+export async function storiesFinished(page: Page): Promise<void> {
+  await page.waitForFunction(() => {
+    const stories = [...document.querySelectorAll(".sb-story")];
+    const renders = globalThis.__STORYBOOK_PREVIEW__?.storyRenders ?? [];
+    return (
+      document.querySelector(".sbdocs-content h1") !== null &&
+      // Each story draws into a container that's there, empty, from the start.
+      stories.every((story) => story.querySelector('[id$="-inner"] > *, iframe') !== null) &&
+      renders.length >= stories.length &&
+      renders.every((render) => !render.isPending())
+    );
+  });
+}
+
 async function listen(server: Server): Promise<string> {
   await new Promise<void>((resolve) => {
     server.listen(0, "127.0.0.1", resolve);
@@ -87,14 +113,7 @@ export async function openCatalog(): Promise<Catalog> {
       await page.goto(`${base}/iframe.html?id=${id}&viewMode=docs&globals=${globals}`, {
         waitUntil: "networkidle",
       });
-      await page.waitForFunction(() => {
-        const stories = [...document.querySelectorAll(".sb-story")];
-        return (
-          document.querySelector(".sbdocs-content h1") !== null &&
-          // Each story draws into a container that's there, empty, from the start.
-          stories.every((story) => story.querySelector('[id$="-inner"] > *, iframe') !== null)
-        );
-      });
+      await storiesFinished(page);
       await page.evaluate(async () => document.fonts.ready);
       return page;
     },

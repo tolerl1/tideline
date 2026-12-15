@@ -111,6 +111,8 @@ React components and usage guidelines that apps install and build on.
   named in `test/emulate.ts`; say why wherever a test is left out.
 - A story in its own frame (`inline: false`) sends its default palette and mode back to the docs
   page, so previews are inline.
+- Storybook reloads a page whose toolbar changes while a story is still rendering, which loses the
+  change: catalog checks wait for `storiesFinished` first.
 - A negative margin that hides a tap area's extra height needs matching room around it, or the area
   covers its neighbors.
 - Browsers may try only five `position-try-fallbacks`, and skip the rest without a warning (D-117).

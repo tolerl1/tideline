@@ -6,7 +6,13 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PALETTES, THEMES } from "../../src/tokens/palettes.js";
-import { docsPages, openCatalog, type Catalog, type Look } from "./built-catalog.js";
+import {
+  docsPages,
+  openCatalog,
+  storiesFinished,
+  type Catalog,
+  type Look,
+} from "./built-catalog.js";
 
 declare global {
   /** Storybook's link between its toolbar and the page. */
@@ -14,6 +20,8 @@ declare global {
 }
 
 const PHONE = 390;
+/** A busy CI machine can take half a second to redraw a page. */
+const SLOW = { timeout: 5000 };
 const LIGHT: Look = { palette: "olympic-coast", theme: "light" };
 const LOOKS: Look[] = PALETTES.flatMap((palette) => THEMES.map((theme) => ({ palette, theme })));
 
@@ -120,15 +128,17 @@ describe.each(docsPages())("%s", (id) => {
   it("follows the toolbar's palette and mode, on load and after", async () => {
     const start: Look = { palette: "puget-sound", theme: "dark" };
     await onPage(id, PHONE, start, async (page) => {
-      await expect.poll(async () => notShowing(page, start)).toEqual([]);
+      await expect.poll(async () => notShowing(page, start), SLOW).toEqual([]);
       for (const look of LOOKS) {
+        // oxlint-disable-next-line no-await-in-loop -- one look at a time, on one page
+        await storiesFinished(page);
         // The event Storybook's toolbar sends to the page.
         // oxlint-disable-next-line no-await-in-loop -- one look at a time, on one page
         await page.evaluate((globals) => {
           __STORYBOOK_ADDONS_CHANNEL__.emit("updateGlobals", { globals });
         }, look);
         // oxlint-disable-next-line no-await-in-loop -- as above
-        await expect.poll(async () => notShowing(page, look)).toEqual([]);
+        await expect.poll(async () => notShowing(page, look), SLOW).toEqual([]);
       }
     });
   });

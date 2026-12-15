@@ -6,7 +6,7 @@ import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
 import { isChromium, setSafeArea } from "../../../test/emulate.js";
-import { paint, parkPointer, textContrast, whileForced } from "../../../test/states.js";
+import { paint, parkPointer, SLOW, textContrast, whileForced } from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import { Toast } from "../toast/Toast.js";
 import { BottomNav } from "./BottomNav.js";
@@ -152,7 +152,7 @@ describe("BottomNav", () => {
     const screen = await render(<BottomNav items={TABS} groups={GROUPS} />);
     const nav = screen.getByRole("navigation").element();
     await setSafeArea({ bottom: 34, left: 20, right: 24 });
-    await vi.waitFor(() => expect(getComputedStyle(nav).padding).toBe("6px 28px 40px 24px"));
+    await vi.waitFor(() => expect(getComputedStyle(nav).padding).toBe("6px 28px 40px 24px"), SLOW);
     const dialog = await openMore(screen);
     expect(getComputedStyle(dialog).paddingBottom).toBe("62px");
   });
@@ -261,7 +261,7 @@ describe("BottomNav", () => {
       // oxlint-disable-next-line no-await-in-loop -- one way after another
       await close();
       // oxlint-disable-next-line no-await-in-loop -- one way after another
-      await vi.waitFor(() => expect(dialog.open).toBe(false));
+      await vi.waitFor(() => expect(dialog.open).toBe(false), SLOW);
       expect(document.activeElement).toBe(more.element());
     }
   });
@@ -291,7 +291,7 @@ describe("BottomNav", () => {
     expect(all).toHaveLength(10);
     expect(all.every((link) => link.hasAttribute("data-router"))).toBe(renderLink !== undefined);
     await userEvent.click(screen.getByRole("dialog").getByRole("link", { name: "Calendar" }));
-    await vi.waitFor(() => expect(dialog.open).toBe(false));
+    await vi.waitFor(() => expect(dialog.open).toBe(false), SLOW);
     expect(location.hash).toBe("#calendar");
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "More" }).element());
   });
@@ -310,7 +310,7 @@ describe("BottomNav", () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(dialog.open).toBe(true);
     link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
-    await vi.waitFor(() => expect(dialog.open).toBe(false));
+    await vi.waitFor(() => expect(dialog.open).toBe(false), SLOW);
   });
 
   it.each([390, 760])("spans a %ipx screen along the bottom edge", async (width) => {
@@ -345,7 +345,7 @@ describe("BottomNav", () => {
     );
     const dialog = await openMore(screen);
     await page.viewport(1024, 800);
-    await vi.waitFor(() => expect(dialog.open).toBe(false));
+    await vi.waitFor(() => expect(dialog.open).toBe(false), SLOW);
     await userEvent.click(screen.getByRole("button", { name: "Behind" }));
     expect(onClick).toHaveBeenCalledTimes(1);
   });

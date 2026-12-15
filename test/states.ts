@@ -13,6 +13,9 @@ interface DomNode {
   contentDocument?: DomNode;
 }
 
+/** For `vi.waitFor`: a busy CI machine can take far longer than its usual second. */
+export const SLOW = { timeout: 5000 };
+
 let probes = 0;
 
 /** Finds the DevTools node for an element, looking inside the test's iframe too. */

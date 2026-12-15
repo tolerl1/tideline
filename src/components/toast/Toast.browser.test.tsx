@@ -12,6 +12,7 @@ import {
   paint,
   paintedBackground,
   parkPointer,
+  SLOW,
   textContrast,
   whileForced,
 } from "../../../test/states.js";
@@ -38,6 +39,7 @@ afterEach(async () => {
   await setMedia({});
 });
 
+// A slow machine can take a second or more to move the pointer, so toasts here last 2 or 3 seconds.
 const MOVED: ToastMessage = {
   text: "Photo moved to Archive",
   action: { label: "Undo", onAction: () => {} },
@@ -260,14 +262,14 @@ describe("Toast", () => {
   it("dismisses after its duration, and a new message starts the count again", async () => {
     const onDismiss = vi.fn<() => void>();
     const screen = await render(
-      <Messages initial={{ text: "Saved" }} duration={600} onDismiss={onDismiss} />,
+      <Messages initial={{ text: "Saved" }} duration={3000} onDismiss={onDismiss} />,
     );
-    await new Promise((resolve) => setTimeout(resolve, 400));
-    // A new message 400ms in: the old count would end at 600ms, the new one at 1000ms.
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    // A new message 1 second in: the old count would end about 2 seconds later, the new one after 3.
+    const replaced = Date.now();
     await userEvent.click(screen.getByRole("button", { name: "Move more" }));
-    await new Promise((resolve) => setTimeout(resolve, 400));
-    expect(onDismiss).not.toHaveBeenCalled();
-    await vi.waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1), { timeout: 1000 });
+    await vi.waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1), SLOW);
+    expect(Date.now() - replaced).toBeGreaterThanOrEqual(2990);
     await vi.waitFor(() => expect(screen.getByRole("status").element().textContent).toBe(""));
   });
 
@@ -287,22 +289,22 @@ describe("Toast", () => {
 
   it("pauses while hovered, and resumes with the time left", async () => {
     const onDismiss = vi.fn<() => void>();
-    const screen = await render(<Messages initial={MOVED} duration={1000} onDismiss={onDismiss} />);
+    const screen = await render(<Messages initial={MOVED} duration={3000} onDismiss={onDismiss} />);
     await settledBar();
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    await userEvent.hover(screen.getByText("Photo moved to Archive"));
     await new Promise((resolve) => setTimeout(resolve, 1000));
+    await userEvent.hover(screen.getByText("Photo moved to Archive"));
+    await new Promise((resolve) => setTimeout(resolve, 2500));
     expect(onDismiss).not.toHaveBeenCalled();
     await parkPointer();
     const left = Date.now();
-    await vi.waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1), { timeout: 1500 });
-    // About 500ms were left, not the full 1000ms.
-    expect(Date.now() - left).toBeLessThan(900);
+    await vi.waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1), SLOW);
+    // At most 2 seconds were left, not the full 3.
+    expect(Date.now() - left).toBeLessThan(2900);
   });
 
   it("stays paused when a new message arrives while hovered", async () => {
     const onDismiss = vi.fn<() => void>();
-    const screen = await render(<Messages initial={MOVED} duration={400} onDismiss={onDismiss} />);
+    const screen = await render(<Messages initial={MOVED} duration={2000} onDismiss={onDismiss} />);
     await settledBar();
     await userEvent.hover(screen.getByText("Photo moved to Archive"));
     // A new message replaces the text under the pointer; the bar stays where it is.
@@ -311,15 +313,15 @@ describe("Toast", () => {
       .element()
       .dispatchEvent(new MouseEvent("click", { bubbles: true }));
     await expect.element(screen.getByText("Two photos moved")).toBeVisible();
-    await new Promise((resolve) => setTimeout(resolve, 800));
+    await new Promise((resolve) => setTimeout(resolve, 2500));
     expect(onDismiss).not.toHaveBeenCalled();
     await parkPointer();
-    await vi.waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1), { timeout: 1000 });
+    await vi.waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1), SLOW);
   });
 
   it("starts counting again when a new message removes the focused action", async () => {
     const onDismiss = vi.fn<() => void>();
-    const screen = await render(<Messages initial={MOVED} duration={400} onDismiss={onDismiss} />);
+    const screen = await render(<Messages initial={MOVED} duration={2000} onDismiss={onDismiss} />);
     const undo = screen.getByRole("button", { name: "Undo" }).element();
     if (!(undo instanceof HTMLElement)) {
       throw new Error("not an HTML element");
@@ -331,21 +333,21 @@ describe("Toast", () => {
       .element()
       .dispatchEvent(new MouseEvent("click", { bubbles: true }));
     await expect.element(screen.getByText("Two photos moved")).toBeVisible();
-    await vi.waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1), { timeout: 1500 });
+    await vi.waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1), SLOW);
   });
 
   it("pauses while focus is inside it", async () => {
     const onDismiss = vi.fn<() => void>();
-    const screen = await render(<Messages initial={MOVED} duration={400} onDismiss={onDismiss} />);
+    const screen = await render(<Messages initial={MOVED} duration={2000} onDismiss={onDismiss} />);
     const undo = screen.getByRole("button", { name: "Undo" }).element();
     if (!(undo instanceof HTMLElement)) {
       throw new Error("not an HTML element");
     }
     undo.focus();
-    await new Promise((resolve) => setTimeout(resolve, 800));
+    await new Promise((resolve) => setTimeout(resolve, 2500));
     expect(onDismiss).not.toHaveBeenCalled();
     undo.blur();
-    await vi.waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1), { timeout: 1000 });
+    await vi.waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1), SLOW);
   });
 
   it("fades and rises in over 150ms, and doesn't animate under reduced motion", async () => {

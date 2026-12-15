@@ -89,21 +89,31 @@ afterEach(async () => {
 describe.skipIf(isIphone)("with a mouse", () => {
   it("shows after resting for 500ms, and hides when the pointer leaves", async () => {
     await render(<More />);
-    await hover(query("button"));
-    await wait(250);
-    expect(isOpen()).toBe(false);
-    await expect.poll(isOpen).toBe(true);
+    let entered = 0;
+    let shown = 0;
+    query("button").addEventListener("pointerenter", () => (entered = performance.now()));
+    tip().addEventListener("beforetoggle", () => (shown ||= performance.now()));
+    await hoverOpen(query("button"));
+    // Timed by the page itself, so a slow machine can't miss the moment before it shows.
+    expect(shown - entered).toBeGreaterThanOrEqual(490);
     await commands.glideMouse(600, 600);
     await expect.poll(isOpen).toBe(false);
   });
 
   it("shows nothing when the pointer leaves sooner", async () => {
     await render(<More />);
-    await hover(query("button"));
-    await wait(200);
-    await commands.glideMouse(600, 600);
-    await wait(600);
-    expect(isOpen()).toBe(false);
+    // The page's clock stands still, so a slow machine can't take longer than the 500ms.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      await hover(query("button"));
+      vi.advanceTimersByTime(490);
+      expect(isOpen()).toBe(false);
+      await commands.glideMouse(600, 600);
+      vi.advanceTimersByTime(1000);
+      expect(isOpen()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("stays while the pointer crosses the gap onto it, stopping there, and rests on it", async () => {

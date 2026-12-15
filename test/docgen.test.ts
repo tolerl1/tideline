@@ -178,6 +178,15 @@ describe("the sheet and toast props tables", () => {
   });
 });
 
+describe("the tabs props table", () => {
+  it("lists every prop with a description, and the items' type", () => {
+    const props = propsOf("components/tabs/Tabs.tsx");
+    expect(Object.keys(props)).toEqual(["label", "items", "value", "onChange"]);
+    expect(Object.values(props).filter((prop) => prop.description === "")).toEqual([]);
+    expect(props["items"]?.type).toBe("TabItem[]");
+  });
+});
+
 describe("the navigation props tables", () => {
   it.each([
     ["components/nav/Sidebar.tsx", ["groups", "current", "renderLink", "header", "aria-label"]],

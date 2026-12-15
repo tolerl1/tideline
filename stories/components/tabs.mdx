@@ -1,0 +1,15 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/tabs.md?raw";
+import * as TabsStories from "./tabs.stories.tsx";
+
+<Meta of={TabsStories} />
+
+<Canvas of={TabsStories.AllStates} />
+
+## Tabs props
+
+<ArgTypes of={TabsStories} />
+
+<Canvas of={TabsStories.ManyTabs} />
+
+<Markdown>{guide}</Markdown>

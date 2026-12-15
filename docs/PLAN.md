@@ -92,7 +92,7 @@ baseline, not a spec (D-082).
       the release: high-contrast mode, tap areas, links, labels and spacing
 - [x] F6c: Selection controls — checkbox (with a mixed state), radio group and switch, with their
       usage guideline
-- [ ] F6d: Alert, empty state and skeleton — what a page shows when something needs attention,
+- [x] F6d: Alert, empty state and skeleton — what a page shows when something needs attention,
       when there's nothing yet, and while it loads, with guidelines
 - [ ] F6e: Tabs — switch between panels on one page, arrow keys included, with a guideline
 - [ ] F6f: Dropdown menu — a list of actions opened from a button, with full keyboard support and

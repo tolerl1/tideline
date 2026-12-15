@@ -182,3 +182,11 @@ the agent for the owner to review.
   takes `options`, `value` and `onChange(value)`, like the chip groups. (agent's call)
 - D-096 Switch is for settings that apply at once, so it has no `error`. (agent's call)
 - D-097 RadioGroup's legend is visible, unlike the chip groups'. (agent's call)
+- D-098 Alerts use a soft tint of their tone, with a tone-colored border and mark. (user) The tint is
+  14% over `--card` in light mode and 10% over `--background` in dark, where a stronger one takes the
+  focus ring below 3:1. (agent's call)
+- D-099 Only `danger` alerts announce themselves; apps can pass `role` for others. (agent's call)
+- D-100 EmptyState is aligned to the start, with no icon slot. (agent's call)
+- D-101 `Skeleton` is only a shape; `Loading` handles the announcement and the swap. (agent's call)
+- D-102 A skeleton's `--border` fill is decorative and has no contrast minimum; the spoken label
+  carries the meaning. (agent's call)

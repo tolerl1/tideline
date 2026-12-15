@@ -1,6 +1,6 @@
 # Checkbox, radio group and switch
 
-Status: in review
+Status: done
 
 ## Goal
 

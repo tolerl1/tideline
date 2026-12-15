@@ -77,7 +77,7 @@ Built in order with `/factory:feature`. Each is one PR.
 - [x] F3c: Chips — badge, menu chip, choice chip, segmented control, with their usage
       guideline. Matches the reference design's shapes, sizes, spacing and states, using
       tideline tokens only
-- [ ] F4: Cards, list rows, meters — with their usage guidelines. Matches the reference design's
+- [x] F4: Cards, list rows, meters — with their usage guidelines. Matches the reference design's
       shapes, sizes, spacing and states, using tideline tokens only
 - [ ] F5: Sheets/modals and toasts — focus trap, Escape to close, reduced motion, with
       guidelines, plus a picker sheet (a grid of choice chips in a sheet) that a MenuChip

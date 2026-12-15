@@ -1,6 +1,6 @@
 # Chips
 
-Status: in review
+Status: done
 
 ## Goal
 

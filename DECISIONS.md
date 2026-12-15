@@ -125,3 +125,15 @@ the agent for the owner to review.
   the reference design; `--accent-soft` is for highlighted, not selected, items. (agent's call)
 - D-060 Pressing a group's already-selected option keeps it selected: a group never ends with
   nothing selected. (user)
+- D-061 Examples and APIs are domain-neutral. (user)
+- D-062 ListRow takes `trailingTone` (`positive`, `warning`, `danger` or `info`), tested on
+  `--card` only, since status text appears on cards. (user)
+- D-063 A meter is over its limit when `value > max`: the fill is held at 100% and `valueText`
+  says the real amount. (user)
+- D-064 A card's heading names its region (`aria-labelledby`), with `headingLevel` 2 to 6. (user)
+- D-065 `withClass` lives in `src/components/class-name.ts`; an empty class string counts as
+  none. (agent's call)
+- D-066 Every hover rule excludes `:disabled`, Button's included, so no disabled control reacts
+  to hover. (agent's call)
+- D-067 A meter's fill is ink (`--foreground`) on a `--border` track and turns `--warning` when
+  over; this replaces "meter fills" under `--accent` in the color guideline. (agent's call)

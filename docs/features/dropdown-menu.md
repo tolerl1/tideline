@@ -88,5 +88,5 @@ more to get wrong. The button fix is one custom property in the existing light a
 - [x] T1: Outline border, test first — `src/components/button/`, `docs/guidelines/button.md`
 - [x] T2: Menu with browser tests — `src/components/menu/`, `src/components.css`, `src/index.ts`
 - [x] T3: High-contrast test — `src/components/forced-colors.browser.test.tsx`
-- [ ] T4: Stories, docs page, guideline, README — `stories/components/`, `docs/guidelines/`
+- [x] T4: Stories, docs page, guideline, README — `stories/components/`, `docs/guidelines/`
       (`menu.md`, plus pointers in `button.md`, `chips.md` and `color.md`), `README.md`, `test/`

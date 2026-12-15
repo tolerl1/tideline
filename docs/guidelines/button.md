@@ -28,6 +28,9 @@ import "@tolerl1/tideline/components.css";
 Use one `primary` or `accent` button per area. If everything stands out, nothing does: the rest
 are `outline`, `secondary` or `ghost`.
 
+When there are more actions than fit, put the less common ones in a `Menu`. See the menu guideline
+(`docs/guidelines/menu.md`).
+
 ## Sizes
 
 `md` (the default) fits most places. `sm` and `xs` are for dense rows and inline actions, `lg`

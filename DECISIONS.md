@@ -190,3 +190,14 @@ the agent for the owner to review.
 - D-101 `Skeleton` is only a shape; `Loading` handles the announcement and the swap. (agent's call)
 - D-102 A skeleton's `--border` fill is decorative and has no contrast minimum; the spoken label
   carries the meaning. (agent's call)
+- D-103 The chosen tab has an accent underline, not the ink fill, so tabs don't look like a
+  SegmentedControl. Amends D-059. (user)
+- D-104 Every tab panel is rendered from the start and hidden until chosen. (user)
+- D-105 Tabs takes `items`, `value` and `onChange(value)`, controlled, like the other groups.
+  (agent's call)
+- D-106 The panel switches as the arrow keys move, since every panel is already there. (agent's call)
+- D-107 A row of tabs that doesn't fit scrolls sideways instead of wrapping. (agent's call)
+- D-108 The open panel is always a Tab stop, so keyboard and screen reader users can reach one that
+  has nothing to focus. (agent's call)
+- D-109 The 1px `--border` line under the tabs is decorative and has no contrast minimum; the text
+  and the chosen tab's line carry the meaning. (agent's call)

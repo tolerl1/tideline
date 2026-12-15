@@ -1,6 +1,6 @@
 # Checkbox, radio group and switch
 
-Status: building
+Status: in review
 
 ## Goal
 

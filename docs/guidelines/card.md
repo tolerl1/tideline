@@ -21,12 +21,14 @@ import "@tolerl1/tideline/components.css";
 - **No title:** the card is a plain `<section>` with no name. If it still needs one, pass
   `aria-label`.
 - **`actions`** go at the heading's end, such as a "See all" link or a ghost button. They wrap
-  below the heading on narrow cards. Actions show only with a title.
+  below the heading on narrow cards. Actions show only with a title. A `Button` reaches a little
+  past the title's row, so it keeps its 44px tap area on phones without moving the title.
 
 ## Look
 
 14px corners, a 1px `--border` outline, a `--card` fill, and 18px padding. The title is 16px
-semibold, with 8px below it, with or without actions. Don't add shadows or colored fills to
+semibold, with 8px below it, with or without actions (14px on phones, between actions and a list).
+A `List` that ends the card has no padding under its last row. Don't add shadows or colored fills to
 show importance; order cards by importance instead.
 
 ## Rules

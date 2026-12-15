@@ -10,3 +10,18 @@ body,
   color: var(--foreground);
   font-family: var(--font-sans);
 }
+
+/* The frame around each story sits on the page's own background, so no gray shows around it. */
+.sbdocs.sbdocs-preview {
+  background: var(--background);
+}
+
+/* Wide tables scroll in here instead of widening the page (stories/support/scroll-box.tsx). */
+.docs-scroll-box {
+  overflow-x: auto;
+}
+
+.docs-scroll-box:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}

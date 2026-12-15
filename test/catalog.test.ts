@@ -1,5 +1,5 @@
 // The catalog's guideline pages render the Markdown in docs/guidelines/, so there is one source.
-import { readFileSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -36,7 +36,7 @@ describe("docs pages in dark mode", () => {
   const css = readFileSync(join(root, ".storybook", "preview.css"), "utf8");
 
   it("switch Storybook's docs theme with the toolbar's mode", () => {
-    expect(preview).toContain("docs: { container: ThemedDocsContainer }");
+    expect(preview).toContain("const docs = { container: ThemedDocsContainer,");
     expect(preview).toContain("followDocsMode(globals);");
   });
 
@@ -200,10 +200,11 @@ describe.each([
     ["Playground", "WithAction", "LongText"],
     ["action: {", "<Toast", "onDismiss="],
   ],
+  ["icon", "IconStories", ["Playground", "AllIcons"], ['["card", "background"]', "ICON_NAMES"]],
   [
     "nav",
     "NavStories",
-    ["Playground", "Phone", "MoreIsCurrent", "PageLayout"],
+    ["Playground", "SidebarPreview", "BottomNavPreview", "Phone", "MoreIsCurrent", "PageLayout"],
     ["<Sidebar", "<BottomNav", "renderLink", "heading:", "<Toast"],
   ],
 ])("the %s docs page", (name, stories, storyNames, parts) => {
@@ -252,5 +253,17 @@ describe("the navigation docs page", () => {
   it("shows BottomNav's props table too", () => {
     const page = readFileSync(join(root, "stories", "components", "nav.mdx"), "utf8");
     expect(page).toContain("<ArgTypes of={BottomNav} />");
+  });
+});
+
+describe("icons in stories and guidelines", () => {
+  it("come from Icon, not from svg drawn in place", () => {
+    const files = globSync(["stories/**/*.{ts,tsx,mdx}", "docs/guidelines/*.md"], { cwd: root });
+    expect(files.length).toBeGreaterThan(30);
+    // Prose may name `<svg>`, and icon.md says when to bring your own.
+    const drawn = files.filter((file) =>
+      /<svg(?!>`)|<\w+Icon\b/.test(readFileSync(join(root, file), "utf8")),
+    );
+    expect(drawn).toEqual([]);
   });
 });

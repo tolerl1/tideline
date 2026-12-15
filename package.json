@@ -35,7 +35,11 @@
     "lint": "oxlint --type-aware --deny-warnings",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run build && pnpm run build-storybook && pnpm run test",
+    "test:webkit": "TIDELINE_BROWSER=webkit vitest run --project browser",
+    "test:iphone": "TIDELINE_BROWSER=iphone vitest run --project browser",
+    "test:catalog": "vitest run --config vitest.catalog.config.ts",
+    "test:catalog:webkit": "TIDELINE_BROWSER=webkit vitest run --config vitest.catalog.config.ts",
+    "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run build && pnpm run build-storybook && pnpm run test && pnpm run test:catalog",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build --quiet -o storybook-static"
   },

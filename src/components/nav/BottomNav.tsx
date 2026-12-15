@@ -7,6 +7,7 @@ import {
 } from "react";
 import { Button } from "../button/Button.js";
 import { withClass } from "../class-name.js";
+import { Icon } from "../icon/Icon.js";
 import { Sheet } from "../sheet/Sheet.js";
 import {
   NavContent,
@@ -106,7 +107,7 @@ export function BottomNav({
                 aria-current={onMorePage ? "true" : undefined}
                 onClick={() => setOpen(true)}
               >
-                <NavContent icon={<MoreIcon />} label={moreLabel} />
+                <NavContent icon={<Icon name="more" />} label={moreLabel} />
               </button>
             </li>
           ) : null}
@@ -144,16 +145,5 @@ function followsLink(event: MouseEvent): boolean {
   const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
   return (
     !modified && event.target instanceof Element && event.target.closest(".tl-nav-link") !== null
-  );
-}
-
-/** Three dots. */
-function MoreIcon(): ReactNode {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor">
-      <circle cx="5" cy="12" r="2" />
-      <circle cx="12" cy="12" r="2" />
-      <circle cx="19" cy="12" r="2" />
-    </svg>
   );
 }

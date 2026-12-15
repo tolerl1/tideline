@@ -28,6 +28,7 @@ describe("the check command", () => {
       "pnpm run build",
       "pnpm run build-storybook",
       "pnpm run test",
+      "pnpm run test:catalog",
     ]);
   });
 });

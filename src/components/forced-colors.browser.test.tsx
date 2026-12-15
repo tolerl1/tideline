@@ -5,6 +5,7 @@ import "../components.css";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { isChromium } from "../../test/emulate.js";
 import { colorsOf, setForcedColors, systemColor } from "../../test/forced-colors.js";
 import { paint, whileForced } from "../../test/states.js";
 import { GROUPS, TABS } from "../../test/nav-fixtures.js";
@@ -39,7 +40,8 @@ afterEach(async () => {
   await setForcedColors(false);
 });
 
-describe("in high-contrast mode", () => {
+// Safari has no high-contrast mode, so there is nothing to check in WebKit.
+describe.skipIf(!isChromium)("in high-contrast mode", () => {
   it("chosen chips and options use the system's selection colors, unlike the others", async () => {
     const screen = await render(
       <>

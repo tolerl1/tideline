@@ -2,10 +2,11 @@
 import "../../tokens.css";
 import "../../components.css";
 import { useState } from "react";
-import { cdp, page, userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
+import { isIphone, setTouch, tapScreens } from "../../../test/emulate.js";
 import {
   paint,
   paintedBackground,
@@ -97,7 +98,7 @@ beforeEach(async () => {
 afterEach(async () => {
   root.removeAttribute("data-palette");
   root.removeAttribute("data-theme");
-  await cdp().send("Emulation.setTouchEmulationEnabled", { enabled: false });
+  await setTouch(false);
 });
 
 describe("Badge", () => {
@@ -146,37 +147,41 @@ describe("MenuChip", () => {
     await expect.element(bay).toHaveAttribute("aria-expanded", "true");
   });
 
-  it("matches the reference pill, with a ▾ marker and a --foreground border on hover", async () => {
-    const screen = await render(<MenuChip>This week</MenuChip>);
-    const chip = screen.getByRole("button", { name: "This week" }).element();
-    const style = getComputedStyle(chip);
-    const marker = chip.querySelector(".tl-menu-chip__marker");
-    expect({
-      height: chip.getBoundingClientRect().height,
-      radius: style.borderTopLeftRadius,
-      border: [style.borderTopWidth, paint(style.borderTopColor).join()],
-      background: paint(style.backgroundColor).join(),
-      fontSize: style.fontSize,
-      padding: [style.paddingLeft, style.paddingRight],
-      marker: [
-        marker?.textContent,
-        marker?.getAttribute("aria-hidden"),
-        marker && getComputedStyle(marker).opacity,
-      ],
-    }).toEqual({
-      height: 36,
-      radius: "9999px",
-      border: ["1px", resolveToken("input").join()],
-      background: resolveToken("card").join(),
-      fontSize: "13px",
-      padding: ["14px", "12px"],
-      marker: ["▾", "true", "0.6"],
-    });
-    const hovered = await whileForced(chip, ["hover"], () =>
-      paint(getComputedStyle(chip).borderTopColor),
-    );
-    expect(hovered).toEqual(resolveToken("foreground"));
-  });
+  // A phone is always a touch screen, so these sizes for a mouse never show on one.
+  it.skipIf(isIphone)(
+    "matches the reference pill, with a ▾ marker and a --foreground border on hover",
+    async () => {
+      const screen = await render(<MenuChip>This week</MenuChip>);
+      const chip = screen.getByRole("button", { name: "This week" }).element();
+      const style = getComputedStyle(chip);
+      const marker = chip.querySelector(".tl-menu-chip__marker");
+      expect({
+        height: chip.getBoundingClientRect().height,
+        radius: style.borderTopLeftRadius,
+        border: [style.borderTopWidth, paint(style.borderTopColor).join()],
+        background: paint(style.backgroundColor).join(),
+        fontSize: style.fontSize,
+        padding: [style.paddingLeft, style.paddingRight],
+        marker: [
+          marker?.textContent,
+          marker?.getAttribute("aria-hidden"),
+          marker && getComputedStyle(marker).opacity,
+        ],
+      }).toEqual({
+        height: 36,
+        radius: "9999px",
+        border: ["1px", resolveToken("input").join()],
+        background: resolveToken("card").join(),
+        fontSize: "13px",
+        padding: ["14px", "12px"],
+        marker: ["▾", "true", "0.6"],
+      });
+      const hovered = await whileForced(chip, ["hover"], () =>
+        paint(getComputedStyle(chip).borderTopColor),
+      );
+      expect(hovered).toEqual(resolveToken("foreground"));
+    },
+  );
 });
 
 describe("ChoiceChip", () => {
@@ -255,40 +260,44 @@ describe("long labels", () => {
 });
 
 describe("groups", () => {
-  it("name themselves with a hidden legend and lay out as the reference does", async () => {
-    const screen = await render(<Groups />);
-    const category = screen.getByRole("group", { name: "Category" }).element();
-    const sort = screen.getByRole("group", { name: "Sort by" }).element();
-    const chips = [...category.querySelectorAll("button")].map((chip) =>
-      chip.getBoundingClientRect(),
-    );
-    // Two columns: the first two chips share a row, the third starts the next one.
-    expect([
-      chips[0]?.top === chips[1]?.top,
-      (chips[1]?.left ?? 0) > (chips[0]?.left ?? 0),
-    ]).toEqual([true, true]);
-    expect([chips[2]?.left, (chips[2]?.top ?? 0) > (chips[0]?.top ?? 0)]).toEqual([
-      chips[0]?.left,
-      true,
-    ]);
-    const legend = category.querySelector("legend")?.getBoundingClientRect();
-    expect([legend?.width, legend?.height]).toEqual([1, 1]);
-    const style = getComputedStyle(sort);
-    expect({
-      radius: style.borderTopLeftRadius,
-      border: [style.borderTopWidth, paint(style.borderTopColor).join()],
-      padding: style.paddingTop,
-    }).toEqual({ radius: "10px", border: ["1px", resolveToken("input").join()], padding: "2px" });
-    const option = screen.getByRole("button", { name: "Date" }).element();
-    const optionStyle = getComputedStyle(option);
-    expect([
-      option.getBoundingClientRect().height,
-      optionStyle.paddingLeft,
-      optionStyle.fontSize,
-      optionStyle.borderTopLeftRadius,
-    ]).toEqual([36, "10px", "14px", "7px"]);
-    expect(paint(optionStyle.backgroundColor)).toEqual(resolveToken("foreground"));
-  });
+  // A phone is always a touch screen, so these sizes for a mouse never show on one.
+  it.skipIf(isIphone)(
+    "name themselves with a hidden legend and lay out as the reference does",
+    async () => {
+      const screen = await render(<Groups />);
+      const category = screen.getByRole("group", { name: "Category" }).element();
+      const sort = screen.getByRole("group", { name: "Sort by" }).element();
+      const chips = [...category.querySelectorAll("button")].map((chip) =>
+        chip.getBoundingClientRect(),
+      );
+      // Two columns: the first two chips share a row, the third starts the next one.
+      expect([
+        chips[0]?.top === chips[1]?.top,
+        (chips[1]?.left ?? 0) > (chips[0]?.left ?? 0),
+      ]).toEqual([true, true]);
+      expect([chips[2]?.left, (chips[2]?.top ?? 0) > (chips[0]?.top ?? 0)]).toEqual([
+        chips[0]?.left,
+        true,
+      ]);
+      const legend = category.querySelector("legend")?.getBoundingClientRect();
+      expect([legend?.width, legend?.height]).toEqual([1, 1]);
+      const style = getComputedStyle(sort);
+      expect({
+        radius: style.borderTopLeftRadius,
+        border: [style.borderTopWidth, paint(style.borderTopColor).join()],
+        padding: style.paddingTop,
+      }).toEqual({ radius: "10px", border: ["1px", resolveToken("input").join()], padding: "2px" });
+      const option = screen.getByRole("button", { name: "Date" }).element();
+      const optionStyle = getComputedStyle(option);
+      expect([
+        option.getBoundingClientRect().height,
+        optionStyle.paddingLeft,
+        optionStyle.fontSize,
+        optionStyle.borderTopLeftRadius,
+      ]).toEqual([36, "10px", "14px", "7px"]);
+      expect(paint(optionStyle.backgroundColor)).toEqual(resolveToken("foreground"));
+    },
+  );
 
   it("choose a different option, and keep the chosen one when it's pressed again", async () => {
     const onCategory = vi.fn<(value: string) => void>();
@@ -352,14 +361,7 @@ describe("keyboard", () => {
 });
 
 describe("tap targets", () => {
-  it.each([
-    ["at phone width", async () => page.viewport(390, 800)],
-    [
-      "on a touch screen",
-      async () =>
-        cdp().send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 }),
-    ],
-  ])("are at least 44px tall %s", async (_label, setUp) => {
+  it.each(tapScreens(390, 800))("are at least 44px tall %s", async (_label, setUp) => {
     await setUp();
     const screen = await render(
       <>

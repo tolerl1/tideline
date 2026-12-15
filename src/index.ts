@@ -43,6 +43,8 @@ export { Field } from "./components/field/Field.js";
 export type { FieldProps } from "./components/field/Field.js";
 export { Input } from "./components/field/Input.js";
 export type { InputProps } from "./components/field/Input.js";
+export { Icon } from "./components/icon/Icon.js";
+export type { IconName, IconProps } from "./components/icon/Icon.js";
 export { List } from "./components/list/List.js";
 export type { ListProps } from "./components/list/List.js";
 export { ListRow } from "./components/list/ListRow.js";

@@ -2,10 +2,11 @@
 import "../../tokens.css";
 import "../../components.css";
 import { useState } from "react";
-import { cdp, page, userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
+import { hasTouch, isIphone, setMedia, setTouch } from "../../../test/emulate.js";
 import {
   paint,
   paintedBackground,
@@ -401,15 +402,15 @@ describe("geometry", () => {
 
 describe("tap targets", () => {
   afterEach(async () => {
-    await cdp().send("Emulation.setTouchEmulationEnabled", { enabled: false });
+    await setTouch(false);
   });
 
   it.each([
-    ["on phones", 390, false],
-    ["on a wide touch screen", 1280, true],
-  ])("are at least 44px and don't overlap %s", async (_label, width, touch) => {
+    { where: "on phones", width: 390, touch: isIphone },
+    ...(hasTouch ? [{ where: "on a wide touch screen", width: 1280, touch: true }] : []),
+  ])("are at least 44px and don't overlap $where", async ({ width, touch }) => {
     await page.viewport(width, 800);
-    await cdp().send("Emulation.setTouchEmulationEnabled", { enabled: touch });
+    await setTouch(touch);
     expect(matchMedia("(pointer: coarse)").matches).toBe(touch);
     const screen = await render(
       <>
@@ -466,12 +467,10 @@ describe("states", () => {
       const control = screen.getByRole("switch").element();
       const duration = (): string => getComputedStyle(control, "::before").transitionDuration;
       expect(duration()).toContain("0.15s");
-      await cdp().send("Emulation.setEmulatedMedia", {
-        features: [{ name: "prefers-reduced-motion", value: "reduce" }],
-      });
+      await setMedia({ "prefers-reduced-motion": "reduce" });
       expect(duration()).toBe("0s");
     } finally {
-      await cdp().send("Emulation.setEmulatedMedia", { features: [] });
+      await setMedia({});
       document.head.append(noTransitions);
     }
   });

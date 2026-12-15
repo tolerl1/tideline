@@ -2,10 +2,11 @@
 import "../../tokens.css";
 import "../../components.css";
 import { useState } from "react";
-import { cdp, page, userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
+import { isIphone, setMedia, setTouch, tapScreens } from "../../../test/emulate.js";
 import {
   paint,
   parkPointer,
@@ -89,7 +90,7 @@ beforeEach(async () => {
 afterEach(async () => {
   root.removeAttribute("data-palette");
   root.removeAttribute("data-theme");
-  await cdp().send("Emulation.setTouchEmulationEnabled", { enabled: false });
+  await setTouch(false);
 });
 
 describe("what it shows", () => {
@@ -503,29 +504,33 @@ describe("where it opens", () => {
 });
 
 describe("the look", () => {
-  it("is a bordered panel of 36px rows, with danger, disabled and hovered ones", async () => {
-    const screen = await render(<Menu label="File" items={ITEMS} />);
-    await screen.getByRole("button", { name: "File" }).click();
-    const item = (name: string): Element => screen.getByRole("menuitem", { name }).element();
-    const list = getComputedStyle(query('[role="menu"]'));
-    expect(paint(list.backgroundColor)).toEqual(resolveToken("popover"));
-    expect(paint(list.borderTopColor)).toEqual(resolveToken("input"));
-    expect([list.borderTopWidth, list.borderRadius]).toEqual(["1px", "10px"]);
-    expect(list.boxShadow).not.toBe("none");
-    const look = getComputedStyle(item("Share"));
-    expect([look.fontSize, look.height]).toEqual(["14px", "36px"]);
-    expect(query("svg", item("Share")).getBoundingClientRect().width).toBe(16);
-    expect(paint(getComputedStyle(item("Delete")).color)).toEqual(resolveToken("danger"));
-    expect(getComputedStyle(query(".tl-menu__label", item("Copy"))).opacity).toBe("0.5");
-    const fill = (name: string): string => getComputedStyle(item(name)).backgroundColor;
-    const clear = "rgba(0, 0, 0, 0)";
-    expect([fill("Share"), fill("Copy")]).toEqual([clear, clear]);
-    const hovered = await whileForced(item("Share"), ["hover"], () => paint(fill("Share")));
-    expect(hovered).toEqual(resolveToken("muted"));
-    expect(await whileForced(item("Copy"), ["hover"], () => fill("Copy"))).toBe(clear);
-    const line = getComputedStyle(query('[role="separator"]'));
-    expect([line.borderTopWidth, line.borderTopStyle]).toEqual(["1px", "solid"]);
-  });
+  // A phone is always a touch screen, so these sizes for a mouse never show on one.
+  it.skipIf(isIphone)(
+    "is a bordered panel of 36px rows, with danger, disabled and hovered ones",
+    async () => {
+      const screen = await render(<Menu label="File" items={ITEMS} />);
+      await screen.getByRole("button", { name: "File" }).click();
+      const item = (name: string): Element => screen.getByRole("menuitem", { name }).element();
+      const list = getComputedStyle(query('[role="menu"]'));
+      expect(paint(list.backgroundColor)).toEqual(resolveToken("popover"));
+      expect(paint(list.borderTopColor)).toEqual(resolveToken("input"));
+      expect([list.borderTopWidth, list.borderRadius]).toEqual(["1px", "10px"]);
+      expect(list.boxShadow).not.toBe("none");
+      const look = getComputedStyle(item("Share"));
+      expect([look.fontSize, look.height]).toEqual(["14px", "36px"]);
+      expect(query("svg", item("Share")).getBoundingClientRect().width).toBe(16);
+      expect(paint(getComputedStyle(item("Delete")).color)).toEqual(resolveToken("danger"));
+      expect(getComputedStyle(query(".tl-menu__label", item("Copy"))).opacity).toBe("0.5");
+      const fill = (name: string): string => getComputedStyle(item(name)).backgroundColor;
+      const clear = "rgba(0, 0, 0, 0)";
+      expect([fill("Share"), fill("Copy")]).toEqual([clear, clear]);
+      const hovered = await whileForced(item("Share"), ["hover"], () => paint(fill("Share")));
+      expect(hovered).toEqual(resolveToken("muted"));
+      expect(await whileForced(item("Copy"), ["hover"], () => fill("Copy"))).toBe(clear);
+      const line = getComputedStyle(query('[role="separator"]'));
+      expect([line.borderTopWidth, line.borderTopStyle]).toEqual(["1px", "solid"]);
+    },
+  );
 
   it("fades in, but not under reduced motion", async () => {
     const screen = await render(<Menu label="File" items={ITEMS} />);
@@ -534,24 +539,15 @@ describe("the look", () => {
       await screen.getByRole("button", { name: "File" }).click();
       const list = getComputedStyle(query('[role="menu"]'));
       expect([list.animationName, list.animationDuration]).toEqual(["tl-menu-fade", "0.15s"]);
-      await cdp().send("Emulation.setEmulatedMedia", {
-        features: [{ name: "prefers-reduced-motion", value: "reduce" }],
-      });
+      await setMedia({ "prefers-reduced-motion": "reduce" });
       expect(list.animationName).toBe("none");
     } finally {
       noMotion.disabled = false;
-      await cdp().send("Emulation.setEmulatedMedia", { features: [] });
+      await setMedia({});
     }
   });
 
-  it.each([
-    ["at phone width", async () => page.viewport(390, 800)],
-    [
-      "on a touch screen",
-      async () =>
-        cdp().send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 }),
-    ],
-  ])("has rows at least 44px tall %s", async (_label, setUp) => {
+  it.each(tapScreens(390, 800))("has rows at least 44px tall %s", async (_label, setUp) => {
     await setUp();
     await placeAt({ top: 20, left: 20 });
     const heights = [...document.querySelectorAll('[role="menuitem"]')].map(

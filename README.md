@@ -59,6 +59,7 @@ import { Button } from "@tolerl1/tideline";
 
 Each component has a guideline in [`docs/guidelines/`](docs/guidelines/) and a page with every
 variant and its props in the catalog. Components so far: [Button](docs/guidelines/button.md),
+[Icon](docs/guidelines/icon.md),
 [Field, Input, Textarea and Select](docs/guidelines/inputs.md),
 [Checkbox, RadioGroup and Switch](docs/guidelines/selection.md),
 [Badge, MenuChip, ChoiceChip, ChoiceChipGroup and SegmentedControl](docs/guidelines/chips.md),
@@ -137,16 +138,21 @@ Develop on Node 26 (see `.nvmrc`); apps installing the package need Node 22 or n
 ```sh
 pnpm install     # also builds dist/ through the prepare script
 pnpm build       # compile src/ to dist/ and copy the CSS
-pnpm test        # run the Node and browser tests
+pnpm test        # run the Node tests, and the browser tests in Chromium
+pnpm test:webkit # the browser tests in WebKit, Safari's engine
+pnpm test:iphone # the browser tests in WebKit as an iPhone
+pnpm test:catalog # check every docs page of the built catalog (or test:catalog:webkit)
 pnpm format      # format everything with oxfmt
 pnpm storybook   # the catalog at http://localhost:6006
-pnpm check       # everything CI runs: format check, lint, type check, build, catalog build, tests
+pnpm check       # format check, lint, type check, build, catalog build, Chromium tests, catalog check
 ```
 
-Browser tests run in Playwright's headless Chromium. Install it once with
-`pnpm exec playwright install --with-deps --only-shell chromium`.
+Browser tests run in Playwright's browsers. Install them once with
+`pnpm exec playwright install --with-deps --only-shell chromium webkit`. Each command starts one
+browser, with at most four workers; run them one at a time.
 
-Run `pnpm check` before pushing. CI runs the same command on every pull request.
+Run `pnpm check` before pushing. CI runs it on every pull request, then the
+WebKit and iPhone commands.
 
 ## License
 

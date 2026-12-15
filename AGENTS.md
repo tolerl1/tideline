@@ -14,7 +14,11 @@ React components and usage guidelines that apps install and build on.
 
 - TypeScript 7 on Node 26 (`.nvmrc`), managed with pnpm 12 (`packageManager` in `package.json`).
   `pnpm-lock.yaml` is committed.
-- Before you push, run: `pnpm check` (format check, lint, type check, build, catalog build, tests).
+- Before you push, run: `pnpm check` (format check, lint, type check, build, catalog build,
+  Chromium tests, catalog check).
+- Browser tests use one engine per run, Chromium by default, with at most 4 workers. On demand:
+  `pnpm test:webkit`, `pnpm test:iphone` and `pnpm test:catalog:webkit`, one at a time. Never
+  start several at once: it can freeze a development container (D-124).
 - Catalog: `pnpm storybook` (dev) and `pnpm build-storybook`. Stories live in `stories/`, use
   CSF factories (`preview.meta(...)`, `meta.story(...)`) and made-up sample content only.
   Guideline pages render the Markdown in `docs/guidelines/` raw, so it stays the one source.
@@ -75,10 +79,10 @@ React components and usage guidelines that apps install and build on.
 
 ## CI and Actions minutes
 
-- CI runs on pull requests only, with concurrency and cancel-in-progress, and caches pnpm (and
-  the Playwright browser). The Pages deploy (`.github/workflows/pages.yml`) runs only on pushes
-  to `main` that touch catalog files; keep its `paths` list in step when the catalog reads new
-  folders (a test checks the list).
+- CI runs on pull requests only, with concurrency and cancel-in-progress, and caches pnpm (and the
+  Playwright browsers). The other engines run after `pnpm check` in the same job. The Pages deploy
+  (`.github/workflows/pages.yml`) runs only on pushes to `main` that touch catalog files; keep its
+  `paths` list in step when the catalog reads new folders (a test checks the list).
 - No macOS runners.
 
 ## Project rules
@@ -102,6 +106,15 @@ React components and usage guidelines that apps install and build on.
 - Modal sheets sit in the top layer: anything fixed (such as a toast) stays behind them.
 - A space at the end of visually hidden text is dropped for screen readers unless it has
   `white-space: pre`; check the accessibility tree, not `textContent`.
+- In WebKit, tests hover, press and focus for real (`test/states.ts`): a mouse release with no press
+  closes an open menu, and a disabled button can't be hovered. What an engine can't emulate is
+  named in `test/emulate.ts`; say why wherever a test is left out.
+- A story in its own frame (`inline: false`) sends its default palette and mode back to the docs
+  page, so previews are inline.
+- Storybook reloads a page whose toolbar changes while a story is still rendering, which loses the
+  change: catalog checks wait for `storiesFinished` first.
+- A negative margin that hides a tap area's extra height needs matching room around it, or the area
+  covers its neighbors.
 - Browsers may try only five `position-try-fallbacks`, and skip the rest without a warning (D-117).
 
 ## Owner-only steps
@@ -112,4 +125,4 @@ React components and usage guidelines that apps install and build on.
 ## Not doing
 
 - Registry publishing or release automation, app-specific tokens, data tables, charts, date
-  pickers, icon sets, visual regression testing.
+  pickers, icons beyond the small common set (D-126), visual regression testing.

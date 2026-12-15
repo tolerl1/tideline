@@ -1,0 +1,13 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/icon.md?raw";
+import * as IconStories from "./icon.stories.tsx";
+
+<Meta of={IconStories} />
+
+<Canvas of={IconStories.AllIcons} />
+
+## Icon props
+
+<ArgTypes of={IconStories} />
+
+<Markdown>{guide}</Markdown>

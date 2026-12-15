@@ -1,19 +1,13 @@
 import preview from "../../.storybook/preview.js";
 import { Card, List, ListRow, Meter } from "../../src/index.js";
+import { cardPage } from "../support/surface.js";
 
-const page: React.CSSProperties = {
-  display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(18rem, 1fr))",
-  gap: "var(--space-4)",
-  padding: "var(--space-6)",
-  background: "var(--background)",
-  color: "var(--foreground)",
-};
+const page = cardPage("18rem");
 
 const meta = preview.meta({
   title: "Components/List",
   component: ListRow,
-  parameters: { layout: "padded" },
+  parameters: { layout: "fullscreen" },
   args: { title: "Trip notes", meta: "Documents", trailing: "12 KB" },
 });
 

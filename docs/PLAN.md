@@ -19,7 +19,7 @@ every palette and mode.
 - No registry publishing yet. The build is registry-agnostic (standard `exports` and `files`, no
   registry-specific config), so adding public npm or GitHub Packages later is a small change.
 - GitHub Actions minutes are limited. CI runs on pull requests only, with concurrency and
-  cancel-in-progress, and caches pnpm and the Playwright browser. The Pages deploy runs only when
+  cancel-in-progress, and caches pnpm and the Playwright browsers. The Pages deploy runs only when
   catalog files change.
 - Breakpoints can't be CSS variables inside `@media`. Component CSS uses literal breakpoint values;
   the breakpoint tokens exist for JS and docs only.
@@ -99,6 +99,8 @@ baseline, not a spec (D-082).
       a guideline
 - [x] F6g: Stat tile — a label, a large value, a note and an optional trend (direction, value and
       tone), and a row that wraps the tiles, with a guideline
+- [x] F6h: Safari, phone and catalog fixes — tests in WebKit and on an emulated iPhone, a check of
+      every catalog page at phone width, card and meter spacing, and a small icon set
 - [ ] F7: v0.1.0 — verify that a sample app outside the repo installs from GitHub with npm and
       pnpm, then write the changelog and tag the release
 
@@ -106,7 +108,7 @@ baseline, not a spec (D-082).
 
 - Publishing to npm or GitHub Packages, or release automation.
 - App-specific tokens or aliases (apps define their own).
-- Data tables, charts, date pickers and icon sets.
+- Data tables, charts, date pickers, and icons beyond the small set of common UI ones (D-126).
 - Visual regression testing.
 
 ## Owner-only steps

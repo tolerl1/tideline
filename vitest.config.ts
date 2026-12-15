@@ -1,8 +1,16 @@
 import { playwright } from "@vitest/browser-playwright";
+import { devices } from "playwright";
 import { defineConfig } from "vitest/config";
+import { browserCommands } from "./test/browser-commands.js";
+import { MAX_WORKERS, chosenEngine } from "./test/engines.js";
+
+// One engine per run, from TIDELINE_BROWSER (see test/engines.ts).
+const engine = chosenEngine();
+const { defaultBrowserType: _, ...iphone } = devices["iPhone 15"];
 
 export default defineConfig({
   test: {
+    maxWorkers: MAX_WORKERS,
     projects: [
       {
         test: {
@@ -19,8 +27,9 @@ export default defineConfig({
           browser: {
             enabled: true,
             headless: true,
-            provider: playwright(),
-            instances: [{ browser: "chromium" }],
+            provider: playwright(engine === "iphone" ? { contextOptions: iphone } : {}),
+            instances: [{ browser: engine === "chromium" ? "chromium" : "webkit" }],
+            commands: browserCommands,
           },
         },
       },

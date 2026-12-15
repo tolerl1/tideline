@@ -21,14 +21,25 @@ describe("the CI workflow", () => {
     expect(uses.filter((action) => !/@[\da-f]{40}$/.test(action))).toEqual([]);
   });
 
-  it("installs Chromium's system libraries whether or not the browser cache hits", () => {
+  it("installs both browsers' system libraries whether or not the browser cache hits", () => {
     const miss = steps.find((step) => step.includes("cache-hit != 'true'"));
     const hit = steps.find((step) => step.includes("cache-hit == 'true'"));
-    expect(miss).toMatch(/playwright install --with-deps/);
-    expect(hit).toMatch(/playwright install-deps chromium/);
+    expect(miss).toMatch(/playwright install --with-deps --only-shell chromium webkit$/m);
+    expect(hit).toMatch(/playwright install-deps chromium webkit$/m);
   });
 
-  it("runs the check last, after the browser is ready", () => {
-    expect(steps.at(-1)?.trim()).toBe("- run: pnpm check");
+  it("caches both browsers under a key of their own", () => {
+    expect(ci).toMatch(/key: playwright-chromium-webkit-/);
+  });
+
+  it("runs the check, then the other engines one after another, once the browsers are ready", () => {
+    expect(ci.match(/^ {2}\w+:\n {4}runs-on:/gm)).toHaveLength(1);
+    const commands = steps.slice(-4).map((step) => /- run: (.+)/.exec(step)?.[1]);
+    expect(commands).toEqual([
+      "pnpm check",
+      "pnpm test:webkit",
+      "pnpm test:iphone",
+      "pnpm test:catalog:webkit",
+    ]);
   });
 });

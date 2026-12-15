@@ -1,5 +1,6 @@
 // Browser helpers for high-contrast mode (`forced-colors: active`), where the system replaces
-// the page's colors with its own.
+// the page's colors with its own. Chromium only: Safari has no such mode, and Playwright's WebKit
+// matches the media query without replacing any colors.
 import { cdp } from "vitest/browser";
 import { paint } from "./states.js";
 

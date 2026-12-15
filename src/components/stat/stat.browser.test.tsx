@@ -5,6 +5,7 @@ import { cdp, page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { resolveToken } from "../../../test/color.js";
+import { isChromium } from "../../../test/emulate.js";
 import { paint, paintedBackground, sequentially, textContrast } from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import { StatRow } from "./StatRow.js";
@@ -220,45 +221,49 @@ describe("a trend", () => {
     );
   });
 
-  it("says its direction in words, and hides the arrow from screen readers", async () => {
-    await render(
-      <StatRow>
-        <StatTile label="A" value="1" trend={{ direction: "up", value: "12%" }} />
-        <StatTile label="B" value="1" trend={{ direction: "down", value: "12%" }} />
-        <StatTile label="C" value="1" trend={{ direction: "flat", value: "0%" }} />
-        <StatTile
-          label="D"
-          value="1"
-          trend={{ direction: "up", value: "12%", directionLabel: "Subió" }}
-        />
-        <StatTile
-          label="E"
-          value="1"
-          trend={{ direction: "up", value: "12%", directionLabel: "" }}
-        />
-      </StatRow>,
-    );
-    const trends = [...document.querySelectorAll(".tl-stat__trend")];
-    expect(trends.map((trend) => trend.textContent)).toEqual([
-      "Up 12%",
-      "Down 12%",
-      "Flat 0%",
-      "Subió 12%",
-      "Up 12%",
-    ]);
-    expect(await sequentially(trends, spokenText)).toEqual([
-      "Up 12%",
-      "Down 12%",
-      "Flat 0%",
-      "Subió 12%",
-      "Up 12%",
-    ]);
-    for (const trend of trends) {
-      const arrow = find(".tl-stat__arrow", trend);
-      expect([arrow.getAttribute("aria-hidden"), arrow.textContent]).toEqual(["true", ""]);
-      expect(find(".tl-visually-hidden", trend).getBoundingClientRect().width).toBe(1);
-    }
-  });
+  // Only Chromium lets a test read the accessibility tree.
+  it.skipIf(!isChromium)(
+    "says its direction in words, and hides the arrow from screen readers",
+    async () => {
+      await render(
+        <StatRow>
+          <StatTile label="A" value="1" trend={{ direction: "up", value: "12%" }} />
+          <StatTile label="B" value="1" trend={{ direction: "down", value: "12%" }} />
+          <StatTile label="C" value="1" trend={{ direction: "flat", value: "0%" }} />
+          <StatTile
+            label="D"
+            value="1"
+            trend={{ direction: "up", value: "12%", directionLabel: "Subió" }}
+          />
+          <StatTile
+            label="E"
+            value="1"
+            trend={{ direction: "up", value: "12%", directionLabel: "" }}
+          />
+        </StatRow>,
+      );
+      const trends = [...document.querySelectorAll(".tl-stat__trend")];
+      expect(trends.map((trend) => trend.textContent)).toEqual([
+        "Up 12%",
+        "Down 12%",
+        "Flat 0%",
+        "Subió 12%",
+        "Up 12%",
+      ]);
+      expect(await sequentially(trends, spokenText)).toEqual([
+        "Up 12%",
+        "Down 12%",
+        "Flat 0%",
+        "Subió 12%",
+        "Up 12%",
+      ]);
+      for (const trend of trends) {
+        const arrow = find(".tl-stat__arrow", trend);
+        expect([arrow.getAttribute("aria-hidden"), arrow.textContent]).toEqual(["true", ""]);
+        expect(find(".tl-visually-hidden", trend).getBoundingClientRect().width).toBe(1);
+      }
+    },
+  );
 });
 
 describe("the row", () => {

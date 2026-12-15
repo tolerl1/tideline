@@ -1,10 +1,11 @@
 // Button in a real browser: semantics, keyboard, geometry, and contrast in every palette.
 import "../../tokens.css";
 import "../../components.css";
-import { cdp, page, userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contrast, resolveToken, type Rgb } from "../../../test/color.js";
+import { isIphone, setTouch, tapScreens } from "../../../test/emulate.js";
 import {
   forceStates,
   paint,
@@ -64,7 +65,7 @@ beforeEach(async () => {
 afterEach(async () => {
   root.removeAttribute("data-palette");
   root.removeAttribute("data-theme");
-  await cdp().send("Emulation.setTouchEmulationEnabled", { enabled: false });
+  await setTouch(false);
 });
 
 describe("semantics and keyboard", () => {
@@ -142,7 +143,8 @@ describe("semantics and keyboard", () => {
 describe("geometry", () => {
   const heights: Record<ButtonSize, number> = { xs: 24, sm: 28, md: 32, lg: 36 };
 
-  it("matches the reference sizes on desktop", async () => {
+  // A phone is always a touch screen, so these sizes for a mouse never show on one.
+  it.skipIf(isIphone)("matches the reference sizes on desktop", async () => {
     const screen = await render(
       <div>
         {SIZES.map((size) => (
@@ -187,14 +189,7 @@ describe("geometry", () => {
     expect(md.borderTopLeftRadius).toBe("10px");
   });
 
-  it.each([
-    ["at phone width", async () => page.viewport(390, 800)],
-    [
-      "on a touch screen",
-      async () =>
-        cdp().send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 }),
-    ],
-  ])("is at least 44px %s", async (_label, setUp) => {
+  it.each(tapScreens(390, 800))("is at least 44px %s", async (_label, setUp) => {
     await setUp();
     const screen = await render(
       <div>

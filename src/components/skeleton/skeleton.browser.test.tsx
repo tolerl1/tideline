@@ -1,16 +1,17 @@
 // Skeleton and Loading in a real browser: shapes, motion, and what screen readers get.
 import "../../tokens.css";
 import "../../components.css";
-import { cdp, userEvent } from "vitest/browser";
+import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, describe, expect, it } from "vitest";
 import { resolveToken } from "../../../test/color.js";
+import { setMedia } from "../../../test/emulate.js";
 import { paint } from "../../../test/states.js";
 import { Loading } from "./Loading.js";
 import { Skeleton } from "./Skeleton.js";
 
 afterEach(async () => {
-  await cdp().send("Emulation.setEmulatedMedia", { features: [] });
+  await setMedia({});
 });
 
 /** Each skeleton on the page, in order. */
@@ -91,9 +92,7 @@ describe("Skeleton", () => {
   it("pulses, but stays still under reduced motion", async () => {
     await render(<Skeleton />);
     expect(animation()).toBe("tl-skeleton-pulse");
-    await cdp().send("Emulation.setEmulatedMedia", {
-      features: [{ name: "prefers-reduced-motion", value: "reduce" }],
-    });
+    await setMedia({ "prefers-reduced-motion": "reduce" });
     expect(animation()).toBe("none");
   });
 });

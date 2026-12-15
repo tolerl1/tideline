@@ -24,6 +24,21 @@ A meter is announced as a meter with a name and a value, not just a colored bar.
   done", not "70". It's required.
 - **Show the amount as text too,** next to the bar, so sighted readers don't have to estimate.
 
+Put the name and the amount in a row that wraps. When both don't fit, the amount moves to its own
+line, still at the end, instead of squeezing the name:
+
+```css
+.amount-row {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-3);
+}
+.amount-row > :last-child {
+  margin-inline-start: auto;
+  text-align: end;
+}
+```
+
 ## Over the limit
 
 When `value` is above `max`, the bar is full and the fill turns `--warning`. `aria-valuenow`

@@ -5,6 +5,7 @@
  *   @import "@tolerl1/tideline/components.css";
  */
 @import "./components/visually-hidden.css";
+@import "./components/icon/icon.css";
 @import "./components/button/button.css";
 @import "./components/field/field.css";
 @import "./components/selection/selection.css";

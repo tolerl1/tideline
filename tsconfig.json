@@ -13,5 +13,13 @@
     "types": ["node"],
     "jsx": "react-jsx"
   },
-  "include": ["src", "test", "scripts", "stories", ".storybook", "vitest.config.ts"]
+  "include": [
+    "src",
+    "test",
+    "scripts",
+    "stories",
+    ".storybook",
+    "vitest.config.ts",
+    "vitest.catalog.config.ts"
+  ]
 }

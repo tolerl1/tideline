@@ -25,18 +25,23 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Browser tests use Playwright's headless Chromium. Cache the browser per Playwright version
-      # so most runs skip the download. The cache holds only the browser, so a cache hit still
-      # installs Chromium's system libraries.
+      # Browser tests use Playwright's headless Chromium and WebKit. Cache both per Playwright
+      # version so most runs skip the download. The cache holds only the browsers, so a cache hit
+      # still installs their system libraries.
       - id: playwright
         run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
       - id: playwright-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+          key: playwright-chromium-webkit-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install --with-deps --only-shell chromium
+        run: pnpm exec playwright install --with-deps --only-shell chromium webkit
       - if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: pnpm exec playwright install-deps chromium
+        run: pnpm exec playwright install-deps chromium webkit
       - run: pnpm check
+      # The other engines run one after another in this job, so setup and the catalog build are
+      # paid for once (D-125).
+      - run: pnpm test:webkit
+      - run: pnpm test:iphone
+      - run: pnpm test:catalog:webkit

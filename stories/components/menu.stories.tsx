@@ -1,45 +1,7 @@
 import { useState } from "react";
 import preview from "../../.storybook/preview.js";
-import { Button, Menu, type MenuProps } from "../../src/index.js";
+import { Button, Icon, Menu, type MenuProps } from "../../src/index.js";
 import { surface } from "../support/surface.js";
-
-/** A pencil, drawn in the current text color. */
-function PencilIcon(): React.ReactNode {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-      <path d="M3 13l1-3 7-7 2 2-7 7z" />
-    </svg>
-  );
-}
-
-/** Two overlapping pages, drawn in the current text color. */
-function CopyIcon(): React.ReactNode {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-      <path d="M6 6h7v7H6zM10 6V3H3v7h3" />
-    </svg>
-  );
-}
-
-/** A bin, drawn in the current text color. */
-function BinIcon(): React.ReactNode {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-      <path d="M3 4h10M6 4V2.5h4V4M4.5 4l.5 9.5h6l.5-9.5" />
-    </svg>
-  );
-}
-
-/** Three dots in a row, drawn in the current text color. */
-function DotsIcon(): React.ReactNode {
-  return (
-    <svg viewBox="0 0 16 16" fill="currentColor">
-      <circle cx="3" cy="8" r="1.5" />
-      <circle cx="8" cy="8" r="1.5" />
-      <circle cx="13" cy="8" r="1.5" />
-    </svg>
-  );
-}
 
 /** Menus that say which action was chosen last. */
 function Example({
@@ -52,20 +14,20 @@ function Example({
     {
       label: "Rename",
       onSelect: () => setChosen("Rename"),
-      ...(withIcons ? { icon: <PencilIcon /> } : {}),
+      ...(withIcons ? { icon: <Icon name="edit" /> } : {}),
     },
     {
       label: "Copy",
       onSelect: () => setChosen("Copy"),
       disabled: true,
-      ...(withIcons ? { icon: <CopyIcon /> } : {}),
+      ...(withIcons ? { icon: <Icon name="copy" /> } : {}),
     },
     "separator",
     {
       label: "Delete",
       onSelect: () => setChosen("Delete"),
       tone: "danger",
-      ...(withIcons ? { icon: <BinIcon /> } : {}),
+      ...(withIcons ? { icon: <Icon name="trash" /> } : {}),
     },
   ];
   return (
@@ -134,7 +96,7 @@ export const OwnButton = meta.story({
             items={itemsFor(true)}
             renderTrigger={(props) => (
               <Button {...props} variant="ghost" iconOnly aria-label="More options">
-                <DotsIcon />
+                <Icon name="more" />
               </Button>
             )}
           />

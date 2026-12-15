@@ -1,19 +1,13 @@
 import preview from "../../.storybook/preview.js";
 import { Button, Card } from "../../src/index.js";
+import { cardPage } from "../support/surface.js";
 
-const page: React.CSSProperties = {
-  display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(16rem, 1fr))",
-  gap: "var(--space-4)",
-  padding: "var(--space-6)",
-  background: "var(--background)",
-  color: "var(--foreground)",
-};
+const page = cardPage("16rem");
 
 const meta = preview.meta({
   title: "Components/Card",
   component: Card,
-  parameters: { layout: "padded" },
+  parameters: { layout: "fullscreen" },
   args: { title: "Recent files", headingLevel: 2, children: "Three files changed today." },
 });
 

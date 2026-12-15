@@ -27,7 +27,6 @@ here.
       check — `src/components/button/Button.browser.test.tsx`
 - [ ] Render `ThemedDocsContainer` in a browser test and check the docs theme switches, instead
       of string-matching `preview.tsx` — `stories/support/docs-theme.browser.test.ts`
-- [ ] Move `withClass` out of `Field.tsx` into a shared helper — `src/components/`
 - [ ] Check the segmented control's option radius against the reference design (nested radius
       would be `calc(var(--radius-lg) - 2px)`) — `src/components/chips/chips.css`
 - [ ] Add a standalone ChoiceChip to the chips' phone and touch tap-target test —

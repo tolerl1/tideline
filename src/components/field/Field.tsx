@@ -5,6 +5,7 @@ import {
   type ComponentPropsWithRef,
   type ReactNode,
 } from "react";
+import { withClass } from "../class-name.js";
 
 /** What a Field tells the control inside it. */
 interface FieldContextValue {
@@ -49,7 +50,7 @@ export function Field({ label, hint, error, className, children, ...rest }: Fiel
       .filter((part) => part !== null)
       .join(" ") || undefined;
   return (
-    <div {...rest} className={className === undefined ? "tl-field" : `tl-field ${className}`}>
+    <div {...rest} className={withClass("tl-field", className)}>
       <label className="tl-field__label" htmlFor={id}>
         {label}
       </label>
@@ -106,9 +107,4 @@ export function useFieldControl(own: ControlAttributes): ControlAttributes {
     "aria-describedby": describedBy,
     "aria-invalid": own["aria-invalid"] ?? (field.invalid ? true : undefined),
   };
-}
-
-/** Joins a component's class with the caller's. */
-export function withClass(base: string, className: string | undefined): string {
-  return className === undefined ? base : `${base} ${className}`;
 }

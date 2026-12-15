@@ -1,5 +1,5 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
-import { withClass } from "../field/Field.js";
+import { withClass } from "../class-name.js";
 import type { ChipOption } from "./options.js";
 
 /** Props for `SegmentedControl`. Every native `<fieldset>` prop is accepted too. */

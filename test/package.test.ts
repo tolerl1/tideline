@@ -88,6 +88,14 @@ describe("the packed package", () => {
         "dist/components/field/Input.js",
         "dist/components/field/Select.js",
         "dist/components/field/Textarea.js",
+        "dist/components/class-name.js",
+        "dist/components/card/card.css",
+        "dist/components/card/Card.js",
+        "dist/components/list/list.css",
+        "dist/components/list/List.js",
+        "dist/components/list/ListRow.js",
+        "dist/components/meter/meter.css",
+        "dist/components/meter/Meter.js",
         "dist/theme/theme-boot.js",
       ]),
     );
@@ -116,6 +124,10 @@ describe("the package entry", () => {
     "ChoiceChip",
     "ChoiceChipGroup",
     "SegmentedControl",
+    "Card",
+    "List",
+    "ListRow",
+    "Meter",
   ])("exports %s", async (name) => {
     const entry: Record<string, unknown> = await import("../src/index.js");
     expect(typeof entry[name]).toBe("function");
@@ -126,5 +138,8 @@ describe("the package entry", () => {
     expect(css).toContain('@import "./components/button/button.css";');
     expect(css).toContain('@import "./components/field/field.css";');
     expect(css).toContain('@import "./components/chips/chips.css";');
+    expect(css).toContain('@import "./components/card/card.css";');
+    expect(css).toContain('@import "./components/list/list.css";');
+    expect(css).toContain('@import "./components/meter/meter.css";');
   });
 });

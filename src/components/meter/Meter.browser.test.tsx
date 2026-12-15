@@ -48,6 +48,13 @@ describe("Meter", () => {
     await expect.element(storage).toHaveAttribute("aria-valuenow", "40");
   });
 
+  it("can't be written without a name", async () => {
+    // @ts-expect-error -- a meter needs `label` or `aria-labelledby`; tsc fails if this compiles
+    const unnamed = <Meter value={1} valueText="1 of 100" />;
+    const screen = await render(unnamed);
+    expect(screen.getByRole("meter").element().hasAttribute("aria-label")).toBe(false);
+  });
+
   it("keeps aria-valuenow within its range and says the real amount in valueText", async () => {
     const screen = await render(
       <>

@@ -49,7 +49,7 @@ function Rows(): React.ReactNode {
 }
 
 describe("List and ListRow", () => {
-  it("are a bulleted-free list of list items", async () => {
+  it("are a list of list items without bullets", async () => {
     const screen = await render(<Rows />);
     const list = screen.getByRole("list").element();
     expect(list.tagName).toBe("UL");

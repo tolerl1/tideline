@@ -15,6 +15,11 @@ interface MeterBaseProps extends Omit<
    * done" or "12 GB of 10 GB used". Over the limit, it carries the real amount.
    */
   valueText: string;
+  /**
+   * The meter's name, such as "Storage". Required unless `aria-labelledby` points at visible
+   * text that names it.
+   */
+  label?: string;
 }
 
 /** Props for `Meter`. Name it with `label` or `aria-labelledby`. */

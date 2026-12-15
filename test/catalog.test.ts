@@ -109,3 +109,38 @@ describe("the Chips docs page", () => {
     }
   });
 });
+
+describe.each([
+  ["card", "CardStories", ["Playground", "Variants"], ["actions={", "aria-label="]],
+  [
+    "list",
+    "ListStories",
+    ["Playground", "AllStates"],
+    [
+      'trailingTone="positive"',
+      'trailingTone="warning"',
+      'trailingTone="danger"',
+      'trailingTone="info"',
+      "<Meter",
+    ],
+  ],
+  ["meter", "MeterStories", ["Playground", "AllStates"], ["value: 12, max: 10", "value: 0"]],
+])("the %s docs page", (name, stories, storyNames, parts) => {
+  const page = readFileSync(join(root, "stories", "components", `${name}.mdx`), "utf8");
+  const source = readFileSync(join(root, "stories", "components", `${name}.stories.tsx`), "utf8");
+
+  it("shows the props table and renders its guideline", () => {
+    expect(page).toContain(`<ArgTypes of={${stories}} />`);
+    expect(page).toContain(`import guide from "../../docs/guidelines/${name}.md?raw";`);
+    expect(page).toContain("<Markdown>{guide}</Markdown>");
+  });
+
+  it("has stories for its states", () => {
+    for (const story of storyNames) {
+      expect(source).toContain(`export const ${story} = meta.story(`);
+    }
+    for (const part of parts) {
+      expect(source).toContain(part);
+    }
+  });
+});

@@ -1,0 +1,18 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/list.md?raw";
+import { List } from "../../src/index.js";
+import * as ListStories from "./list.stories.tsx";
+
+<Meta of={ListStories} />
+
+<Canvas of={ListStories.AllStates} />
+
+## ListRow props
+
+<ArgTypes of={ListStories} />
+
+## List props
+
+<ArgTypes of={List} />
+
+<Markdown>{guide}</Markdown>

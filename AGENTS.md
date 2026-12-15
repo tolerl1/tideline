@@ -85,6 +85,9 @@ React components and usage guidelines that apps install and build on.
 
 - Examples, stories, docs and component APIs are domain-neutral: everyday examples (storage
   used, tasks done, messages), never one kind of app's content (D-061).
+- The reference design is a baseline, not a spec. Keep its overall look, but improve on it where
+  it falls short, such as accessibility, consistency or clarity, and list each deliberate
+  difference in the PR (D-082).
 
 ## Watch for
 

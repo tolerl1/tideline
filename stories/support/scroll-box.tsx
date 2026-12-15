@@ -1,0 +1,70 @@
+// Wide docs tables scroll inside their own box, so a docs page is never wider than the screen.
+import {
+  AnchorMdx,
+  ArgTypes as StorybookArgTypes,
+  CodeOrSourceMdx,
+  HeadersMdx,
+  Markdown as StorybookMarkdown,
+} from "@storybook/addon-docs/blocks";
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+
+/**
+ * A box that scrolls sideways when its content is wider. While it does, it's a Tab stop with a
+ * name, so the arrow keys scroll it in every browser (Safari doesn't focus scrolling boxes itself).
+ *
+ * @param props.label - The box's name for screen readers.
+ * @param props.children - The content, such as a table.
+ * @returns The box.
+ */
+export function ScrollBox({ label, children }: { label: string; children: ReactNode }): ReactNode {
+  const box = useRef<HTMLDivElement>(null);
+  const [scrolls, setScrolls] = useState(false);
+  useEffect(() => {
+    const element = box.current;
+    if (element === null) {
+      return undefined;
+    }
+    // Storybook's tables are 1px wider than their box by rounding; that isn't worth a Tab stop.
+    const measure = (): void => setScrolls(element.scrollWidth > element.clientWidth + 1);
+    const observer = new ResizeObserver(measure);
+    for (const watched of [element, ...element.children]) {
+      observer.observe(watched);
+    }
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div
+      ref={box}
+      className="docs-scroll-box"
+      {...(scrolls ? { role: "group", "aria-label": label, tabIndex: 0 } : {})}
+    >
+      {children}
+    </div>
+  );
+}
+
+function ArgTypes(props: ComponentProps<typeof StorybookArgTypes>): ReactNode {
+  return (
+    <ScrollBox label="Props table">
+      <StorybookArgTypes {...props} />
+    </ScrollBox>
+  );
+}
+
+function Table(props: ComponentProps<"table">): ReactNode {
+  return (
+    <ScrollBox label="Table">
+      <table {...props} />
+    </ScrollBox>
+  );
+}
+
+/** Passing overrides replaces Storybook's own, so this repeats them and adds the table. */
+const overrides = { code: CodeOrSourceMdx, a: AnchorMdx, ...HeadersMdx, table: Table };
+
+function Markdown(props: ComponentProps<typeof StorybookMarkdown>): ReactNode {
+  return <StorybookMarkdown {...props} options={{ overrides }} />;
+}
+
+/** Storybook's docs blocks with their tables in scroll boxes, for `parameters.docs.components`. */
+export const scrollingBlocks = { ArgTypes, Markdown };

@@ -16,3 +16,22 @@ export function surface(background: string): React.CSSProperties {
     color: "var(--foreground)",
   };
 }
+
+/**
+ * A full-width page area that holds cards in as many equal columns as fit. A column is never wider
+ * than the area, so cards stay inside it on phones. Use it with `layout: "fullscreen"`.
+ *
+ * @param column - The narrowest a column gets when there's room for more than one.
+ * @returns The area's inline styles.
+ */
+export function cardPage(column: string): React.CSSProperties {
+  return {
+    boxSizing: "border-box",
+    display: "grid",
+    gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${column}), 1fr))`,
+    gap: "var(--space-4)",
+    padding: "var(--space-5)",
+    background: "var(--background)",
+    color: "var(--foreground)",
+  };
+}

@@ -1,8 +1,13 @@
 import preview from "../../.storybook/preview.js";
 import { Field, Input, Select, Textarea } from "../../src/index.js";
 
-const surface = (background: string): React.CSSProperties => ({
+/** One column that may be narrower than a text input's default width, as it is on phones. */
+const column: React.CSSProperties = {
   display: "grid",
+  gridTemplateColumns: "minmax(0, 1fr)",
+};
+const surface = (background: string): React.CSSProperties => ({
+  ...column,
   gap: "var(--space-5)",
   maxInlineSize: "28rem",
   padding: "var(--space-6)",
@@ -43,7 +48,7 @@ export const Playground = meta.story({});
 /** Each control in a Field, on a card and on the page background. */
 export const Controls = meta.story({
   render: () => (
-    <div style={{ display: "grid", gap: "var(--space-4)" }}>
+    <div style={{ ...column, gap: "var(--space-4)" }}>
       {["card", "background"].map((background) => (
         <div key={background} style={surface(background)}>
           <Field label="Harbor" hint="Where the trip starts.">
@@ -66,7 +71,7 @@ export const Controls = meta.story({
 /** Errors, disabled controls, and a control used alone with aria-label. */
 export const States = meta.story({
   render: () => (
-    <div style={{ display: "grid", gap: "var(--space-4)" }}>
+    <div style={{ ...column, gap: "var(--space-4)" }}>
       {["card", "background"].map((background) => (
         <div key={background} style={surface(background)}>
           <Field label="Harbor" hint="Where the trip starts." error="Pick a harbor on the coast.">

@@ -1,0 +1,101 @@
+/*
+ * Sheet and PickerSheet: a modal panel. Shape, size and spacing follow the reference design;
+ * colors are tokens only.
+ */
+
+/* Phones: a floating panel along the foot of the screen. */
+.tl-sheet {
+  box-sizing: border-box;
+  position: fixed;
+  inset: auto 0.75rem 0.75rem;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: none;
+  max-block-size: calc(100dvh - 1.5rem);
+  margin: 0;
+  padding: 1rem;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  background-color: var(--card);
+  color: var(--card-foreground);
+  box-shadow: var(--shadow-lg);
+  font-family: inherit;
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+}
+
+/* Wider screens: centred. */
+@media (min-width: 601px) {
+  .tl-sheet {
+    inset: 0;
+    inline-size: min(26.25rem, 100vw - 1.5rem);
+    block-size: fit-content;
+    margin: auto;
+  }
+}
+
+.tl-sheet::backdrop {
+  background-color: var(--overlay);
+}
+
+/* The page behind an open sheet doesn't scroll. */
+:root:has(.tl-sheet:modal) {
+  overflow: hidden;
+}
+
+.tl-sheet__title {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-normal);
+  overflow-wrap: anywhere;
+}
+
+.tl-sheet__description {
+  margin: 0.25rem 0 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+.tl-sheet__body {
+  margin-block-start: 1rem;
+}
+
+.tl-sheet__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 0.5rem;
+  margin-block-start: 0.75rem;
+}
+
+/* Opening: a short fade and rise. */
+@keyframes tl-sheet-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+@keyframes tl-sheet-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.tl-sheet[open] {
+  animation: tl-sheet-rise 150ms ease-out;
+}
+
+.tl-sheet[open]::backdrop {
+  animation: tl-sheet-fade 150ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-sheet[open],
+  .tl-sheet[open]::backdrop {
+    animation: none;
+  }
+}

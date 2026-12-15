@@ -112,7 +112,7 @@ custom property with a 20px fallback, so F6's bottom nav can raise it only when 
 
 - [x] T0: Doc, decisions, plan (F5 ticked, F6 raises the toast offset); mark the cards doc done;
       `AGENTS.md` Project rules and Watch for — `docs/`, `DECISIONS.md`, `AGENTS.md`
-- [ ] T1: `--overlay` token — `semantic.css`, `tailwind.css`, `test/token-names.ts`
+- [x] T1: `--overlay` token — `semantic.css`, `tailwind.css`, `test/token-names.ts`
 - [ ] T2: Sheet — `src/components/sheet/`
 - [ ] T3: PickerSheet with MenuChip — `src/components/sheet/`
 - [ ] T4: Toast — `src/components/toast/`

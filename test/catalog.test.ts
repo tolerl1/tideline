@@ -177,6 +177,18 @@ describe.each([
     ['["card", "background"]', "disabled: true", "<Menu", "renderTrigger=", 'tone: "danger"'],
   ],
   [
+    "stat",
+    "StatStories",
+    ["Playground", "Trends", "LongText", "LoadingTiles"],
+    [
+      '["card", "background"]',
+      '["up", "down", "flat"]',
+      '["positive", "negative", "neutral"]',
+      "<StatRow",
+      "<Loading",
+    ],
+  ],
+  [
     "sheet",
     "SheetStories",
     ["Playground", "Form", "Picker", "LongContent"],
@@ -218,6 +230,13 @@ describe("the skeleton docs page", () => {
   it("shows Loading's props table too", () => {
     const page = readFileSync(join(root, "stories", "components", "skeleton.mdx"), "utf8");
     expect(page).toContain("<ArgTypes of={Loading} />");
+  });
+});
+
+describe("the stat tile docs page", () => {
+  it("shows StatRow's props table too", () => {
+    const page = readFileSync(join(root, "stories", "components", "stat.mdx"), "utf8");
+    expect(page).toContain("<ArgTypes of={StatRow} />");
   });
 });
 

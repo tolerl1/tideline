@@ -196,6 +196,17 @@ describe("the menu props table", () => {
   });
 });
 
+describe("the stat tile props tables", () => {
+  it("list every prop with a description, the trend's type and the default words", () => {
+    const tile = propsOf("components/stat/StatTile.tsx");
+    expect(Object.keys(tile)).toEqual(["label", "value", "trend", "note", "emptyText"]);
+    expect(Object.values(tile).filter((prop) => prop.description === "")).toEqual([]);
+    expect(tile["trend"]?.type).toBe("StatTrend");
+    expect(tile["emptyText"]?.default).toBe('"No data yet"');
+    expect(propsOf("components/stat/StatRow.tsx")["children"]?.description).toBeTruthy();
+  });
+});
+
 describe("the navigation props tables", () => {
   it.each([
     ["components/nav/Sidebar.tsx", ["groups", "current", "renderLink", "header", "aria-label"]],

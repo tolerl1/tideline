@@ -119,6 +119,10 @@ describe("the packed package", () => {
         "dist/components/menu/menu.css",
         "dist/components/menu/Menu.js",
         "dist/components/menu/Menu.d.ts",
+        "dist/components/stat/stat.css",
+        "dist/components/stat/StatRow.js",
+        "dist/components/stat/StatTile.js",
+        "dist/components/stat/StatTile.d.ts",
         "dist/components/nav/nav.css",
         "dist/components/nav/Sidebar.js",
         "dist/components/nav/BottomNav.js",
@@ -166,6 +170,8 @@ describe("the package entry", () => {
     "Toast",
     "Tabs",
     "Menu",
+    "StatTile",
+    "StatRow",
     "Sidebar",
     "BottomNav",
   ])("exports %s", async (name) => {
@@ -191,5 +197,6 @@ describe("the package entry", () => {
     expect(css).toContain('@import "./components/nav/nav.css";');
     expect(css).toContain('@import "./components/tabs/tabs.css";');
     expect(css).toContain('@import "./components/menu/menu.css";');
+    expect(css).toContain('@import "./components/stat/stat.css";');
   });
 });

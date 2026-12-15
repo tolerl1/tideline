@@ -10,6 +10,8 @@ import { Meter } from "@tolerl1/tideline";
 <Meter label="Storage" value={7.4} max={10} valueText="7.4 GB of 10 GB used" />;
 ```
 
+For a figure with no limit, use a stat tile (`docs/guidelines/stat.md`).
+
 ## Name and value
 
 A meter is announced as a meter with a name and a value, not just a colored bar.

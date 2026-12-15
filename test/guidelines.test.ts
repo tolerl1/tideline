@@ -234,3 +234,23 @@ describe("the menu and button guidelines", () => {
     );
   });
 });
+
+describe("the stat tile guideline", () => {
+  const stat = read("stat").replaceAll(/\s+/g, " ");
+
+  it("says when to use a stat tile, a meter, a list row or a card", () => {
+    for (const phrase of ["| `StatTile` ", "| `Meter` ", "| `ListRow` ", "| `Card` "]) {
+      expect(stat).toContain(phrase);
+    }
+    for (const other of ["meter", "card", "color"]) {
+      expect(read(other)).toContain("`docs/guidelines/stat.md`");
+    }
+  });
+
+  it("says how to use a trend", () => {
+    expect(stat).toContain("**Direction and tone are separate.**");
+    expect(stat).toContain("more errors is `up` and `negative`");
+    expect(stat).toContain("**The label or note says whether a change is good or bad.**");
+    expect(stat).toContain("**No plus or minus sign in a trend's value.**");
+  });
+});

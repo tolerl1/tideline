@@ -136,7 +136,9 @@ only for `@media (forced-colors: active)` blocks; everywhere else, use tokens.
    as a field's error message, may also sit on `--background` and on its own soft tint
    (`--danger-soft`), because it passes there. Danger buttons are different: their tinted fill
    is too faint on the light page background, so put them on cards.
-   A list row with a status-toned value (`trailingTone`) sits on a card for the same reason.
+   A list row with a status-toned value (`trailingTone`) sits on a card for the same reason. A stat
+   tile has its own `--card` fill, so its trend can be toned anywhere: `--positive` for good,
+   `--danger` for bad (`docs/guidelines/stat.md`).
 5. **Use `--danger` sparingly.** It is for real problems and destructive actions, not for every
    number that goes down.
 6. **No raw colors.** Component CSS refers only to tokens; a test enforces this. Apps that need

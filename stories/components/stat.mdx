@@ -1,0 +1,20 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/stat.md?raw";
+import { StatRow } from "../../src/index.js";
+import * as StatStories from "./stat.stories.tsx";
+
+<Meta of={StatStories} />
+
+<Canvas of={StatStories.Playground} />
+
+## StatTile props
+
+<ArgTypes of={StatStories} />
+
+<Canvas of={StatStories.Trends} />
+
+## StatRow props
+
+<ArgTypes of={StatRow} />
+
+<Markdown>{guide}</Markdown>

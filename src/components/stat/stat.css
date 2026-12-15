@@ -1,0 +1,91 @@
+/* StatTile and StatRow. A tile has Card's shape and fill, so status text may sit on it. */
+
+/* As many equal columns as fit. The smallest grows with the text size, and never outgrows the row. */
+.tl-stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.375rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.tl-stat {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: 1.125rem;
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  background-color: var(--card);
+  color: var(--card-foreground);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  overflow-wrap: anywhere;
+}
+
+.tl-stat > dd {
+  margin: 0;
+}
+
+.tl-stat__label,
+.tl-stat__empty,
+.tl-stat__note {
+  color: var(--muted-foreground);
+}
+
+.tl-stat__value {
+  font-size: var(--text-2xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+.tl-stat__trend {
+  position: relative;
+  display: flex;
+  gap: 0.25rem;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+}
+
+.tl-stat__trend[data-tone="positive"] {
+  color: var(--positive);
+}
+
+.tl-stat__trend[data-tone="negative"] {
+  color: var(--danger);
+}
+
+/* An up arrow in the text's color, centered on the first line; the other directions turn it. */
+.tl-stat__arrow {
+  flex: none;
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  margin-block-start: calc((1lh - 0.625rem) / 2);
+  background-color: currentColor;
+  clip-path: polygon(50% 0, 100% 50%, 62% 50%, 62% 100%, 38% 100%, 38% 50%, 0 50%);
+}
+
+.tl-stat__arrow[data-direction="down"] {
+  rotate: 180deg;
+}
+
+.tl-stat__arrow[data-direction="flat"] {
+  rotate: 90deg;
+}
+
+.tl-stat__change {
+  min-inline-size: 0;
+}
+
+/* Keep the space after the hidden word, or screen readers get "Up12%". */
+.tl-stat__change > .tl-visually-hidden {
+  white-space: pre;
+}
+
+/* High-contrast mode drops fills, so the arrow takes the system's text color. */
+@media (forced-colors: active) {
+  .tl-stat__arrow {
+    background-color: CanvasText;
+    forced-color-adjust: none;
+  }
+}

@@ -53,6 +53,13 @@ control, and any other "this one is chosen" state use it, in every palette and m
 selection with `--accent` or `--accent-soft`: those mark what's actionable and what's
 highlighted, which can differ from what's chosen.
 
+## Navigation
+
+The current page in the sidebar and the More sheet is the ink inversion, like any selection. The
+bottom bar is the exception: its current tab is `--accent-text` with a short line of the same
+color above it, so color isn't the only signal. Other tabs are `--muted-foreground`. See the
+navigation guideline (`docs/guidelines/nav.md`).
+
 ## Meters
 
 A meter's fill is ink (`--foreground`) on a `--border` track, not the accent: it shows an

@@ -59,8 +59,11 @@ import { Button } from "@tolerl1/tideline";
 
 Each component has a guideline in [`docs/guidelines/`](docs/guidelines/) and a page with every
 variant and its props in the catalog. Components so far: [Button](docs/guidelines/button.md),
-[Field, Input, Textarea and Select](docs/guidelines/inputs.md), and
-[Badge, MenuChip, ChoiceChip, ChoiceChipGroup and SegmentedControl](docs/guidelines/chips.md).
+[Field, Input, Textarea and Select](docs/guidelines/inputs.md),
+[Badge, MenuChip, ChoiceChip, ChoiceChipGroup and SegmentedControl](docs/guidelines/chips.md),
+[Card](docs/guidelines/card.md), [List and ListRow](docs/guidelines/list.md),
+[Meter](docs/guidelines/meter.md), [Sheet and PickerSheet](docs/guidelines/sheet.md),
+[Toast](docs/guidelines/toast.md), and [Sidebar and BottomNav](docs/guidelines/nav.md).
 
 ## Theme: palette and mode per device
 

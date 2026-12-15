@@ -137,6 +137,12 @@ describe.each([
     ["Playground", "WithAction", "LongText"],
     ["action: {", "<Toast", "onDismiss="],
   ],
+  [
+    "nav",
+    "NavStories",
+    ["Playground", "Phone", "MoreIsCurrent", "PageLayout"],
+    ["<Sidebar", "<BottomNav", "renderLink", "heading:", "<Toast"],
+  ],
 ])("the %s docs page", (name, stories, storyNames, parts) => {
   const page = readFileSync(join(root, "stories", "components", `${name}.mdx`), "utf8");
   const source = readFileSync(join(root, "stories", "components", `${name}.stories.tsx`), "utf8");
@@ -154,5 +160,12 @@ describe.each([
     for (const part of parts) {
       expect(source).toContain(part);
     }
+  });
+});
+
+describe("the navigation docs page", () => {
+  it("shows BottomNav's props table too", () => {
+    const page = readFileSync(join(root, "stories", "components", "nav.mdx"), "utf8");
+    expect(page).toContain("<ArgTypes of={BottomNav} />");
   });
 });

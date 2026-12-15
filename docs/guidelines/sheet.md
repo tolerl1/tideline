@@ -32,7 +32,8 @@ const [open, setOpen] = useState(false);
 
 - **The app owns `open`.** Escape and a click on the dimmed backdrop call `onClose`; set `open`
   to false there. A click inside the panel, or a drag that starts inside and ends outside,
-  doesn't close it. There's no × button: Cancel, Escape and the backdrop are enough.
+  doesn't close it. There's no × button: Cancel, Escape and the backdrop are enough. (The navigation's More
+  sheet has a Close button, because it has no Cancel.)
 - **Focus** moves into the sheet when it opens and goes back to the button that opened it when
   it closes. Tab and Shift+Tab never reach the page behind it.
 - **`title`** is required: it names the dialog for screen readers. `description` is read as the

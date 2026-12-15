@@ -136,3 +136,34 @@ describe("the sheet and toast props tables", () => {
     expect(propsOf("components/sheet/PickerSheet.tsx")["applyLabel"]?.default).toBe('"Apply"');
   });
 });
+
+describe("the navigation props tables", () => {
+  it.each([
+    ["components/nav/Sidebar.tsx", ["groups", "current", "renderLink", "header", "aria-label"]],
+    [
+      "components/nav/BottomNav.tsx",
+      [
+        "items",
+        "groups",
+        "current",
+        "renderLink",
+        "moreLabel",
+        "sheetTitle",
+        "closeLabel",
+        "aria-label",
+      ],
+    ],
+  ])("%s lists its props with descriptions", (file, names) => {
+    const props = propsOf(file);
+    for (const name of names) {
+      expect(props[name]?.description).toBeTruthy();
+    }
+  });
+
+  it("shows the default words", () => {
+    const props = propsOf("components/nav/BottomNav.tsx");
+    expect(props["moreLabel"]?.default).toBe('"More"');
+    expect(props["sheetTitle"]?.default).toBe('"All pages"');
+    expect(props["closeLabel"]?.default).toBe('"Close"');
+  });
+});

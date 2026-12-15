@@ -20,6 +20,8 @@ import { Checkbox } from "./selection/Checkbox.js";
 import { RadioGroup } from "./selection/RadioGroup.js";
 import { Switch } from "./selection/Switch.js";
 import { Skeleton } from "./skeleton/Skeleton.js";
+import { StatRow } from "./stat/StatRow.js";
+import { StatTile } from "./stat/StatTile.js";
 import { Tabs } from "./tabs/Tabs.js";
 import { Toast } from "./toast/Toast.js";
 
@@ -192,6 +194,29 @@ describe("in high-contrast mode", () => {
       ["solid", "1px"],
       ["solid", "1px"],
     ]);
+  });
+
+  it("stat tiles keep their outline, and a trend's arrow and value show", async () => {
+    const screen = await render(
+      <StatRow>
+        <StatTile
+          label="Errors"
+          value="3"
+          trend={{ direction: "up", value: "12%", tone: "negative" }}
+        />
+      </StatRow>,
+    );
+    const [tile, trend, arrow] = [".tl-stat", ".tl-stat__trend", ".tl-stat__arrow"].map((part) =>
+      screen.container.querySelector(part),
+    );
+    if (!tile || !trend || !arrow) {
+      throw new Error("no tile");
+    }
+    const style = getComputedStyle(tile);
+    expect([style.borderTopStyle, style.borderTopWidth]).toEqual(["solid", "1px"]);
+    expect(paint(style.borderTopColor).join()).not.toBe(colorsOf(tile).fill);
+    expect(colorsOf(trend).text).toBe(systemColor("CanvasText"));
+    expect(colorsOf(arrow).fill).toBe(systemColor("CanvasText"));
   });
 
   it("the chosen tab keeps its line, and the others have none", async () => {

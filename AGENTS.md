@@ -100,6 +100,7 @@ React components and usage guidelines that apps install and build on.
   only by a fill needs a rule there, in system colors (D-089).
 - Transitions and animations stop under `prefers-reduced-motion: reduce`.
 - Modal sheets sit in the top layer: anything fixed (such as a toast) stays behind them.
+- Browsers may try only five `position-try-fallbacks`, and skip the rest without a warning (D-117).
 
 ## Owner-only steps
 

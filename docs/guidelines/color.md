@@ -20,15 +20,15 @@ or mode by setting both attributes on its own element.
 
 ## Surfaces and text
 
-| Token                | Use it for                                                               |
-| -------------------- | ------------------------------------------------------------------------ |
-| `--background`       | The page behind everything.                                              |
-| `--card`             | Raised surfaces: cards, sheets, popovers, list containers.               |
-| `--secondary`        | Quiet fills: secondary buttons, input backgrounds, tracks, hover states. |
-| `--foreground`       | Body text and icons, on any surface.                                     |
-| `--muted-foreground` | Secondary text: hints, captions, timestamps, placeholder text.           |
-| `--border`           | Dividers and card outlines. Decorative, so it has no contrast minimum.   |
-| `--input`            | Borders of form controls, which must be visible (3:1).                   |
+| Token                | Use it for                                                                                                   |
+| -------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `--background`       | The page behind everything.                                                                                  |
+| `--card`             | Raised surfaces: cards, sheets, popovers, list containers.                                                   |
+| `--secondary`        | Quiet fills: secondary buttons, input backgrounds, tracks, hover states.                                     |
+| `--foreground`       | Body text and icons, on any surface.                                                                         |
+| `--muted-foreground` | Secondary text: hints, captions, timestamps, placeholder text. Also an outline button's border in dark mode. |
+| `--border`           | Dividers and card outlines. Decorative, so it has no contrast minimum.                                       |
+| `--input`            | Borders of form controls, which must be visible (3:1).                                                       |
 
 ## Accent
 
@@ -86,6 +86,12 @@ A toast is an ink bar: a `--foreground` fill with `--card` text, the same pair a
 Its action is outlined in `--card` at 70%, and its focus ring is `--card`, because `--ring` is
 tested on surfaces, not on ink. See the sheet and toast guidelines (`docs/guidelines/sheet.md`,
 `docs/guidelines/toast.md`).
+
+## Menus
+
+A menu is `--popover` with an `--input` border, so its edge shows on every surface. A hovered item has
+a `--muted` fill; the focus ring sits on the plain surface instead, because `--ring` can fall below 3:1
+on `--muted` in dark mode. See the menu guideline (`docs/guidelines/menu.md`).
 
 ## Status colors
 

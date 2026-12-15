@@ -1,0 +1,17 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/menu.md?raw";
+import * as MenuStories from "./menu.stories.tsx";
+
+<Meta of={MenuStories} />
+
+<Canvas of={MenuStories.AllStates} />
+
+## Menu props
+
+<ArgTypes of={MenuStories} />
+
+<Canvas of={MenuStories.OwnButton} />
+
+<Canvas of={MenuStories.ManyActions} />
+
+<Markdown>{guide}</Markdown>

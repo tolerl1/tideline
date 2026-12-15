@@ -187,6 +187,15 @@ describe("the tabs props table", () => {
   });
 });
 
+describe("the menu props table", () => {
+  it("lists every prop with a description, and the items' type", () => {
+    const props = propsOf("components/menu/Menu.tsx");
+    expect(Object.keys(props)).toEqual(["label", "items", "renderTrigger", "disabled"]);
+    expect(Object.values(props).filter((prop) => prop.description === "")).toEqual([]);
+    expect(props["items"]?.type).toBe('(MenuItem | "separator")[]');
+  });
+});
+
 describe("the navigation props tables", () => {
   it.each([
     ["components/nav/Sidebar.tsx", ["groups", "current", "renderLink", "header", "aria-label"]],

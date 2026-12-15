@@ -1,0 +1,180 @@
+/*
+ * Menu: a button and the list of actions it opens. The list is a native popover, so it sits above
+ * the page and nothing cuts it off; colors are tokens only.
+ */
+
+/* As big as its button, so the list lines up with the button itself. */
+.tl-menu {
+  display: inline-block;
+  inline-size: fit-content;
+  block-size: fit-content;
+  vertical-align: middle;
+}
+
+/* Along the foot of the screen, for browsers that can't attach it to the button (see below). */
+.tl-menu__list {
+  box-sizing: border-box;
+  position: fixed;
+  inset: auto 0.75rem 0.75rem;
+  inline-size: auto;
+  min-inline-size: 10rem;
+  max-inline-size: 20rem;
+  block-size: fit-content;
+  max-block-size: calc(100dvh - 1.5rem);
+  margin: 0 auto;
+  padding: 0.25rem;
+  overflow: hidden auto;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--shadow-lg);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-tight);
+  text-align: start;
+  white-space: normal;
+}
+
+/* The keyboard's place is shown on an item, not the list. */
+.tl-menu__list:focus {
+  outline: none;
+}
+
+/*
+ * Attached to the button: below it at its start edge, else above, else at its end edge, else across
+ * the screen when it's too wide for either edge. Browsers may try only five fallbacks, so height
+ * has none: at just under half the screen, the list always fits above or below, and a longer one
+ * scrolls.
+ */
+@supports (anchor-scope: --tl-menu) {
+  .tl-menu {
+    anchor-name: --tl-menu;
+    anchor-scope: --tl-menu;
+  }
+
+  .tl-menu__list {
+    position-anchor: --tl-menu;
+    position-area: self-block-end span-self-inline-end;
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline,
+      --tl-menu-across,
+      --tl-menu-across flip-block;
+    inset: auto;
+    inline-size: max-content;
+    max-inline-size: min(20rem, 100vw - 1.5rem);
+    max-block-size: calc(50dvh - 2.25rem);
+    margin: 0.25rem 0;
+  }
+}
+
+@position-try --tl-menu-across {
+  position-area: self-block-end span-all;
+  margin: 0.25rem 0.75rem;
+}
+
+.tl-menu__item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  inline-size: 100%;
+  min-block-size: 2.25rem;
+  margin: 0;
+  padding: 0.375rem 0.625rem;
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.tl-menu__item[data-tone="danger"] {
+  color: var(--danger);
+}
+
+/* Not under the focus ring, which needs the plain surface to stay at 3:1. */
+.tl-menu__item:hover:not([aria-disabled="true"], :focus-visible) {
+  background-color: var(--muted);
+}
+
+/* Inside the item, so the scrolling list doesn't cut the ring off. */
+.tl-menu__item:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.tl-menu__item[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+/* Only the content fades: the focus ring stays at full strength. */
+.tl-menu__item[aria-disabled="true"] > * {
+  opacity: 0.5;
+}
+
+.tl-menu__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.tl-menu__icon > svg:not([width]) {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.tl-menu__label {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A border, not a fill, so it stays in high-contrast mode. */
+.tl-menu__separator {
+  margin: 0.25rem 0.625rem;
+  border-block-start: 1px solid var(--border);
+}
+
+@keyframes tl-menu-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.tl-menu__list:popover-open {
+  animation: tl-menu-fade 150ms ease-out;
+}
+
+/* Phones and touch screens: a comfortable tap target. */
+@media (max-width: 760px), (pointer: coarse) {
+  .tl-menu__item {
+    min-block-size: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-menu__list:popover-open {
+    animation: none;
+  }
+}
+
+/* High-contrast mode replaces fills, so use the system's own colors. */
+@media (forced-colors: active) {
+  .tl-menu__item:hover:not([aria-disabled="true"], :focus-visible) {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  .tl-menu__item[aria-disabled="true"] {
+    color: GrayText;
+  }
+
+  .tl-menu__item[aria-disabled="true"] > * {
+    opacity: 1;
+  }
+}

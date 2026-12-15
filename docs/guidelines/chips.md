@@ -35,6 +35,8 @@ import "@tolerl1/tideline/components.css";
 - **A filter in a toolbar that shows the current value and opens the choices:** `MenuChip`. It
   only triggers: open your own menu or sheet from `onClick`, and pass `expanded` while it's
   open.
+- **A list of actions, not a value:** `Menu`, not a chip. See the menu guideline
+  (`docs/guidelines/menu.md`).
 - **Information, not a control:** `Badge`. If people can press it, it isn't a badge.
 
 ## Groups

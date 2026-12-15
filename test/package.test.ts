@@ -116,6 +116,9 @@ describe("the packed package", () => {
         "dist/components/tabs/tabs.css",
         "dist/components/tabs/Tabs.js",
         "dist/components/tabs/Tabs.d.ts",
+        "dist/components/menu/menu.css",
+        "dist/components/menu/Menu.js",
+        "dist/components/menu/Menu.d.ts",
         "dist/components/nav/nav.css",
         "dist/components/nav/Sidebar.js",
         "dist/components/nav/BottomNav.js",
@@ -162,6 +165,7 @@ describe("the package entry", () => {
     "PickerSheet",
     "Toast",
     "Tabs",
+    "Menu",
     "Sidebar",
     "BottomNav",
   ])("exports %s", async (name) => {
@@ -186,5 +190,6 @@ describe("the package entry", () => {
     expect(css).toContain('@import "./components/toast/toast.css";');
     expect(css).toContain('@import "./components/nav/nav.css";');
     expect(css).toContain('@import "./components/tabs/tabs.css";');
+    expect(css).toContain('@import "./components/menu/menu.css";');
   });
 });

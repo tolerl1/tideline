@@ -28,6 +28,9 @@ import "@tolerl1/tideline/components.css";
 Use one `primary` or `accent` button per area. If everything stands out, nothing does: the rest
 are `outline`, `secondary` or `ghost`.
 
+When there are more actions than fit, put the less common ones in a `Menu`. See the menu guideline
+(`docs/guidelines/menu.md`).
+
 ## Sizes
 
 `md` (the default) fits most places. `sm` and `xs` are for dense rows and inline actions, `lg`
@@ -56,6 +59,8 @@ an `aria-label` (or `aria-labelledby`); TypeScript refuses it without one.
 - **Pressed:** a button nudges down 1px while pressed, except one that opens a menu or dialog
   (`aria-haspopup`).
 - **Hover:** fills darken or tint; a `link` button's underline thickens from 1px to 2px.
+- **Outline border:** `--input` in light mode and the stronger `--muted-foreground` in dark mode,
+  where `--input` fades next to filled buttons. It stays quieter than `primary` in both.
 - **Open:** an `outline` or `ghost` button with `aria-expanded="true"` keeps its hover fill.
 - **Focus:** keyboard focus shows a 2px `--ring` outline, offset 2px.
 

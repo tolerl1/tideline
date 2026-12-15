@@ -211,3 +211,26 @@ describe("the tabs guideline", () => {
     expect(read("tabs")).toContain("## Every panel renders from the start");
   });
 });
+
+describe("the menu and button guidelines", () => {
+  it("say when to use a menu, a picker, a select or buttons", () => {
+    const menu = read("menu");
+    for (const phrase of [
+      "| `Menu` ",
+      "| `MenuChip` and `PickerSheet` ",
+      "| `Select` ",
+      "| `Button` ",
+    ]) {
+      expect(menu).toContain(phrase);
+    }
+    for (const other of ["button", "chips", "color"]) {
+      expect(read(other)).toContain("`docs/guidelines/menu.md`");
+    }
+  });
+
+  it("describe the outline border in both modes", () => {
+    expect(read("button").replaceAll(/\s+/g, " ")).toContain(
+      "**Outline border:** `--input` in light mode and the stronger `--muted-foreground` in dark mode",
+    );
+  });
+});

@@ -9,11 +9,14 @@
  * block must be the dark one.
  */
 :where(:root, [data-theme="light"]) {
+  --tl-button-outline-border: var(--input);
   --tl-button-ghost-hover: var(--muted);
   --tl-button-danger-hover: color-mix(in oklab, var(--danger) 20%, transparent);
 }
 
 :where([data-theme="dark"]) {
+  /* Stronger than --input, which fades next to filled buttons in dark mode (D-110). */
+  --tl-button-outline-border: var(--muted-foreground);
   --tl-button-ghost-hover: color-mix(in oklab, var(--muted) 50%, transparent);
   --tl-button-danger-hover: color-mix(in oklab, var(--danger) 15%, transparent);
 }
@@ -120,7 +123,7 @@
 }
 
 .tl-button[data-variant="outline"] {
-  border-color: var(--input);
+  border-color: var(--tl-button-outline-border);
 }
 
 .tl-button[data-variant="outline"]:hover:not(:disabled),

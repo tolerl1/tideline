@@ -171,6 +171,12 @@ describe.each([
     ['["card", "background"]', "disabled: true", "<Tabs", "<Badge>", "<Textarea"],
   ],
   [
+    "menu",
+    "MenuStories",
+    ["Playground", "AllStates", "OwnButton", "ManyActions"],
+    ['["card", "background"]', "disabled: true", "<Menu", "renderTrigger=", 'tone: "danger"'],
+  ],
+  [
     "sheet",
     "SheetStories",
     ["Playground", "Form", "Picker", "LongContent"],

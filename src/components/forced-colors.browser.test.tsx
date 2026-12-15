@@ -6,12 +6,13 @@ import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { colorsOf, setForcedColors, systemColor } from "../../test/forced-colors.js";
-import { paint } from "../../test/states.js";
+import { paint, whileForced } from "../../test/states.js";
 import { GROUPS, TABS } from "../../test/nav-fixtures.js";
 import { Alert } from "./alert/Alert.js";
 import { ChoiceChip } from "./chips/ChoiceChip.js";
 import { SegmentedControl } from "./chips/SegmentedControl.js";
 import { Select } from "./field/Select.js";
+import { Menu } from "./menu/Menu.js";
 import { Meter } from "./meter/Meter.js";
 import { BottomNav } from "./nav/BottomNav.js";
 import { Sidebar } from "./nav/Sidebar.js";
@@ -202,5 +203,42 @@ describe("in high-contrast mode", () => {
       getComputedStyle(screen.getByRole("tab", { name }).element(), "::after").backgroundColor;
     expect(paint(lineOf("Overview")).join()).toBe(systemColor("Highlight"));
     expect(lineOf("Files")).toBe("rgba(0, 0, 0, 0)");
+  });
+
+  it("a menu keeps its edge, lines and ring, and marks hovered and disabled items", async () => {
+    const screen = await render(
+      <Menu
+        label="File"
+        items={[
+          { label: "Rename", onSelect: () => {} },
+          { label: "Copy", onSelect: () => {}, disabled: true },
+          "separator",
+          { label: "Delete", onSelect: () => {}, tone: "danger" },
+        ]}
+      />,
+    );
+    await screen.getByRole("button", { name: "File" }).click();
+    const menu = screen.getByRole("menu").element();
+    const canvas = systemColor("Canvas");
+    const line = screen.getByRole("separator").element();
+    for (const part of [menu, line]) {
+      const style = getComputedStyle(part);
+      expect([style.borderTopStyle, style.borderTopWidth]).toEqual(["solid", "1px"]);
+      expect(paint(style.borderTopColor).join()).not.toBe(canvas);
+    }
+    const remove = screen.getByRole("menuitem", { name: "Delete" }).element();
+    expect(await whileForced(remove, ["hover"], () => colorsOf(remove))).toEqual({
+      fill: systemColor("Highlight"),
+      text: systemColor("HighlightText"),
+    });
+    const ring = await whileForced(remove, ["focus", "focus-visible"], () => {
+      const style = getComputedStyle(remove);
+      return { style: style.outlineStyle, color: paint(style.outlineColor).join() };
+    });
+    expect(ring.style).toBe("solid");
+    expect(ring.color).not.toBe(colorsOf(remove).fill);
+    const copy = screen.getByRole("menuitem", { name: "Copy" }).element();
+    expect(colorsOf(copy).text).toBe(systemColor("GrayText"));
+    expect(getComputedStyle(copy.firstElementChild ?? copy).opacity).toBe("1");
   });
 });

@@ -4,7 +4,7 @@ import "../../components.css";
 import { cdp, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { contrast, resolveToken } from "../../../test/color.js";
+import { contrast, resolveToken, type Rgb } from "../../../test/color.js";
 import {
   forceStates,
   paint,
@@ -337,6 +337,14 @@ function variantsOn(surface: string): ButtonVariant[] {
   return surface === "card" ? VARIANTS : VARIANTS.filter((variant) => variant !== "danger");
 }
 
+/** A button's painted border and fill. */
+function edgeOf(button: Element): { border: Rgb; fill: Rgb } {
+  return {
+    border: paint(getComputedStyle(button).borderTopColor),
+    fill: paintedBackground(button),
+  };
+}
+
 const combinations = PALETTES.flatMap((palette) =>
   THEMES.map((theme) => [palette, theme] as const),
 );
@@ -376,17 +384,35 @@ describe.each(combinations)("%s in %s mode", (palette, theme) => {
   );
 
   it.each(["card", "background"])(
-    "keeps an outline button's border at 3:1 on --%s",
+    "keeps an outline button's border visible, and quieter than primary, on --%s",
     async (surface) => {
       const screen = await render(
         <div style={{ background: `var(--${surface})`, padding: "8px" }}>
+          <Button variant="primary">Save</Button>
           <Button variant="outline">Share</Button>
+          <Button variant="outline" aria-haspopup="menu" aria-expanded="true">
+            Menu
+          </Button>
         </div>,
       );
-      const button = screen.getByRole("button", { name: "Share" }).element();
-      const border = paint(getComputedStyle(button).borderTopColor);
-      expect(contrast(border, paintedBackground(button))).toBeGreaterThanOrEqual(3);
-      expect(contrast(border, resolveToken(surface))).toBeGreaterThanOrEqual(3);
+      // Light keeps the 3:1 border; dark needs a stronger one to stand out (D-110).
+      const [token, minimum] = theme === "dark" ? ["muted-foreground", 4.5] : ["input", 3];
+      const behind = resolveToken(surface);
+      const primary = paintedBackground(screen.getByRole("button", { name: "Save" }).element());
+      const share = screen.getByRole("button", { name: "Share" }).element();
+      const looks = [
+        edgeOf(share),
+        await whileForced(share, ["hover"], () => edgeOf(share)),
+        edgeOf(screen.getByRole("button", { name: "Menu" }).element()),
+      ];
+      expect(looks.map(({ border }) => border)).toEqual(
+        Array.from({ length: 3 }, () => resolveToken(token)),
+      );
+      for (const { border, fill: own } of looks) {
+        expect(contrast(border, behind)).toBeGreaterThanOrEqual(minimum);
+        expect(contrast(border, own)).toBeGreaterThanOrEqual(minimum);
+        expect(contrast(border, behind)).toBeLessThan(contrast(primary, behind));
+      }
     },
   );
 
@@ -447,4 +473,27 @@ describe("a section with its own mode", () => {
     const alone = await hoverFills(section, section);
     expect(await hoverFills(pageMode, section)).toEqual(alone);
   });
+
+  it.each([
+    ["light", "dark", "muted-foreground"],
+    ["dark", "light", "input"],
+  ] as const)(
+    "in a %s page, a %s section's outline border is --%s",
+    async (pageMode, mode, token) => {
+      root.dataset.theme = pageMode;
+      const screen = await render(
+        <div data-palette="olympic-coast" data-theme={mode} data-testid="section">
+          <Button variant="outline">Share</Button>
+          <Button variant="outline" aria-invalid="true">
+            Pick a harbor
+          </Button>
+        </div>,
+      );
+      const section = screen.getByTestId("section").element();
+      const borderOf = (name: string): Rgb =>
+        paint(getComputedStyle(screen.getByRole("button", { name }).element()).borderTopColor);
+      expect(borderOf("Share")).toEqual(resolveToken(token, section));
+      expect(borderOf("Pick a harbor")).toEqual(resolveToken("danger", section));
+    },
+  );
 });

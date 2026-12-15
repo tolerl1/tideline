@@ -173,3 +173,25 @@ describe("the checkbox, radio group and switch guideline", () => {
     expect(guide).toContain("Checkboxes, radios and switches are the exception:");
   });
 });
+
+describe("the alert, empty state and skeleton guidelines", () => {
+  it("say when to use an alert, a toast or a field error", () => {
+    const alert = read("alert");
+    for (const phrase of ["| `Alert` ", "| `Toast` ", "| A field's `error` "]) {
+      expect(alert).toContain(phrase);
+    }
+    expect(read("toast")).toContain("in an `Alert`");
+  });
+
+  it("show loading, failed, empty and loaded as one example", () => {
+    const skeleton = read("skeleton");
+    for (const part of ["<Loading", "<Skeleton", "<Alert", "<EmptyState"]) {
+      expect(skeleton).toContain(part);
+    }
+    expect(skeleton).toContain("loading, failed, empty and loaded");
+  });
+
+  it("explain the alert's own tint in the color guideline", () => {
+    expect(guide).toContain("An alert has its own tint:");
+  });
+});

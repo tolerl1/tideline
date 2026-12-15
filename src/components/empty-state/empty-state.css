@@ -1,0 +1,27 @@
+/* EmptyState: a short title, an optional description and actions, aligned to the start. */
+.tl-empty-state {
+  min-inline-size: 0;
+  padding-block: 0.5rem;
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  overflow-wrap: anywhere;
+}
+
+.tl-empty-state__title {
+  margin: 0;
+  font-size: inherit;
+  font-weight: var(--weight-medium);
+  line-height: inherit;
+}
+
+.tl-empty-state__text {
+  color: var(--muted-foreground);
+}
+
+.tl-empty-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 0.75rem;
+}

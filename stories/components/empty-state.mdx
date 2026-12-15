@@ -1,0 +1,13 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/empty-state.md?raw";
+import * as EmptyStateStories from "./empty-state.stories.tsx";
+
+<Meta of={EmptyStateStories} />
+
+<Canvas of={EmptyStateStories.Variants} />
+
+## EmptyState props
+
+<ArgTypes of={EmptyStateStories} />
+
+<Markdown>{guide}</Markdown>

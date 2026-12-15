@@ -98,6 +98,11 @@ Each status also has a soft background derived from the card color: `--positive-
 `--warning-soft`, `--danger-soft` and `--info-soft`. Text on a soft background uses
 `--foreground`.
 
+An alert has its own tint: the same as the soft background in light mode, but weaker and mixed over
+`--background` in dark mode. On the dark soft backgrounds, focus rings and `--input` borders fall
+below 3:1, so use an `Alert`, not a soft background, around buttons and fields. See the alert
+guideline (`docs/guidelines/alert.md`).
+
 ## High-contrast mode
 
 Some people set their system to replace every page's colors with a few high-contrast ones (CSS

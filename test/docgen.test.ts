@@ -104,6 +104,31 @@ describe("the checkbox, radio group and switch props tables", () => {
   });
 });
 
+describe("the alert, empty state and skeleton props tables", () => {
+  it.each([
+    ["components/alert/Alert.tsx", ["tone", "title", "actions", "toneLabel", "children"]],
+    ["components/empty-state/EmptyState.tsx", ["title", "headingLevel", "actions", "children"]],
+    ["components/skeleton/Skeleton.tsx", ["shape", "lines", "width", "height"]],
+    ["components/skeleton/Loading.tsx", ["loading", "label", "placeholder", "children"]],
+  ])("%s lists its props with descriptions", (file, names) => {
+    const props = propsOf(file);
+    for (const name of names) {
+      expect(props[name]?.description).toBeTruthy();
+    }
+  });
+
+  it("shows the defaults and options", () => {
+    expect(propsOf("components/alert/Alert.tsx")["tone"]).toMatchObject({
+      default: '"info"',
+      type: '"info" | "positive" | "warning" | "danger"',
+    });
+    expect(propsOf("components/skeleton/Skeleton.tsx")["shape"]).toMatchObject({
+      default: '"text"',
+      type: '"text" | "block" | "circle"',
+    });
+  });
+});
+
 describe("the card, list and meter props tables", () => {
   it.each([
     ["components/card/Card.tsx", ["title", "headingLevel", "actions", "children"]],

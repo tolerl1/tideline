@@ -64,12 +64,12 @@ export function Button({
 }: ButtonProps): ReactNode {
   return (
     <button
+      {...rest}
       type={type}
       className={withClass("tl-button", className)}
       data-variant={variant}
       data-size={size}
       data-icon-only={iconOnly ? "" : undefined}
-      {...rest}
     >
       {iconStart === undefined ? null : (
         <span className="tl-button__icon" data-icon="inline-start" aria-hidden="true">

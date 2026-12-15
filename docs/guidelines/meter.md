@@ -27,7 +27,8 @@ A meter is announced as a meter with a name and a value, not just a colored bar.
 When `value` is above `max`, the bar is full and the fill turns `--warning`. `aria-valuenow`
 stays at `max` (a meter's value can't leave its range), so `valueText` must carry the real
 amount: "12 GB of 10 GB used". The visible text next to the bar should say it too, since color
-is never the only signal. A negative value shows an empty bar.
+is never the only signal. A negative value shows an empty bar, and so does
+a `max` of 0 or below: with no limit, nothing is over.
 
 ## Look
 

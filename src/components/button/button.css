@@ -121,7 +121,6 @@
 
 .tl-button[data-variant="outline"] {
   border-color: var(--input);
-  background-color: var(--background);
 }
 
 .tl-button[data-variant="outline"]:hover:not(:disabled),
@@ -154,11 +153,12 @@
 
 .tl-button[data-variant="link"] {
   color: var(--primary);
+  text-decoration: underline 1px;
   text-underline-offset: 4px;
 }
 
 .tl-button[data-variant="link"]:hover:not(:disabled) {
-  text-decoration: underline;
+  text-decoration-thickness: 2px;
 }
 
 /* States. */

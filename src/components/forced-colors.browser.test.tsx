@@ -1,0 +1,114 @@
+// High-contrast mode across components: what's chosen, current or filled still shows when the
+// system replaces the page's colors.
+import "../tokens.css";
+import "../components.css";
+import { page } from "vitest/browser";
+import { render } from "vitest-browser-react";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { colorsOf, setForcedColors, systemColor } from "../../test/forced-colors.js";
+import { GROUPS, TABS } from "../../test/nav-fixtures.js";
+import { ChoiceChip } from "./chips/ChoiceChip.js";
+import { SegmentedControl } from "./chips/SegmentedControl.js";
+import { Select } from "./field/Select.js";
+import { Meter } from "./meter/Meter.js";
+import { BottomNav } from "./nav/BottomNav.js";
+import { Sidebar } from "./nav/Sidebar.js";
+import { Toast } from "./toast/Toast.js";
+
+// Read final colors, not values partway through a transition.
+const noTransitions = document.createElement("style");
+noTransitions.textContent = "*, *::before, *::after { transition: none !important; }";
+document.head.append(noTransitions);
+
+beforeEach(async () => {
+  await page.viewport(1280, 800);
+  await setForcedColors(true);
+});
+
+afterEach(async () => {
+  await setForcedColors(false);
+});
+
+describe("in high-contrast mode", () => {
+  it("chosen chips and options use the system's selection colors, unlike the others", async () => {
+    const screen = await render(
+      <>
+        <ChoiceChip pressed>Chosen chip</ChoiceChip>
+        <ChoiceChip>Other chip</ChoiceChip>
+        <SegmentedControl
+          legend="View"
+          options={[
+            { value: "list", label: "List" },
+            { value: "grid", label: "Grid" },
+          ]}
+          value="list"
+          onChange={() => {}}
+        />
+      </>,
+    );
+    const selected = { fill: systemColor("Highlight"), text: systemColor("HighlightText") };
+    for (const [chosen, other] of [
+      ["Chosen chip", "Other chip"],
+      ["List", "Grid"],
+    ] as const) {
+      expect(colorsOf(screen.getByRole("button", { name: chosen }).element())).toEqual(selected);
+      expect(colorsOf(screen.getByRole("button", { name: other }).element())).not.toEqual(selected);
+    }
+  });
+
+  it("the sidebar's current link uses the system's selection colors", async () => {
+    const screen = await render(<Sidebar groups={GROUPS} current="#files" />);
+    const selected = { fill: systemColor("Highlight"), text: systemColor("HighlightText") };
+    expect(colorsOf(screen.getByRole("link", { name: "Files" }).element())).toEqual(selected);
+    expect(colorsOf(screen.getByRole("link", { name: "Home" }).element())).not.toEqual(selected);
+  });
+
+  it("the bar's line and the More sheet's current link show", async () => {
+    await page.viewport(390, 800);
+    const screen = await render(<BottomNav items={TABS} groups={GROUPS} current="#files" />);
+    const tab = screen.getByRole("link", { name: "Files" }).element();
+    expect(colorsOf(tab, "::before").fill).toBe(systemColor("Highlight"));
+    await screen.getByRole("button", { name: "More" }).click();
+    const link = screen.getByRole("dialog").getByRole("link", { name: "Files" });
+    await expect.element(link).toBeVisible();
+    expect(colorsOf(link.element())).toEqual({
+      fill: systemColor("Highlight"),
+      text: systemColor("HighlightText"),
+    });
+  });
+
+  it("a meter has an outline and a fill that differs from its track, over the limit too", async () => {
+    const screen = await render(
+      <>
+        <Meter label="Tasks done" value={7} max={10} valueText="7 of 10 tasks done" />
+        <Meter label="Storage" value={12} max={10} valueText="12 GB of 10 GB used" />
+      </>,
+    );
+    for (const name of ["Tasks done", "Storage"]) {
+      const meter = screen.getByRole("meter", { name }).element();
+      const outline = getComputedStyle(meter);
+      expect([outline.outlineStyle, outline.outlineWidth]).toEqual(["solid", "1px"]);
+      const fill = meter.firstElementChild;
+      expect(fill === null ? "" : colorsOf(fill).fill).toBe(systemColor("CanvasText"));
+      expect(colorsOf(meter).fill).toBe(systemColor("Canvas"));
+    }
+  });
+
+  it("the select's arrow and the toast's edge show", async () => {
+    const screen = await render(
+      <>
+        <Select aria-label="Folder">
+          <option>Inbox</option>
+        </Select>
+        <Toast message={{ text: "Saved" }} onDismiss={() => {}} />
+      </>,
+    );
+    const wrapper = screen.getByRole("combobox").element().parentElement;
+    expect(wrapper === null ? "" : colorsOf(wrapper, "::after").fill).toBe(
+      systemColor("FieldText"),
+    );
+    const bar = document.querySelector(".tl-toast__bar");
+    const edge = bar === null ? undefined : getComputedStyle(bar);
+    expect([edge?.outlineStyle, edge?.outlineWidth]).toEqual(["solid", "1px"]);
+  });
+});

@@ -100,3 +100,11 @@
 .tl-select:has(> .tl-control:disabled)::after {
   opacity: 0.5;
 }
+
+/* High-contrast mode replaces fills, which would hide the drawn arrow. */
+@media (forced-colors: active) {
+  .tl-select::after {
+    background-color: FieldText;
+    forced-color-adjust: none;
+  }
+}

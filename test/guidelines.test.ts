@@ -141,3 +141,20 @@ describe("the navigation guideline", () => {
     expect(read("toast")).toContain("to 96px while it's showing");
   });
 });
+
+describe("the polish pass in the guidelines", () => {
+  it.each([
+    ["button", ["A border with no fill.", "Always underlined.", "**Open:**"]],
+    ["card", ["with 8px below it, with or without actions"]],
+    ["chips", ["**Open:** a MenuChip", "doesn't fit wraps"]],
+    ["list", ["it has a thin underline", "its tap area is at"]],
+    ["meter", ["with no limit, nothing is over"]],
+    ["toast", ["16px of side padding"]],
+    ["color", ["## High-contrast mode", "`Highlight` with"]],
+  ])("%s.md says what changed", (name, phrases) => {
+    const text = read(name).replaceAll(/\s+/g, " ");
+    for (const phrase of phrases) {
+      expect(text).toContain(phrase);
+    }
+  });
+});

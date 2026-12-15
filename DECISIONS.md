@@ -166,3 +166,10 @@ the agent for the owner to review.
 - D-086 The More sheet closes when the screen becomes wide. (agent's call)
 - D-087 The More sheet has a Close button, unlike other sheets (D-073): it has no Cancel button,
   and a phone has no Escape key. (agent's call)
+- D-088 All eight improvements from the pre-release review are approved, as one PR (F6b). (user)
+- D-089 In high-contrast mode, selected is `Highlight` with `HighlightText`, the system's own
+  selection colors. (agent's call)
+- D-090 Links are underlined at rest. (user) They keep ink text rather than `--accent-text`, since
+  an underline doesn't rely on color, and the underline thickens on hover. (agent's call)
+- D-091 An outline button's fill is transparent, so it matches any surface. (user)
+- D-092 ChoiceChip labels wrap instead of being cut short. (user)

@@ -76,7 +76,7 @@ describe("Card", () => {
       titleSize: "16px",
       titleWeight: "600",
       titleLeading: "17.6px",
-      titleMargin: "0px",
+      titleMargin: "0px 0px 8px",
     });
   });
 
@@ -108,6 +108,24 @@ describe("Card", () => {
       below: "8px",
     });
     expect(row.contains(screen.getByRole("button", { name: "See all" }).element())).toBe(true);
+  });
+
+  it("leaves 8px under the title with or without actions", async () => {
+    const screen = await render(
+      <>
+        <Card title="Plain">
+          <p style={{ margin: 0 }}>First</p>
+        </Card>
+        <Card title="Busy" actions={<Button>Edit</Button>}>
+          <p style={{ margin: 0 }}>Second</p>
+        </Card>
+      </>,
+    );
+    const top = (text: string) => screen.getByText(text).element().getBoundingClientRect().top;
+    const plain = screen.getByRole("heading", { name: "Plain" }).element();
+    const row = screen.getByRole("heading", { name: "Busy" }).element().parentElement;
+    expect(top("First") - plain.getBoundingClientRect().bottom).toBeCloseTo(8, 1);
+    expect(top("Second") - (row?.getBoundingClientRect().bottom ?? 0)).toBeCloseTo(8, 1);
   });
 
   it("shows no actions without a title", async () => {

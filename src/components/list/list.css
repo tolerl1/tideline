@@ -32,15 +32,15 @@
   font-size: var(--text-sm);
 }
 
-/* A link in the title reads as ink, not as a browser link. */
+/* A link in the title reads as ink, underlined so it shows without hovering. */
 .tl-list-row__title a {
   color: inherit;
-  text-decoration: none;
+  text-decoration: underline 1px;
   text-underline-offset: 4px;
 }
 
 .tl-list-row__title a:hover {
-  text-decoration: underline;
+  text-decoration-thickness: 2px;
 }
 
 .tl-list-row__title a:focus-visible {
@@ -52,6 +52,21 @@
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/*
+ * Phones and touch screens: a link's tap area is at least 44px tall. Padding on the inline link
+ * grows the area without moving the text, and its row gets the same padding, so the areas of two
+ * rows never overlap.
+ */
+@media (max-width: 760px), (pointer: coarse) {
+  .tl-list-row__title a {
+    padding-block: 0.875rem;
+  }
+
+  .tl-list-row:has(> .tl-list-row__line .tl-list-row__title a) {
+    padding-block: 0.875rem;
+  }
 }
 
 /* Status tones: text on cards only (see the color guideline). */

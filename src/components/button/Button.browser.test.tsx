@@ -225,6 +225,19 @@ describe("geometry", () => {
   });
 });
 
+/** An element's underline: its line, thickness and offset. */
+function line(element: Element): string {
+  const style = getComputedStyle(element);
+  return [style.textDecorationLine, style.textDecorationThickness, style.textUnderlineOffset].join(
+    " ",
+  );
+}
+
+/** An element's own fill, before anything behind it. */
+function fill(element: Element): string {
+  return getComputedStyle(element).backgroundColor;
+}
+
 describe("states", () => {
   it("moves down 1px when pressed, unless it opens a popup", async () => {
     const screen = await render(
@@ -245,6 +258,53 @@ describe("states", () => {
     const screen = await render(<Button aria-invalid="true">Retry</Button>);
     const button = screen.getByRole("button", { name: "Retry" }).element();
     expect(paint(getComputedStyle(button).borderTopColor)).toEqual(resolveToken("danger"));
+  });
+
+  it("underlines a link button at rest, thicker on hover, and not when disabled", async () => {
+    const screen = await render(
+      <>
+        <Button variant="link">Edit</Button>
+        <Button variant="link" disabled>
+          Locked
+        </Button>
+      </>,
+    );
+    const link = screen.getByRole("button", { name: "Edit" }).element();
+    const locked = screen.getByRole("button", { name: "Locked" }).element();
+    expect(line(link)).toBe("underline 1px 4px");
+    expect(await whileForced(link, ["hover"], () => line(link))).toBe("underline 2px 4px");
+    expect(await whileForced(locked, ["hover"], () => line(locked))).toBe("underline 1px 4px");
+  });
+
+  it("gives an outline button no fill at rest, and the --muted fill on hover and when open", async () => {
+    const screen = await render(
+      <>
+        <Button variant="outline">Share</Button>
+        <Button variant="outline" aria-haspopup="menu" aria-expanded="true">
+          Menu
+        </Button>
+      </>,
+    );
+    const share = screen.getByRole("button", { name: "Share" }).element();
+    expect(fill(share)).toBe("rgba(0, 0, 0, 0)");
+    const muted = resolveToken("muted");
+    expect(await whileForced(share, ["hover"], () => paint(fill(share)))).toEqual(muted);
+    expect(paint(fill(screen.getByRole("button", { name: "Menu" }).element()))).toEqual(muted);
+  });
+
+  it("keeps its variant, size and icon-only state whatever data attributes it's given", async () => {
+    const stray = { "data-variant": "danger", "data-size": "xs", "data-icon-only": "" };
+    const screen = await render(
+      <Button {...stray} variant="outline" size="lg">
+        Share
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "Share" }).element();
+    expect([
+      button.getAttribute("data-variant"),
+      button.getAttribute("data-size"),
+      button.hasAttribute("data-icon-only"),
+    ]).toEqual(["outline", "lg", false]);
   });
 
   it("changes its fill on hover", async () => {
@@ -312,6 +372,21 @@ describe.each(combinations)("%s in %s mode", (palette, theme) => {
         .filter(({ ratio }) => ratio < 4.5)
         .map(({ label, ratio }) => `${label}: ${ratio.toFixed(2)}:1`);
       expect(failures).toEqual([]);
+    },
+  );
+
+  it.each(["card", "background"])(
+    "keeps an outline button's border at 3:1 on --%s",
+    async (surface) => {
+      const screen = await render(
+        <div style={{ background: `var(--${surface})`, padding: "8px" }}>
+          <Button variant="outline">Share</Button>
+        </div>,
+      );
+      const button = screen.getByRole("button", { name: "Share" }).element();
+      const border = paint(getComputedStyle(button).borderTopColor);
+      expect(contrast(border, paintedBackground(button))).toBeGreaterThanOrEqual(3);
+      expect(contrast(border, resolveToken(surface))).toBeGreaterThanOrEqual(3);
     },
   );
 

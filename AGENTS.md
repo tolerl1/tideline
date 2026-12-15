@@ -96,6 +96,8 @@ React components and usage guidelines that apps install and build on.
   focus ring color.
 - Hover rules exclude `:disabled` (D-066); nothing works only on hover.
 - Tap targets at least 44px at 760px and narrower and on `pointer: coarse` (D-042).
+- High-contrast mode (`forced-colors: active`) removes fills and shadows: a state or shape shown
+  only by a fill needs a rule there, in system colors (D-089).
 - Transitions and animations stop under `prefers-reduced-motion: reduce`.
 - Modal sheets sit in the top layer: anything fixed (such as a toast) stays behind them.
 

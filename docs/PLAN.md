@@ -87,6 +87,8 @@ Built in order with `/factory:feature`. Each is one PR.
       `--tl-toast-offset` to clear itself while it's on the page), with guidelines. Keeps the
       reference design's overall look and improves on it where it falls short (D-082), using
       tideline tokens only
+- [x] F6b: Component polish — accessibility and consistency fixes across every component before
+      the release: high-contrast mode, tap areas, links, labels and spacing
 - [ ] F7: v0.1.0 — verify that a sample app outside the repo installs from GitHub with npm and
       pnpm, then write the changelog and tag the release
 

@@ -101,6 +101,9 @@ describe("the packed package", () => {
         "dist/components/sheet/PickerSheet.js",
         "dist/components/toast/toast.css",
         "dist/components/toast/Toast.js",
+        "dist/components/nav/nav.css",
+        "dist/components/nav/Sidebar.js",
+        "dist/components/nav/BottomNav.js",
         "dist/theme/theme-boot.js",
       ]),
     );
@@ -136,6 +139,8 @@ describe("the package entry", () => {
     "Sheet",
     "PickerSheet",
     "Toast",
+    "Sidebar",
+    "BottomNav",
   ])("exports %s", async (name) => {
     const entry: Record<string, unknown> = await import("../src/index.js");
     expect(typeof entry[name]).toBe("function");
@@ -151,5 +156,6 @@ describe("the package entry", () => {
     expect(css).toContain('@import "./components/meter/meter.css";');
     expect(css).toContain('@import "./components/sheet/sheet.css";');
     expect(css).toContain('@import "./components/toast/toast.css";');
+    expect(css).toContain('@import "./components/nav/nav.css";');
   });
 });

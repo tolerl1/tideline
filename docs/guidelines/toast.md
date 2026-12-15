@@ -29,8 +29,8 @@ setMessage({ text: "Photo moved to Archive", action: { label: "Undo", onAction: 
 ## Position
 
 The toast is centred, `--tl-toast-offset` above the bottom edge plus the device's safe area
-(such as a phone's home indicator). The offset is 20px unless set. A bottom navigation bar
-raises it while it's on the page, so the toast clears the bar; apps can set it too:
+(such as a phone's home indicator). The offset is 20px unless set. `BottomNav` raises it
+to 96px while it's showing, so the toast clears the bar. Your own value on `:root` wins:
 
 ```css
 :root {

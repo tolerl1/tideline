@@ -153,3 +153,16 @@ the agent for the owner to review.
 - D-077 The toast action is at least 44px tall on phones and touch screens, like buttons (D-042).
   (agent's call)
 - D-078 The toast offset adds the bottom safe area (`env(safe-area-inset-bottom)`). (agent's call)
+- D-079 Links come from a `renderLink` prop; plain `<a>` by default. (user)
+- D-080 The bottom bar marks the current page with `--accent-text` plus a short line. (user)
+- D-081 F6 ships the nav only; the guideline has a layout example. (user)
+- D-082 The reference design is a baseline, not a spec. Keep its overall look, but improve on it
+  where it falls short, such as accessibility, consistency or clarity, and list each deliberate
+  difference in the PR. Amends D-016; also a Project rule in `AGENTS.md`. (user)
+- D-083 The app passes the current page's `href`; tideline doesn't read the URL. (agent's call)
+- D-084 The sidebar's current page is the ink inversion (D-059). (agent's call)
+- D-085 BottomNav sets the toast offset to 96px through `:has()`, and apps can override it.
+  (agent's call)
+- D-086 The More sheet closes when the screen becomes wide. (agent's call)
+- D-087 The More sheet has a Close button, unlike other sheets (D-073): it has no Cancel button,
+  and a phone has no Escape key. (agent's call)

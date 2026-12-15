@@ -110,3 +110,34 @@ describe("the sheet and toast guidelines", () => {
     }
   });
 });
+
+describe("the navigation guideline", () => {
+  const nav = read("nav");
+
+  it("explains groups, the current page, router links, icons and focus", () => {
+    for (const phrase of [
+      "**Give both parts the same `groups`,**",
+      "**At most four `items` beside More,**",
+      "**The app says which page is current.**",
+      "**On a sub-page, pass its parent.**",
+      "unless you pass `renderLink`",
+      "**Move focus to the new page.**",
+      "tideline has no icon set.",
+    ]) {
+      expect(nav).toContain(phrase);
+    }
+  });
+
+  it("has a layout that keeps the page clear of the bar", () => {
+    expect(nav).toContain("padding: 20px 14px calc(120px + env(safe-area-inset-bottom));");
+    expect(nav).toContain("align-items: start;");
+  });
+
+  it("is covered by the color and toast guidelines", () => {
+    expect(guide).toContain(
+      "The current page in the sidebar and the More sheet is the ink inversion",
+    );
+    expect(guide).toContain("its current tab is `--accent-text` with a short line");
+    expect(read("toast")).toContain("to 96px while it's showing");
+  });
+});

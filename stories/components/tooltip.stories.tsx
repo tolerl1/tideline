@@ -71,7 +71,14 @@ export const Description = meta.story({
 export const Placements = meta.story({
   render: () => (
     <div style={surface("card")}>
-      <div style={{ ...row, justifyContent: "center", paddingBlock: "var(--space-8)" }}>
+      <div
+        style={{
+          display: "grid",
+          justifyItems: "center",
+          gap: "var(--space-8)",
+          paddingBlock: "var(--space-8)",
+        }}
+      >
         {PLACEMENTS.map((placement) => (
           <Tooltip key={placement} text={`On the ${placement} side`} placement={placement}>
             <Button variant="outline">{placement}</Button>

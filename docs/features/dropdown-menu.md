@@ -1,6 +1,6 @@
 # Dropdown menu
 
-Status: in review
+Status: done
 
 ## Goal
 

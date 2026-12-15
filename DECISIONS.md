@@ -214,3 +214,15 @@ the agent for the owner to review.
 - D-117 A menu is at most just under half the screen tall, then scrolls, so it always fits above or
   below its button; browsers may try only five fallback positions, too few for more cases.
   (agent's call)
+- D-118 `StatTile` always sits in a `StatRow`, which is a `<dl>`. (agent's call)
+- D-119 A stat tile with no value says so in words (`emptyText`), not with a dash, which screen
+  readers may skip. (agent's call)
+- D-120 `StatTile` takes an optional `trend`: a direction, a short value, and a tone set separately,
+  because up isn't always good. `positive` is `--positive`, `negative` is `--danger` and `neutral` is
+  `--muted-foreground`; screen readers hear the direction in words. (user)
+- D-121 Long stat values wrap, mid-word if they must, rather than shrink or get cut off. (agent's
+  call)
+- D-122 A trend is `neutral` unless a tone is set, so nothing looks good or bad by accident. (agent's
+  call)
+- D-123 A stat tile's label or note says whether a change is good or bad, since the arrow shows only
+  the direction. It's a guideline rule, not a prop. (agent's call)

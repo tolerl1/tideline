@@ -21,16 +21,10 @@ here.
       to TypeScript 6 alongside 7 or another docgen — `.storybook/main.ts`, `package.json`
 - [ ] Clear forced states with `whileForced` in the button's focus and pressed tests —
       `src/components/button/Button.browser.test.tsx`
-- [ ] Spread Button's `rest` props before its own `data-*` attributes, so a caller's
-      `data-variant` can't override the variant — `src/components/button/Button.tsx`
 - [ ] Drop or rename the runtime "requires a name for icon-only buttons" test; `tsc` is the real
       check — `src/components/button/Button.browser.test.tsx`
 - [ ] Render `ThemedDocsContainer` in a browser test and check the docs theme switches, instead
       of string-matching `preview.tsx` — `stories/support/docs-theme.browser.test.ts`
-- [ ] Check the segmented control's option radius against the reference design (nested radius
-      would be `calc(var(--radius-lg) - 2px)`) — `src/components/chips/chips.css`
 - [ ] Add a standalone ChoiceChip to the chips' phone and touch tap-target test —
       `src/components/chips/chips.browser.test.tsx`
-- [ ] Guard Meter against `max <= 0` (today any positive value shows an empty bar marked over):
-      compute `over` as `max > 0 && value > max` — `src/components/meter/Meter.tsx`
 - [ ] F7: see `docs/PLAN.md`

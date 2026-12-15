@@ -1,0 +1,13 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/alert.md?raw";
+import * as AlertStories from "./alert.stories.tsx";
+
+<Meta of={AlertStories} />
+
+<Canvas of={AlertStories.Tones} />
+
+## Alert props
+
+<ArgTypes of={AlertStories} />
+
+<Markdown>{guide}</Markdown>

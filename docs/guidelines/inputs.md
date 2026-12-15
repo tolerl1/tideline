@@ -17,11 +17,11 @@ import "@tolerl1/tideline/components.css";
 
 ## Choosing a control
 
-| Control    | Use it for                                                                                    |
-| ---------- | --------------------------------------------------------------------------------------------- |
-| `Input`    | One line of text: names, numbers, email addresses, search. Set `type` for the right keyboard. |
-| `Textarea` | Several lines: notes, messages, descriptions. It starts at 3 rows and can be dragged taller.  |
-| `Select`   | One choice from a list of about 4 to 15 known options. For 2 or 3, show them all as choices.  |
+| Control    | Use it for                                                                                           |
+| ---------- | ---------------------------------------------------------------------------------------------------- |
+| `Input`    | One line of text: names, numbers, email addresses, search. Set `type` for the right keyboard.        |
+| `Textarea` | Several lines: notes, messages, descriptions. It starts at 3 rows and can be dragged taller.         |
+| `Select`   | One choice from a list of about 4 to 15 known options. For fewer, show them all with a `RadioGroup`. |
 
 ## Field
 

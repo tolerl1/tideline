@@ -263,6 +263,19 @@ describe("Switch", () => {
     expect(knob()).toBe("23px");
   });
 
+  it("keeps stacked switches apart", async () => {
+    const screen = await render(
+      <>
+        <Switch label="Notifications" />
+        <Switch label="Sounds" />
+      </>,
+    );
+    const [first, second] = screen.getByRole("switch").elements();
+    const gap =
+      (second?.getBoundingClientRect().top ?? 0) - (first?.getBoundingClientRect().bottom ?? 0);
+    expect(gap).toBeGreaterThanOrEqual(8);
+  });
+
   it("has no error prop", () => {
     // @ts-expect-error -- a switch applies at once, so there is nothing to validate (D-096)
     const element = <Switch label="Notifications" error="No" />;

@@ -158,3 +158,18 @@ describe("the polish pass in the guidelines", () => {
     }
   });
 });
+
+describe("the checkbox, radio group and switch guideline", () => {
+  it("says when to use each one, a chip or a Select", () => {
+    const text = read("selection");
+    for (const control of ["Checkbox", "Switch", "RadioGroup", "Select", "ChoiceChipGroup"]) {
+      expect(text).toContain(`| \`${control}\` `);
+    }
+    expect(text).toContain("**It applies at once,**");
+  });
+
+  it("matches the color guideline on the accent", () => {
+    expect(read("selection")).toContain("an `--accent` fill with an `--on-accent` tick");
+    expect(guide).toContain("Checkboxes, radios and switches are the exception:");
+  });
+});

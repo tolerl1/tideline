@@ -24,6 +24,8 @@
   grid-template-columns: minmax(0, 1fr) auto;
   column-gap: 1rem;
   inline-size: auto;
+  /* Keeps stacked switches apart. */
+  padding-block: 0.375rem;
 }
 
 /* No text: only the control. */

@@ -87,7 +87,7 @@
   opacity: 0.6;
 }
 
-.tl-menu-chip:hover {
+.tl-menu-chip:hover:not(:disabled) {
   border-color: var(--foreground);
 }
 
@@ -108,7 +108,7 @@
   white-space: nowrap;
 }
 
-.tl-choice-chip:hover:not([aria-pressed="true"]) {
+.tl-choice-chip:hover:not([aria-pressed="true"], :disabled) {
   border-color: var(--foreground);
 }
 
@@ -142,7 +142,7 @@
   white-space: nowrap;
 }
 
-.tl-segmented__option:hover:not([aria-pressed="true"]) {
+.tl-segmented__option:hover:not([aria-pressed="true"], :disabled) {
   background-color: var(--muted);
 }
 

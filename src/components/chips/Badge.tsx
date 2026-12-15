@@ -1,5 +1,5 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
-import { withClass } from "../field/Field.js";
+import { withClass } from "../class-name.js";
 
 /** Props for `Badge`. Every native `<span>` prop is accepted too. */
 export interface BadgeProps extends ComponentPropsWithRef<"span"> {

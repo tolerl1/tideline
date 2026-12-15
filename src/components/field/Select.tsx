@@ -1,5 +1,6 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
-import { useFieldControl, withClass } from "./Field.js";
+import { withClass } from "../class-name.js";
+import { useFieldControl } from "./Field.js";
 
 /** Props for `Select`. Every native `<select>` prop is accepted too. */
 export interface SelectProps extends ComponentPropsWithRef<"select"> {

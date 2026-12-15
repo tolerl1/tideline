@@ -1,5 +1,5 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
-import { withClass } from "../field/Field.js";
+import { withClass } from "../class-name.js";
 import { ChoiceChip } from "./ChoiceChip.js";
 import type { ChipOption } from "./options.js";
 

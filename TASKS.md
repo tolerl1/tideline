@@ -27,11 +27,10 @@ here.
       check — `src/components/button/Button.browser.test.tsx`
 - [ ] Render `ThemedDocsContainer` in a browser test and check the docs theme switches, instead
       of string-matching `preview.tsx` — `stories/support/docs-theme.browser.test.ts`
-- [ ] Stop disabled chips reacting to hover (`:not(:disabled)` on the MenuChip, ChoiceChip and
-      segment hover rules) — `src/components/chips/chips.css`
-- [ ] Move `withClass` out of `Field.tsx` into a shared helper — `src/components/`
 - [ ] Check the segmented control's option radius against the reference design (nested radius
       would be `calc(var(--radius-lg) - 2px)`) — `src/components/chips/chips.css`
 - [ ] Add a standalone ChoiceChip to the chips' phone and touch tap-target test —
       `src/components/chips/chips.browser.test.tsx`
-- [ ] F4–F7: see `docs/PLAN.md`
+- [ ] Guard Meter against `max <= 0` (today any positive value shows an empty bar marked over):
+      compute `over` as `max > 0 && value > max` — `src/components/meter/Meter.tsx`
+- [ ] F5–F7: see `docs/PLAN.md`

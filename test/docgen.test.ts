@@ -87,3 +87,28 @@ describe("the chips' props tables", () => {
     expect(propsOf("components/chips/SegmentedControl.tsx")["options"]?.type).toBe("ChipOption[]");
   });
 });
+
+describe("the card, list and meter props tables", () => {
+  it.each([
+    ["components/card/Card.tsx", ["title", "headingLevel", "actions", "children"]],
+    ["components/list/List.tsx", ["children"]],
+    ["components/list/ListRow.tsx", ["title", "meta", "trailing", "trailingTone", "children"]],
+    ["components/meter/Meter.tsx", ["value", "max", "valueText", "label"]],
+  ])("%s lists its props with descriptions", (file, names) => {
+    const props = propsOf(file);
+    for (const name of names) {
+      expect(props[name]?.description).toBeTruthy();
+    }
+  });
+
+  it("shows the defaults and options", () => {
+    expect(propsOf("components/card/Card.tsx")["headingLevel"]).toMatchObject({
+      default: "2",
+      type: "2 | 3 | 4 | 5 | 6",
+    });
+    expect(propsOf("components/meter/Meter.tsx")["max"]?.default).toBe("100");
+    expect(propsOf("components/list/ListRow.tsx")["trailingTone"]?.type).toBe(
+      '"positive" | "warning" | "danger" | "info"',
+    );
+  });
+});

@@ -72,4 +72,6 @@ export const CONTRAST_PAIRS: ReadonlyArray<readonly [string, string, number]> = 
   // UI parts: the focus ring and input borders against the surfaces they sit on.
   ...["background", "card"].map((bg) => ["ring", bg, 3] as const),
   ...["background", "card"].map((bg) => ["input", bg, 3] as const),
+  // A meter's ink fill on its track (D-067). The over-limit --warning fill only meets --card.
+  ["foreground", "border", 3],
 ];

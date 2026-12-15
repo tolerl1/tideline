@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
+import { withClass } from "../class-name.js";
 
 /** How strongly a button asks to be pressed, and what it does. */
 export type ButtonVariant =
@@ -64,7 +65,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={className === undefined ? "tl-button" : `tl-button ${className}`}
+      className={withClass("tl-button", className)}
       data-variant={variant}
       data-size={size}
       data-icon-only={iconOnly ? "" : undefined}

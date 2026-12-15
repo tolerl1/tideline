@@ -1,0 +1,13 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/meter.md?raw";
+import * as MeterStories from "./meter.stories.tsx";
+
+<Meta of={MeterStories} />
+
+<Canvas of={MeterStories.AllStates} />
+
+## Meter props
+
+<ArgTypes of={MeterStories} />
+
+<Markdown>{guide}</Markdown>

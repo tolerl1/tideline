@@ -1,0 +1,13 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/card.md?raw";
+import * as CardStories from "./card.stories.tsx";
+
+<Meta of={CardStories} />
+
+<Canvas of={CardStories.Variants} />
+
+## Card props
+
+<ArgTypes of={CardStories} />
+
+<Markdown>{guide}</Markdown>

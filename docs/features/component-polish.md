@@ -1,6 +1,6 @@
 # Component polish
 
-Status: in review
+Status: done
 
 ## Goal
 

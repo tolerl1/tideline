@@ -11,6 +11,9 @@ import { SegmentedControl } from "./chips/SegmentedControl.js";
 import { Input } from "./field/Input.js";
 import { Select } from "./field/Select.js";
 import { Textarea } from "./field/Textarea.js";
+import { Checkbox } from "./selection/Checkbox.js";
+import { RadioGroup } from "./selection/RadioGroup.js";
+import { Switch } from "./selection/Switch.js";
 
 // Read final state colors, not values partway through a transition.
 const noTransitions = document.createElement("style");
@@ -90,5 +93,36 @@ describe("disabled controls", () => {
     for (const { control, rest, hovered } of changed) {
       expect({ control, ...hovered }).toEqual({ control, ...rest });
     }
+  });
+
+  it("look the same when the row of a checkbox, radio or switch is hovered", async () => {
+    const screen = await render(
+      <>
+        <Checkbox label="Off" disabled />
+        <Checkbox label="On" disabled defaultChecked />
+        <RadioGroup
+          legend="Size"
+          disabled
+          value="small"
+          onChange={() => {}}
+          options={[
+            { value: "small", label: "Small" },
+            { value: "large", label: "Large" },
+          ]}
+        />
+        <Switch label="Alerts" disabled />
+        <Checkbox label="Enabled" />
+      </>,
+    );
+    const inputs = [...screen.container.querySelectorAll("input")];
+    expect(inputs).toHaveLength(6);
+    const changed = await sequentially(inputs, async (input) => {
+      const row = input.closest("label") ?? input;
+      const rest = look(input);
+      const hovered = await whileForced(row, ["hover"], () => look(input));
+      return JSON.stringify(hovered) !== JSON.stringify(rest);
+    });
+    // The enabled one shows that hovering a row does reach its control.
+    expect(changed).toEqual([false, false, false, false, false, true]);
   });
 });

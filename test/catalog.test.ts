@@ -126,6 +126,20 @@ describe.each([
   ],
   ["meter", "MeterStories", ["Playground", "AllStates"], ["value: 12, max: 10", "value: 0"]],
   [
+    "selection",
+    "SelectionStories",
+    ["Playground", "Controls", "States"],
+    [
+      '["card", "background"]',
+      "indeterminate=",
+      "<RadioGroup",
+      "<Switch",
+      "error=",
+      "disabled",
+      "aria-label=",
+    ],
+  ],
+  [
     "sheet",
     "SheetStories",
     ["Playground", "Form", "Picker", "LongContent"],
@@ -160,6 +174,14 @@ describe.each([
     for (const part of parts) {
       expect(source).toContain(part);
     }
+  });
+});
+
+describe("the checkbox, radio and switch docs page", () => {
+  it("shows RadioGroup's and Switch's props tables too", () => {
+    const page = readFileSync(join(root, "stories", "components", "selection.mdx"), "utf8");
+    expect(page).toContain("<ArgTypes of={RadioGroup} />");
+    expect(page).toContain("<ArgTypes of={Switch} />");
   });
 });
 

@@ -88,6 +88,22 @@ describe("the chips' props tables", () => {
   });
 });
 
+describe("the checkbox, radio group and switch props tables", () => {
+  it.each([
+    ["components/selection/Checkbox.tsx", ["label", "hint", "error", "indeterminate"]],
+    [
+      "components/selection/RadioGroup.tsx",
+      ["legend", "options", "value", "onChange", "name", "hint", "error"],
+    ],
+    ["components/selection/Switch.tsx", ["label", "hint"]],
+  ])("%s lists its props with descriptions", (file, names) => {
+    const props = propsOf(file);
+    for (const name of names) {
+      expect(props[name]?.description).toBeTruthy();
+    }
+  });
+});
+
 describe("the card, list and meter props tables", () => {
   it.each([
     ["components/card/Card.tsx", ["title", "headingLevel", "actions", "children"]],

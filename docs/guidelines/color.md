@@ -33,14 +33,14 @@ or mode by setting both attributes on its own element.
 ## Accent
 
 The accent marks what you can act on and where focus is. It doesn't mean good or bad, and it
-doesn't mean selected (see Selection below).
+doesn't mean selected, except in checkboxes, radios and switches (see Selection below).
 
-| Token           | Use it for                                                                                       |
-| --------------- | ------------------------------------------------------------------------------------------------ |
-| `--accent`      | Fills and outlines: the submit button of a form or sheet, the focus ring (`--ring`). Never text. |
-| `--on-accent`   | Text and icons on an `--accent` fill.                                                            |
-| `--accent-soft` | A tinted background for a highlighted item, such as the current list row or a search match.      |
-| `--accent-text` | Accent-colored text: links, an accent number.                                                    |
+| Token           | Use it for                                                                                                         |
+| --------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `--accent`      | Fills and outlines: the submit button of a form or sheet, checked controls, the focus ring (`--ring`). Never text. |
+| `--on-accent`   | Text, icons and marks on an `--accent` fill.                                                                       |
+| `--accent-soft` | A tinted background for a highlighted item, such as the current list row or a search match.                        |
+| `--accent-text` | Accent-colored text: links, an accent number.                                                                      |
 
 `--accent` is never used for text. In dark mode it is too dark to read as text, so
 `--accent-text` holds a lighter shade. In light mode the two are the same.
@@ -49,9 +49,14 @@ doesn't mean selected (see Selection below).
 
 Selected means the ink inversion: a `--foreground` fill with `--card` text (the same pair as
 `--primary` and `--primary-foreground`). Pressed choice chips, the chosen option of a segmented
-control, and any other "this one is chosen" state use it, in every palette and mode. Don't show
-selection with `--accent` or `--accent-soft`: those mark what's actionable and what's
-highlighted, which can differ from what's chosen.
+control, and any other "this one is chosen" state use it, in every palette and mode.
+
+Checkboxes, radios and switches are the exception: checked or on is an `--accent` fill with an
+`--on-accent` mark or knob, as people know them from most apps. Their tick, dash, dot or knob
+position shows the state too. See the guideline for them (`docs/guidelines/selection.md`).
+
+Don't show any other selection with `--accent`, and none with `--accent-soft`: those mark what's
+actionable and what's highlighted, which can differ from what's chosen.
 
 ## Navigation
 
@@ -97,8 +102,8 @@ Each status also has a soft background derived from the card color: `--positive-
 
 Some people set their system to replace every page's colors with a few high-contrast ones (CSS
 calls this `forced-colors`). Fills disappear there, so anything tideline shows with a fill is
-drawn again in the system's own colors: chosen chips and the current page use `Highlight` with
-`HighlightText`, and a meter gets an outline and a fill in the text color. These system colors are
+drawn again in the system's own colors: chosen chips, checked controls and the current page use
+`Highlight` with `HighlightText`, and a meter gets an outline and a fill in the text color. These system colors are
 only for `@media (forced-colors: active)` blocks; everywhere else, use tokens.
 
 ## Rules

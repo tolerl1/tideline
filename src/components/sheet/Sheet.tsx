@@ -7,10 +7,10 @@ import {
   type MouseEvent,
   type PointerEvent,
   type ReactNode,
-  type Ref,
   type SyntheticEvent,
 } from "react";
 import { withClass } from "../class-name.js";
+import { setRef } from "../set-ref.js";
 
 /** Props for `Sheet`. Every native `<dialog>` prop is accepted too, except `open`. */
 export interface SheetProps extends Omit<
@@ -40,15 +40,6 @@ function onBackdrop(dialog: HTMLDialogElement, event: { clientX: number; clientY
     event.clientY < box.top ||
     event.clientY > box.bottom
   );
-}
-
-/** Sets a ref of any kind. */
-function setRef<T>(ref: Ref<T> | undefined, value: T | null): void {
-  if (typeof ref === "function") {
-    ref(value);
-  } else if (ref !== null && ref !== undefined) {
-    ref.current = value;
-  }
 }
 
 /**

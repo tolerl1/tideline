@@ -96,6 +96,10 @@ describe("the packed package", () => {
         "dist/components/list/ListRow.js",
         "dist/components/meter/meter.css",
         "dist/components/meter/Meter.js",
+        "dist/components/selection/selection.css",
+        "dist/components/selection/Checkbox.js",
+        "dist/components/selection/RadioGroup.js",
+        "dist/components/selection/Switch.js",
         "dist/components/sheet/sheet.css",
         "dist/components/sheet/Sheet.js",
         "dist/components/sheet/PickerSheet.js",
@@ -136,6 +140,9 @@ describe("the package entry", () => {
     "List",
     "ListRow",
     "Meter",
+    "Checkbox",
+    "RadioGroup",
+    "Switch",
     "Sheet",
     "PickerSheet",
     "Toast",
@@ -154,6 +161,7 @@ describe("the package entry", () => {
     expect(css).toContain('@import "./components/card/card.css";');
     expect(css).toContain('@import "./components/list/list.css";');
     expect(css).toContain('@import "./components/meter/meter.css";');
+    expect(css).toContain('@import "./components/selection/selection.css";');
     expect(css).toContain('@import "./components/sheet/sheet.css";');
     expect(css).toContain('@import "./components/toast/toast.css";');
     expect(css).toContain('@import "./components/nav/nav.css";');

@@ -6,6 +6,7 @@ import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { colorsOf, setForcedColors, systemColor } from "../../test/forced-colors.js";
+import { paint } from "../../test/states.js";
 import { GROUPS, TABS } from "../../test/nav-fixtures.js";
 import { ChoiceChip } from "./chips/ChoiceChip.js";
 import { SegmentedControl } from "./chips/SegmentedControl.js";
@@ -13,6 +14,9 @@ import { Select } from "./field/Select.js";
 import { Meter } from "./meter/Meter.js";
 import { BottomNav } from "./nav/BottomNav.js";
 import { Sidebar } from "./nav/Sidebar.js";
+import { Checkbox } from "./selection/Checkbox.js";
+import { RadioGroup } from "./selection/RadioGroup.js";
+import { Switch } from "./selection/Switch.js";
 import { Toast } from "./toast/Toast.js";
 
 // Read final colors, not values partway through a transition.
@@ -110,5 +114,47 @@ describe("in high-contrast mode", () => {
     const bar = document.querySelector(".tl-toast__bar");
     const edge = bar === null ? undefined : getComputedStyle(bar);
     expect([edge?.outlineStyle, edge?.outlineWidth]).toEqual(["solid", "1px"]);
+  });
+
+  it("checkboxes, radios and switches show off, on and mixed apart", async () => {
+    const options = [
+      { value: "small", label: "Small" },
+      { value: "large", label: "Large" },
+    ];
+    const screen = await render(
+      <>
+        <Checkbox label="Off" />
+        <Checkbox label="On" defaultChecked />
+        <Checkbox label="Mixed" indeterminate />
+        <Checkbox label="Invalid" defaultChecked error="Not now." />
+        <RadioGroup legend="Size" options={options} value="small" onChange={() => {}} error="No." />
+        <Switch label="Switch off" />
+        <Switch label="Switch on" defaultChecked />
+      </>,
+    );
+    const inputs = [...screen.container.querySelectorAll("input")];
+    const drawn = inputs.map((input) => {
+      const mark = getComputedStyle(input, "::before");
+      return {
+        fill: colorsOf(input).fill,
+        border: paint(getComputedStyle(input).borderTopColor).join(),
+        mark: mark.content === "none" ? "none" : colorsOf(input, "::before").fill,
+      };
+    });
+    const highlight = systemColor("Highlight");
+    const on = { fill: highlight, border: highlight, mark: systemColor("HighlightText") };
+    const [off, ticked, mixed, invalid, small, large, switchOff, switchOn] = drawn;
+    expect([ticked, mixed, invalid, small, switchOn]).toEqual([on, on, on, on, on]);
+    for (const other of [off, large, switchOff]) {
+      expect(other?.fill).toBe(systemColor("Canvas"));
+      expect(other?.border).not.toBe(other?.fill);
+    }
+    expect([off?.mark, large?.mark]).toEqual(["none", "none"]);
+    expect(switchOff?.mark).toBe(systemColor("CanvasText"));
+    const marks = [1, 2].map((index) => {
+      const input = inputs[index];
+      return input === undefined ? "" : getComputedStyle(input, "::before").height;
+    });
+    expect(marks).toEqual(["12px", "2px"]);
   });
 });

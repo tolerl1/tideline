@@ -6,8 +6,8 @@ A personal design system for my apps, shipped as the package `@tolerl1/tideline`
 domain-neutral design tokens (color, type, spacing, radius, shadow), two palettes (Olympic Coast,
 the default, and Puget Sound), each with a light and a dark mode, React components styled only
 through semantic tokens, and usage guidelines. Version 1 is done when an app can install it from
-`github:tolerl1/tideline`, set `data-palette` and `data-theme`, use all nine component families,
-and define its own aliases on top. A Storybook catalog on GitHub Pages shows every component in
+`github:tolerl1/tideline`, set `data-palette` and `data-theme`, use every component family, and
+define its own aliases on top. A Storybook catalog on GitHub Pages shows every component in
 every palette and mode.
 
 ## Constraints
@@ -59,7 +59,8 @@ Tool versions are pinned to the newest release that has been public for at least
 
 ## Features
 
-Built in order with `/factory:feature`. Each is one PR.
+Built in order with `/factory:feature`. Each is one PR. From F6 on, the reference design is a
+baseline, not a spec (D-082).
 
 - [x] F0: Foundation — skeleton, tests, checks, CI, agent rules
 - [x] F1: Tokens and palettes — both palettes in light and dark, base scales, semantic layer,
@@ -89,6 +90,15 @@ Built in order with `/factory:feature`. Each is one PR.
       tideline tokens only
 - [x] F6b: Component polish — accessibility and consistency fixes across every component before
       the release: high-contrast mode, tap areas, links, labels and spacing
+- [x] F6c: Selection controls — checkbox (with a mixed state), radio group and switch, with their
+      usage guideline
+- [ ] F6d: Alert, empty state and skeleton — what a page shows when something needs attention,
+      when there's nothing yet, and while it loads, with guidelines
+- [ ] F6e: Tabs — switch between panels on one page, arrow keys included, with a guideline
+- [ ] F6f: Dropdown menu — a list of actions opened from a button, with full keyboard support and
+      a guideline
+- [ ] F6g: Stat tile — a label, a large value and a note, and a row that wraps the tiles, with a
+      guideline
 - [ ] F7: v0.1.0 — verify that a sample app outside the repo installs from GitHub with npm and
       pnpm, then write the changelog and tag the release
 

@@ -1,0 +1,241 @@
+/*
+ * Checkbox, RadioGroup and Switch: the browser's own inputs with their look replaced, so it's the
+ * same everywhere; colors are tokens only. Checked and on are the accent (D-094).
+ */
+
+/* The row: a label around the input and its text, so all of it can be pressed. */
+.tl-selection {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: 0.625rem;
+  box-sizing: border-box;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  padding-block: 0.125rem;
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  cursor: pointer;
+}
+
+/* Switch: the text starts the row and the control ends it. */
+.tl-selection--end {
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1rem;
+  inline-size: auto;
+  /* Keeps stacked switches apart. */
+  padding-block: 0.375rem;
+}
+
+/* No text: only the control. */
+.tl-selection--alone {
+  display: inline-grid;
+  grid-template-columns: auto;
+  padding-inline: 0.125rem;
+}
+
+.tl-selection:has(> :disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tl-selection__text {
+  display: grid;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.tl-selection__hint,
+.tl-selection__error {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+.tl-selection__hint {
+  color: var(--muted-foreground);
+}
+
+.tl-selection__error {
+  color: var(--danger);
+}
+
+/* The parts every control shares. */
+.tl-checkbox,
+.tl-radio,
+.tl-switch {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  box-sizing: border-box;
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: 0;
+  border: 1px solid var(--input);
+  background-color: var(--card);
+  cursor: inherit;
+  transition:
+    background-color 150ms,
+    border-color 150ms;
+}
+
+.tl-checkbox {
+  border-radius: var(--radius-sm);
+}
+
+.tl-radio {
+  border-radius: var(--radius-full);
+}
+
+/* :where() keeps hover weaker than the checked and invalid borders below. */
+:where(.tl-selection:hover) > :where(:not(:disabled)):is(.tl-checkbox, .tl-radio, .tl-switch) {
+  border-color: var(--foreground);
+}
+
+.tl-checkbox:checked,
+.tl-checkbox:indeterminate,
+.tl-radio:checked,
+.tl-switch:checked {
+  border-color: var(--accent);
+  background-color: var(--accent);
+}
+
+.tl-checkbox[aria-invalid="true"],
+.tl-radio-group[aria-invalid="true"] .tl-radio {
+  border-color: var(--danger);
+}
+
+.tl-checkbox:focus-visible,
+.tl-radio:focus-visible,
+.tl-switch:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* The marks: a tick, a dash and a dot. */
+.tl-checkbox:checked::before {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  background-color: var(--on-accent);
+  content: "";
+  mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path d='M10.3 2.2 4.5 8 1.7 5.2.3 6.6l4.2 4.2 7.2-7.2z'/></svg>")
+    center / contain no-repeat;
+}
+
+.tl-checkbox:indeterminate::before {
+  inline-size: 0.625rem;
+  block-size: 0.125rem;
+  background-color: var(--on-accent);
+  content: "";
+  mask: none;
+}
+
+.tl-radio:checked::before {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: var(--radius-full);
+  background-color: var(--on-accent);
+  content: "";
+}
+
+/* Switch: a track with a knob that moves to the end when it's on. */
+.tl-switch {
+  position: relative;
+  inline-size: 2.75rem;
+  block-size: 1.5rem;
+  /* Centres the 24px track on the label's 21px first line. */
+  margin-block: -0.09375rem;
+  border-radius: var(--radius-full);
+}
+
+.tl-switch::before {
+  position: absolute;
+  inset-block-start: 0.1875rem;
+  inset-inline-start: 0.1875rem;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border-radius: var(--radius-full);
+  background-color: var(--input);
+  content: "";
+  transition:
+    inset-inline-start 150ms,
+    background-color 150ms;
+}
+
+.tl-switch:checked::before {
+  inset-inline-start: calc(100% - 1.1875rem);
+  background-color: var(--on-accent);
+}
+
+/* RadioGroup: the legend, the options, then the hint and error. */
+.tl-radio-group {
+  display: grid;
+  gap: 0.25rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tl-radio-group__legend {
+  margin-block-end: 0.25rem;
+  padding: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+/* Phones and touch screens: every row is a comfortable tap target, and rows touch, not overlap. */
+@media (max-width: 760px), (pointer: coarse) {
+  .tl-selection {
+    padding-block: 0.75rem;
+  }
+
+  .tl-selection--alone {
+    padding-inline: 0.75rem;
+  }
+
+  .tl-radio-group {
+    gap: 0;
+  }
+
+  .tl-radio-group__legend {
+    margin-block-end: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-checkbox,
+  .tl-radio,
+  .tl-switch,
+  .tl-switch::before {
+    transition: none;
+  }
+}
+
+/* High-contrast mode replaces fills, so draw the states in the system's own colors. */
+@media (forced-colors: active) {
+  .tl-switch::before {
+    background-color: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .tl-checkbox:checked,
+  .tl-checkbox:indeterminate,
+  .tl-radio-group .tl-radio:checked,
+  .tl-switch:checked {
+    border-color: Highlight;
+    outline-color: CanvasText;
+    background-color: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .tl-checkbox:checked::before,
+  .tl-checkbox:indeterminate::before,
+  .tl-radio:checked::before,
+  .tl-switch:checked::before {
+    background-color: HighlightText;
+  }
+}

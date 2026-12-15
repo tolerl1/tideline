@@ -1,0 +1,13 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/sheet.md?raw";
+import * as SheetStories from "./sheet.stories.tsx";
+
+<Meta of={SheetStories} />
+
+<Canvas of={SheetStories.Form} />
+
+## Sheet props
+
+<ArgTypes of={SheetStories} />
+
+<Markdown>{guide}</Markdown>

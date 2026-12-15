@@ -125,6 +125,18 @@ describe.each([
     ],
   ],
   ["meter", "MeterStories", ["Playground", "AllStates"], ["value: 12, max: 10", "value: 0"]],
+  [
+    "sheet",
+    "SheetStories",
+    ["Playground", "Form", "Picker", "LongContent"],
+    ["<PickerSheet", 'aria-haspopup="dialog"', "<MenuChip", "description="],
+  ],
+  [
+    "toast",
+    "ToastStories",
+    ["Playground", "WithAction", "LongText"],
+    ["action: {", "<Toast", "onDismiss="],
+  ],
 ])("the %s docs page", (name, stories, storyNames, parts) => {
   const page = readFileSync(join(root, "stories", "components", `${name}.mdx`), "utf8");
   const source = readFileSync(join(root, "stories", "components", `${name}.stories.tsx`), "utf8");

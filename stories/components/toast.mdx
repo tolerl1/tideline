@@ -1,0 +1,13 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/toast.md?raw";
+import * as ToastStories from "./toast.stories.tsx";
+
+<Meta of={ToastStories} />
+
+<Canvas of={ToastStories.WithAction} />
+
+## Toast props
+
+<ArgTypes of={ToastStories} />
+
+<Markdown>{guide}</Markdown>

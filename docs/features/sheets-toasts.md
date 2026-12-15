@@ -117,5 +117,5 @@ custom property with a 20px fallback, so F6's bottom nav can raise it only when 
 - [x] T3: PickerSheet with MenuChip — `src/components/sheet/`
 - [x] T4: Toast — `src/components/toast/`
 - [x] T5: Guidelines and `color.md` — `docs/guidelines/`, `test/guidelines.test.ts`
-- [ ] T6: Stories, docs pages, exports — `stories/components/`, `src/index.ts`,
+- [x] T6: Stories, docs pages, exports — `stories/components/`, `src/index.ts`,
       `src/components.css`, catalog, docgen and package tests

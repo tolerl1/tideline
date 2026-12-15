@@ -3,10 +3,13 @@ import { Card, Meter } from "../../src/index.js";
 
 const line: React.CSSProperties = {
   display: "flex",
-  justifyContent: "space-between",
-  gap: "var(--space-3)",
+  flexWrap: "wrap",
+  columnGap: "var(--space-3)",
   marginBlockStart: "var(--space-3)",
 };
+
+/** At the row's end, beside the name or, when both don't fit, on a line below it. */
+const amount: React.CSSProperties = { marginInlineStart: "auto", textAlign: "end" };
 
 const meta = preview.meta({
   title: "Components/Meter",
@@ -38,7 +41,7 @@ export const AllStates = meta.story({
         <div key={name}>
           <div style={line}>
             <span>{name}</span>
-            <span>{text}</span>
+            <span style={amount}>{text}</span>
           </div>
           <Meter label={name} value={value} max={max} valueText={text} />
         </div>

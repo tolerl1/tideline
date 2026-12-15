@@ -1,12 +1,16 @@
 // Card in a real browser: semantics, the reference shape, and contrast in every palette and mode.
 import "../../tokens.css";
 import "../../components.css";
+import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { resolveToken } from "../../../test/color.js";
+import { setTouch, tapScreens } from "../../../test/emulate.js";
 import { paint, textContrast } from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import { Button } from "../button/Button.js";
+import { List } from "../list/List.js";
+import { ListRow } from "../list/ListRow.js";
 import { Card } from "./Card.js";
 
 const root = document.documentElement;
@@ -131,6 +135,107 @@ describe("Card", () => {
   it("shows no actions without a title", async () => {
     const screen = await render(<Card actions={<Button>Edit</Button>}>Body</Card>);
     expect(screen.container.querySelector("button")).toBeNull();
+  });
+});
+
+/** The top of an element's text, whatever its line height. */
+function textBox(element: Element): DOMRect {
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  return range.getBoundingClientRect();
+}
+
+describe.each(tapScreens(390, 800))("a card %s", (_where, setUp) => {
+  beforeEach(setUp);
+  afterEach(async () => {
+    await setTouch(false);
+    await page.viewport(414, 896);
+  });
+
+  it("has its title in the same place with or without actions, which stay 44px tall", async () => {
+    const screen = await render(
+      <>
+        <Card title="Plain">Body</Card>
+        <Card title="Busy" actions={<Button variant="ghost">See all</Button>}>
+          Body
+        </Card>
+      </>,
+    );
+    const offsets = ["Plain", "Busy"].map((name) => {
+      const title = screen.getByRole("heading", { name }).element();
+      const card = title.closest(".tl-card");
+      return title.getBoundingClientRect().top - (card?.getBoundingClientRect().top ?? 0);
+    });
+    expect(offsets[1]).toBeCloseTo(offsets[0] ?? 0, 1);
+    const button = screen.getByRole("button", { name: "See all" }).element();
+    const row = button.parentElement;
+    expect(button.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    expect(row?.getBoundingClientRect().height).toBeLessThan(20);
+  });
+
+  it("keeps its action clear of a link in the list below", async () => {
+    const screen = await render(
+      <div style={{ inlineSize: 300 }}>
+        <Card title="Files" actions={<Button variant="ghost">See all</Button>}>
+          <List>
+            <ListRow title={<a href="#a">A long trip plan that runs under the button</a>} />
+          </List>
+        </Card>
+      </div>,
+    );
+    const button = screen.getByRole("button", { name: "See all" }).element();
+    const link = screen.getByRole("link").element();
+    expect(button.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      link.getBoundingClientRect().top,
+    );
+  });
+
+  it("keeps actions clear of the title and each other when they wrap", async () => {
+    const screen = await render(
+      <div style={{ inlineSize: 200 }}>
+        <Card
+          title="Everything shared with you"
+          actions={
+            <>
+              <Button variant="outline">Choose folders</Button>
+              <Button variant="outline">See all of them</Button>
+            </>
+          }
+        >
+          Body
+        </Card>
+      </div>,
+    );
+    const boxes = [
+      screen.getByRole("heading").element(),
+      ...screen.getByRole("button").elements(),
+    ].map((element) => element.getBoundingClientRect());
+    expect(boxes).toHaveLength(3);
+    expect(boxes[1]?.top).toBeGreaterThanOrEqual(boxes[0]?.bottom ?? Infinity);
+    expect(boxes[2]?.top).toBeGreaterThanOrEqual(boxes[1]?.bottom ?? Infinity);
+  });
+
+  it("has the same space below a list that ends it as above its title", async () => {
+    const screen = await render(
+      <Card title="Recent files">
+        <List>
+          <ListRow title={<a href="#a">Notes</a>} trailing="12 KB" />
+          <ListRow title={<a href="#b">Photos</a>} trailing="48 MB" />
+        </List>
+      </Card>,
+    );
+    const title = screen.getByRole("heading").element();
+    const card = title.closest(".tl-card")?.getBoundingClientRect();
+    const above = textBox(title).top - (card?.top ?? 0);
+    const below = (card?.bottom ?? 0) - textBox(screen.getByText("48 MB").element()).bottom;
+    expect(Math.abs(below - above)).toBeLessThanOrEqual(2);
+    const [first, last] = screen.getByRole("link").elements();
+    const tap = last?.getBoundingClientRect();
+    expect(tap?.height).toBeGreaterThanOrEqual(44);
+    expect(tap?.bottom).toBeLessThanOrEqual(card?.bottom ?? 0);
+    expect(tap?.top).toBeGreaterThanOrEqual(first?.getBoundingClientRect().bottom ?? Infinity);
+    // The padding really takes the tap, even past the row.
+    expect(document.elementFromPoint((tap?.left ?? 0) + 4, (tap?.bottom ?? 0) - 1)).toBe(last);
   });
 });
 

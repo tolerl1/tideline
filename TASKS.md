@@ -31,4 +31,6 @@ here.
       would be `calc(var(--radius-lg) - 2px)`) — `src/components/chips/chips.css`
 - [ ] Add a standalone ChoiceChip to the chips' phone and touch tap-target test —
       `src/components/chips/chips.browser.test.tsx`
-- [ ] F4–F7: see `docs/PLAN.md`
+- [ ] Guard Meter against `max <= 0` (today any positive value shows an empty bar marked over):
+      compute `over` as `max > 0 && value > max` — `src/components/meter/Meter.tsx`
+- [ ] F5–F7: see `docs/PLAN.md`

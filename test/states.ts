@@ -1,8 +1,9 @@
 // Browser helpers for component tests: force CSS states, read what's actually painted.
-import { cdp } from "vitest/browser";
+import { cdp, commands } from "vitest/browser";
 import { contrast, type Rgb } from "./color.js";
+import { isChromium } from "./emulate.js";
 
-/** A CSS state Chromium can force on an element. */
+/** A CSS state a test can put an element in. */
 export type ForcedState = "hover" | "active" | "focus" | "focus-visible";
 
 interface DomNode {
@@ -39,14 +40,72 @@ async function nodeIdOf(element: Element): Promise<number> {
   throw new Error("element not found in the DevTools tree");
 }
 
+/** Undoes the last real interaction, outside Chromium. */
+let undo: (() => Promise<void>) | undefined;
+
 /**
- * Forces CSS states (such as `:hover`) on an element, the way DevTools does. Read the element
+ * Puts an element in CSS states with the real mouse and real focus, for engines that can't force
+ * them. Letting go away from the element means it's never clicked.
+ */
+async function interact(element: Element, states: readonly ForcedState[]): Promise<void> {
+  await undo?.();
+  undo = undefined;
+  if (states.length === 0) {
+    return;
+  }
+  const focused = document.activeElement;
+  const focus = states.includes("focus") || states.includes("focus-visible");
+  const hover = states.includes("hover") || states.includes("active");
+  undo = async () => {
+    // Letting go without a press would count as a click outside, which closes a menu.
+    if (states.includes("active")) {
+      await commands.releaseMouse();
+    } else if (hover) {
+      await parkPointer();
+    }
+    if (document.activeElement !== focused) {
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+      if (focused instanceof HTMLElement && focused !== document.body) {
+        focused.focus({ preventScroll: true });
+      }
+    }
+  };
+  if (focus && element instanceof HTMLElement) {
+    element.focus({ focusVisible: true });
+  }
+  if (hover) {
+    element.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const { left, top, width, height } = element.getBoundingClientRect();
+    await commands.moveMouse(left + width / 2, top + height / 2);
+  }
+  if (states.includes("active")) {
+    await commands.pressMouse();
+  }
+  // A part that ignores the pointer, such as a disabled button, can't be hovered or pressed.
+  const ignored = getComputedStyle(element).pointerEvents === "none";
+  const missed = states.filter(
+    (state) => !element.matches(`:${state}`) && !(ignored && /hover|active/.test(state)),
+  );
+  if (missed.length > 0) {
+    throw new Error(`the element isn't in these states: ${missed.join(", ")}`);
+  }
+}
+
+/**
+ * Forces CSS states (such as `:hover`) on an element, the way DevTools does, or
+ * with real input in WebKit. Read the element
  * before forcing states on another one: each call can clear states forced earlier.
  *
  * @param element - The element.
  * @param states - The states to force; an empty list clears them.
  */
 export async function forceStates(element: Element, states: readonly ForcedState[]): Promise<void> {
+  if (!isChromium) {
+    await interact(element, states);
+    return;
+  }
   // Enable the agents before looking the node up: enabling resets DevTools' node ids, and so
   // does every DOM.getDocument, so only the most recently forced element keeps its state.
   await cdp().send("DOM.enable");
@@ -131,6 +190,10 @@ export function paint(color: string): Rgb {
  * isn't secretly hovered in the next test.
  */
 export async function parkPointer(): Promise<void> {
+  if (!isChromium) {
+    await commands.moveMouse(0, 0);
+    return;
+  }
   await cdp().send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 0, y: 0 });
 }
 

@@ -2,10 +2,11 @@
 import "../../tokens.css";
 import "../../components.css";
 import { useState } from "react";
-import { cdp, page, userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveToken } from "../../../test/color.js";
+import { setMedia } from "../../../test/emulate.js";
 import { paint, textContrast } from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import { Button } from "../button/Button.js";
@@ -20,7 +21,7 @@ beforeEach(async () => {
 afterEach(async () => {
   root.removeAttribute("data-palette");
   root.removeAttribute("data-theme");
-  await cdp().send("Emulation.setEmulatedMedia", { features: [] });
+  await setMedia({});
 });
 
 /** A page with a button that opens a sheet, and a control behind it. */
@@ -293,9 +294,7 @@ describe("Sheet", () => {
       getComputedStyle(dialog).animationDuration,
     ]).toEqual(["tl-sheet-rise", "0.15s"]);
     expect(getComputedStyle(dialog, "::backdrop").animationName).toBe("tl-sheet-fade");
-    await cdp().send("Emulation.setEmulatedMedia", {
-      features: [{ name: "prefers-reduced-motion", value: "reduce" }],
-    });
+    await setMedia({ "prefers-reduced-motion": "reduce" });
     expect(getComputedStyle(dialog).animationName).toBe("none");
     expect(getComputedStyle(dialog, "::backdrop").animationName).toBe("none");
   });

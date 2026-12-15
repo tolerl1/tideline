@@ -2,10 +2,11 @@
 import "../../tokens.css";
 import "../../components.css";
 import { useState } from "react";
-import { cdp, page, userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
+import { isIphone, setMedia } from "../../../test/emulate.js";
 import {
   composite,
   paint,
@@ -34,7 +35,7 @@ afterEach(async () => {
   root.removeAttribute("data-palette");
   root.removeAttribute("data-theme");
   root.style.removeProperty("--tl-toast-offset");
-  await cdp().send("Emulation.setEmulatedMedia", { features: [] });
+  await setMedia({});
 });
 
 const MOVED: ToastMessage = {
@@ -172,34 +173,38 @@ describe("Toast", () => {
     expect(bar.getBoundingClientRect().width).toBe(window.innerWidth - 24);
   });
 
-  it("styles the action: 40px, 10px corners, a 70% card border and a 15% hover tint", async () => {
-    const screen = await render(<Toast message={MOVED} onDismiss={() => {}} />);
-    await settledBar();
-    const action = screen.getByRole("button", { name: "Undo" }).element();
-    const style = getComputedStyle(action);
-    const hover = await whileForced(
-      action,
-      ["hover"],
-      () => getComputedStyle(action).backgroundColor,
-    );
-    expect({
-      height: action.getBoundingClientRect().height,
-      radius: style.borderTopLeftRadius,
-      border: [style.borderTopWidth, style.borderTopStyle, style.borderTopColor],
-      padding: [style.paddingLeft, style.paddingRight],
-      weight: style.fontWeight,
-      wrap: style.whiteSpace,
-      hover,
-    }).toEqual({
-      height: 40,
-      radius: "10px",
-      border: ["1px", "solid", mixed("card", 70)],
-      padding: ["14px", "14px"],
-      weight: "600",
-      wrap: "nowrap",
-      hover: mixed("card", 15),
-    });
-  });
+  // A phone is always a touch screen, so these sizes for a mouse never show on one.
+  it.skipIf(isIphone)(
+    "styles the action: 40px, 10px corners, a 70% card border and a 15% hover tint",
+    async () => {
+      const screen = await render(<Toast message={MOVED} onDismiss={() => {}} />);
+      await settledBar();
+      const action = screen.getByRole("button", { name: "Undo" }).element();
+      const style = getComputedStyle(action);
+      const hover = await whileForced(
+        action,
+        ["hover"],
+        () => getComputedStyle(action).backgroundColor,
+      );
+      expect({
+        height: action.getBoundingClientRect().height,
+        radius: style.borderTopLeftRadius,
+        border: [style.borderTopWidth, style.borderTopStyle, style.borderTopColor],
+        padding: [style.paddingLeft, style.paddingRight],
+        weight: style.fontWeight,
+        wrap: style.whiteSpace,
+        hover,
+      }).toEqual({
+        height: 40,
+        radius: "10px",
+        border: ["1px", "solid", mixed("card", 70)],
+        padding: ["14px", "14px"],
+        weight: "600",
+        wrap: "nowrap",
+        hover: mixed("card", 15),
+      });
+    },
+  );
 
   it("makes the action at least 44px tall on phones", async () => {
     await page.viewport(390, 800);
@@ -350,9 +355,7 @@ describe("Toast", () => {
       "tl-toast-rise",
       "0.15s",
     ]);
-    await cdp().send("Emulation.setEmulatedMedia", {
-      features: [{ name: "prefers-reduced-motion", value: "reduce" }],
-    });
+    await setMedia({ "prefers-reduced-motion": "reduce" });
     expect(getComputedStyle(bar).animationName).toBe("none");
   });
 });

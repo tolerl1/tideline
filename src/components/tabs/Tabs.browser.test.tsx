@@ -2,10 +2,11 @@
 import "../../tokens.css";
 import "../../components.css";
 import { useState } from "react";
-import { cdp, page, userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
+import { isIphone, setMedia, setTouch, tapScreens } from "../../../test/emulate.js";
 import {
   paint,
   parkPointer,
@@ -93,7 +94,7 @@ beforeEach(async () => {
 afterEach(async () => {
   root.removeAttribute("data-palette");
   root.removeAttribute("data-theme");
-  await cdp().send("Emulation.setTouchEmulationEnabled", { enabled: false });
+  await setTouch(false);
 });
 
 describe("what it shows", () => {
@@ -315,39 +316,44 @@ describe("hidden panels", () => {
 });
 
 describe("the look", () => {
-  it("is 14px text 40px tall, with a 2px line under the chosen and hovered tabs", async () => {
-    const screen = await render(<Stateful />);
-    const row = getComputedStyle(query(".tl-tabs__row"));
-    expect(row.boxShadow).toContain("0px -1px 0px 0px inset");
-    const read = (name: string): Record<string, string> => {
-      const tab = screen.getByRole("tab", { name }).element();
-      const style = getComputedStyle(tab);
-      const line = getComputedStyle(tab, "::after");
-      return {
-        text: paint(style.color).join(),
-        line: line.backgroundColor === "rgba(0, 0, 0, 0)" ? "" : paint(line.backgroundColor).join(),
-        lineHeight: line.height,
-        font: `${style.fontSize} ${style.fontWeight}`,
-        height: style.height,
-        opacity: style.opacity,
+  // A phone is always a touch screen, so these sizes for a mouse never show on one.
+  it.skipIf(isIphone)(
+    "is 14px text 40px tall, with a 2px line under the chosen and hovered tabs",
+    async () => {
+      const screen = await render(<Stateful />);
+      const row = getComputedStyle(query(".tl-tabs__row"));
+      expect(row.boxShadow).toContain("0px -1px 0px 0px inset");
+      const read = (name: string): Record<string, string> => {
+        const tab = screen.getByRole("tab", { name }).element();
+        const style = getComputedStyle(tab);
+        const line = getComputedStyle(tab, "::after");
+        return {
+          text: paint(style.color).join(),
+          line:
+            line.backgroundColor === "rgba(0, 0, 0, 0)" ? "" : paint(line.backgroundColor).join(),
+          lineHeight: line.height,
+          font: `${style.fontSize} ${style.fontWeight}`,
+          height: style.height,
+          opacity: style.opacity,
+        };
       };
-    };
-    const common = { lineHeight: "2px", font: "14px 500", height: "40px", opacity: "1" };
-    const ink = resolveToken("foreground").join();
-    const muted = resolveToken("muted-foreground").join();
-    const chosen = { ...common, text: ink, line: resolveToken("accent-text").join() };
-    const rest = { ...common, text: muted, line: "" };
-    expect(read("Overview")).toEqual(chosen);
-    expect(read("Files")).toEqual(rest);
-    expect(read("Archive")).toEqual({ ...rest, opacity: "0.5" });
-    const forced = async (name: string, state: ForcedState): Promise<Record<string, string>> =>
-      whileForced(screen.getByRole("tab", { name }).element(), [state], () => read(name));
-    const marked = { ...common, text: ink, line: resolveToken("input").join() };
-    expect(await forced("Files", "hover")).toEqual(marked);
-    expect(await forced("Files", "active")).toEqual(marked);
-    expect(await forced("Overview", "hover")).toEqual(chosen);
-    expect(await forced("Archive", "hover")).toEqual({ ...rest, opacity: "0.5" });
-  });
+      const common = { lineHeight: "2px", font: "14px 500", height: "40px", opacity: "1" };
+      const ink = resolveToken("foreground").join();
+      const muted = resolveToken("muted-foreground").join();
+      const chosen = { ...common, text: ink, line: resolveToken("accent-text").join() };
+      const rest = { ...common, text: muted, line: "" };
+      expect(read("Overview")).toEqual(chosen);
+      expect(read("Files")).toEqual(rest);
+      expect(read("Archive")).toEqual({ ...rest, opacity: "0.5" });
+      const forced = async (name: string, state: ForcedState): Promise<Record<string, string>> =>
+        whileForced(screen.getByRole("tab", { name }).element(), [state], () => read(name));
+      const marked = { ...common, text: ink, line: resolveToken("input").join() };
+      expect(await forced("Files", "hover")).toEqual(marked);
+      expect(await forced("Files", "active")).toEqual(marked);
+      expect(await forced("Overview", "hover")).toEqual(chosen);
+      expect(await forced("Archive", "hover")).toEqual({ ...rest, opacity: "0.5" });
+    },
+  );
 
   it("animates the line, but not under reduced motion", async () => {
     await render(<Stateful />);
@@ -362,13 +368,11 @@ describe("the look", () => {
         );
       };
       expect(durations()).toEqual(["0.15s", "0.15s"]);
-      await cdp().send("Emulation.setEmulatedMedia", {
-        features: [{ name: "prefers-reduced-motion", value: "reduce" }],
-      });
+      await setMedia({ "prefers-reduced-motion": "reduce" });
       expect(durations()).toEqual(["0s", "0s"]);
     } finally {
       noTransitions.disabled = false;
-      await cdp().send("Emulation.setEmulatedMedia", { features: [] });
+      await setMedia({});
     }
   });
 });
@@ -431,14 +435,7 @@ describe("a row that doesn't fit", () => {
 });
 
 describe("tap targets", () => {
-  it.each([
-    ["at phone width", async () => page.viewport(390, 800)],
-    [
-      "on a touch screen",
-      async () =>
-        cdp().send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 }),
-    ],
-  ])("are at least 44px tall and wide %s", async (_label, setUp) => {
+  it.each(tapScreens(390, 800))("are at least 44px tall and wide %s", async (_label, setUp) => {
     await setUp();
     const items = ["A", "B"].map((name) => ({ value: name, label: name, panel: name }));
     await render(<Stateful items={items} start="A" />);

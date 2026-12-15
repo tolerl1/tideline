@@ -1,0 +1,231 @@
+// Every docs page of the built catalog, at phone width: nothing runs off the side, and the page
+// follows the palette and mode toolbar.
+// oxlint-disable eslint/no-underscore-dangle -- Storybook's own name for its channel
+// oxlint-disable unicorn/consistent-function-scoping -- functions passed to page.evaluate() run in
+// the browser, so they can't use anything from this file
+import type { Page } from "playwright";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { PALETTES, THEMES } from "../../src/tokens/palettes.js";
+import { docsPages, openCatalog, type Catalog, type Look } from "./built-catalog.js";
+
+declare global {
+  /** Storybook's link between its toolbar and the page. */
+  var __STORYBOOK_ADDONS_CHANNEL__: { emit: (event: string, value: unknown) => void };
+}
+
+const PHONE = 390;
+const LIGHT: Look = { palette: "olympic-coast", theme: "light" };
+const LOOKS: Look[] = PALETTES.flatMap((palette) => THEMES.map((theme) => ({ palette, theme })));
+
+let catalog: Catalog;
+beforeAll(async () => {
+  catalog = await openCatalog();
+});
+// Unset if it never opened, in which case there's nothing to close.
+afterAll(async () => (catalog as Catalog | undefined)?.close());
+
+/** Opens a page, uses it and closes it, so only one is ever open. */
+async function onPage<T>(
+  id: string,
+  width: number,
+  look: Look,
+  use: (page: Page) => Promise<T>,
+): Promise<T> {
+  const page = await catalog.open(id, width, look);
+  try {
+    return await use(page);
+  } finally {
+    await page.close();
+  }
+}
+
+/** What runs past the side of the page, or of the preview it's in. */
+function overflows(): string[] {
+  const name = (element: Element): string =>
+    `${element.tagName.toLowerCase()}.${element.getAttribute("class") ?? ""}`;
+  const { scrollWidth, clientWidth } = document.documentElement;
+  const found = scrollWidth > clientWidth ? [`page: ${scrollWidth} in ${clientWidth}px`] : [];
+  for (const preview of document.querySelectorAll(".sbdocs-preview")) {
+    const story = preview.querySelector(".sb-story");
+    const edge = preview.getBoundingClientRect();
+    const scrolls = (element: Element): boolean => {
+      const box = element.parentElement?.closest("*") ?? null;
+      if (box === null || box === story) {
+        return false;
+      }
+      return getComputedStyle(box).overflowX !== "visible" || scrolls(box);
+    };
+    for (const element of story?.querySelectorAll("*") ?? []) {
+      const { left, right, width } = element.getBoundingClientRect();
+      if (width > 0 && (right > edge.right + 1 || left < edge.left - 1) && !scrolls(element)) {
+        found.push(`${name(element)}: ${left} to ${right}`);
+      }
+    }
+  }
+  return found;
+}
+
+/** The palette and mode each part of the page shows, and the colors they should have. */
+function looks(): {
+  root: { palette: string | undefined; theme: string | undefined };
+  background: string;
+  surfaces: string[];
+  tables: string[];
+  frames: string[];
+} {
+  const root = document.documentElement;
+  const probe = document.createElement("span");
+  probe.style.backgroundColor = "var(--background)";
+  document.body.append(probe);
+  const background = getComputedStyle(probe).backgroundColor;
+  probe.remove();
+  const fill = (element: Element): string => getComputedStyle(element).backgroundColor;
+  const isDark = (color: string): string => {
+    const [r = 0, g = 0, b = 0] = (color.match(/[\d.]+/g) ?? []).map(Number);
+    return r + g + b < 384 ? "dark" : "light";
+  };
+  return {
+    root: { palette: root.dataset["palette"], theme: root.dataset["theme"] },
+    background,
+    surfaces: [document.body, ...document.querySelectorAll(".sbdocs-wrapper, .sbdocs-preview")].map(
+      fill,
+    ),
+    tables: [...document.querySelectorAll(".docblock-argstable tbody td")].map((cell) =>
+      isDark(fill(cell)),
+    ),
+    frames: [...document.querySelectorAll("iframe")].map((frame) => {
+      const { palette, theme } = frame.contentDocument?.documentElement.dataset ?? {};
+      return `${palette} ${theme}`;
+    }),
+  };
+}
+
+/** The parts of the page that don't show a palette and mode yet. */
+async function notShowing(page: Page, look: Look): Promise<string[]> {
+  const { root, background, surfaces, tables, frames } = await page.evaluate(looks);
+  const wanted = `${look.palette} ${look.theme}`;
+  return [
+    ...[`${root.palette} ${root.theme}`].filter((shown) => shown !== wanted),
+    ...surfaces.filter((color) => color !== background).map((color) => `surface ${color}`),
+    ...tables.filter((mode) => mode !== look.theme).map((mode) => `table ${mode}`),
+    ...frames.filter((shown) => shown !== wanted).map((shown) => `frame ${shown}`),
+  ];
+}
+
+describe.each(docsPages())("%s", (id) => {
+  it("stays inside a phone's width", async () => {
+    expect(await onPage(id, PHONE, LIGHT, async (page) => page.evaluate(overflows))).toEqual([]);
+  });
+
+  it("follows the toolbar's palette and mode, on load and after", async () => {
+    const start: Look = { palette: "puget-sound", theme: "dark" };
+    await onPage(id, PHONE, start, async (page) => {
+      await expect.poll(async () => notShowing(page, start)).toEqual([]);
+      for (const look of LOOKS) {
+        // The event Storybook's toolbar sends to the page.
+        // oxlint-disable-next-line no-await-in-loop -- one look at a time, on one page
+        await page.evaluate((globals) => {
+          __STORYBOOK_ADDONS_CHANNEL__.emit("updateGlobals", { globals });
+        }, look);
+        // oxlint-disable-next-line no-await-in-loop -- as above
+        await expect.poll(async () => notShowing(page, look)).toEqual([]);
+      }
+    });
+  });
+});
+
+describe("previews", () => {
+  it.each(["components-card--docs", "components-list--docs"])(
+    "fill their frame on the %s page",
+    async (id) => {
+      const { frame, area, cards } = await onPage(id, PHONE, LIGHT, async (page) =>
+        page.evaluate(() => {
+          const sides = (element: Element | null | undefined): [number, number] => {
+            const { left = 0, right = 0 } = element?.getBoundingClientRect() ?? {};
+            return [left, right];
+          };
+          const wrapper = document.querySelector("[data-story-block] > * > *");
+          return {
+            frame: sides(document.querySelector(".sbdocs-preview")),
+            area: sides(wrapper),
+            cards: [...(wrapper?.children ?? [])].map(sides),
+          };
+        }),
+      );
+      // The frame's own border is 1px.
+      expect(area[0] - frame[0]).toBeLessThanOrEqual(1);
+      expect(frame[1] - area[1]).toBeLessThanOrEqual(1);
+      expect(cards.length).toBeGreaterThan(2);
+      for (const [left, right] of cards) {
+        expect(left).toBeGreaterThan(area[0]);
+        expect(right).toBeLessThan(area[1]);
+      }
+    },
+  );
+
+  it.each([PHONE, 1280])("show both navigation parts, without a gap, at %ipx", async (width) => {
+    const gaps = await onPage("components-navigation--docs", width, LIGHT, async (page) =>
+      page.evaluate(() =>
+        [".tl-sidebar", ".tl-bottom-nav"].map((part) => {
+          const element = document.querySelector(`.sbdocs-preview ${part}`);
+          const own = element?.getBoundingClientRect().height ?? 0;
+          const frame = element?.closest(".sbdocs-preview")?.getBoundingClientRect().height ?? 0;
+          return { shows: own > 40, gap: frame - own };
+        }),
+      ),
+    );
+    expect(gaps).toHaveLength(2);
+    for (const { shows, gap } of gaps) {
+      expect(shows).toBe(true);
+      expect(gap).toBeLessThanOrEqual(48);
+    }
+  });
+});
+
+describe("the meter's amounts", () => {
+  it("move below their names, at the row's end, when both don't fit", async () => {
+    const rows = await onPage("components-meter--docs", PHONE, LIGHT, async (page) =>
+      page.evaluate(() =>
+        [...document.querySelectorAll(".sb-story .tl-meter")].map((meter) => {
+          const row = meter.previousElementSibling;
+          const [name, amount] = row?.children ?? [];
+          if (row === null || name === undefined || amount === undefined) {
+            throw new Error("no label row");
+          }
+          const end = document.createRange();
+          end.selectNodeContents(amount);
+          return {
+            nameLines: name.getClientRects().length,
+            wraps: amount.getBoundingClientRect().top >= name.getBoundingClientRect().bottom,
+            // Every line of the amount ends at the row's end.
+            ragged: [...end.getClientRects()].filter(
+              ({ right }) => Math.abs(right - row.getBoundingClientRect().right) > 1,
+            ).length,
+          };
+        }),
+      ),
+    );
+    expect(rows).toHaveLength(4);
+    expect(rows.map(({ nameLines }) => nameLines)).toEqual([1, 1, 1, 1]);
+    expect(rows.map(({ ragged }) => ragged)).toEqual([0, 0, 0, 0]);
+    expect(rows.some(({ wraps }) => wraps)).toBe(true);
+    expect(rows.every(({ wraps }) => wraps)).toBe(false);
+  });
+});
+
+describe("wide tables", () => {
+  it.each(["components-navigation--docs", "guidelines-color--docs"])(
+    "scroll in a named box with the arrow keys on the %s page",
+    async (id) => {
+      await onPage(id, PHONE, LIGHT, async (page) => {
+        const box = page.getByRole("group", { name: /table/i }).first();
+        await box.focus();
+        await page.keyboard.press("ArrowRight");
+        await expect
+          .poll(async () => box.evaluate(({ scrollLeft }) => scrollLeft))
+          .toBeGreaterThan(0);
+        expect(await page.evaluate(() => window.scrollX)).toBe(0);
+      });
+    },
+  );
+});

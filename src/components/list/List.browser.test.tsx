@@ -2,10 +2,11 @@
 // and mode.
 import "../../tokens.css";
 import "../../components.css";
-import { cdp, page } from "vitest/browser";
+import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
+import { isIphone, setTouch, tapScreens } from "../../../test/emulate.js";
 import { paint, sequentially, textContrast, whileForced } from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import { Card } from "../card/Card.js";
@@ -59,43 +60,47 @@ describe("List and ListRow", () => {
     expect([style.listStyleType, style.paddingLeft, style.margin]).toEqual(["none", "0px", "0px"]);
   });
 
-  it("match the reference rows: 10px padding, 12px gap, a line under all but the last", async () => {
-    // Rows with a link are taller on phones, for a 44px tap area; see the tap target tests.
-    await page.viewport(1280, 800);
-    const screen = await render(<Rows />);
-    const rows = screen.getByRole("listitem").elements();
-    const [firstRow] = rows;
-    const lastRow = rows.at(-1);
-    const topLine = firstRow?.firstElementChild;
-    if (
-      firstRow === undefined ||
-      lastRow === undefined ||
-      topLine === null ||
-      topLine === undefined
-    ) {
-      throw new Error("rows not rendered");
-    }
-    const first = getComputedStyle(firstRow);
-    const last = getComputedStyle(lastRow);
-    const line = getComputedStyle(topLine);
-    expect({
-      padding: [first.paddingTop, first.paddingBottom],
-      border: [first.borderBottomWidth, first.borderBottomStyle],
-      borderColor: paint(first.borderBottomColor).join(),
-      lastBorder: last.borderBottomStyle,
-      display: line.display,
-      justify: line.justifyContent,
-      gap: line.columnGap,
-    }).toEqual({
-      padding: ["10px", "10px"],
-      border: ["1px", "solid"],
-      borderColor: resolveToken("border").join(),
-      lastBorder: "none",
-      display: "flex",
-      justify: "space-between",
-      gap: "12px",
-    });
-  });
+  // A phone is always a touch screen, so these sizes for a mouse never show on one.
+  it.skipIf(isIphone)(
+    "match the reference rows: 10px padding, 12px gap, a line under all but the last",
+    async () => {
+      // Rows with a link are taller on phones, for a 44px tap area; see the tap target tests.
+      await page.viewport(1280, 800);
+      const screen = await render(<Rows />);
+      const rows = screen.getByRole("listitem").elements();
+      const [firstRow] = rows;
+      const lastRow = rows.at(-1);
+      const topLine = firstRow?.firstElementChild;
+      if (
+        firstRow === undefined ||
+        lastRow === undefined ||
+        topLine === null ||
+        topLine === undefined
+      ) {
+        throw new Error("rows not rendered");
+      }
+      const first = getComputedStyle(firstRow);
+      const last = getComputedStyle(lastRow);
+      const line = getComputedStyle(topLine);
+      expect({
+        padding: [first.paddingTop, first.paddingBottom],
+        border: [first.borderBottomWidth, first.borderBottomStyle],
+        borderColor: paint(first.borderBottomColor).join(),
+        lastBorder: last.borderBottomStyle,
+        display: line.display,
+        justify: line.justifyContent,
+        gap: line.columnGap,
+      }).toEqual({
+        padding: ["10px", "10px"],
+        border: ["1px", "solid"],
+        borderColor: resolveToken("border").join(),
+        lastBorder: "none",
+        display: "flex",
+        justify: "space-between",
+        gap: "12px",
+      });
+    },
+  );
 
   it("show meta in 14px muted text and keep the trailing value on one line in tabular numbers", async () => {
     const screen = await render(<Rows />);
@@ -197,36 +202,32 @@ function Links(): React.ReactNode {
 describe("title links as tap targets", () => {
   afterEach(async () => {
     await page.viewport(1280, 800);
-    await cdp().send("Emulation.setTouchEmulationEnabled", { enabled: false });
+    await setTouch(false);
   });
 
-  it.each([
-    ["at phone width", async () => page.viewport(320, 700)],
-    [
-      "on a touch screen",
-      async () =>
-        cdp().send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 }),
-    ],
-  ])("are at least 44px tall %s, without overlapping the next row's", async (_label, setUp) => {
-    await setUp();
-    const screen = await render(<Links />);
-    const links = screen.getByRole("link").elements();
-    const boxes = links.map((link) => link.getBoundingClientRect());
-    for (const [index, box] of boxes.entries()) {
-      expect(box.height).toBeGreaterThanOrEqual(44);
-      expect(box.bottom).toBeLessThanOrEqual(boxes[index + 1]?.top ?? Infinity);
-    }
-    // A tap 21px above or below the middle of a short link still lands on it.
-    const [, notes] = links;
-    const box = boxes[1];
-    if (notes === undefined || box === undefined) {
-      throw new Error("no link");
-    }
-    const middle = (box.top + box.bottom) / 2;
-    for (const y of [middle - 21, middle + 21]) {
-      expect(document.elementFromPoint(box.left + 4, y)).toBe(notes);
-    }
-  });
+  it.each(tapScreens(320, 700))(
+    "are at least 44px tall %s, without overlapping the next row's",
+    async (_label, setUp) => {
+      await setUp();
+      const screen = await render(<Links />);
+      const links = screen.getByRole("link").elements();
+      const boxes = links.map((link) => link.getBoundingClientRect());
+      for (const [index, box] of boxes.entries()) {
+        expect(box.height).toBeGreaterThanOrEqual(44);
+        expect(box.bottom).toBeLessThanOrEqual(boxes[index + 1]?.top ?? Infinity);
+      }
+      // A tap 21px above or below the middle of a short link still lands on it.
+      const [, notes] = links;
+      const box = boxes[1];
+      if (notes === undefined || box === undefined) {
+        throw new Error("no link");
+      }
+      const middle = (box.top + box.bottom) / 2;
+      for (const y of [middle - 21, middle + 21]) {
+        expect(document.elementFromPoint(box.left + 4, y)).toBe(notes);
+      }
+    },
+  );
 
   it("work on every line of a wrapped title, clear of the trailing value", async () => {
     await page.viewport(320, 700);
@@ -243,7 +244,8 @@ describe("title links as tap targets", () => {
     }
   });
 
-  it("don't change the row's height with a mouse on a wide screen", async () => {
+  // A phone is always a touch screen, so these sizes for a mouse never show on one.
+  it.skipIf(isIphone)("don't change the row's height with a mouse on a wide screen", async () => {
     await page.viewport(1280, 800);
     const screen = await render(
       <List>

@@ -19,7 +19,7 @@ every palette and mode.
 - No registry publishing yet. The build is registry-agnostic (standard `exports` and `files`, no
   registry-specific config), so adding public npm or GitHub Packages later is a small change.
 - GitHub Actions minutes are limited. CI runs on pull requests only, with concurrency and
-  cancel-in-progress, and caches pnpm and the Playwright browser. The Pages deploy runs only when
+  cancel-in-progress, and caches pnpm and the Playwright browsers. The Pages deploy runs only when
   catalog files change.
 - Breakpoints can't be CSS variables inside `@media`. Component CSS uses literal breakpoint values;
   the breakpoint tokens exist for JS and docs only.

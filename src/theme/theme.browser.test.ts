@@ -1,8 +1,8 @@
 // The theme runtime and boot script in a real browser, with the device's setting emulated.
 import "../tokens.css";
+import { setMedia } from "../../test/emulate.js";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
-import { cdp } from "vitest/browser";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import bootScriptUrl from "./theme-boot.js?url";
 import { useTheme } from "./react.js";
@@ -30,9 +30,7 @@ let bar: HTMLMetaElement;
 
 /** Emulates the device's light or dark setting. */
 async function emulateDevice(scheme: "light" | "dark"): Promise<void> {
-  await cdp().send("Emulation.setEmulatedMedia", {
-    features: [{ name: "prefers-color-scheme", value: scheme }],
-  });
+  await setMedia({ "prefers-color-scheme": scheme });
 }
 
 /** In-memory storage holding the given saved value. */
@@ -80,7 +78,7 @@ afterEach(async () => {
   localStorage.clear();
   root.removeAttribute("data-theme");
   root.removeAttribute("data-palette");
-  await cdp().send("Emulation.setEmulatedMedia", { features: [] });
+  await setMedia({});
 });
 
 describe("readTheme", () => {

@@ -11,13 +11,13 @@ import "@tolerl1/tideline/components.css";
 <Checkbox label="Send me a weekly summary" name="summary" />
 
 <RadioGroup
-  legend="Delivery"
+  legend="Reminders"
   options={[
-    { value: "standard", label: "Standard", hint: "Three to five days." },
-    { value: "express", label: "Express", hint: "Next day." },
+    { value: "daily", label: "Daily", hint: "Every morning." },
+    { value: "weekly", label: "Weekly", hint: "Every Monday." },
   ]}
-  value={delivery}
-  onChange={setDelivery}
+  value={reminders}
+  onChange={setReminders}
 />
 
 <Switch

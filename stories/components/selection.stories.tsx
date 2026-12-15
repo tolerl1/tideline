@@ -2,12 +2,12 @@ import { useState } from "react";
 import preview from "../../.storybook/preview.js";
 import { Checkbox, RadioGroup, Switch, type RadioOption } from "../../src/index.js";
 
-const DELIVERY: RadioOption[] = [
-  { value: "standard", label: "Standard", hint: "Three to five days." },
-  { value: "express", label: "Express", hint: "Next day." },
-  { value: "pickup", label: "Pick up in person", disabled: true },
+const REMINDERS: RadioOption[] = [
+  { value: "daily", label: "Daily", hint: "Every morning." },
+  { value: "weekly", label: "Weekly", hint: "Every Monday." },
+  { value: "never", label: "Never", disabled: true },
 ];
-const FILES = ["Notes", "Photos", "Receipts"];
+const FILES = ["Notes", "Photos", "Music"];
 
 const surface = (background: string): React.CSSProperties => ({
   display: "grid",
@@ -52,7 +52,7 @@ function SelectAll(): React.ReactNode {
 }
 
 /** A RadioGroup that holds its own choice. */
-function Delivery({
+function Reminders({
   start,
   error,
   disabled = false,
@@ -64,9 +64,9 @@ function Delivery({
   const [value, setValue] = useState(start);
   return (
     <RadioGroup
-      legend="Delivery"
-      hint="Orders leave on weekdays."
-      options={DELIVERY}
+      legend="Reminders"
+      hint="You can change this at any time."
+      options={REMINDERS}
       {...(value === undefined ? {} : { value })}
       onChange={setValue}
       error={error}
@@ -97,7 +97,7 @@ export const Controls = meta.story({
       {["card", "background"].map((background) => (
         <div key={background} style={surface(background)}>
           <SelectAll />
-          <Delivery start="standard" />
+          <Reminders start="daily" />
           <div>
             <Switch label="Notifications" hint="On this device only." defaultChecked />
             <Switch label="Play sounds" />
@@ -115,14 +115,14 @@ export const States = meta.story({
       {["card", "background"].map((background) => (
         <div key={background} style={surface(background)}>
           <Checkbox label="I agree to the house rules" error="Agree to the rules to continue." />
-          <Delivery error="Choose a delivery." />
+          <Reminders error="Choose how often." />
           <div>
             <Checkbox label="Off and disabled" disabled />
             <Checkbox label="On and disabled" disabled defaultChecked />
             <Switch label="Off and disabled" disabled />
             <Switch label="On and disabled" disabled defaultChecked />
           </div>
-          <Delivery start="express" disabled />
+          <Reminders start="weekly" disabled />
           <Checkbox label="Keep a copy of every message I send or receive on this device, even after I delete it everywhere else" />
           <Checkbox aria-label="Select this item" />
         </div>

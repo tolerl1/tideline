@@ -20,7 +20,7 @@ export interface RadioGroupProps extends Omit<
   ComponentPropsWithRef<"fieldset">,
   "onChange" | "children"
 > {
-  /** What the group chooses, such as "Delivery". Shown above the options; names the group. */
+  /** What the group chooses, such as "Reminders". Shown above the options; names the group. */
   legend: ReactNode;
   /** The options, in order. */
   options: RadioOption[];

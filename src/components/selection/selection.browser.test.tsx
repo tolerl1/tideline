@@ -37,14 +37,14 @@ afterEach(() => {
   root.removeAttribute("data-theme");
 });
 
-const SPEEDS: RadioOption[] = [
-  { value: "standard", label: "Standard", hint: "Three to five days." },
-  { value: "express", label: "Express", disabled: true },
-  { value: "pickup", label: "Pick up" },
+const REMINDERS: RadioOption[] = [
+  { value: "daily", label: "Daily", hint: "Every morning." },
+  { value: "weekly", label: "Weekly", disabled: true },
+  { value: "never", label: "Never" },
 ];
 
 /** A RadioGroup that holds its own choice. */
-function Speeds({
+function Reminders({
   start,
   onChange,
   ...rest
@@ -60,8 +60,8 @@ function Speeds({
   const [value, setValue] = useState(start);
   return (
     <RadioGroup
-      legend="Delivery"
-      options={SPEEDS}
+      legend="Reminders"
+      options={REMINDERS}
       {...rest}
       {...(value === undefined ? {} : { value })}
       onChange={(next) => {
@@ -166,59 +166,57 @@ describe("RadioGroup", () => {
     const onChange = vi.fn<(value: string) => void>();
     const screen = await render(
       <>
-        <Speeds start="standard" onChange={onChange} />
+        <Reminders start="daily" onChange={onChange} />
         <button type="button">After</button>
       </>,
     );
-    const standard = screen.getByRole("radio", { name: "Standard" });
-    const pickup = screen.getByRole("radio", { name: "Pick up" });
+    const daily = screen.getByRole("radio", { name: "Daily" });
+    const never = screen.getByRole("radio", { name: "Never" });
     await userEvent.keyboard("{Tab}");
-    expect(document.activeElement).toBe(standard.element());
+    expect(document.activeElement).toBe(daily.element());
     await userEvent.keyboard("{ArrowDown}");
-    await expect.element(pickup).toBeChecked();
-    expect(document.activeElement).toBe(pickup.element());
-    expect(onChange.mock.calls).toEqual([["pickup"]]);
+    await expect.element(never).toBeChecked();
+    expect(document.activeElement).toBe(never.element());
+    expect(onChange.mock.calls).toEqual([["never"]]);
     await userEvent.keyboard("{Tab}");
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "After" }).element());
   });
 
   it("is named by its visible legend, and starts with nothing chosen without a value", async () => {
-    const screen = await render(<Speeds />);
-    const group = screen.getByRole("radiogroup", { name: "Delivery" });
+    const screen = await render(<Reminders />);
+    const group = screen.getByRole("radiogroup", { name: "Reminders" });
     await expect.element(group).toBeVisible();
-    await expect.element(screen.getByText("Delivery")).toBeVisible();
+    await expect.element(screen.getByText("Reminders")).toBeVisible();
     expect(group.element().querySelectorAll(":checked")).toHaveLength(0);
-    await screen.getByText("Pick up").click();
-    await expect.element(screen.getByRole("radio", { name: "Pick up" })).toBeChecked();
+    await screen.getByText("Never").click();
+    await expect.element(screen.getByRole("radio", { name: "Never" })).toBeChecked();
   });
 
   it("shows a disabled option as chosen when the value says so", async () => {
-    const screen = await render(<Speeds start="express" />);
-    await expect.element(screen.getByRole("radio", { name: "Express" })).toBeChecked();
+    const screen = await render(<Reminders start="weekly" />);
+    await expect.element(screen.getByRole("radio", { name: "Weekly" })).toBeChecked();
   });
 
   it("submits under its name, and unnamed groups don't affect each other", async () => {
     const screen = await render(
       <form data-testid="form">
-        <Speeds start="standard" name="speed" />
-        <Speeds start="standard" legend="Returns" />
-        <Speeds start="standard" legend="Samples" />
+        <Reminders start="daily" name="reminders" />
+        <Reminders start="daily" legend="Updates" />
+        <Reminders start="daily" legend="Tips" />
       </form>,
     );
-    const returns = screen.getByRole("radiogroup", { name: "Returns" });
-    await returns.getByText("Pick up").click();
-    await expect.element(returns.getByRole("radio", { name: "Pick up" })).toBeChecked();
-    for (const name of ["Delivery", "Samples"]) {
-      const standard = screen
-        .getByRole("radiogroup", { name })
-        .getByRole("radio", { name: "Standard" });
-      expect(standard.element()).toHaveProperty("checked", true);
+    const updates = screen.getByRole("radiogroup", { name: "Updates" });
+    await updates.getByText("Never").click();
+    await expect.element(updates.getByRole("radio", { name: "Never" })).toBeChecked();
+    for (const name of ["Reminders", "Tips"]) {
+      const daily = screen.getByRole("radiogroup", { name }).getByRole("radio", { name: "Daily" });
+      expect(daily.element()).toHaveProperty("checked", true);
     }
-    expect(submitted(screen.getByTestId("form").element())).toMatchObject({ speed: "standard" });
+    expect(submitted(screen.getByTestId("form").element())).toMatchObject({ reminders: "daily" });
   });
 
   it("turns off as a whole with disabled", async () => {
-    const screen = await render(<Speeds start="standard" disabled />);
+    const screen = await render(<Reminders start="daily" disabled />);
     for (const radio of screen.getByRole("radio").elements()) {
       expect(radio.matches(":disabled")).toBe(true);
       expect(getComputedStyle(rowOf(radio)).opacity).toBe("0.5");
@@ -294,7 +292,7 @@ describe("hints and errors", () => {
           error="Agree to continue."
           aria-describedby="extra"
         />
-        <Speeds hint="Sent on weekdays." error="Choose a delivery." />
+        <Reminders hint="Sent on weekdays." error="Choose how often." />
         <Switch label="Notifications" hint="On this device." />
       </>,
     );
@@ -303,16 +301,16 @@ describe("hints and errors", () => {
       .element(agree)
       .toHaveAccessibleDescription("To the house rules. Agree to continue. Asked once a year.");
     await expect.element(agree).toHaveAttribute("aria-invalid", "true");
-    const group = screen.getByRole("radiogroup", { name: "Delivery", exact: true });
-    await expect.element(group).toHaveAccessibleDescription("Sent on weekdays. Choose a delivery.");
+    const group = screen.getByRole("radiogroup", { name: "Reminders", exact: true });
+    await expect.element(group).toHaveAccessibleDescription("Sent on weekdays. Choose how often.");
     await expect.element(group).toHaveAttribute("aria-invalid", "true");
     await expect
-      .element(screen.getByRole("radio", { name: "Standard", exact: true }))
-      .toHaveAccessibleDescription("Three to five days.");
+      .element(screen.getByRole("radio", { name: "Daily", exact: true }))
+      .toHaveAccessibleDescription("Every morning.");
     await expect
       .element(screen.getByRole("switch", { name: "Notifications", exact: true }))
       .toHaveAccessibleDescription("On this device.");
-    for (const control of [agree, screen.getByRole("radio", { name: "Standard" })]) {
+    for (const control of [agree, screen.getByRole("radio", { name: "Daily" })]) {
       expect(paint(getComputedStyle(control.element()).borderTopColor)).toEqual(
         resolveToken("danger"),
       );
@@ -323,16 +321,16 @@ describe("hints and errors", () => {
     const screen = await render(
       <>
         <Checkbox label="I agree" hint="To the house rules." error="Agree to continue." />
-        <Speeds hint="Sent on weekdays." error="Choose a delivery." />
+        <Reminders hint="Sent on weekdays." error="Choose how often." />
       </>,
     );
     const tops = [
       "I agree",
       "To the house rules.",
       "Agree to continue.",
-      "Pick up",
+      "Never",
       "Sent on weekdays.",
-      "Choose a delivery.",
+      "Choose how often.",
     ].map((text) => screen.getByText(text).element().getBoundingClientRect().top);
     expect(tops).toEqual(tops.toSorted((a, b) => a - b));
     expect(new Set(tops).size).toBe(tops.length);
@@ -345,7 +343,7 @@ describe("hints and errors", () => {
     const screen = await render(
       <>
         <Checkbox label="I agree" error={blank} />
-        <Speeds error={blank} />
+        <Reminders error={blank} />
       </>,
     );
     for (const control of [screen.getByRole("checkbox"), screen.getByRole("radiogroup")]) {
@@ -361,14 +359,14 @@ describe("geometry", () => {
     const screen = await render(
       <>
         <Checkbox label="Box" />
-        <Speeds />
+        <Reminders />
         <Switch label="Switch" />
       </>,
     );
     expect(size(screen.getByRole("checkbox").element())).toEqual([20, 20]);
-    expect(size(screen.getByRole("radio", { name: "Standard" }).element())).toEqual([20, 20]);
+    expect(size(screen.getByRole("radio", { name: "Daily" }).element())).toEqual([20, 20]);
     expect(size(screen.getByRole("switch").element())).toEqual([44, 24]);
-    for (const text of ["Box", "Standard", "Switch"]) {
+    for (const text of ["Box", "Daily", "Switch"]) {
       expect(getComputedStyle(screen.getByText(text).element()).fontSize).toBe("14px");
     }
   });
@@ -394,8 +392,8 @@ describe("geometry", () => {
       const [box, words] = [control.getBoundingClientRect(), text?.getBoundingClientRect()];
       expect(words?.height).toBeGreaterThan(40);
       expect(row.scrollWidth).toBeLessThanOrEqual(288);
-      expect(role === "switch" ? box.left >= (words?.right ?? 0) : words?.left).toBeTruthy();
-      expect(role === "switch" || (words?.left ?? 0) >= box.right).toBe(true);
+      const [first, second] = role === "switch" ? [words, box] : [box, words];
+      expect(second?.left).toBeGreaterThanOrEqual(first?.right ?? Infinity);
       expect(Math.abs(box.top - (words?.top ?? 0))).toBeLessThan(3);
     }
   });
@@ -416,7 +414,7 @@ describe("tap targets", () => {
     const screen = await render(
       <>
         <Checkbox label="Box" />
-        <Speeds />
+        <Reminders />
         <Switch label="Switch" />
         <Checkbox aria-label="Alone" />
       </>,
@@ -488,8 +486,8 @@ function Everything({ surface }: { surface: string }): React.ReactNode {
       <Checkbox label="Mixed" indeterminate />
       <Checkbox label="Invalid" error="An error." />
       <Checkbox label="Invalid on" error="An error." defaultChecked />
-      <Speeds start="standard" hint="A hint." />
-      <Speeds start="standard" legend="Invalid group" error="An error." />
+      <Reminders start="daily" hint="A hint." />
+      <Reminders start="daily" legend="Invalid group" error="An error." />
       <Switch label="Switch off" hint="A hint." />
       <Switch label="Switch on" defaultChecked />
     </div>

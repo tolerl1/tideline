@@ -33,7 +33,7 @@ or mode by setting both attributes on its own element.
 ## Accent
 
 The accent marks what you can act on and where focus is. It doesn't mean good or bad, and it
-mean selected, except in checkboxes, radios and switches (see Selection below).
+doesn't mean selected, except in checkboxes, radios and switches (see Selection below).
 
 | Token           | Use it for                                                                                                         |
 | --------------- | ------------------------------------------------------------------------------------------------------------------ |

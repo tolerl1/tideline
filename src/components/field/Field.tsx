@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from "react";
 import { withClass } from "../class-name.js";
+import { hasContent } from "../has-content.js";
 
 /** What a Field tells the control inside it. */
 interface FieldContextValue {
@@ -43,8 +44,8 @@ export function Field({ label, hint, error, className, children, ...rest }: Fiel
   const id = `${base}-control`;
   const hintId = `${base}-hint`;
   const errorId = `${base}-error`;
-  const hasHint = isPresent(hint);
-  const hasError = isPresent(error);
+  const hasHint = hasContent(hint);
+  const hasError = hasContent(error);
   const describedBy =
     [hasHint ? hintId : null, hasError ? errorId : null]
       .filter((part) => part !== null)
@@ -67,17 +68,6 @@ export function Field({ label, hint, error, className, children, ...rest }: Fiel
       ) : null}
     </div>
   );
-}
-
-/**
- * Whether a hint or error has something to show. Empty and whitespace-only strings count as
- * nothing, so form code can clear an error with `""`.
- */
-function isPresent(node: ReactNode): boolean {
-  if (typeof node === "string") {
-    return node.trim() !== "";
-  }
-  return node !== undefined && node !== null && node !== false;
 }
 
 /** The accessibility attributes a control takes from its props and its Field. */

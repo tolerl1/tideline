@@ -53,14 +53,15 @@ and a controlled `value` with `onChange`. Labels can be text or text with an ico
   guideline says. Screen readers hear it as "pressed".
 - **Hover:** MenuChip and ChoiceChip borders turn `--foreground`; an unchosen segment gets a
   `--muted` fill.
+- **Open:** a MenuChip with `expanded` has a `--muted` fill while its menu or sheet is open.
 - **Focus:** keyboard focus shows a 2px `--ring` outline, offset 2px.
 
 ## Rules
 
-1. **Tap targets:** ChoiceChips are 44px tall everywhere. MenuChips and segments are 36px on
+1. **Tap targets:** ChoiceChips are at least 44px tall everywhere. MenuChips and segments are 36px on
    desktop and grow to 44px on phones and touch screens.
-2. **Keep labels short.** ChoiceChip labels that don't fit end in an ellipsis; segments never
-   wrap their text, so use one or two words.
+2. **Keep labels short.** A ChoiceChip label that doesn't fit wraps, so the chip grows
+   taller; segments never wrap their text, so use one or two words.
 3. **Don't use a chip to show status.** A status gets text and an icon in the status color, on a
    card (see the color guideline), not a colored chip.
 4. **Don't restyle chips with raw colors.** Use the tokens.

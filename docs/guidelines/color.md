@@ -93,6 +93,14 @@ Each status also has a soft background derived from the card color: `--positive-
 `--warning-soft`, `--danger-soft` and `--info-soft`. Text on a soft background uses
 `--foreground`.
 
+## High-contrast mode
+
+Some people set their system to replace every page's colors with a few high-contrast ones (CSS
+calls this `forced-colors`). Fills disappear there, so anything tideline shows with a fill is
+drawn again in the system's own colors: chosen chips and the current page use `Highlight` with
+`HighlightText`, and a meter gets an outline and a fill in the text color. These system colors are
+only for `@media (forced-colors: active)` blocks; everywhere else, use tokens.
+
 ## Rules
 
 1. **Color is never the only signal.** Pair every status color with text, an icon or a shape,

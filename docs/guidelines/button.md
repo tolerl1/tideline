@@ -15,15 +15,15 @@ import "@tolerl1/tideline/components.css";
 
 ## Choosing a variant
 
-| Variant     | Use it for                                                                                 |
-| ----------- | ------------------------------------------------------------------------------------------ |
-| `primary`   | The main action of a page or section, such as "New trip" in a page header. An ink fill.    |
-| `accent`    | The action that submits a form or sheet: Save, Apply, Done. One per form.                  |
-| `outline`   | Secondary actions next to a primary one, and actions in page headers and toolbars.         |
-| `secondary` | Quiet actions that still need a visible shape, such as "Show more" under a list.           |
-| `ghost`     | Low-emphasis actions in dense places: table rows, card corners, icon-only toolbar buttons. |
-| `danger`    | Destructive actions that can't be undone: Delete, Remove. On cards only (see below).       |
-| `link`      | An action that reads as part of a sentence, such as "Edit" after a value.                  |
+| Variant     | Use it for                                                                                                |
+| ----------- | --------------------------------------------------------------------------------------------------------- |
+| `primary`   | The main action of a page or section, such as "New trip" in a page header. An ink fill.                   |
+| `accent`    | The action that submits a form or sheet: Save, Apply, Done. One per form.                                 |
+| `outline`   | Secondary actions next to a primary one, and actions in page headers and toolbars. A border with no fill. |
+| `secondary` | Quiet actions that still need a visible shape, such as "Show more" under a list.                          |
+| `ghost`     | Low-emphasis actions in dense places: table rows, card corners, icon-only toolbar buttons.                |
+| `danger`    | Destructive actions that can't be undone: Delete, Remove. On cards only (see below).                      |
+| `link`      | An action that reads as part of a sentence, such as "Edit" after a value. Always underlined.              |
 
 Use one `primary` or `accent` button per area. If everything stands out, nothing does: the rest
 are `outline`, `secondary` or `ghost`.
@@ -55,6 +55,8 @@ an `aria-label` (or `aria-labelledby`); TypeScript refuses it without one.
   form field (such as a picker) whose value is wrong.
 - **Pressed:** a button nudges down 1px while pressed, except one that opens a menu or dialog
   (`aria-haspopup`).
+- **Hover:** fills darken or tint; a `link` button's underline thickens from 1px to 2px.
+- **Open:** an `outline` or `ghost` button with `aria-expanded="true"` keeps its hover fill.
 - **Focus:** keyboard focus shows a 2px `--ring` outline, offset 2px.
 
 ## Rules

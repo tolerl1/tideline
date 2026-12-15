@@ -26,7 +26,7 @@ import "@tolerl1/tideline/components.css";
 ## Look
 
 14px corners, a 1px `--border` outline, a `--card` fill, and 18px padding. The title is 16px
-semibold. Don't add shadows or colored fills to show importance; order cards by importance
+semibold, with 8px below it, with or without actions. Don't add shadows or colored fills to show importance; order cards by importance
 instead.
 
 ## Rules

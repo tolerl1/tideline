@@ -112,3 +112,27 @@ describe("the card, list and meter props tables", () => {
     );
   });
 });
+
+describe("the sheet and toast props tables", () => {
+  it.each([
+    [
+      "components/sheet/Sheet.tsx",
+      ["open", "onClose", "title", "description", "actions", "children"],
+    ],
+    [
+      "components/sheet/PickerSheet.tsx",
+      ["legend", "options", "value", "onApply", "applyLabel", "cancelLabel", "children"],
+    ],
+    ["components/toast/Toast.tsx", ["message", "onDismiss", "duration"]],
+  ])("%s lists its props with descriptions", (file, names) => {
+    const props = propsOf(file);
+    for (const name of names) {
+      expect(props[name]?.description).toBeTruthy();
+    }
+  });
+
+  it("shows the defaults", () => {
+    expect(propsOf("components/toast/Toast.tsx")["duration"]?.default).toBe("6000");
+    expect(propsOf("components/sheet/PickerSheet.tsx")["applyLabel"]?.default).toBe('"Apply"');
+  });
+});

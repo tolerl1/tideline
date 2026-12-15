@@ -33,4 +33,4 @@ here.
       `src/components/chips/chips.browser.test.tsx`
 - [ ] Guard Meter against `max <= 0` (today any positive value shows an empty bar marked over):
       compute `over` as `max > 0 && value > max` — `src/components/meter/Meter.tsx`
-- [ ] F5–F7: see `docs/PLAN.md`
+- [ ] F6–F7: see `docs/PLAN.md`

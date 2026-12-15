@@ -137,3 +137,19 @@ the agent for the owner to review.
   to hover. (agent's call)
 - D-067 A meter's fill is ink (`--foreground`) on a `--border` track and turns `--warning` when
   over; this replaces "meter fills" under `--accent` in the color guideline. (agent's call)
+- D-068 The picker sheet marks a chip, then Apply confirms it; Cancel discards. (user)
+- D-069 The toast's bottom offset is `--tl-toast-offset`, default 20px; F6's bottom nav raises it
+  when it's on the page, so apps without a bottom bar get no gap. (user)
+- D-070 Sheet uses the native `<dialog>` with `showModal()` (inert page, top layer, Escape,
+  focus return), no dialog package. (agent's call)
+- D-071 `--overlay` is a semantic token for modal backdrops: `--shadow-color` at 30%. (agent's call)
+- D-072 Sheets and toasts fade and rise in over 150ms, off under reduced motion. (agent's call)
+- D-073 Escape and backdrop clicks close a sheet; no × button. (agent's call)
+- D-074 The toast's countdown pauses while the pointer is over it or focus is inside it.
+  (agent's call)
+- D-075 The toast's button is a general `action` (`{ label, onAction }`), not "Undo". (agent's call)
+- D-076 Sheet panel: 420px wide with 16px padding; PickerSheet 400px with 20px, as in the
+  reference design. (agent's call)
+- D-077 The toast action is at least 44px tall on phones and touch screens, like buttons (D-042).
+  (agent's call)
+- D-078 The toast offset adds the bottom safe area (`env(safe-area-inset-bottom)`). (agent's call)

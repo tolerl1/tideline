@@ -79,11 +79,12 @@ Built in order with `/factory:feature`. Each is one PR.
       tideline tokens only
 - [x] F4: Cards, list rows, meters — with their usage guidelines. Matches the reference design's
       shapes, sizes, spacing and states, using tideline tokens only
-- [ ] F5: Sheets/modals and toasts — focus trap, Escape to close, reduced motion, with
+- [x] F5: Sheets/modals and toasts — focus trap, Escape to close, reduced motion, with
       guidelines, plus a picker sheet (a grid of choice chips in a sheet) that a MenuChip
       opens. Matches the reference design's shapes, sizes, spacing and states, using tideline
       tokens only
-- [ ] F6: Nav — sidebar on desktop, bottom bar at 760px and narrower, with guidelines. Matches
+- [ ] F6: Nav — sidebar on desktop, bottom bar at 760px and narrower (it raises
+      `--tl-toast-offset` to clear itself while it's on the page), with guidelines. Matches
       the reference design's shapes, sizes, spacing and states, using tideline tokens only
 - [ ] F7: v0.1.0 — verify that a sample app outside the repo installs from GitHub with npm and
       pnpm, then write the changelog and tag the release

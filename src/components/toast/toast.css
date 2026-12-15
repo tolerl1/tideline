@@ -1,0 +1,97 @@
+/*
+ * Toast: an ink message bar at the foot of the screen. Shape, size and spacing follow the
+ * reference design; colors are tokens only.
+ *
+ * --tl-toast-offset is the bar's distance from the bottom edge (20px unless set). A bottom
+ * navigation bar raises it while it's on the page.
+ */
+
+/* A full-width strip that lets clicks through; only the bar takes them. */
+.tl-toast {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: calc(var(--tl-toast-offset, 1.25rem) + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  padding-inline: 0.75rem;
+  pointer-events: none;
+}
+
+.tl-toast__bar {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  inline-size: max-content;
+  max-inline-size: min(27.5rem, 100vw - 1.5rem);
+  padding-block: 0.5rem;
+  padding-inline: 1rem 0.5rem;
+  border-radius: 0.875rem;
+  background-color: var(--foreground);
+  color: var(--card);
+  box-shadow: var(--shadow-lg);
+  font-family: inherit;
+  font-size: var(--text-base);
+  pointer-events: auto;
+  animation: tl-toast-rise 150ms ease-out;
+}
+
+.tl-toast__text {
+  flex: 1;
+  min-inline-size: 0;
+  line-height: 1.375;
+  overflow-wrap: anywhere;
+}
+
+.tl-toast__action {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  min-block-size: 2.5rem;
+  margin: 0;
+  padding-block: 0;
+  padding-inline: 0.875rem;
+  border: 1px solid color-mix(in srgb, var(--card) 70%, transparent);
+  border-radius: var(--radius-lg);
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms;
+}
+
+.tl-toast__action:hover {
+  background-color: color-mix(in srgb, var(--card) 15%, transparent);
+}
+
+/* The bar is ink, so the ring is the card color instead of --ring. */
+.tl-toast__action:focus-visible {
+  outline: 2px solid var(--card);
+  outline-offset: 2px;
+}
+
+/* Phones and touch screens: a comfortable tap target. */
+@media (max-width: 760px), (pointer: coarse) {
+  .tl-toast__action {
+    min-block-size: 2.75rem;
+  }
+}
+
+@keyframes tl-toast-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-toast__bar {
+    animation: none;
+  }
+
+  .tl-toast__action {
+    transition: none;
+  }
+}

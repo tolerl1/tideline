@@ -60,8 +60,13 @@ export async function forceStates(element: Element, states: readonly ForcedState
 
 let canvas: CanvasRenderingContext2D | null | undefined;
 
-/** Paints colors over each other on a 1×1 canvas and reads back the result. */
-function composite(colors: readonly string[]): Rgb {
+/**
+ * Paints colors over each other on a 1×1 canvas and reads back the result.
+ *
+ * @param colors - CSS colors, bottom first.
+ * @returns The painted color.
+ */
+export function composite(colors: readonly string[]): Rgb {
   canvas ??= document.createElement("canvas").getContext("2d", { willReadFrequently: true });
   if (canvas === null) {
     throw new Error("no 2D canvas");

@@ -40,6 +40,7 @@ export const DERIVED_COLOR_TOKENS = [
   "chart-3",
   "chart-4",
   "chart-5",
+  "overlay",
 ] as const;
 
 /**

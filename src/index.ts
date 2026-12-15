@@ -45,10 +45,16 @@ export { ListRow } from "./components/list/ListRow.js";
 export type { ListRowProps, ListRowTone } from "./components/list/ListRow.js";
 export { Meter } from "./components/meter/Meter.js";
 export type { MeterProps } from "./components/meter/Meter.js";
+export { PickerSheet } from "./components/sheet/PickerSheet.js";
+export type { PickerSheetProps } from "./components/sheet/PickerSheet.js";
 export { Select } from "./components/field/Select.js";
 export type { SelectProps } from "./components/field/Select.js";
+export { Sheet } from "./components/sheet/Sheet.js";
+export type { SheetProps } from "./components/sheet/Sheet.js";
 export { Textarea } from "./components/field/Textarea.js";
 export type { TextareaProps } from "./components/field/Textarea.js";
+export { Toast } from "./components/toast/Toast.js";
+export type { ToastAction, ToastMessage, ToastProps } from "./components/toast/Toast.js";
 
 /** The data attribute that selects a palette on the root element. */
 export const PALETTE_ATTRIBUTE = "data-palette";

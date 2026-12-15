@@ -81,6 +81,21 @@ React components and usage guidelines that apps install and build on.
   folders (a test checks the list).
 - No macOS runners.
 
+## Project rules
+
+- Examples, stories, docs and component APIs are domain-neutral: everyday examples (storage
+  used, tasks done, messages), never one kind of app's content (D-061).
+
+## Watch for
+
+- Contrast on every surface a part can sit on (`--card` and `--background`), at rest, hover,
+  pressed and selected, in both palettes and both modes; inverted (ink) areas need their own
+  focus ring color.
+- Hover rules exclude `:disabled` (D-066); nothing works only on hover.
+- Tap targets at least 44px at 760px and narrower and on `pointer: coarse` (D-042).
+- Transitions and animations stop under `prefers-reduced-motion: reduce`.
+- Modal sheets sit in the top layer: anything fixed (such as a toast) stays behind them.
+
 ## Owner-only steps
 
 - Repo Settings → Pages → Source: "GitHub Actions" (before F2 merges).

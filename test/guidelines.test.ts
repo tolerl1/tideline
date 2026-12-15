@@ -37,3 +37,45 @@ describe("docs/guidelines/color.md", () => {
     expect(guide).toContain("**Status text appears on cards, except error text.**");
   });
 });
+
+describe("the color guideline on meters and toned rows", () => {
+  it("says meter fills are ink and turn --warning over the limit, not the accent", () => {
+    expect(guide).toContain(
+      "A meter's fill is ink (`--foreground`) on a `--border` track, not the accent",
+    );
+    expect(guide).toContain("Over its limit the bar is full and the fill turns `--warning`.");
+    expect(guide).not.toContain("meter fills");
+  });
+
+  it("puts status-toned list rows on cards", () => {
+    expect(guide).toContain(
+      "A list row with a status-toned value (`trailingTone`) sits on a card for the same reason.",
+    );
+  });
+});
+
+/** A guideline's Markdown, by file name. */
+function read(name: string): string {
+  return readFileSync(join(import.meta.dirname, "..", "docs", "guidelines", `${name}.md`), "utf8");
+}
+
+describe("the card, list and meter guidelines", () => {
+  it("explain how a card's title names its region", () => {
+    const card = read("card");
+    expect(card).toContain("renders a heading and names the card's region");
+    expect(card).toContain("`headingLevel`");
+  });
+
+  it("keep status-toned rows on cards and never rely on color alone", () => {
+    const list = read("list");
+    expect(list).toContain("**Toned rows go on cards.**");
+    expect(list).toContain("**Color is never the only signal.**");
+  });
+
+  it("require a meter's name and spoken value, and explain over the limit", () => {
+    const meter = read("meter");
+    for (const phrase of ["`label`", "`aria-labelledby`", "`valueText`", "## Over the limit"]) {
+      expect(meter).toContain(phrase);
+    }
+  });
+});

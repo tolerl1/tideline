@@ -1,5 +1,5 @@
 import preview from "../../.storybook/preview.js";
-import { Button, Icon, type ButtonSize, type ButtonVariant } from "../../src/index.js";
+import { Button, Icon, Tooltip, type ButtonSize, type ButtonVariant } from "../../src/index.js";
 
 const VARIANTS: ButtonVariant[] = [
   "primary",
@@ -86,9 +86,11 @@ export const Sizes = meta.story({
           <Button size={size} variant="secondary" iconEnd={<Icon name="chevron-right" />}>
             Next
           </Button>
-          <Button size={size} variant="ghost" iconOnly aria-label={`Add, size ${size}`}>
-            <Icon name="add" />
-          </Button>
+          <Tooltip text={`Add, size ${size}`}>
+            <Button size={size} variant="ghost" iconOnly aria-label={`Add, size ${size}`}>
+              <Icon name="add" />
+            </Button>
+          </Tooltip>
         </div>
       ))}
     </div>

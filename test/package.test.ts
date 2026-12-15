@@ -122,6 +122,9 @@ describe("the packed package", () => {
         "dist/components/menu/menu.css",
         "dist/components/menu/Menu.js",
         "dist/components/menu/Menu.d.ts",
+        "dist/components/tooltip/tooltip.css",
+        "dist/components/tooltip/Tooltip.js",
+        "dist/components/tooltip/Tooltip.d.ts",
         "dist/components/stat/stat.css",
         "dist/components/stat/StatRow.js",
         "dist/components/stat/StatTile.js",
@@ -174,6 +177,7 @@ describe("the package entry", () => {
     "Toast",
     "Tabs",
     "Menu",
+    "Tooltip",
     "StatTile",
     "StatRow",
     "Sidebar",
@@ -203,5 +207,6 @@ describe("the package entry", () => {
     expect(css).toContain('@import "./components/tabs/tabs.css";');
     expect(css).toContain('@import "./components/menu/menu.css";');
     expect(css).toContain('@import "./components/stat/stat.css";');
+    expect(css).toContain('@import "./components/tooltip/tooltip.css";');
   });
 });

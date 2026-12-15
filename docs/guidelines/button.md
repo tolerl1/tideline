@@ -41,13 +41,17 @@ for a lone call to action. On phones and touch screens every size grows to at le
 
 Pass an icon as `iconStart` or `iconEnd` to sit beside the label. The label names the button;
 the icon is decorative and hidden from screen readers. An icon-only button needs `iconOnly` and
-an `aria-label` (or `aria-labelledby`); TypeScript refuses it without one.
+an `aria-label` (or `aria-labelledby`); TypeScript refuses it without one. Wrap it in a
+`Tooltip` with the same text, so people who see only the icon can check what it does. See the tooltip
+guideline (`docs/guidelines/tooltip.md`).
 
 ```tsx
 <Button iconStart={<Icon name="add" />}>Add stop</Button>
-<Button variant="ghost" iconOnly aria-label="More options">
-  <Icon name="more" />
-</Button>
+<Tooltip text="More options">
+  <Button variant="ghost" iconOnly aria-label="More options">
+    <Icon name="more" />
+  </Button>
+</Tooltip>
 ```
 
 ## States

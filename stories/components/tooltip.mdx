@@ -1,0 +1,19 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/tooltip.md?raw";
+import * as TooltipStories from "./tooltip.stories.tsx";
+
+<Meta of={TooltipStories} />
+
+<Canvas of={TooltipStories.IconOnly} />
+
+## Tooltip props
+
+<ArgTypes of={TooltipStories} />
+
+<Canvas of={TooltipStories.Description} />
+
+<Canvas of={TooltipStories.Placements} />
+
+<Canvas of={TooltipStories.ScreenEdge} />
+
+<Markdown>{guide}</Markdown>

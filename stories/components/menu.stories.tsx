@@ -1,6 +1,6 @@
 import { useState } from "react";
 import preview from "../../.storybook/preview.js";
-import { Button, Icon, Menu, type MenuProps } from "../../src/index.js";
+import { Button, Icon, Menu, Tooltip, type MenuProps } from "../../src/index.js";
 import { surface } from "../support/surface.js";
 
 /** Menus that say which action was chosen last. */
@@ -85,7 +85,7 @@ export const AllStates = meta.story({
   ),
 });
 
-/** An icon-only button opens the menu. */
+/** An icon-only button, with a tooltip, opens the menu. */
 export const OwnButton = meta.story({
   render: () => (
     <div style={surface("card")}>
@@ -95,9 +95,11 @@ export const OwnButton = meta.story({
             label="File actions"
             items={itemsFor(true)}
             renderTrigger={(props) => (
-              <Button {...props} variant="ghost" iconOnly aria-label="More options">
-                <Icon name="more" />
-              </Button>
+              <Tooltip text="More options">
+                <Button {...props} variant="ghost" iconOnly aria-label="More options">
+                  <Icon name="more" />
+                </Button>
+              </Tooltip>
             )}
           />
         )}

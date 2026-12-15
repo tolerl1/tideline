@@ -238,3 +238,14 @@ the agent for the owner to review.
 - D-130 A meter's value wraps below its label, aligned right. (agent's call)
 - D-131 Tests that need high-contrast mode, safe areas or the accessibility tree run in Chromium
   only. (agent's call)
+- D-132 Tooltip is its own feature, F6i, before F7. (user)
+- D-133 `Tooltip` wraps one element and takes plain `text`; the element keeps its own name. (agent's
+  call)
+- D-134 A tooltip waits 500ms on hover and shows at once on keyboard focus. Neither is a prop.
+  (agent's call)
+- D-135 A tooltip that matches the element's `aria-label` is hidden from screen readers
+  automatically; any other text becomes a description. (agent's call)
+- D-136 Pressing the element hides its tooltip, so it never covers what opens. (user)
+- D-137 The tooltip is the ink fill with no arrow, like the toast. (agent's call)
+- D-138 Without anchor positioning, a tooltip is placed once by JavaScript and hides on scroll.
+  (agent's call)

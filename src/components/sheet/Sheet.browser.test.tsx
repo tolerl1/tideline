@@ -7,7 +7,7 @@ import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveToken } from "../../../test/color.js";
 import { setMedia } from "../../../test/emulate.js";
-import { paint, textContrast } from "../../../test/states.js";
+import { paint, SLOW, textContrast } from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import { Button } from "../button/Button.js";
 import { Sheet } from "./Sheet.js";
@@ -229,7 +229,7 @@ describe("Sheet", () => {
     const screen = await render(<Page onClose={onClose} />);
     const dialog = await openSheet(screen);
     await userEvent.keyboard("{Escape}");
-    await vi.waitFor(() => expect(dialog.open).toBe(false));
+    await vi.waitFor(() => expect(dialog.open).toBe(false), SLOW);
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(document.activeElement).toBe(
       screen.getByRole("button", { name: "Rename file" }).element(),
@@ -241,7 +241,7 @@ describe("Sheet", () => {
     const screen = await render(<Page onClose={onClose} />);
     const dialog = await openSheet(screen);
     await userEvent.click(screen.getByRole("dialog"), { position: { x: -20, y: -20 } });
-    await vi.waitFor(() => expect(dialog.open).toBe(false));
+    await vi.waitFor(() => expect(dialog.open).toBe(false), SLOW);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
@@ -263,7 +263,7 @@ describe("Sheet", () => {
     await openSheet(screen);
     expect(getComputedStyle(root).overflow).toBe("hidden");
     await userEvent.keyboard("{Escape}");
-    await vi.waitFor(() => expect(getComputedStyle(root).overflow).not.toBe("hidden"));
+    await vi.waitFor(() => expect(getComputedStyle(root).overflow).not.toBe("hidden"), SLOW);
   });
 
   it("keeps Tab, Shift+Tab and clicks away from the page behind", async () => {

@@ -212,6 +212,34 @@ describe("the tabs guideline", () => {
   });
 });
 
+describe("the tooltip guideline", () => {
+  it("says when to use a tooltip, a label, a hint or a toast", () => {
+    const tooltip = read("tooltip");
+    for (const phrase of [
+      "| `Tooltip` ",
+      "| A visible label ",
+      "| A field's `hint` ",
+      "| `Toast` ",
+    ]) {
+      expect(tooltip).toContain(phrase);
+    }
+    for (const other of ["button", "menu", "icon", "color"]) {
+      expect(read(other)).toContain("`docs/guidelines/tooltip.md`");
+    }
+  });
+
+  it("says it isn't on touch screens, so it never stands alone", () => {
+    const tooltip = read("tooltip");
+    for (const phrase of [
+      "never appears on a tap or a long press",
+      "**An icon-only button still needs its own `aria-label`.**",
+      "**Never put anything essential in a tooltip,**",
+    ]) {
+      expect(tooltip).toContain(phrase);
+    }
+  });
+});
+
 describe("the menu and button guidelines", () => {
   it("say when to use a menu, a picker, a select or buttons", () => {
     const menu = read("menu");

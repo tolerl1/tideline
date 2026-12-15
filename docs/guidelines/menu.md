@@ -50,12 +50,16 @@ props it gets onto a `Button`. `label` still names the menu.
   label="File actions"
   items={items}
   renderTrigger={(props) => (
-    <Button {...props} variant="ghost" iconOnly aria-label="More options">
-      <Icon name="more" />
-    </Button>
+    <Tooltip text="More options">
+      <Button {...props} variant="ghost" iconOnly aria-label="More options">
+        <Icon name="more" />
+      </Button>
+    </Tooltip>
   )}
 />
 ```
+
+The `Tooltip` shows the name to people who see only the icon (`docs/guidelines/tooltip.md`).
 
 ## Place
 

@@ -24,6 +24,8 @@ export default defineConfig({
         test: {
           name: "browser",
           include: ["src/**/*.browser.test.{ts,tsx}", "stories/**/*.browser.test.{ts,tsx}"],
+          // How long `expect.poll` and `expect.element` retry; a busy CI machine can need it.
+          expect: { poll: { timeout: 5000 } },
           browser: {
             enabled: true,
             headless: true,

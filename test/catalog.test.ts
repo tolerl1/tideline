@@ -177,6 +177,12 @@ describe.each([
     ['["card", "background"]', "disabled: true", "<Menu", "renderTrigger=", 'tone: "danger"'],
   ],
   [
+    "tooltip",
+    "TooltipStories",
+    ["Playground", "IconOnly", "Description", "Placements", "ScreenEdge"],
+    ['["card", "background"]', "iconOnly", '["top", "bottom", "start", "end"]'],
+  ],
+  [
     "stat",
     "StatStories",
     ["Playground", "Trends", "LongText", "LoadingTiles"],
@@ -253,6 +259,22 @@ describe("the navigation docs page", () => {
   it("shows BottomNav's props table too", () => {
     const page = readFileSync(join(root, "stories", "components", "nav.mdx"), "utf8");
     expect(page).toContain("<ArgTypes of={BottomNav} />");
+  });
+});
+
+describe("icon-only buttons in stories", () => {
+  it("are each in a tooltip", () => {
+    const files = globSync("stories/**/*.stories.tsx", { cwd: root });
+    const loose = files.filter((file) => {
+      const source = readFileSync(join(root, file), "utf8");
+      const buttons = source.match(/<Button\b[^>]*\biconOnly\b/g) ?? [];
+      const wrapped = source.match(/<Tooltip\b[^>]*>\s*<Button\b[^>]*\biconOnly\b/g) ?? [];
+      return buttons.length !== wrapped.length;
+    });
+    expect(loose).toEqual([]);
+    expect(readFileSync(join(root, "stories/components/menu.stories.tsx"), "utf8")).toContain(
+      '<Tooltip text="More options">',
+    );
   });
 });
 

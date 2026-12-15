@@ -1,0 +1,106 @@
+/*
+ * Tooltip: a short text label beside an element. The label is a native popover, so it sits above
+ * the page and nothing cuts it off; colors are tokens only, the same ink as a toast.
+ */
+
+/* As big as its element, so the label lines up with the element itself. */
+.tl-tooltip {
+  display: inline-flex;
+  inline-size: fit-content;
+  block-size: fit-content;
+}
+
+/* Tooltip.tsx sets left and top in browsers that can't attach it to the element (see below). */
+.tl-tooltip__text {
+  box-sizing: border-box;
+  position: fixed;
+  inset: auto;
+  inline-size: max-content;
+  max-inline-size: min(16rem, 100vw - 1rem);
+  block-size: fit-content;
+  margin: 0;
+  padding: 0.25rem 0.5rem;
+  overflow: visible;
+  /* Clear here; high-contrast mode, which removes the fill, draws it. */
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background-color: var(--foreground);
+  color: var(--card);
+  box-shadow: var(--shadow-md);
+  font-family: inherit;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Fills the 4px gap to the element (past the 1px border), so the pointer can cross it without leaving. */
+.tl-tooltip__text::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -5px;
+}
+
+/*
+ * Attached to the element, 4px away and centered on it. Above and below, it shifts along the
+ * screen's edge to stay 8px inside.
+ */
+@supports (anchor-scope: --tl-tooltip) {
+  .tl-tooltip {
+    anchor-name: --tl-tooltip;
+    anchor-scope: --tl-tooltip;
+  }
+
+  .tl-tooltip__text {
+    position-anchor: --tl-tooltip;
+    position-area: self-block-start span-all;
+    position-try-fallbacks: flip-block;
+    position-visibility: anchors-visible;
+    margin: 4px 8px;
+  }
+
+  .tl-tooltip__text[data-placement="bottom"] {
+    position-area: self-block-end span-all;
+  }
+
+  .tl-tooltip__text[data-placement="start"] {
+    position-area: self-inline-start span-all;
+    position-try-fallbacks: flip-inline, --tl-tooltip-above, --tl-tooltip-below;
+    margin: 8px 4px;
+  }
+
+  .tl-tooltip__text[data-placement="end"] {
+    position-area: self-inline-end span-all;
+    position-try-fallbacks: flip-inline, --tl-tooltip-above, --tl-tooltip-below;
+    margin: 8px 4px;
+  }
+}
+
+@position-try --tl-tooltip-above {
+  position-area: self-block-start span-all;
+  margin: 4px 8px;
+}
+
+@position-try --tl-tooltip-below {
+  position-area: self-block-end span-all;
+  margin: 4px 8px;
+}
+
+@keyframes tl-tooltip-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.tl-tooltip__text:popover-open {
+  animation: tl-tooltip-fade 150ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-tooltip__text:popover-open {
+    animation: none;
+  }
+}

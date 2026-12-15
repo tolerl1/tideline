@@ -196,6 +196,15 @@ describe("the menu props table", () => {
   });
 });
 
+describe("the tooltip props table", () => {
+  it("lists every prop with a description, the sides and the default", () => {
+    const props = propsOf("components/tooltip/Tooltip.tsx");
+    expect(Object.keys(props).toSorted()).toEqual(["children", "placement", "text"]);
+    expect(Object.values(props).filter((prop) => prop.description === "")).toEqual([]);
+    expect(props["placement"]?.default).toBe('"top"');
+  });
+});
+
 describe("the stat tile props tables", () => {
   it("list every prop with a description, the trend's type and the default words", () => {
     const tile = propsOf("components/stat/StatTile.tsx");

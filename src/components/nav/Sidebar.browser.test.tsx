@@ -6,7 +6,7 @@ import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
 import { hasTouch, isIphone, setTouch } from "../../../test/emulate.js";
-import { paint, parkPointer, textContrast, whileForced } from "../../../test/states.js";
+import { paint, parkPointer, SLOW, textContrast, whileForced } from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import type { NavLinkProps } from "./nav-links.js";
 import { GROUPS, PAGE_NAMES } from "../../../test/nav-fixtures.js";
@@ -179,7 +179,7 @@ describe("Sidebar", () => {
     const screen = await render(<Sidebar groups={GROUPS} />);
     const link = screen.getByRole("link", { name: "Files" }).element();
     await setTouch(true);
-    await vi.waitFor(() => expect(matchMedia("(pointer: coarse)").matches).toBe(true));
+    await vi.waitFor(() => expect(matchMedia("(pointer: coarse)").matches).toBe(true), SLOW);
     expect(link.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
   });
 

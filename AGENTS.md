@@ -115,6 +115,8 @@ React components and usage guidelines that apps install and build on.
   change: catalog checks wait for `storiesFinished` first.
 - A negative margin that hides a tap area's extra height needs matching room around it, or the area
   covers its neighbors.
+- A menu or sheet gives focus back before it says it's closed (`aria-expanded`), so anything that
+  waits for a closed menu must look again when that changes.
 - Browsers may try only five `position-try-fallbacks`, and skip the rest without a warning (D-117).
 
 ## Owner-only steps

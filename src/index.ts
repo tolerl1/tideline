@@ -89,6 +89,8 @@ export { Textarea } from "./components/field/Textarea.js";
 export type { TextareaProps } from "./components/field/Textarea.js";
 export { Toast } from "./components/toast/Toast.js";
 export type { ToastAction, ToastMessage, ToastProps } from "./components/toast/Toast.js";
+export { Tooltip } from "./components/tooltip/Tooltip.js";
+export type { TooltipPlacement, TooltipProps } from "./components/tooltip/Tooltip.js";
 
 /** The data attribute that selects a palette on the root element. */
 export const PALETTE_ATTRIBUTE = "data-palette";

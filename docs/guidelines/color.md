@@ -87,6 +87,11 @@ Its action is outlined in `--card` at 70%, and its focus ring is `--card`, becau
 tested on surfaces, not on ink. See the sheet and toast guidelines (`docs/guidelines/sheet.md`,
 `docs/guidelines/toast.md`).
 
+## Tooltips
+
+A tooltip is the same ink as a toast: a `--foreground` fill with `--card` text. See the tooltip
+guideline (`docs/guidelines/tooltip.md`).
+
 ## Menus
 
 A menu is `--popover` with an `--input` border, so its edge shows on every surface. A hovered item has

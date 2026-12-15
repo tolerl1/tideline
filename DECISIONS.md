@@ -226,3 +226,15 @@ the agent for the owner to review.
   call)
 - D-123 A stat tile's label or note says whether a change is good or bad, since the arrow shows only
   the direction. It's a guideline rule, not a prop. (agent's call)
+- D-124 Local runs use Chromium and at most 4 workers; WebKit and iPhone run on demand, one engine
+  at a time. (user)
+- D-125 CI runs the three setups one after another in one job, so it pays for setup once. (agent's
+  call)
+- D-126 tideline ships a small set of common UI icons. Amends "Not doing: icon sets" in
+  `docs/PLAN.md` and `AGENTS.md`. (user)
+- D-127 Icons come from one `Icon` component with a typed `name`. (agent's call)
+- D-128 The set also has `edit`, `copy` and `trash`, which the menu's stories need. (agent's call)
+- D-129 The bottom bar's line is 16px by 2px. Amends D-080. (user: quieter; agent's call: the size)
+- D-130 A meter's value wraps below its label, aligned right. (agent's call)
+- D-131 Tests that need high-contrast mode, safe areas or the accessibility tree run in Chromium
+  only. (agent's call)

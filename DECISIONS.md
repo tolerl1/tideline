@@ -211,3 +211,6 @@ the agent for the owner to review.
   foot of the screen. (agent's call)
 - D-115 On phones the menu stays attached to its button instead of becoming a sheet. (agent's call)
 - D-116 Arrow keys stop on disabled menu items, as the W3C pattern says, unlike tabs. (agent's call)
+- D-117 A menu is at most just under half the screen tall, then scrolls, so it always fits above or
+  below its button; browsers may try only five fallback positions, too few for more cases.
+  (agent's call)

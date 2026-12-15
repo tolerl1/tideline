@@ -1,0 +1,190 @@
+// PickerSheet in a real browser: marking, Apply and Cancel, opened from a MenuChip.
+import "../../tokens.css";
+import "../../components.css";
+import { useState } from "react";
+import { page, userEvent } from "vitest/browser";
+import { render } from "vitest-browser-react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { MenuChip } from "../chips/MenuChip.js";
+import type { ChipOption } from "../chips/options.js";
+import { PickerSheet } from "./PickerSheet.js";
+
+const FOLDERS: ChipOption[] = [
+  { value: "inbox", label: "Inbox" },
+  { value: "projects", label: "Projects" },
+  { value: "archive", label: "Archive" },
+  { value: "shared", label: "Shared", disabled: true },
+];
+
+beforeEach(async () => {
+  await page.viewport(1280, 800);
+});
+
+/** A MenuChip showing the current folder, opening a PickerSheet to change it. */
+function FolderPicker({
+  initial,
+  onApply = () => {},
+  onClose = () => {},
+}: {
+  initial?: string;
+  onApply?: (value: string) => void;
+  onClose?: () => void;
+}): React.ReactNode {
+  const [folder, setFolder] = useState(initial);
+  const [open, setOpen] = useState(false);
+  const label = FOLDERS.find((option) => option.value === folder)?.label ?? "No folder";
+  return (
+    <>
+      <MenuChip aria-haspopup="dialog" expanded={open} onClick={() => setOpen(true)}>
+        {label}
+      </MenuChip>
+      <PickerSheet
+        open={open}
+        onClose={() => {
+          onClose();
+          setOpen(false);
+        }}
+        title="Move to folder"
+        legend="Folder"
+        options={FOLDERS}
+        value={folder}
+        onApply={(value) => {
+          onApply(value);
+          setFolder(value);
+          setOpen(false);
+        }}
+      >
+        <label>
+          <input type="checkbox" /> Keep a copy here
+        </label>
+      </PickerSheet>
+    </>
+  );
+}
+
+/** Waits for the open sheet's animations to finish. */
+async function settled(dialog: Element): Promise<void> {
+  await Promise.all(dialog.getAnimations({ subtree: true }).map((animation) => animation.finished));
+}
+
+describe("PickerSheet", () => {
+  it("holds a chip group, then extra content, then Cancel and Apply", async () => {
+    const screen = await render(<FolderPicker initial="inbox" />);
+    await userEvent.click(screen.getByRole("button", { name: "Inbox" }));
+    const dialog = screen.getByRole("dialog", { name: "Move to folder" });
+    await expect.element(dialog).toBeVisible();
+    await settled(dialog.element());
+    const group = screen.getByRole("group", { name: "Folder" }).element();
+    const extra = screen.getByRole("checkbox", { name: "Keep a copy here" }).element();
+    const cancel = screen.getByRole("button", { name: "Cancel" }).element();
+    const apply = screen.getByRole("button", { name: "Apply" }).element();
+    const order = [group, extra, cancel, apply].map((element, index, all) =>
+      index === 0
+        ? true
+        : ((all[index - 1]?.compareDocumentPosition(element) ?? 0) &
+            Node.DOCUMENT_POSITION_FOLLOWING) !==
+          0,
+    );
+    expect(order).toEqual([true, true, true, true]);
+    expect([cancel.getAttribute("data-variant"), cancel.getAttribute("data-size")]).toEqual([
+      "outline",
+      "lg",
+    ]);
+    expect([apply.getAttribute("data-variant"), apply.getAttribute("data-size")]).toEqual([
+      "accent",
+      "lg",
+    ]);
+    const style = getComputedStyle(dialog.element());
+    expect([style.padding, dialog.element().getBoundingClientRect().width]).toEqual(["20px", 400]);
+  });
+
+  it("only marks a chip until Apply, which reports it, and Cancel discards it", async () => {
+    const onApply = vi.fn<(value: string) => void>();
+    const onClose = vi.fn<() => void>();
+    const screen = await render(
+      <FolderPicker initial="inbox" onApply={onApply} onClose={onClose} />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Inbox" }));
+    await expect
+      .element(screen.getByRole("button", { name: "Inbox", pressed: true }))
+      .toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Archive" }));
+    await expect
+      .element(screen.getByRole("button", { name: "Archive", pressed: true }))
+      .toBeInTheDocument();
+    expect(onApply).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onApply).not.toHaveBeenCalled();
+
+    // Opening again starts from the current choice, not the discarded mark.
+    await userEvent.click(screen.getByRole("button", { name: "Inbox" }));
+    await expect
+      .element(screen.getByRole("button", { name: "Inbox", pressed: true }))
+      .toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Projects" }));
+    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(onApply).toHaveBeenCalledExactlyOnceWith("projects");
+    expect(onClose).toHaveBeenCalledTimes(1);
+    await expect
+      .element(screen.getByRole("button", { name: "Projects" }))
+      .toHaveAttribute("aria-haspopup", "dialog");
+  });
+
+  it("reports an unchanged choice on Apply too", async () => {
+    const onApply = vi.fn<(value: string) => void>();
+    const screen = await render(<FolderPicker initial="archive" onApply={onApply} />);
+    await userEvent.click(screen.getByRole("button", { name: "Archive" }));
+    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(onApply).toHaveBeenCalledExactlyOnceWith("archive");
+  });
+
+  it("disables Apply while nothing is marked", async () => {
+    const screen = await render(<FolderPicker />);
+    await userEvent.click(screen.getByRole("button", { name: "No folder" }));
+    await expect.element(screen.getByRole("button", { name: "Apply" })).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "Projects" }));
+    await expect.element(screen.getByRole("button", { name: "Apply" })).toBeEnabled();
+  });
+
+  it("takes other labels for Apply and Cancel", async () => {
+    const screen = await render(
+      <PickerSheet
+        open
+        onClose={() => {}}
+        title="Sort"
+        legend="Sort by"
+        options={FOLDERS}
+        value="inbox"
+        onApply={() => {}}
+        applyLabel="Use this"
+        cancelLabel="Keep as is"
+      />,
+    );
+    await expect.element(screen.getByRole("button", { name: "Use this" })).toBeVisible();
+    await expect.element(screen.getByRole("button", { name: "Keep as is" })).toBeVisible();
+  });
+
+  it("returns focus to the MenuChip after Apply or Cancel", async () => {
+    const screen = await render(<FolderPicker initial="inbox" />);
+    const chip = screen.getByRole("button", { name: "Inbox" }).element();
+    const dialog = screen.getByRole("dialog", { includeHidden: true });
+    expect(chip.getAttribute("aria-haspopup")).toBe("dialog");
+    await userEvent.click(chip);
+    await expect.element(dialog).toBeVisible();
+    expect(chip.getAttribute("aria-expanded")).toBe("true");
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await expect.element(dialog).not.toBeVisible();
+    expect(document.activeElement).toBe(chip);
+    expect(chip.getAttribute("aria-expanded")).toBe("false");
+
+    await userEvent.click(chip);
+    await expect.element(dialog).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Archive" }));
+    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await expect.element(dialog).not.toBeVisible();
+    expect(chip.textContent).toContain("Archive");
+    expect(document.activeElement).toBe(chip);
+  });
+});

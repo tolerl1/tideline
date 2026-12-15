@@ -99,3 +99,18 @@
     animation: none;
   }
 }
+
+/* PickerSheet: a little narrower, with more room around the chips. */
+.tl-sheet--picker {
+  padding: 1.25rem;
+}
+
+@media (min-width: 601px) {
+  .tl-sheet--picker {
+    inline-size: min(25rem, 100vw - 1.5rem);
+  }
+}
+
+.tl-picker__extra {
+  margin-block-start: 1rem;
+}

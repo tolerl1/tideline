@@ -114,7 +114,7 @@ custom property with a 20px fallback, so F6's bottom nav can raise it only when 
       `AGENTS.md` Project rules and Watch for — `docs/`, `DECISIONS.md`, `AGENTS.md`
 - [x] T1: `--overlay` token — `semantic.css`, `tailwind.css`, `test/token-names.ts`
 - [x] T2: Sheet — `src/components/sheet/`
-- [ ] T3: PickerSheet with MenuChip — `src/components/sheet/`
+- [x] T3: PickerSheet with MenuChip — `src/components/sheet/`
 - [ ] T4: Toast — `src/components/toast/`
 - [ ] T5: Guidelines and `color.md` — `docs/guidelines/`, `test/guidelines.test.ts`
 - [ ] T6: Stories, docs pages, exports — `stories/components/`, `src/index.ts`,

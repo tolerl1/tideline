@@ -10,7 +10,7 @@
 }
 
 .tl-card__title {
-  margin: 0;
+  margin: 0 0 0.5rem;
   font-size: var(--text-base);
   font-weight: var(--weight-semibold);
   line-height: 1.1;
@@ -25,4 +25,9 @@
   justify-content: space-between;
   gap: 0.625rem;
   margin-block-end: 0.5rem;
+}
+
+/* The row has the space below it instead. */
+.tl-card__header > .tl-card__title {
+  margin: 0;
 }

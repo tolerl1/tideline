@@ -234,3 +234,17 @@
   min-block-size: 3rem;
   font-size: var(--text-base);
 }
+
+/* High-contrast mode replaces fills, so mark the current page in the system's selection colors. */
+@media (forced-colors: active) {
+  .tl-nav-link[aria-current="page"] {
+    background-color: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .tl-nav-tab:is([aria-current="page"], [aria-current="true"])::before {
+    background-color: Highlight;
+    forced-color-adjust: none;
+  }
+}

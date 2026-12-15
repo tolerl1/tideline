@@ -158,6 +158,11 @@ describe("Toast", () => {
     });
   });
 
+  it("has even side padding without an action", async () => {
+    await render(<Toast message={{ text: "Saved" }} onDismiss={() => {}} />);
+    expect(getComputedStyle(await settledBar()).padding).toBe("8px 16px");
+  });
+
   it("is never wider than the phone minus 24px", async () => {
     await page.viewport(390, 800);
     await render(

@@ -2,6 +2,7 @@
 // and mode.
 import "../../tokens.css";
 import "../../components.css";
+import { cdp, page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
@@ -59,6 +60,8 @@ describe("List and ListRow", () => {
   });
 
   it("match the reference rows: 10px padding, 12px gap, a line under all but the last", async () => {
+    // Rows with a link are taller on phones, for a 44px tap area; see the tap target tests.
+    await page.viewport(1280, 800);
     const screen = await render(<Rows />);
     const rows = screen.getByRole("listitem").elements();
     const [firstRow] = rows;
@@ -153,23 +156,104 @@ describe("List and ListRow", () => {
     expect(below.top).toBeGreaterThanOrEqual(top.bottom);
   });
 
-  it("show a title link in ink, underlined on hover, with the focus ring", async () => {
+  it("show a title link in ink, underlined at rest and thicker on hover, with the focus ring", async () => {
     const screen = await render(<Rows />);
     const link = screen.getByRole("link", { name: "Trip notes" }).element();
     const rest = getComputedStyle(link);
     expect(paint(rest.color).join()).toBe(resolveToken("foreground").join());
-    expect(rest.textDecorationLine).toBe("none");
+    expect([
+      rest.textDecorationLine,
+      rest.textDecorationThickness,
+      rest.textUnderlineOffset,
+    ]).toEqual(["underline", "1px", "4px"]);
     const hover = await whileForced(
       link,
       ["hover"],
-      () => getComputedStyle(link).textDecorationLine,
+      () => getComputedStyle(link).textDecorationThickness,
     );
-    expect(hover).toBe("underline");
+    expect(hover).toBe("2px");
     const ring = await whileForced(link, ["focus", "focus-visible"], () => {
       const style = getComputedStyle(link);
       return [style.outlineStyle, style.outlineWidth, style.outlineOffset].join(" ");
     });
     expect(ring).toBe("solid 2px 2px");
+  });
+});
+
+/** Two linked rows; the first title is long enough to wrap on a phone. */
+function Links(): React.ReactNode {
+  return (
+    <List>
+      <ListRow
+        title={<a href="#plan">A long trip plan that wraps onto a second line on phones</a>}
+        trailing="12 KB"
+      />
+      <ListRow title={<a href="#notes">Notes</a>} trailing="3 KB" />
+      <ListRow title={<a href="#map">Map</a>} trailing="1 MB" />
+    </List>
+  );
+}
+
+describe("title links as tap targets", () => {
+  afterEach(async () => {
+    await page.viewport(1280, 800);
+    await cdp().send("Emulation.setTouchEmulationEnabled", { enabled: false });
+  });
+
+  it.each([
+    ["at phone width", async () => page.viewport(320, 700)],
+    [
+      "on a touch screen",
+      async () =>
+        cdp().send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 }),
+    ],
+  ])("are at least 44px tall %s, without overlapping the next row's", async (_label, setUp) => {
+    await setUp();
+    const screen = await render(<Links />);
+    const links = screen.getByRole("link").elements();
+    const boxes = links.map((link) => link.getBoundingClientRect());
+    for (const [index, box] of boxes.entries()) {
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.bottom).toBeLessThanOrEqual(boxes[index + 1]?.top ?? Infinity);
+    }
+    // A tap 21px above or below the middle of a short link still lands on it.
+    const [, notes] = links;
+    const box = boxes[1];
+    if (notes === undefined || box === undefined) {
+      throw new Error("no link");
+    }
+    const middle = (box.top + box.bottom) / 2;
+    for (const y of [middle - 21, middle + 21]) {
+      expect(document.elementFromPoint(box.left + 4, y)).toBe(notes);
+    }
+  });
+
+  it("work on every line of a wrapped title, clear of the trailing value", async () => {
+    await page.viewport(320, 700);
+    const screen = await render(<Links />);
+    const link = screen
+      .getByRole("link", { name: "A long trip plan that wraps onto a second line on phones" })
+      .element();
+    const lines = [...link.getClientRects()];
+    expect(lines.length).toBeGreaterThan(1);
+    const trailing = screen.getByText("12 KB").element().getBoundingClientRect();
+    for (const line of lines) {
+      expect(document.elementFromPoint(line.left + 4, (line.top + line.bottom) / 2)).toBe(link);
+      expect(line.right).toBeLessThanOrEqual(trailing.left);
+    }
+  });
+
+  it("don't change the row's height with a mouse on a wide screen", async () => {
+    await page.viewport(1280, 800);
+    const screen = await render(
+      <List>
+        <ListRow title={<a href="#notes">Notes</a>} />
+        <ListRow title="Plain" />
+        <ListRow title="Last" />
+      </List>,
+    );
+    const [linked, plain] = screen.getByRole("listitem").elements();
+    expect(linked?.getBoundingClientRect().height).toBe(plain?.getBoundingClientRect().height);
   });
 });
 

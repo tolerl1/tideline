@@ -16,6 +16,7 @@ import {
   type ForcedState,
 } from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
+import { PickerSheet } from "../sheet/PickerSheet.js";
 import { Badge } from "./Badge.js";
 import { ChoiceChip } from "./ChoiceChip.js";
 import { ChoiceChipGroup } from "./ChoiceChipGroup.js";
@@ -76,7 +77,7 @@ function Groups({
   );
 }
 
-/** A ChoiceChip holding its own pressed state, in a narrow box so its label is cut off. */
+/** A ChoiceChip holding its own pressed state, in a narrow box so its label wraps. */
 function Toggle(): React.ReactNode {
   const [pressed, setPressed] = useState(false);
   return (
@@ -191,7 +192,7 @@ describe("ChoiceChip", () => {
       background: paint(style.backgroundColor).join(),
       fontSize: style.fontSize,
       align: style.textAlign,
-      truncated: [style.textOverflow, chip.element().scrollWidth > chip.element().clientWidth],
+      cutOff: chip.element().scrollWidth > chip.element().clientWidth,
     }).toEqual({
       height: true,
       radius: "10px",
@@ -199,7 +200,7 @@ describe("ChoiceChip", () => {
       background: resolveToken("card").join(),
       fontSize: "14px",
       align: "start",
-      truncated: ["ellipsis", true],
+      cutOff: false,
     });
     await chip.click();
     await expect.element(chip).toHaveAttribute("aria-pressed", "true");
@@ -210,6 +211,46 @@ describe("ChoiceChip", () => {
     ]);
     await chip.click();
     await expect.element(chip).toHaveAttribute("aria-pressed", "false");
+  });
+});
+
+describe("long labels", () => {
+  const LONG: ChipOption[] = [
+    { value: "recipes", label: "Recipes and meal plans for the whole week" },
+    { value: "word", label: "Donaudampfschifffahrtsgesellschaft" },
+    { value: "short", label: "Photos" },
+  ];
+
+  it("wrap in full at 320px, alone, in a group and in a picker sheet", async () => {
+    await page.viewport(320, 700);
+    await render(
+      <>
+        <ChoiceChip>{LONG[0]?.label} and every weekend after that</ChoiceChip>
+        <ChoiceChipGroup legend="Folder" options={LONG} onChange={() => {}} />
+        <PickerSheet
+          open
+          title="Move"
+          legend="Folder"
+          options={LONG}
+          onClose={() => {}}
+          onApply={() => {}}
+        />
+      </>,
+    );
+    const chips = [...document.querySelectorAll(".tl-choice-chip")];
+    expect(chips).toHaveLength(7);
+    const cut = chips.filter(
+      (chip) => chip.scrollWidth > chip.clientWidth || chip.scrollHeight > chip.clientHeight,
+    );
+    expect(cut.map((chip) => chip.textContent)).toEqual([]);
+    const heights = chips.map((chip) => chip.getBoundingClientRect().height);
+    expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
+    expect(heights[0]).toBeGreaterThan(44);
+  });
+
+  it("leave a one-line chip 44px tall", async () => {
+    const screen = await render(<ChoiceChip>Photos</ChoiceChip>);
+    expect(screen.getByRole("button").element().getBoundingClientRect().height).toBe(44);
   });
 });
 
@@ -244,7 +285,8 @@ describe("groups", () => {
       option.getBoundingClientRect().height,
       optionStyle.paddingLeft,
       optionStyle.fontSize,
-    ]).toEqual([36, "10px", "14px"]);
+      optionStyle.borderTopLeftRadius,
+    ]).toEqual([36, "10px", "14px", "7px"]);
     expect(paint(optionStyle.backgroundColor)).toEqual(resolveToken("foreground"));
   });
 
@@ -341,6 +383,13 @@ describe.each(combinations)("%s in %s mode", (palette, theme) => {
   beforeEach(() => {
     root.dataset.palette = palette;
     root.dataset.theme = theme;
+  });
+
+  it("shows an open MenuChip with a --muted fill and a readable label", async () => {
+    const screen = await render(<MenuChip expanded>This week</MenuChip>);
+    const chip = screen.getByRole("button", { name: "This week" }).element();
+    expect(paintedBackground(chip)).toEqual(resolveToken("muted"));
+    expect(textContrast(chip)).toBeGreaterThanOrEqual(4.5);
   });
 
   it.each(["card", "background"])(

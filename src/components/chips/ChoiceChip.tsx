@@ -3,7 +3,7 @@ import { withClass } from "../class-name.js";
 
 /** Props for `ChoiceChip`. Every native `<button>` prop is accepted too. */
 export interface ChoiceChipProps extends Omit<ComponentPropsWithRef<"button">, "aria-pressed"> {
-  /** The chip's label. Long labels are cut off with an ellipsis. */
+  /** The chip's label. Long labels wrap onto more lines. */
   children: ReactNode;
   /** Whether it's chosen now. Sets `aria-pressed` and the ink look. */
   pressed?: boolean;

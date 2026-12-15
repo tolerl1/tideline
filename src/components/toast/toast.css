@@ -37,6 +37,11 @@
   animation: tl-toast-rise 150ms ease-out;
 }
 
+/* Only text: the same space at both ends. */
+.tl-toast__bar:not(:has(> .tl-toast__action)) {
+  padding-inline-end: 1rem;
+}
+
 .tl-toast__text {
   flex: 1;
   min-inline-size: 0;
@@ -93,5 +98,12 @@
 
   .tl-toast__action {
     transition: none;
+  }
+}
+
+/* High-contrast mode removes the fill and shadow, so give the bar an edge. */
+@media (forced-colors: active) {
+  .tl-toast__bar {
+    outline: 1px solid CanvasText;
   }
 }

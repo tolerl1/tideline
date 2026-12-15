@@ -91,6 +91,11 @@
   border-color: var(--foreground);
 }
 
+/* Open: the fill an open outline button has. */
+.tl-menu-chip[aria-expanded="true"] {
+  background-color: var(--muted);
+}
+
 /* ChoiceChip: a full-height, left-aligned choice. */
 .tl-choice-chip {
   display: block;
@@ -98,14 +103,12 @@
   min-inline-size: 0;
   max-inline-size: 100%;
   padding: 0.5rem 0.875rem;
-  overflow: hidden;
   border-color: var(--input);
   border-radius: var(--radius-lg);
   background-color: var(--card);
   font-size: var(--text-sm);
   text-align: start;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .tl-choice-chip:hover:not([aria-pressed="true"], :disabled) {
@@ -136,7 +139,8 @@
 .tl-segmented__option {
   min-block-size: 2.25rem;
   padding-inline: 0.625rem;
-  border-radius: var(--radius-lg);
+  /* Follows the group's corners: its radius minus its border and padding. */
+  border-radius: calc(var(--radius-lg) - 3px);
   background-color: transparent;
   font-size: var(--text-sm);
   white-space: nowrap;
@@ -159,5 +163,16 @@
   .tl-choice-chip,
   .tl-segmented__option {
     transition: none;
+  }
+}
+
+/* High-contrast mode replaces fills, so show the choice in the system's selection colors. */
+@media (forced-colors: active) {
+  .tl-choice-chip[aria-pressed="true"],
+  .tl-segmented__option[aria-pressed="true"] {
+    border-color: Highlight;
+    background-color: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
   }
 }

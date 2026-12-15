@@ -42,16 +42,18 @@ export function Meter({
   style,
   ...rest
 }: MeterProps): ReactNode {
-  const over = value > max;
-  const now = Math.min(max, Math.max(0, value));
-  const fill = max > 0 ? (now / max) * 100 : 0;
+  // No limit (0 or below) is an empty bar, not one that's over.
+  const limit = Math.max(0, max);
+  const over = limit > 0 && value > limit;
+  const now = Math.min(limit, Math.max(0, value));
+  const fill = limit > 0 ? (now / limit) * 100 : 0;
   return (
     <div
       {...rest}
       role="meter"
       aria-label={label}
       aria-valuemin={0}
-      aria-valuemax={max}
+      aria-valuemax={limit}
       aria-valuenow={now}
       aria-valuetext={valueText}
       data-over={over ? "" : undefined}

@@ -70,6 +70,19 @@ describe("Meter", () => {
       .toHaveAttribute("aria-valuenow", "0");
   });
 
+  it.each([0, -5])("is empty and not over with a limit of %i", async (max) => {
+    const screen = await render(
+      <Meter label="Tasks done" value={3} max={max} valueText="No tasks yet" />,
+    );
+    const meter = screen.getByRole("meter").element();
+    expect({
+      over: meter.hasAttribute("data-over"),
+      share: parts(meter).share,
+      now: meter.getAttribute("aria-valuenow"),
+      max: meter.getAttribute("aria-valuemax"),
+    }).toEqual({ over: false, share: 0, now: "0", max: "0" });
+  });
+
   it("matches the reference bar: a 10px --border track with 8px corners and an ink fill", async () => {
     const screen = await render(
       <div style={{ inlineSize: "300px" }}>

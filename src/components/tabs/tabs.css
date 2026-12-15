@@ -1,0 +1,125 @@
+/*
+ * Tabs: a row of tabs over their panels. The chosen tab has an accent line, as BottomNav's
+ * current page does; colors are tokens only.
+ */
+.tl-tabs {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+/* Scrolls sideways when the tabs don't fit. The line is an inset shadow, so it stays put and the
+   chosen tab's line covers it. */
+.tl-tabs__row {
+  display: flex;
+  overflow-x: auto;
+  box-shadow: inset 0 -1px var(--border);
+  scrollbar-color: var(--input) transparent;
+  scrollbar-width: thin;
+}
+
+.tl-tabs__tab {
+  box-sizing: border-box;
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-block-size: 2.5rem;
+  margin: 0;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 150ms;
+}
+
+/* The line under a tab: none at rest. */
+.tl-tabs__tab::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  block-size: 2px;
+  background-color: transparent;
+  transition: background-color 150ms;
+}
+
+.tl-tabs__tab:is(:hover, :active):not([aria-selected="true"], :disabled) {
+  color: var(--foreground);
+}
+
+.tl-tabs__tab:is(:hover, :active):not([aria-selected="true"], :disabled)::after {
+  background-color: var(--input);
+}
+
+.tl-tabs__tab[aria-selected="true"] {
+  color: var(--foreground);
+}
+
+.tl-tabs__tab[aria-selected="true"]::after {
+  background-color: var(--accent-text);
+}
+
+.tl-tabs__tab:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Inside the tab, so the scrolling row doesn't cut the ring off. */
+.tl-tabs__tab:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.tl-tabs__panel {
+  margin-block-start: var(--space-4);
+}
+
+/* An app's own display rules must not bring a hidden panel back. */
+.tl-tabs__panel[hidden] {
+  display: none;
+}
+
+.tl-tabs__panel:focus-visible {
+  border-radius: var(--radius-sm);
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Phones and touch screens: a comfortable tap target. */
+@media (max-width: 760px), (pointer: coarse) {
+  .tl-tabs__tab {
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-tabs__tab,
+  .tl-tabs__tab::after {
+    transition: none;
+  }
+}
+
+/* High-contrast mode replaces fills, so draw the chosen tab's line in the system's color. */
+@media (forced-colors: active) {
+  .tl-tabs__tab::after {
+    forced-color-adjust: none;
+  }
+
+  .tl-tabs__tab:is(:hover, :active):not([aria-selected="true"], :disabled)::after {
+    background-color: ButtonText;
+  }
+
+  .tl-tabs__tab[aria-selected="true"]::after {
+    background-color: Highlight;
+  }
+}

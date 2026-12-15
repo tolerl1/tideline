@@ -19,6 +19,7 @@ import { Checkbox } from "./selection/Checkbox.js";
 import { RadioGroup } from "./selection/RadioGroup.js";
 import { Switch } from "./selection/Switch.js";
 import { Skeleton } from "./skeleton/Skeleton.js";
+import { Tabs } from "./tabs/Tabs.js";
 import { Toast } from "./toast/Toast.js";
 
 // Read final colors, not values partway through a transition.
@@ -190,5 +191,16 @@ describe("in high-contrast mode", () => {
       ["solid", "1px"],
       ["solid", "1px"],
     ]);
+  });
+
+  it("the chosen tab keeps its line, and the others have none", async () => {
+    const items = ["Overview", "Files"].map((name) => ({ value: name, label: name, panel: name }));
+    const screen = await render(
+      <Tabs label="Project" items={items} value="Overview" onChange={() => {}} />,
+    );
+    const lineOf = (name: string): string =>
+      getComputedStyle(screen.getByRole("tab", { name }).element(), "::after").backgroundColor;
+    expect(paint(lineOf("Overview")).join()).toBe(systemColor("Highlight"));
+    expect(lineOf("Files")).toBe("rgba(0, 0, 0, 0)");
   });
 });

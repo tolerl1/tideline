@@ -16,28 +16,28 @@ keyboard, screen reader, motion and contrast rules.
   named by its required `title` (`aria-labelledby`) and, when `description` is given, described
   by it (`aria-describedby`). The title is 16px semibold `--foreground`; the description 14px
   `--muted-foreground`; `actions` render in a row at the end, 8px apart, 12px below the content.
-  Test:
+  Test: `Sheet.browser.test.tsx` › Sheet › is a modal dialog named by its title…; has no description without one; shows a 16px semibold title…
 - AC-2: The panel has 14px corners, a 1px `--border`, a `--card` fill, `--shadow-lg` and 16px
   padding. At 600px and narrower it sits 12px from the left, right and bottom edges with a
   maximum height of the viewport minus 24px, and scrolls inside when its content is taller. From
   601px it is centred and 420px wide (never wider than the viewport minus 24px). The backdrop is
-  `--overlay`. Test:
+  `--overlay`. Test: `Sheet.browser.test.tsx` › Sheet › matches the reference panel and is centred…; sits 12px from the phone's edges…
 - AC-3: When Sheet opens, focus moves inside it. Escape or a click on the backdrop calls
   `onClose` once; a click inside the panel, on its padding included, doesn't, and neither does a
   drag that starts inside the panel and ends on the backdrop. When `open` turns false the dialog
   closes and focus returns to the element that had it before. While open, the page behind
-  doesn't scroll. Test:
+  doesn't scroll. Test: `Sheet.browser.test.tsx` › Sheet › moves focus inside when it opens…; calls onClose once on Escape; calls onClose once on a click on the backdrop; stays open on a click on its padding…; stops the page behind from scrolling…
 - AC-4: While a Sheet is open, controls behind it are inert: Tab and Shift+Tab never focus them,
-  and clicks don't reach them. Test:
+  and clicks don't reach them. Test: `Sheet.browser.test.tsx` › Sheet › keeps Tab, Shift+Tab and clicks away from the page behind
 - AC-5: PickerSheet is a Sheet (400px wide on wider screens, 20px padding) holding a
   ChoiceChipGroup (`legend`, `options`), then optional `children`, then Cancel (outline, large)
   and Apply (accent, large) buttons whose labels `cancelLabel` and `applyLabel` can change. Each
   time it opens, the chosen chip is `value`. Pressing a chip only marks it; Apply calls only
   `onApply` with the marked value (even when it equals `value`), and the app then sets `open` to
   false; Cancel calls `onClose` and not `onApply`. Apply is disabled while nothing is marked.
-  Test:
+  Test: `PickerSheet.browser.test.tsx` › PickerSheet › holds a chip group…; only marks a chip until Apply…; reports an unchanged choice on Apply too; disables Apply while nothing is marked; takes other labels…
 - AC-6: A MenuChip with `aria-haspopup="dialog"` opens a PickerSheet; after Apply or Cancel
-  closes it, focus is back on the MenuChip. Test:
+  closes it, focus is back on the MenuChip. Test: `PickerSheet.browser.test.tsx` › PickerSheet › returns focus to the MenuChip after Apply or Cancel
 - AC-7: Toast is an `<output>` (a polite live region, so screen readers announce new messages)
   that is always in the page, empty when `message` is `null`. A message shows its `text` and,
   if given, an `action` button (`{ label, onAction }`); pressing it calls `onAction`, then
@@ -47,32 +47,32 @@ keyboard, screen reader, motion and contrast rules.
   12px gap, and at most 440px wide (or the viewport minus 24px). The empty part of the toast's
   strip lets clicks through to what's under it; the bar itself takes clicks. A toast raised
   while a Sheet is open stays behind the sheet (`toast.md` says to show it after the sheet
-  closes). Test:
+  closes). Test: `Toast.browser.test.tsx` › Toast › is a live region…; shows the text and an action…; matches the reference bar…; is never wider than the phone minus 24px; lets clicks through its empty strip…; stays behind an open sheet
 - AC-8: The action button is 40px tall (at least 44px at 760px and narrower or on touch
   screens), with 10px corners, a 1px border of `--card` at 70%, 14px side padding, semibold
-  text that doesn't wrap, and a `--card` 15% tint on hover. Test:
+  text that doesn't wrap, and a `--card` 15% tint on hover. Test: `Toast.browser.test.tsx` › Toast › styles the action…; makes the action at least 44px tall on phones
 - AC-9: Toast calls `onDismiss` `duration` ms (default 6000) after a message appears; a new
   message starts the count again. The count pauses while the pointer is over the bar or focus is
-  inside it, and resumes with the time left when both leave. Test:
+  inside it, and resumes with the time left when both leave. Test: `Toast.browser.test.tsx` › Toast › dismisses after its duration…; uses 6 seconds unless told otherwise; pauses while hovered…; pauses while focus is inside it
 - AC-10: Setting `--tl-toast-offset` on the root element moves the toast to that distance from
-  the bottom. Test:
+  the bottom. Test: `Toast.browser.test.tsx` › Toast › follows --tl-toast-offset
 - AC-11: Sheet and Toast fade and rise in over 150ms. When the device asks for reduced motion
-  (`prefers-reduced-motion: reduce`), they appear without animation. Test:
+  (`prefers-reduced-motion: reduce`), they appear without animation. Test: `Sheet.browser.test.tsx` and `Toast.browser.test.tsx` › fades and rises in over 150ms, and doesn't animate under reduced motion
 - AC-12: In every palette and mode: toast text (`--card` on `--foreground`) reaches 4.5:1; the
   action's border and its focus ring (a 2px `--card` outline, offset 2px) reach 3:1 against
   `--foreground`; the action's text on its hover tint reaches 4.5:1; sheet title and description
   pass on `--card`, focus rings inside sheets use the standard `--ring`, and the Apply (accent)
   button's label passes on `--card`. Mode-specific values use the `data-theme` scope pattern.
-  Test:
+  Test: `Toast.browser.test.tsx` › <palette> in <mode> mode › keeps text, the action's border, hover and focus ring readable…; `Sheet.browser.test.tsx` › <palette> in <mode> mode › keeps the title and description at 4.5:1…; `test/theme-scopes.test.ts`
 - AC-13: A new semantic token `--overlay` (the shadow color at 30%) is listed with the derived
-  tokens and mapped in `tailwind.css`. Test:
+  tokens and mapped in `tailwind.css`. Test: `test/tailwind.test.ts` › maps every color token…; `src/tokens/tokens.browser.test.ts` › resolves every core and derived color token
 - AC-14: Guidelines `docs/guidelines/sheet.md` and `toast.md`, with domain-neutral examples;
   `toast.md` documents `--tl-toast-offset`; `color.md` covers `--overlay` and the toast's ink
-  inversion. Test:
+  inversion. Test: `test/guidelines.test.ts` › the sheet and toast guidelines (all three)
 - AC-15: Storybook has stories for each component and state, and docs pages with props tables
-  and the guidelines. Test:
+  and the guidelines. Test: `test/catalog.test.ts` › the sheet / toast docs page; `test/docgen.test.ts` › the sheet and toast props tables
 - AC-16: Sheet, PickerSheet and Toast (and their prop types) are exported from the package entry,
-  with their CSS in `components.css`. Test:
+  with their CSS in `components.css`. Test: `test/package.test.ts` › the package entry › exports Sheet / PickerSheet / Toast; bundles every component's stylesheet; packed files
 
 ## Approach
 

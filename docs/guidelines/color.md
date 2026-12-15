@@ -61,6 +61,16 @@ The fill must reach 3:1 against the track and against `--card`; the over-limit f
 by `--warning` on `--card`, already tested at 4.5:1. See the meter guideline
 (`docs/guidelines/meter.md`).
 
+## Sheets and toasts
+
+A sheet's backdrop is `--overlay`: the shadow color at 30%, so it dims the page in every palette
+and mode. It is decorative and has no contrast minimum.
+
+A toast is an ink bar: a `--foreground` fill with `--card` text, the same pair as selection.
+Its action is outlined in `--card` at 70%, and its focus ring is `--card`, because `--ring` is
+tested on surfaces, not on ink. See the sheet and toast guidelines (`docs/guidelines/sheet.md`,
+`docs/guidelines/toast.md`).
+
 ## Status colors
 
 Status colors describe the state of something. They never decorate.

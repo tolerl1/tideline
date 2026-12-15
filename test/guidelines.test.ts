@@ -79,3 +79,34 @@ describe("the card, list and meter guidelines", () => {
     }
   });
 });
+
+describe("the sheet and toast guidelines", () => {
+  it("cover the backdrop and the toast's ink bar in the color guideline", () => {
+    expect(guide).toContain("A sheet's backdrop is `--overlay`");
+    expect(guide).toContain("A toast is an ink bar: a `--foreground` fill with `--card` text");
+  });
+
+  it("explain who closes a sheet and how the picker applies a choice", () => {
+    const sheet = read("sheet");
+    for (const phrase of [
+      "**The app owns `open`.**",
+      "**Pressing a chip only marks it.**",
+      '`aria-haspopup="dialog"`',
+      "**Toasts wait for the sheet.**",
+    ]) {
+      expect(sheet).toContain(phrase);
+    }
+  });
+
+  it("document the toast's offset, countdown and action", () => {
+    const toast = read("toast");
+    for (const phrase of [
+      "`--tl-toast-offset`",
+      "20px unless set",
+      "The count pauses",
+      "`onAction`",
+    ]) {
+      expect(toast).toContain(phrase);
+    }
+  });
+});

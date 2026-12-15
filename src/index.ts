@@ -70,6 +70,8 @@ export { Skeleton } from "./components/skeleton/Skeleton.js";
 export type { SkeletonProps } from "./components/skeleton/Skeleton.js";
 export { Sheet } from "./components/sheet/Sheet.js";
 export type { SheetProps } from "./components/sheet/Sheet.js";
+export { Tabs } from "./components/tabs/Tabs.js";
+export type { TabItem, TabsProps } from "./components/tabs/Tabs.js";
 export { Textarea } from "./components/field/Textarea.js";
 export type { TextareaProps } from "./components/field/Textarea.js";
 export { Toast } from "./components/toast/Toast.js";

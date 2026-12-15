@@ -33,7 +33,7 @@ or mode by setting both attributes on its own element.
 ## Accent
 
 The accent marks what you can act on and where focus is. It doesn't mean good or bad, and it
-doesn't mean selected, except in checkboxes, radios and switches (see Selection below).
+doesn't mean selected, except in checkboxes, radios, switches and tabs (see Selection below).
 
 | Token           | Use it for                                                                                                         |
 | --------------- | ------------------------------------------------------------------------------------------------------------------ |
@@ -54,6 +54,10 @@ control, and any other "this one is chosen" state use it, in every palette and m
 Checkboxes, radios and switches are the exception: checked or on is an `--accent` fill with an
 `--on-accent` mark or knob, as people know them from most apps. Their tick, dash, dot or knob
 position shows the state too. See the guideline for them (`docs/guidelines/selection.md`).
+
+Tabs are the other exception: the chosen tab has `--foreground` text over a 2px `--accent-text` line,
+and the rest are `--muted-foreground`. The thin `--border` line under the row is decorative. See the
+tabs guideline (`docs/guidelines/tabs.md`).
 
 Don't show any other selection with `--accent`, and none with `--accent-soft`: those mark what's
 actionable and what's highlighted, which can differ from what's chosen.

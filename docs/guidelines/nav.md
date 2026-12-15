@@ -23,6 +23,8 @@ const groups: NavGroup[] = [
 <BottomNav items={[home, files, tasks]} groups={groups} current="/files" />;
 ```
 
+To switch between panels on one page, use `Tabs` instead (`docs/guidelines/tabs.md`).
+
 ## Pages and groups
 
 - **Give both parts the same `groups`,** so every page is reachable on every screen.

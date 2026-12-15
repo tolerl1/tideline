@@ -28,6 +28,8 @@ import "@tolerl1/tideline/components.css";
 ## Choosing between them
 
 - **A few options, always visible, switching how something shows:** `SegmentedControl`.
+- **Choices that each show different content:** `Tabs`, not a chip. See the tabs guideline
+  (`docs/guidelines/tabs.md`).
 - **Many options, or options with longer labels, picked once:** `ChoiceChipGroup`, usually in a
   sheet or panel.
 - **A filter in a toolbar that shows the current value and opens the choices:** `MenuChip`. It

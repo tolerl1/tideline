@@ -165,6 +165,12 @@ describe.each([
     ['shape="circle"', 'shape="block"', "<Loading", "<Alert", "<EmptyState", "<List"],
   ],
   [
+    "tabs",
+    "TabsStories",
+    ["Playground", "AllStates", "ManyTabs"],
+    ['["card", "background"]', "disabled: true", "<Tabs", "<Badge>", "<Textarea"],
+  ],
+  [
     "sheet",
     "SheetStories",
     ["Playground", "Form", "Picker", "LongContent"],

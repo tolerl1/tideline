@@ -195,3 +195,19 @@ describe("the alert, empty state and skeleton guidelines", () => {
     expect(guide).toContain("An alert has its own tint:");
   });
 });
+
+describe("the tabs guideline", () => {
+  it("says when to use tabs, a segmented control or the navigation", () => {
+    const tabs = read("tabs");
+    for (const phrase of ["| `Tabs` ", "| `SegmentedControl` ", "| `Sidebar` / `BottomNav` "]) {
+      expect(tabs).toContain(phrase);
+    }
+    for (const other of ["chips", "nav", "color"]) {
+      expect(read(other)).toContain("`docs/guidelines/tabs.md`");
+    }
+  });
+
+  it("says every panel renders from the start", () => {
+    expect(read("tabs")).toContain("## Every panel renders from the start");
+  });
+});

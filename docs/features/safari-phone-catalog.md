@@ -1,6 +1,6 @@
 # Safari, phone and catalog fixes
 
-Status: building
+Status: in review
 
 ## Goal
 

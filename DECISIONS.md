@@ -173,3 +173,12 @@ the agent for the owner to review.
   an underline doesn't rely on color, and the underline thickens on hover. (agent's call)
 - D-091 An outline button's fill is transparent, so it matches any surface. (user)
 - D-092 ChoiceChip labels wrap instead of being cut short. (user)
+- D-093 Six more features go before F7, in this order: checkbox, radio group and switch; inline
+  alert and empty state; skeleton; tabs; dropdown menu; stat tile. (user) They are five PRs, with
+  the skeleton joining the alert and empty state. (agent's call)
+- D-094 Checkbox, RadioGroup and Switch use `--accent` when checked or on, with `--on-accent` marks
+  and knobs, as most apps do. Chips and the segmented control stay ink. Amends D-059. (user)
+- D-095 Checkbox and Switch take the native `checked` and `onChange`; RadioGroup is controlled and
+  takes `options`, `value` and `onChange(value)`, like the chip groups. (agent's call)
+- D-096 Switch is for settings that apply at once, so it has no `error`. (agent's call)
+- D-097 RadioGroup's legend is visible, unlike the chip groups'. (agent's call)

@@ -1,6 +1,6 @@
 # Stat tile
 
-Status: building
+Status: in review
 
 ## Goal
 

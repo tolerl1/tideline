@@ -249,3 +249,11 @@ the agent for the owner to review.
 - D-137 The tooltip is the ink fill with no arrow, like the toast. (agent's call)
 - D-138 Without anchor positioning, a tooltip is placed once by JavaScript and hides on scroll.
   (agent's call)
+- D-139 Hover on touch is its own feature, F6j, before F7. (user)
+- D-140 Hover looks apply only under `@media (hover: hover)`; hover fills stay as they are, and every
+  control has a visible pressed look. (user)
+- D-141 `--pressed` is a derived token, `--foreground` at 16%. (agent's call)
+- D-142 "Visible" means a 1.25:1 fill change or a 3:1 edge. (agent's call)
+- D-143 Pressed danger controls get an edge, not a stronger fill. (agent's call)
+- D-144 Pressed looks appear at once, so a quick tap shows. (agent's call)
+- D-145 Controls with a pressed look turn off the iPhone's own tap flash; anything else keeps it. (user)

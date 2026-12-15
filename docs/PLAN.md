@@ -103,6 +103,8 @@ baseline, not a spec (D-082).
       every catalog page at phone width, card and meter spacing, and a small icon set
 - [x] F6i: Tooltip — a short text label on hover or keyboard focus, for icon-only buttons and short
       descriptions, with a guideline
+- [x] F6j: Hover on touch screens — hover looks only on devices that can hover, and a pressed look
+      that shows on every control
 - [ ] F7: v0.1.0 — verify that a sample app outside the repo installs from GitHub with npm and
       pnpm, then write the changelog and tag the release
 

@@ -4,6 +4,7 @@ import {
   BottomNav,
   Button,
   Card,
+  Icon,
   Sidebar,
   Toast,
   type NavGroup,
@@ -12,60 +13,44 @@ import {
   type ToastMessage,
 } from "../../src/index.js";
 
-/** A simple line icon. Apps bring their own. */
-function Icon({ d }: { d: string }): React.ReactNode {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={d} />
-    </svg>
-  );
-}
-
 const HOME: NavItem = {
   href: "/",
   label: "Home",
-  icon: <Icon d="M4 11l8-7 8 7v9h-6v-6h-4v6H4z" />,
+  icon: <Icon name="home" />,
 };
 const FILES: NavItem = {
   href: "/files",
   label: "Files",
-  icon: <Icon d="M3 6h7l2 3h9v10H3z" />,
+  icon: <Icon name="folder" />,
 };
-const PHOTOS: NavItem = {
-  href: "/photos",
-  label: "Photos",
-  icon: <Icon d="M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 5" />,
+const PEOPLE: NavItem = {
+  href: "/people",
+  label: "People",
+  icon: <Icon name="user" />,
 };
 const TASKS: NavItem = {
   href: "/tasks",
   label: "Tasks",
-  icon: <Icon d="M4 12l5 5L20 6" />,
+  icon: <Icon name="check" />,
 };
 const CALENDAR: NavItem = {
   href: "/calendar",
   label: "Calendar",
-  icon: <Icon d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" />,
+  icon: <Icon name="calendar" />,
 };
 const SETTINGS: NavItem = {
   href: "/settings",
   label: "Settings",
-  icon: <Icon d="M4 8h10M18 8h2M4 16h2M10 16h10M16 6v4M8 14v4" />,
+  icon: <Icon name="settings" />,
 };
 
 const GROUPS: NavGroup[] = [
   { items: [HOME] },
-  { heading: "Library", items: [FILES, PHOTOS] },
+  { heading: "Library", items: [FILES, PEOPLE] },
   { heading: "Planning", items: [TASKS, CALENDAR] },
   { items: [SETTINGS] },
 ];
-const TABS: NavItem[] = [HOME, FILES, PHOTOS, TASKS];
+const TABS: NavItem[] = [HOME, FILES, PEOPLE, TASKS];
 
 const page: React.CSSProperties = {
   boxSizing: "border-box",
@@ -110,6 +95,23 @@ function Side(args: React.ComponentProps<typeof Sidebar>): React.ReactNode {
     <div style={page}>
       <div style={{ inlineSize: "200px" }}>
         <Sidebar {...args} {...router} />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * One part of the navigation in a box as wide as it usually is. The parts show or hide with the
+ * screen's width, and the bar is fixed to its foot, so this story overrides both.
+ */
+function Preview({ width, children }: { width: string; children: React.ReactNode }) {
+  return (
+    <div style={{ ...page, minBlockSize: 0 }}>
+      <style>{`
+        .story-nav :is(.tl-sidebar, .tl-bottom-nav) { display: block; position: static; }
+      `}</style>
+      <div className="story-nav" style={{ maxInlineSize: width }}>
+        {children}
       </div>
     </div>
   );
@@ -167,17 +169,39 @@ export const Playground = meta.story({
   render: (args) => <Side {...args} />,
 });
 
+/** The sidebar at any screen width, for the docs page. */
+export const SidebarPreview = meta.story({
+  render: function Render(args) {
+    const router = useFakeRouter(args.current);
+    return (
+      <Preview width="200px">
+        <Sidebar {...args} {...router} />
+      </Preview>
+    );
+  },
+});
+
+/** The bottom bar at any screen width, for the docs page. More opens its sheet on phones only. */
+export const BottomNavPreview = meta.story({
+  render: function Render() {
+    const router = useFakeRouter("/files");
+    return (
+      <Preview width="390px">
+        <BottomNav items={TABS} groups={GROUPS} {...router} />
+      </Preview>
+    );
+  },
+});
+
 /** The bottom bar. It shows at 760px and narrower; More opens every page. */
 export const Phone = meta.story({
   globals: { viewport: { value: "mobile1" } },
-  parameters: { docs: { story: { inline: false, height: "420px" } } },
   render: () => <Bar start="/files" />,
 });
 
 /** On a page that isn't one of the bar's tabs, More is marked as current. */
 export const MoreIsCurrent = meta.story({
   globals: { viewport: { value: "mobile1" } },
-  parameters: { docs: { story: { inline: false, height: "420px" } } },
   render: () => <Bar start="/calendar" />,
 });
 

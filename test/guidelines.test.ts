@@ -122,7 +122,7 @@ describe("the navigation guideline", () => {
       "**On a sub-page, pass its parent.**",
       "unless you pass `renderLink`",
       "**Move focus to the new page.**",
-      "tideline has no icon set.",
+      "Use `Icon` (`docs/guidelines/icon.md`),",
     ]) {
       expect(nav).toContain(phrase);
     }

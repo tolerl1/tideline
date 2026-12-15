@@ -1,10 +1,11 @@
 // Sidebar in a real browser: semantics, the current page, layout and contrast.
 import "../../tokens.css";
 import "../../components.css";
-import { cdp, page, userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
+import { hasTouch, isIphone, setTouch } from "../../../test/emulate.js";
 import { paint, parkPointer, textContrast, whileForced } from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import type { NavLinkProps } from "./nav-links.js";
@@ -21,7 +22,7 @@ beforeEach(async () => {
 afterEach(async () => {
   root.removeAttribute("data-palette");
   root.removeAttribute("data-theme");
-  await cdp().send("Emulation.setTouchEmulationEnabled", { enabled: false });
+  await setTouch(false);
 });
 
 /** Every marked link's text and `aria-current` value. */
@@ -115,7 +116,8 @@ describe("Sidebar", () => {
     expect(nav?.contains(document.activeElement)).toBe(false);
   });
 
-  it("matches the reference panel and links", async () => {
+  // A phone is always a touch screen, so these sizes for a mouse never show on one.
+  it.skipIf(isIphone)("matches the reference panel and links", async () => {
     const screen = await render(
       <div style={{ inlineSize: "200px" }}>
         <Sidebar groups={GROUPS} current="#home" />
@@ -173,10 +175,10 @@ describe("Sidebar", () => {
     window.scrollTo(0, 0);
   });
 
-  it("makes links at least 44px tall on touch screens", async () => {
+  it.skipIf(!hasTouch)("makes links at least 44px tall on touch screens", async () => {
     const screen = await render(<Sidebar groups={GROUPS} />);
     const link = screen.getByRole("link", { name: "Files" }).element();
-    await cdp().send("Emulation.setTouchEmulationEnabled", { enabled: true });
+    await setTouch(true);
     await vi.waitFor(() => expect(matchMedia("(pointer: coarse)").matches).toBe(true));
     expect(link.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
   });

@@ -6,12 +6,12 @@ narrower: a few main pages, plus More, which opens every page in a sheet. Render
 the one that fits, and the other is out of reach of the keyboard and screen readers.
 
 ```tsx
-import { BottomNav, Sidebar, type NavGroup, type NavItem } from "@tolerl1/tideline";
+import { BottomNav, Icon, Sidebar, type NavGroup, type NavItem } from "@tolerl1/tideline";
 
-const home: NavItem = { href: "/", label: "Home", icon: <HomeIcon /> };
-const files: NavItem = { href: "/files", label: "Files", icon: <FilesIcon /> };
-const tasks: NavItem = { href: "/tasks", label: "Tasks", icon: <TasksIcon /> };
-const settings: NavItem = { href: "/settings", label: "Settings", icon: <SettingsIcon /> };
+const home: NavItem = { href: "/", label: "Home", icon: <Icon name="home" /> };
+const files: NavItem = { href: "/files", label: "Files", icon: <Icon name="folder" /> };
+const tasks: NavItem = { href: "/tasks", label: "Tasks", icon: <Icon name="check" /> };
+const settings: NavItem = { href: "/settings", label: "Settings", icon: <Icon name="settings" /> };
 
 const groups: NavGroup[] = [
   { items: [home] },
@@ -69,7 +69,7 @@ const renderLink = ({ href, ...props }: NavLinkProps) => <Link to={href} {...pro
 
 ## Icons
 
-tideline has no icon set. Pass a decorative `<svg>` drawn in `currentColor`; it's shown at 20px
+Use `Icon` (`docs/guidelines/icon.md`), or your own `<svg>` drawn the same way. It's shown at 20px
 and hidden from screen readers, so the label must say it all. Give every bar item an icon.
 
 ## Page layout

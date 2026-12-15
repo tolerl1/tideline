@@ -99,6 +99,9 @@ describe("the packed package", () => {
         "dist/components/class-name.js",
         "dist/components/card/card.css",
         "dist/components/card/Card.js",
+        "dist/components/icon/icon.css",
+        "dist/components/icon/Icon.js",
+        "dist/components/icon/Icon.d.ts",
         "dist/components/list/list.css",
         "dist/components/list/List.js",
         "dist/components/list/ListRow.js",
@@ -155,6 +158,7 @@ describe("the package entry", () => {
     "ChoiceChipGroup",
     "SegmentedControl",
     "Card",
+    "Icon",
     "List",
     "ListRow",
     "Meter",
@@ -189,6 +193,7 @@ describe("the package entry", () => {
     expect(css).toContain('@import "./components/field/field.css";');
     expect(css).toContain('@import "./components/chips/chips.css";');
     expect(css).toContain('@import "./components/card/card.css";');
+    expect(css).toContain('@import "./components/icon/icon.css";');
     expect(css).toContain('@import "./components/list/list.css";');
     expect(css).toContain('@import "./components/meter/meter.css";');
     expect(css).toContain('@import "./components/selection/selection.css";');

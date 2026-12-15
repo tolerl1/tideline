@@ -1,10 +1,11 @@
 // BottomNav in a real browser: tabs, the More sheet, the toast's offset, layout and contrast.
 import "../../tokens.css";
 import "../../components.css";
-import { cdp, page, userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
+import { isChromium, setSafeArea } from "../../../test/emulate.js";
 import { paint, parkPointer, textContrast, whileForced } from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import { Toast } from "../toast/Toast.js";
@@ -22,7 +23,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await cdp().send("Emulation.setSafeAreaInsetsOverride", { insets: {} });
+  await setSafeArea({});
   root.removeAttribute("data-palette");
   root.removeAttribute("data-theme");
   document.querySelector("#app-offset")?.remove();
@@ -146,12 +147,11 @@ describe("BottomNav", () => {
     }
   });
 
-  it("adds the device's safe areas to its padding", async () => {
+  // Only Chromium can emulate safe areas.
+  it.skipIf(!isChromium)("adds the device's safe areas to its padding", async () => {
     const screen = await render(<BottomNav items={TABS} groups={GROUPS} />);
     const nav = screen.getByRole("navigation").element();
-    await cdp().send("Emulation.setSafeAreaInsetsOverride", {
-      insets: { bottom: 34, left: 20, right: 24 },
-    });
+    await setSafeArea({ bottom: 34, left: 20, right: 24 });
     await vi.waitFor(() => expect(getComputedStyle(nav).padding).toBe("6px 28px 40px 24px"));
     const dialog = await openMore(screen);
     expect(getComputedStyle(dialog).paddingBottom).toBe("62px");
@@ -194,11 +194,20 @@ describe("BottomNav", () => {
     expect(lineOf(home)).toBeNull();
     const line = lineOf(files);
     const box = files.getBoundingClientRect();
-    expect(line?.size).toEqual(["24px", "3px"]);
+    expect(line?.size).toEqual(["16px", "2px"]);
     expect(line?.color).toEqual(resolveToken("accent-text"));
     // Just under the bar's 1px top border, centred on the tab.
     expect(line?.top).toBeCloseTo(nav.getBoundingClientRect().top + 1, 1);
-    expect((line?.left ?? 0) + 12).toBeCloseTo(box.left + box.width / 2, 1);
+    expect((line?.left ?? 0) + 8).toBeCloseTo(box.left + box.width / 2, 1);
+  });
+
+  it("draws More as three outlined dots", async () => {
+    const screen = await render(<BottomNav items={TABS} groups={GROUPS} />);
+    const dots = [
+      ...screen.getByRole("button", { name: "More" }).element().querySelectorAll("circle"),
+    ];
+    expect(dots.map((dot) => getComputedStyle(dot).fill)).toEqual(["none", "none", "none"]);
+    expect(dots.every((dot) => getComputedStyle(dot).stroke !== "none")).toBe(true);
   });
 
   it("marks More when the current page is only in the sheet", async () => {
@@ -206,7 +215,7 @@ describe("BottomNav", () => {
     const more = screen.getByRole("button", { name: "More" });
     await expect.element(more).toHaveAttribute("aria-current", "true");
     expect(paint(getComputedStyle(more.element()).color)).toEqual(resolveToken("accent-text"));
-    expect(lineOf(more.element())?.size).toEqual(["24px", "3px"]);
+    expect(lineOf(more.element())?.size).toEqual(["16px", "2px"]);
     for (const current of ["#files", "#nowhere", undefined]) {
       // oxlint-disable-next-line no-await-in-loop -- one render at a time
       await screen.rerender(<BottomNav items={TABS} groups={GROUPS} current={current} />);

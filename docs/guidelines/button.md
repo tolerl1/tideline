@@ -44,9 +44,9 @@ the icon is decorative and hidden from screen readers. An icon-only button needs
 an `aria-label` (or `aria-labelledby`); TypeScript refuses it without one.
 
 ```tsx
-<Button iconStart={<PlusIcon />}>Add stop</Button>
+<Button iconStart={<Icon name="add" />}>Add stop</Button>
 <Button variant="ghost" iconOnly aria-label="More options">
-  <DotsIcon />
+  <Icon name="more" />
 </Button>
 ```
 

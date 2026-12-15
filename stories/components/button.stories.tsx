@@ -1,5 +1,5 @@
 import preview from "../../.storybook/preview.js";
-import { Button, type ButtonSize, type ButtonVariant } from "../../src/index.js";
+import { Button, Icon, type ButtonSize, type ButtonVariant } from "../../src/index.js";
 
 const VARIANTS: ButtonVariant[] = [
   "primary",
@@ -20,24 +20,6 @@ const LABELS: Record<ButtonVariant, string> = {
   danger: "Delete",
   link: "Edit",
 };
-
-/** A plus sign, drawn in the current text color. */
-function PlusIcon(): React.ReactNode {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-      <path d="M8 3v10M3 8h10" />
-    </svg>
-  );
-}
-
-/** An arrow pointing right, drawn in the current text color. */
-function ArrowIcon(): React.ReactNode {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-      <path d="M3 8h10M9 4l4 4-4 4" />
-    </svg>
-  );
-}
 
 const row: React.CSSProperties = {
   display: "flex",
@@ -98,14 +80,14 @@ export const Sizes = meta.story({
       {SIZES.map((size) => (
         <div key={size} style={row}>
           <Button size={size}>{`Size ${size}`}</Button>
-          <Button size={size} variant="outline" iconStart={<PlusIcon />}>
+          <Button size={size} variant="outline" iconStart={<Icon name="add" />}>
             Add stop
           </Button>
-          <Button size={size} variant="secondary" iconEnd={<ArrowIcon />}>
+          <Button size={size} variant="secondary" iconEnd={<Icon name="chevron-right" />}>
             Next
           </Button>
           <Button size={size} variant="ghost" iconOnly aria-label={`Add, size ${size}`}>
-            <PlusIcon />
+            <Icon name="add" />
           </Button>
         </div>
       ))}

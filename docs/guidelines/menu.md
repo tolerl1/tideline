@@ -51,7 +51,7 @@ props it gets onto a `Button`. `label` still names the menu.
   items={items}
   renderTrigger={(props) => (
     <Button {...props} variant="ghost" iconOnly aria-label="More options">
-      <DotsIcon />
+      <Icon name="more" />
     </Button>
   )}
 />

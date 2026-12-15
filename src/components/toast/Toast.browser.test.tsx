@@ -307,6 +307,23 @@ describe("Toast", () => {
     await vi.waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1), { timeout: 1000 });
   });
 
+  it("starts counting again when a new message removes the focused action", async () => {
+    const onDismiss = vi.fn<() => void>();
+    const screen = await render(<Messages initial={MOVED} duration={400} onDismiss={onDismiss} />);
+    const undo = screen.getByRole("button", { name: "Undo" }).element();
+    if (!(undo instanceof HTMLElement)) {
+      throw new Error("not an HTML element");
+    }
+    undo.focus();
+    // The new message has no action, so the focused button goes away.
+    screen
+      .getByRole("button", { name: "Move more" })
+      .element()
+      .dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await expect.element(screen.getByText("Two photos moved")).toBeVisible();
+    await vi.waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1), { timeout: 1500 });
+  });
+
   it("pauses while focus is inside it", async () => {
     const onDismiss = vi.fn<() => void>();
     const screen = await render(<Messages initial={MOVED} duration={400} onDismiss={onDismiss} />);

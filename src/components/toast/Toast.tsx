@@ -54,6 +54,14 @@ export function Toast({
       setFocused(false);
     }
   }
+  // A new message can remove the focused element (an action it no longer has) without a blur
+  // event reaching the bar: if focus has left the bar, stop holding the countdown.
+  const bar = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (bar.current === null || !bar.current.contains(document.activeElement)) {
+      setFocused(false);
+    }
+  }, [message]);
   const dismiss = useRef(onDismiss);
   dismiss.current = onDismiss;
   const remaining = useRef(duration);
@@ -81,6 +89,7 @@ export function Toast({
     <output {...rest} className={withClass("tl-toast", className)}>
       {message !== null ? (
         <div
+          ref={bar}
           className="tl-toast__bar"
           onPointerEnter={() => setHovered(true)}
           onPointerLeave={() => setHovered(false)}

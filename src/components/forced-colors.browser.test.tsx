@@ -2,7 +2,7 @@
 // system replaces the page's colors.
 import "../tokens.css";
 import "../components.css";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { isChromium } from "../../test/emulate.js";
@@ -25,6 +25,7 @@ import { StatRow } from "./stat/StatRow.js";
 import { StatTile } from "./stat/StatTile.js";
 import { Tabs } from "./tabs/Tabs.js";
 import { Toast } from "./toast/Toast.js";
+import { Tooltip } from "./tooltip/Tooltip.js";
 
 // Read final colors, not values partway through a transition.
 const noTransitions = document.createElement("style");
@@ -267,5 +268,21 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
     const copy = screen.getByRole("menuitem", { name: "Copy" }).element();
     expect(colorsOf(copy).text).toBe(systemColor("GrayText"));
     expect(getComputedStyle(copy.firstElementChild ?? copy).opacity).toBe("1");
+  });
+
+  it("a tooltip has an edge and readable text", async () => {
+    await render(
+      <Tooltip text="Adds a stop.">
+        <button type="button">Add</button>
+      </Tooltip>,
+    );
+    await userEvent.tab();
+    const tip = document.querySelector(":popover-open") ?? document.body;
+    expect(tip.textContent).toBe("Adds a stop.");
+    const style = getComputedStyle(tip);
+    const canvas = systemColor("Canvas");
+    expect([style.borderTopStyle, style.borderTopWidth]).toEqual(["solid", "1px"]);
+    expect(paint(style.borderTopColor).join()).not.toBe(canvas);
+    expect(colorsOf(tip)).toEqual({ fill: canvas, text: systemColor("CanvasText") });
   });
 });

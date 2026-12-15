@@ -140,6 +140,31 @@ describe.each([
     ],
   ],
   [
+    "alert",
+    "AlertStories",
+    ["Playground", "Tones", "LongText"],
+    [
+      '["card", "background"]',
+      'tone="info"',
+      'tone="positive"',
+      'tone="warning"',
+      'tone="danger"',
+      "actions={",
+    ],
+  ],
+  [
+    "empty-state",
+    "EmptyStateStories",
+    ["Playground", "Variants"],
+    ["headingLevel={", "actions={", "<Card"],
+  ],
+  [
+    "skeleton",
+    "SkeletonStories",
+    ["Playground", "Shapes", "FourStates"],
+    ['shape="circle"', 'shape="block"', "<Loading", "<Alert", "<EmptyState", "<List"],
+  ],
+  [
     "sheet",
     "SheetStories",
     ["Playground", "Form", "Picker", "LongContent"],
@@ -174,6 +199,13 @@ describe.each([
     for (const part of parts) {
       expect(source).toContain(part);
     }
+  });
+});
+
+describe("the skeleton docs page", () => {
+  it("shows Loading's props table too", () => {
+    const page = readFileSync(join(root, "stories", "components", "skeleton.mdx"), "utf8");
+    expect(page).toContain("<ArgTypes of={Loading} />");
   });
 });
 

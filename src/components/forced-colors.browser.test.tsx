@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { colorsOf, setForcedColors, systemColor } from "../../test/forced-colors.js";
 import { paint } from "../../test/states.js";
 import { GROUPS, TABS } from "../../test/nav-fixtures.js";
+import { Alert } from "./alert/Alert.js";
 import { ChoiceChip } from "./chips/ChoiceChip.js";
 import { SegmentedControl } from "./chips/SegmentedControl.js";
 import { Select } from "./field/Select.js";
@@ -17,6 +18,7 @@ import { Sidebar } from "./nav/Sidebar.js";
 import { Checkbox } from "./selection/Checkbox.js";
 import { RadioGroup } from "./selection/RadioGroup.js";
 import { Switch } from "./selection/Switch.js";
+import { Skeleton } from "./skeleton/Skeleton.js";
 import { Toast } from "./toast/Toast.js";
 
 // Read final colors, not values partway through a transition.
@@ -156,5 +158,37 @@ describe("in high-contrast mode", () => {
       return input === undefined ? "" : getComputedStyle(input, "::before").height;
     });
     expect(marks).toEqual(["12px", "2px"]);
+  });
+
+  it("alerts keep their border and mark, and skeletons have an outline", async () => {
+    const screen = await render(
+      <>
+        <Alert tone="warning">Almost full.</Alert>
+        <Skeleton />
+        <Skeleton shape="block" />
+        <Skeleton shape="circle" />
+      </>,
+    );
+    const alert = screen.container.querySelector(".tl-alert");
+    const mark = screen.container.querySelector(".tl-alert__mark");
+    if (alert === null || mark === null) {
+      throw new Error("no alert");
+    }
+    const style = getComputedStyle(alert);
+    expect([style.borderTopStyle, style.borderTopWidth]).toEqual(["solid", "1px"]);
+    expect(paint(style.borderTopColor).join()).not.toBe(colorsOf(alert).fill);
+    expect(colorsOf(mark).fill).toBe(systemColor("CanvasText"));
+    const [text, block, circle] = screen.container.querySelectorAll(".tl-skeleton");
+    const line = text?.firstElementChild;
+    const outlines = [
+      line === null || line === undefined ? undefined : getComputedStyle(line, "::before"),
+      block === undefined ? undefined : getComputedStyle(block),
+      circle === undefined ? undefined : getComputedStyle(circle),
+    ].map((shape) => [shape?.outlineStyle, shape?.outlineWidth]);
+    expect(outlines).toEqual([
+      ["solid", "1px"],
+      ["solid", "1px"],
+      ["solid", "1px"],
+    ]);
   });
 });

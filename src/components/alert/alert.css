@@ -1,0 +1,107 @@
+/*
+ * Alert: a tinted panel with a border and a mark in its tone's color.
+ *
+ * The tint differs per mode (D-098). In dark mode it's weaker and mixed over the page color, not
+ * the card: anything stronger takes the focus ring of a button inside below 3:1. Keep the dark
+ * block after the light one (D-050).
+ */
+:where(:root, [data-theme="light"]) {
+  --tl-alert-tint: 14%;
+  --tl-alert-base: var(--card);
+}
+
+:where([data-theme="dark"]) {
+  --tl-alert-tint: 10%;
+  --tl-alert-base: var(--background);
+}
+
+.tl-alert {
+  --tl-alert-tone: var(--info);
+
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--tl-alert-tone);
+  border-radius: 0.875rem;
+  background-color: color-mix(
+    in oklab,
+    var(--tl-alert-tone) var(--tl-alert-tint),
+    var(--tl-alert-base)
+  );
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+.tl-alert[data-tone="positive"] {
+  --tl-alert-tone: var(--positive);
+}
+
+.tl-alert[data-tone="warning"] {
+  --tl-alert-tone: var(--warning);
+}
+
+.tl-alert[data-tone="danger"] {
+  --tl-alert-tone: var(--danger);
+}
+
+/* The mark and text keep at least 14rem, or the whole row, before the actions move below. */
+.tl-alert__main {
+  display: flex;
+  flex: 1 1 14rem;
+  align-items: flex-start;
+  gap: 0.625rem;
+  min-inline-size: min(14rem, 100%);
+}
+
+.tl-alert__text {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.tl-alert__title {
+  font-weight: var(--weight-medium);
+}
+
+.tl-alert__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  max-inline-size: 100%;
+}
+
+/* A different shape per tone, so color is never the only signal. */
+.tl-alert__mark {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  background-color: var(--tl-alert-tone);
+  mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path fill-rule='evenodd' d='M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9 5h2v2H9zM9 9h2v6H9z'/></svg>")
+    center / contain no-repeat;
+}
+
+.tl-alert[data-tone="positive"] .tl-alert__mark {
+  mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path fill-rule='evenodd' d='M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM14.3 6.3 8.8 11.8 5.7 8.7 4.3 10.1l4.5 4.5 6.9-6.9z'/></svg>");
+}
+
+.tl-alert[data-tone="warning"] .tl-alert__mark {
+  mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path fill-rule='evenodd' d='M10 1.5 19.5 18.5H.5zM9 7.5h2v5H9zM9 14h2v2H9z'/></svg>");
+}
+
+.tl-alert[data-tone="danger"] .tl-alert__mark {
+  mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path fill-rule='evenodd' d='M6.3 1h7.4L19 6.3v7.4L13.7 19H6.3L1 13.7V6.3zM9 5h2v6H9zM9 13h2v2H9z'/></svg>");
+}
+
+/* High-contrast mode replaces fills, which would hide the mark. The border stays by itself. */
+@media (forced-colors: active) {
+  .tl-alert__mark {
+    background-color: CanvasText;
+    forced-color-adjust: none;
+  }
+}

@@ -74,6 +74,14 @@ describe("the packed package", () => {
         "dist/fonts.css",
         "dist/tailwind.css",
         "dist/components.css",
+        "dist/components/visually-hidden.css",
+        "dist/components/alert/alert.css",
+        "dist/components/alert/Alert.js",
+        "dist/components/empty-state/empty-state.css",
+        "dist/components/empty-state/EmptyState.js",
+        "dist/components/skeleton/skeleton.css",
+        "dist/components/skeleton/Skeleton.js",
+        "dist/components/skeleton/Loading.js",
         "dist/components/button/button.css",
         "dist/components/button/Button.js",
         "dist/components/button/Button.d.ts",
@@ -140,6 +148,10 @@ describe("the package entry", () => {
     "List",
     "ListRow",
     "Meter",
+    "Alert",
+    "EmptyState",
+    "Skeleton",
+    "Loading",
     "Checkbox",
     "RadioGroup",
     "Switch",
@@ -155,6 +167,10 @@ describe("the package entry", () => {
 
   it("bundles every component's stylesheet into components.css", () => {
     const css = readFileSync(join(root, "src", "components.css"), "utf8");
+    expect(css).toContain('@import "./components/visually-hidden.css";');
+    expect(css).toContain('@import "./components/alert/alert.css";');
+    expect(css).toContain('@import "./components/empty-state/empty-state.css";');
+    expect(css).toContain('@import "./components/skeleton/skeleton.css";');
     expect(css).toContain('@import "./components/button/button.css";');
     expect(css).toContain('@import "./components/field/field.css";');
     expect(css).toContain('@import "./components/chips/chips.css";');

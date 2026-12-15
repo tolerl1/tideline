@@ -1,0 +1,68 @@
+/*
+ * Skeleton and Loading. The shapes are decorative and soft on purpose (D-102): Loading's hidden
+ * status line carries the meaning.
+ */
+.tl-loading {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.tl-skeleton {
+  display: block;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  animation: tl-skeleton-pulse 1s ease-in-out infinite alternate;
+}
+
+/* A line is as tall as a line of the text around it, with a bar the height of its letters. */
+.tl-skeleton__line {
+  display: flex;
+  align-items: center;
+  block-size: 1lh;
+}
+
+.tl-skeleton__line:last-child:not(:first-child) {
+  inline-size: 60%;
+}
+
+.tl-skeleton__line::before {
+  inline-size: 100%;
+  block-size: 0.75em;
+  border-radius: var(--radius-sm);
+  background-color: var(--border);
+  content: "";
+}
+
+.tl-skeleton[data-shape="block"] {
+  block-size: 6rem;
+  border-radius: var(--radius-lg);
+  background-color: var(--border);
+}
+
+.tl-skeleton[data-shape="circle"] {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: var(--radius-full);
+  background-color: var(--border);
+}
+
+@keyframes tl-skeleton-pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-skeleton {
+    animation: none;
+  }
+}
+
+/* High-contrast mode replaces fills, so outline the shapes. */
+@media (forced-colors: active) {
+  .tl-skeleton__line::before,
+  .tl-skeleton:is([data-shape="block"], [data-shape="circle"]) {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}

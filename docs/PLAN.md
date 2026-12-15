@@ -101,6 +101,8 @@ baseline, not a spec (D-082).
       tone), and a row that wraps the tiles, with a guideline
 - [x] F6h: Safari, phone and catalog fixes — tests in WebKit and on an emulated iPhone, a check of
       every catalog page at phone width, card and meter spacing, and a small icon set
+- [x] F6i: Tooltip — a short text label on hover or keyboard focus, for icon-only buttons and short
+      descriptions, with a guideline
 - [ ] F7: v0.1.0 — verify that a sample app outside the repo installs from GitHub with npm and
       pnpm, then write the changelog and tag the release
 

@@ -1,6 +1,6 @@
 # Safari, phone and catalog fixes
 
-Status: in review
+Status: done
 
 ## Goal
 

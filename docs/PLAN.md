@@ -95,7 +95,7 @@ baseline, not a spec (D-082).
 - [x] F6d: Alert, empty state and skeleton — what a page shows when something needs attention,
       when there's nothing yet, and while it loads, with guidelines
 - [x] F6e: Tabs — switch between panels on one page, arrow keys included, with a guideline
-- [ ] F6f: Dropdown menu — a list of actions opened from a button, with full keyboard support and
+- [x] F6f: Dropdown menu — a list of actions opened from a button, with full keyboard support and
       a guideline
 - [ ] F6g: Stat tile — a label, a large value and a note, and a row that wraps the tiles, with a
       guideline

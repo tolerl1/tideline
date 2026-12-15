@@ -201,3 +201,13 @@ the agent for the owner to review.
   has nothing to focus. (agent's call)
 - D-109 The 1px `--border` line under the tabs is decorative and has no contrast minimum; the text
   and the chosen tab's line carry the meaning. (agent's call)
+- D-110 In dark mode an outline button's border is `--muted-foreground`, tested at 4.5:1; light mode
+  keeps `--input`. (agent's call, from the owner's example)
+- D-111 The outline border fix ships in the dropdown menu's PR as its own commit. (agent's call)
+- D-112 `Menu` holds actions only, each with its own `onSelect`. (agent's call)
+- D-113 `Menu` draws an outline button; `renderTrigger` swaps it, like `renderLink` (D-079).
+  (agent's call)
+- D-114 The menu is a native popover with CSS anchor positioning; older browsers show it along the
+  foot of the screen. (agent's call)
+- D-115 On phones the menu stays attached to its button instead of becoming a sheet. (agent's call)
+- D-116 Arrow keys stop on disabled menu items, as the W3C pattern says, unlike tabs. (agent's call)

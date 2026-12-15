@@ -1,11 +1,11 @@
 // StatTile and StatRow in a real browser: structure, trends, wrapping and contrast.
 import "../../tokens.css";
 import "../../components.css";
-import { page } from "vitest/browser";
+import { cdp, page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { resolveToken } from "../../../test/color.js";
-import { paint, paintedBackground, textContrast } from "../../../test/states.js";
+import { paint, paintedBackground, sequentially, textContrast } from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import { StatRow } from "./StatRow.js";
 import { StatTile, type StatTrendDirection, type StatTrendTone } from "./StatTile.js";
@@ -35,6 +35,34 @@ function find(selector: string, within: ParentNode = document): Element {
     throw new Error(`nothing matches ${selector}`);
   }
   return element;
+}
+
+interface AxNode {
+  ignored: boolean;
+  role?: { value?: string };
+  name?: { value?: string };
+}
+
+/** The text the browser hands screen readers for an element, from its accessibility tree. */
+async function spokenText(element: Element): Promise<string> {
+  const id = "spoken-text";
+  element.id = id;
+  try {
+    const { result } = (await cdp().send("Runtime.evaluate", {
+      expression: `[document, ...[...document.querySelectorAll("iframe")].map((frame) => frame.contentDocument)]
+        .map((page) => page?.getElementById("${id}")).find(Boolean)`,
+    })) as { result: { objectId: string } };
+    const { nodes } = (await cdp().send("Accessibility.queryAXTree", {
+      objectId: result.objectId,
+      role: "StaticText",
+    })) as { nodes: AxNode[] };
+    return nodes
+      .filter((node) => !node.ignored)
+      .map((node) => node.name?.value ?? "")
+      .join("");
+  } finally {
+    element.removeAttribute("id");
+  }
 }
 
 /** A tile's parts in order, as tag and text. */
@@ -209,6 +237,13 @@ describe("a trend", () => {
     );
     const trends = [...document.querySelectorAll(".tl-stat__trend")];
     expect(trends.map((trend) => trend.textContent)).toEqual([
+      "Up 12%",
+      "Down 12%",
+      "Flat 0%",
+      "Subió 12%",
+      "Up 12%",
+    ]);
+    expect(await sequentially(trends, spokenText)).toEqual([
       "Up 12%",
       "Down 12%",
       "Flat 0%",

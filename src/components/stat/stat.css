@@ -77,6 +77,11 @@
   min-inline-size: 0;
 }
 
+/* Keep the space after the hidden word, or screen readers get "Up12%". */
+.tl-stat__change > .tl-visually-hidden {
+  white-space: pre;
+}
+
 /* High-contrast mode drops fills, so the arrow takes the system's text color. */
 @media (forced-colors: active) {
   .tl-stat__arrow {

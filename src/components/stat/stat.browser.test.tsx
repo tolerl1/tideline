@@ -48,10 +48,13 @@ async function spokenText(element: Element): Promise<string> {
   const id = "spoken-text";
   element.id = id;
   try {
-    const { result } = (await cdp().send("Runtime.evaluate", {
+    const { result } = await cdp().send("Runtime.evaluate", {
       expression: `[document, ...[...document.querySelectorAll("iframe")].map((frame) => frame.contentDocument)]
         .map((page) => page?.getElementById("${id}")).find(Boolean)`,
-    })) as { result: { objectId: string } };
+    });
+    if (result.objectId === undefined) {
+      throw new Error("element not found in the page or its frames");
+    }
     const { nodes } = (await cdp().send("Accessibility.queryAXTree", {
       objectId: result.objectId,
       role: "StaticText",

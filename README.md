@@ -66,7 +66,8 @@ variant and its props in the catalog. Components so far: [Button](docs/guideline
 [Meter](docs/guidelines/meter.md), [Sheet and PickerSheet](docs/guidelines/sheet.md),
 [Toast](docs/guidelines/toast.md), [Alert](docs/guidelines/alert.md),
 [EmptyState](docs/guidelines/empty-state.md),
-[Skeleton and Loading](docs/guidelines/skeleton.md), [Tabs](docs/guidelines/tabs.md), [Menu](docs/guidelines/menu.md), and [Sidebar and BottomNav](docs/guidelines/nav.md).
+[Skeleton and Loading](docs/guidelines/skeleton.md), [Tabs](docs/guidelines/tabs.md), [Menu](docs/guidelines/menu.md),
+[StatTile and StatRow](docs/guidelines/stat.md), and [Sidebar and BottomNav](docs/guidelines/nav.md).
 
 ## Theme: palette and mode per device
 

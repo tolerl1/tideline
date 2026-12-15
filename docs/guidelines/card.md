@@ -35,4 +35,6 @@ show importance; order cards by importance instead.
    `--card` only (see the color guideline), so put status values inside a card.
 2. **Don't nest cards.** A card inside a card adds a border without adding meaning; use a `List`
    or a divider instead.
-3. **One topic per card.** If a card needs two headings, make it two cards.
+3. **Key figures have their own tile.** Use a `StatRow` on the page, not a card per number
+   (`docs/guidelines/stat.md`).
+4. **One topic per card.** If a card needs two headings, make it two cards.

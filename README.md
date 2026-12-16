@@ -17,8 +17,8 @@ To see every token and component in each palette and mode, browse the
 - **React:** React 19. `react` and `react-dom` are peer dependencies.
 - **Package manager:** You can use any package manager. Installing from GitHub also builds the package,
   which requires Node.js 22 or later and pnpm.
-- **Browsers:** Chrome and Edge 120, Firefox 125, and Safari 17, or later. In the older of these
-  versions, menus and tooltips use simpler fallbacks.
+- **Browsers:** Chrome and Edge 120 or later, Firefox 125 or later, and Safari 17 or later. In older
+  supported versions, menus and tooltips use simpler fallbacks.
 
 ## Install in an app
 

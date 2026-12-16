@@ -1,6 +1,6 @@
 # Hover on touch screens
 
-Status: in review
+Status: done
 
 ## Goal
 

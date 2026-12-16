@@ -105,6 +105,8 @@ baseline, not a spec (D-082).
       descriptions, with a guideline
 - [x] F6j: Hover on touch screens — hover looks only on devices that can hover, and a pressed look
       that shows on every control
+- [x] F6k: README refresh — a current status, requirements, supported browsers and a component table,
+      and guidelines that match their components
 - [ ] F7: v0.1.0 — verify that a sample app outside the repo installs from GitHub with npm and
       pnpm, then write the changelog and tag the release
 

@@ -259,3 +259,11 @@ the agent for the owner to review.
 - D-145 Controls with a pressed look turn off the iPhone's own tap flash; anything else keeps it. (user)
 - D-146 Pressed looks are tested with a forced state in Chromium and a mouse press on the emulated
   iPhone, not a held finger, which never sets `:active` in Chromium. (user)
+- D-147 The README follows the Google developer documentation style guide. (user)
+- D-148 F7 moves the README's install steps to npm and adds the npm version badge. (user)
+- D-149 Oldest supported browsers: Chrome and Edge 120, Firefox 125, Safari 17. (agent's call)
+- D-150 Requirements keeps the GitHub install's Node and pnpm needs until F7. (agent's call)
+- D-151 A test checks that the README lists every exported component. (agent's call)
+- D-152 No CI badge: CI runs only on pull requests, so an unmerged one could turn it red. (user)
+- D-153 The README lists only minimum browser versions; the Menu and Tooltip guidelines hold the fallback
+  details. (user)

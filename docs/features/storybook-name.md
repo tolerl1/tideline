@@ -1,6 +1,6 @@
 # Call the catalog "Storybook"
 
-Status: building
+Status: in review
 
 ## Goal
 
@@ -27,8 +27,8 @@ spot.
   wording. Checked in the diff.
 - AC-6 (user, added after CI failed): Given a browser test that left the mouse on an element, when the
   next test starts, in any file, then the mouse is in the page's corner. No test file relies on the
-  mouse being anywhere it didn't move it to. Test: `src/components/pointer.browser.test.tsx`, and every
-  browser test in Chromium, WebKit and as an iPhone
+  mouse being anywhere it didn't move it to. Test: `src/components/pointer.browser.test.tsx` in Chromium
+  and WebKit (an iPhone has no mouse), and every browser test in Chromium, WebKit and as an iPhone
 
 ## Approach
 

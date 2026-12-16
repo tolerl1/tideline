@@ -11,7 +11,6 @@ import { GROUPS, TABS } from "../../test/nav-fixtures.js";
 import {
   paint,
   paintedBackground,
-  parkPointer,
   sequentially,
   textContrast,
   whileForced,
@@ -287,7 +286,6 @@ async function pressProblems(controls: string[]): Promise<string[]> {
 
 beforeEach(async () => {
   await setTouch(false);
-  await parkPointer();
 });
 
 afterEach(async () => {

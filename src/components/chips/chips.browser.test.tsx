@@ -10,7 +10,6 @@ import { isIphone, setTouch, tapScreens } from "../../../test/emulate.js";
 import {
   paint,
   paintedBackground,
-  parkPointer,
   sequentially,
   textContrast,
   whileForced,
@@ -92,7 +91,6 @@ function Toggle(): React.ReactNode {
 
 beforeEach(async () => {
   await page.viewport(1280, 800);
-  await parkPointer();
 });
 
 afterEach(async () => {

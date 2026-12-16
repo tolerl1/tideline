@@ -6,7 +6,7 @@ import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
 import { hasTouch, isIphone, setTouch } from "../../../test/emulate.js";
-import { paint, parkPointer, SLOW, textContrast, whileForced } from "../../../test/states.js";
+import { paint, SLOW, textContrast, whileForced } from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import type { NavLinkProps } from "./nav-links.js";
 import { GROUPS, PAGE_NAMES } from "../../../test/nav-fixtures.js";
@@ -16,7 +16,6 @@ const root = document.documentElement;
 
 beforeEach(async () => {
   await page.viewport(1280, 800);
-  await parkPointer();
 });
 
 afterEach(async () => {

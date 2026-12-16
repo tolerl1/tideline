@@ -8,7 +8,6 @@ import { contrast, resolveToken } from "../../../test/color.js";
 import {
   paint,
   paintedBackground,
-  parkPointer,
   sequentially,
   textContrast,
   whileForced,
@@ -28,7 +27,6 @@ document.head.append(noTransitions);
 
 beforeEach(async () => {
   await page.viewport(1280, 800);
-  await parkPointer();
 });
 
 afterEach(() => {

@@ -125,6 +125,8 @@ React components and usage guidelines that apps install and build on.
 - In WebKit, tests hover, press and focus for real (`test/states.ts`): a mouse release with no press
   closes an open menu, and a disabled button can't be hovered. What an engine can't emulate is
   named in `test/emulate.ts`; say why wherever a test is left out.
+- Every browser test starts with the mouse in the page's corner (`test/browser-setup.ts`): a test that
+  needs it elsewhere moves it there itself.
 - A story in its own frame (`inline: false`) sends its default palette and mode back to the docs
   page, so previews are inline.
 - Storybook reloads a page whose toolbar changes while a story is still rendering, which loses the

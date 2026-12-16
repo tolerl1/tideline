@@ -301,3 +301,4 @@ the agent for the owner to review.
 - D-172 The `test:catalog` scripts and the files named after the catalog keep their names. (agent's
   call)
 - D-173 No test guards the wording; it's checked by searching. (user)
+- D-174 The mouse goes to the page's corner before every browser test, in one shared setup file. (user)

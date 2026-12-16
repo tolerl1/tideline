@@ -1,6 +1,6 @@
 # Call the catalog "Storybook"
 
-Status: in review
+Status: building
 
 ## Goal
 
@@ -25,6 +25,10 @@ spot.
   jobs…, and the existing test in `test/ci.test.ts`
 - AC-5: No script or file is renamed. Past feature docs and earlier `DECISIONS.md` entries keep their
   wording. Checked in the diff.
+- AC-6 (user, added after CI failed): Given a browser test that left the mouse on an element, when the
+  next test starts, in any file, then the mouse is in the page's corner. No test file relies on the
+  mouse being anywhere it didn't move it to. Test: `src/components/pointer.browser.test.tsx`, and every
+  browser test in Chromium, WebKit and as an iPhone
 
 ## Approach
 
@@ -37,6 +41,10 @@ Renaming the scripts and files was considered, but it isn't trivial. `test:catal
 
 PR title: `docs: call the catalog Storybook`. `docs` releases nothing (D-157). The merge redeploys
 Storybook once, and that run shows the new job names.
+
+CI then failed on a List test that this feature doesn't touch: the mouse was still on a link, so it
+showed its hover look. Eleven files moved the mouse away before each test and List didn't, so the step
+moves to `test/browser-setup.ts`, which runs before every browser test.
 
 ## Left as they are
 
@@ -52,6 +60,7 @@ Storybook once, and that run shows the new job names.
 - D-172 The `test:catalog` scripts and the files named after the catalog keep their names. (agent's
   call)
 - D-173 No test guards the wording; it's checked by searching. (user)
+- D-174 The mouse goes to the page's corner before every browser test, in one shared setup file. (user)
 
 ## Tasks
 
@@ -61,3 +70,5 @@ Storybook once, and that run shows the new job names.
 - [x] T3: comments and the README link test — `src/components/icon/Icon.tsx`,
       `stories/tokens/token-pages.tsx`, `stories/support/globals.ts`, `test/readme.test.ts`
 - [x] T4: housekeeping — `docs/features/npm-repository-url.md` (status `done`, since #24 is merged)
+- [x] T5: shared mouse reset — `test/browser-setup.ts`, `vitest.config.ts`, `test/states.ts`,
+      `src/components/pointer.browser.test.tsx`, the eleven test files that had their own, `AGENTS.md`

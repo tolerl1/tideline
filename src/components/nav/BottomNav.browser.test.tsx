@@ -6,7 +6,7 @@ import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
 import { isChromium, setSafeArea } from "../../../test/emulate.js";
-import { paint, parkPointer, SLOW, textContrast, whileForced } from "../../../test/states.js";
+import { paint, SLOW, textContrast, whileForced } from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import { Toast } from "../toast/Toast.js";
 import { BottomNav } from "./BottomNav.js";
@@ -19,7 +19,6 @@ type Screen = Awaited<ReturnType<typeof render>>;
 
 beforeEach(async () => {
   await page.viewport(390, 800);
-  await parkPointer();
 });
 
 afterEach(async () => {

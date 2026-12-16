@@ -55,7 +55,7 @@ patch and becomes the changelog line.
 
 ## Tasks
 
-- [ ] T1: Skeleton — `src/components/skeleton/Skeleton.tsx`, `skeleton.browser.test.tsx`
-- [ ] T2: Alert — `src/components/alert/Alert.tsx` (including the `toneLabel` comment),
+- [x] T1: Skeleton — `src/components/skeleton/Skeleton.tsx`, `skeleton.browser.test.tsx`
+- [x] T2: Alert — `src/components/alert/Alert.tsx` (including the `toneLabel` comment),
       `Alert.browser.test.tsx`, `docs/guidelines/alert.md`
-- [ ] T3: bookkeeping — `TASKS.md`, `DECISIONS.md`, `docs/features/ci-check-names.md` (status `done`)
+- [x] T3: bookkeeping — `TASKS.md`, `DECISIONS.md`, `docs/features/ci-check-names.md` (status `done`)

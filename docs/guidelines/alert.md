@@ -39,7 +39,8 @@ import "@tolerl1/tideline/components.css";
 | `danger`             | "Error"             | Something failed or is blocked.                      |
 
 - **The tone is a color, a shape and a word.** Each tone has its own mark, and screen readers hear
-  its word first. Set `toneLabel` to translate it.
+  its word first. Set `toneLabel` to translate it. An empty `toneLabel` leaves the word out, so make
+  the tone clear in the title or message.
 - **Only `danger` announces itself:** screen readers read it out as soon as it appears. Other tones
   are read when people reach them. If one appears in answer to something people did, pass
   `role="status"`.

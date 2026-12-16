@@ -294,3 +294,5 @@ the agent for the owner to review.
 - D-168 A `Skeleton` with infinite `lines` draws one line. (from `TASKS.md`)
 - D-169 An `Alert` with an empty `toneLabel` has no tone word, with no fallback to the default. (from
   `TASKS.md`) A blank label counts as empty. (agent's call)
+- D-170 `repository.url` is `git+https://github.com/tolerl1/tideline.git`, the form npm publishes.
+  (user)

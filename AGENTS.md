@@ -82,10 +82,10 @@ React components and usage guidelines that apps install and build on.
 ## CI and Actions minutes
 
 - CI runs on pull requests only, with concurrency and cancel-in-progress, and two jobs that
-  `main` can require: `ci` (format check, lint, type check, every test in every engine) and `Build`
+  `main` can require: `ci` (format check, lint, type check, every test in every engine) and `build`
   (package build, catalog build, catalog check). They share no files; both use
   `.github/actions/setup`, which caches pnpm and the Playwright browsers. Renaming a job breaks the
-  required check.
+  required check, and no other workflow may have a check named `build` (a test checks this).
 - The PR title decides the release: squash merges keep only the title. `fix` and `perf` release a
   patch, `feat` a minor version, and `!` a major one (D-157, D-158).
 - The Release workflow (`.github/workflows/release.yml`) runs on every push to `main`. npm trusts that

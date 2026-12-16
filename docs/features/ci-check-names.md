@@ -24,5 +24,5 @@ The owner requires `ci` and `build` in the Main ruleset, both from GitHub Action
 - D-167 A test checks that no other workflow has a check named `build`. (agent's call)
 
 ## Tasks
-- [ ] T1: names and tests — `.github/workflows/ci.yml`, `.github/workflows/pages.yml`, `test/ci.test.ts`, `test/pages.test.ts`
-- [ ] T2: docs — `AGENTS.md`, `README.md`, `DECISIONS.md`, `docs/features/npm-release.md` (status `done`)
+- [x] T1: names and tests — `.github/workflows/ci.yml`, `.github/workflows/pages.yml`, `test/ci.test.ts`, `test/pages.test.ts`
+- [x] T2: docs — `AGENTS.md`, `README.md`, `DECISIONS.md`, `docs/features/npm-release.md` (status `done`)

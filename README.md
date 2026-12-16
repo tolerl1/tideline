@@ -199,7 +199,7 @@ The following table lists the other commands:
 Each test command starts one browser with at most four workers. Run them one at a time.
 
 On every pull request, CI runs all of these checks in two jobs: `ci` checks the code and runs the tests,
-and `Build` builds the package and the catalog and checks the catalog.
+and `build` builds the package and the catalog and checks the catalog.
 
 When a pull request merges, its title decides whether a new version goes to npm. A `fix` or `perf` title
 releases a patch version, `feat` a minor version, and a `!` before the colon, such as `feat!: …`, a major

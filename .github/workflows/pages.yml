@@ -25,6 +25,7 @@ concurrency:
 
 jobs:
   build:
+    name: build catalog
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -43,6 +44,7 @@ jobs:
           path: storybook-static
 
   deploy:
+    name: deploy catalog
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10

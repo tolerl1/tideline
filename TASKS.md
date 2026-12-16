@@ -7,7 +7,7 @@ here.
 
 ## Later
 
-- [ ] Cover the catalog contrast page's "✗ Fail" path with a known failing pair —
+- [ ] Cover the "✗ Fail" path on Storybook's contrast page with a known failing pair —
       `stories/tokens/token-pages.browser.test.tsx`
 - [ ] Give the theme tests' "nothing changed" checks a positive control instead of a fixed
       50 ms wait — `src/theme/theme.browser.test.ts`

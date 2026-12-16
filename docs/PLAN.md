@@ -7,7 +7,7 @@ domain-neutral design tokens (color, type, spacing, radius, shadow), two palette
 the default, and Puget Sound), each with a light and a dark mode, React components styled only
 through semantic tokens, and usage guidelines. Version 1 is done when an app can install it from
 npm, set `data-palette` and `data-theme`, use every component family, and
-define its own aliases on top. A Storybook catalog on GitHub Pages shows every component in
+define its own aliases on top. A Storybook on GitHub Pages shows every component in
 every palette and mode.
 
 ## Constraints
@@ -20,7 +20,7 @@ every palette and mode.
   `files`, no registry-specific config), so adding another registry later is a small change.
 - GitHub Actions minutes are limited. CI runs on pull requests only, with concurrency and
   cancel-in-progress, and caches pnpm and the Playwright browsers. The Pages deploy runs only when
-  catalog files change.
+  Storybook files change.
 - Breakpoints can't be CSS variables inside `@media`. Component CSS uses literal breakpoint values;
   the breakpoint tokens exist for JS and docs only.
 
@@ -33,7 +33,7 @@ every palette and mode.
 - Tests: Vitest 5. Node tests for packaging and tokens; browser mode
   (`@vitest/browser-playwright`, `vitest-browser-react`, `playwright`) for components
 - Lint and format: oxlint with oxlint-tsgolint (type-aware rules), and oxfmt
-- Catalog: Storybook (`@storybook/react-vite`), deployed to GitHub Pages
+- Component docs: Storybook (`@storybook/react-vite`), deployed to GitHub Pages
 - Font: Geist Variable (`@fontsource-variable/geist`, SIL OFL), through an optional `fonts.css`
 
 Tool versions are pinned to the newest release that has been public for at least 7 days.
@@ -67,7 +67,7 @@ baseline, not a spec (D-082).
       Tailwind file, AA contrast tests, a raw-color guard, and the color rules guideline
 - [x] F2: Theme runtime — theme helpers, useTheme and the no-flash boot script; system mode
       follows the device live; the browser bar follows --card
-- [x] F2b: Storybook catalog — palette and mode toolbar, token pages, the color guideline as a
+- [x] F2b: Storybook — palette and mode toolbar, token pages, the color guideline as a
       docs page, and the Pages deploy
 - [x] F3a: Buttons — with their usage guideline, plus the shared component setup (components
       stylesheet, state-contrast tests, props tables). Matches the reference design's shapes,
@@ -99,8 +99,8 @@ baseline, not a spec (D-082).
       a guideline
 - [x] F6g: Stat tile — a label, a large value, a note and an optional trend (direction, value and
       tone), and a row that wraps the tiles, with a guideline
-- [x] F6h: Safari, phone and catalog fixes — tests in WebKit and on an emulated iPhone, a check of
-      every catalog page at phone width, card and meter spacing, and a small icon set
+- [x] F6h: Safari, phone and Storybook fixes — tests in WebKit and on an emulated iPhone, a check of
+      every Storybook page at phone width, card and meter spacing, and a small icon set
 - [x] F6i: Tooltip — a short text label on hover or keyboard focus, for icon-only buttons and short
       descriptions, with a guideline
 - [x] F6j: Hover on touch screens — hover looks only on devices that can hover, and a pressed look

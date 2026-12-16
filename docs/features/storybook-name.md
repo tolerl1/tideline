@@ -55,9 +55,9 @@ Storybook once, and that run shows the new job names.
 
 ## Tasks
 
-- [ ] T1: docs — `README.md`, `AGENTS.md`, `docs/PLAN.md`, `TASKS.md`, `DECISIONS.md`
-- [ ] T2: Pages job names, and the comment at the top of the workflow — `.github/workflows/pages.yml`,
+- [x] T1: docs — `README.md`, `AGENTS.md`, `docs/PLAN.md`, `TASKS.md`, `DECISIONS.md`
+- [x] T2: Pages job names, and the comment at the top of the workflow — `.github/workflows/pages.yml`,
       `test/pages.test.ts` (names, top comment and one test title)
-- [ ] T3: comments and the README link test — `src/components/icon/Icon.tsx`,
+- [x] T3: comments and the README link test — `src/components/icon/Icon.tsx`,
       `stories/tokens/token-pages.tsx`, `stories/support/globals.ts`, `test/readme.test.ts`
-- [ ] T4: housekeeping — `docs/features/npm-repository-url.md` (status `done`, since #24 is merged)
+- [x] T4: housekeeping — `docs/features/npm-repository-url.md` (status `done`, since #24 is merged)

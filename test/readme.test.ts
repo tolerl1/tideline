@@ -54,6 +54,11 @@ describe("README.md", () => {
     expect(readme).not.toMatch(/status: early|v0\.1\.0/i);
   });
 
+  it("links to Storybook by name", () => {
+    expect(readme).toMatch(/^\*\*Storybook:\*\* https:\/\/tolerl1\.github\.io\/tideline\/ \w/m);
+    expect(readme.split("https://tolerl1.github.io/tideline/")).toHaveLength(2);
+  });
+
   it("installs from npm, with a version badge, and no longer from GitHub", () => {
     expect(section("Install in an app")).toContain("pnpm add @tolerl1/tideline");
     expect(readme).toContain("](https://img.shields.io/npm/v/@tolerl1/tideline)");

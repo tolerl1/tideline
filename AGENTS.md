@@ -14,12 +14,12 @@ React components and usage guidelines that apps install and build on.
 
 - TypeScript 7 on Node 26 (`.nvmrc`), managed with pnpm 12 (`packageManager` in `package.json`).
   `pnpm-lock.yaml` is committed.
-- Before you push, run: `pnpm check` (format check, lint, type check, build, catalog build,
-  Chromium tests, catalog check).
+- Before you push, run: `pnpm check` (format check, lint, type check, build, Storybook build,
+  Chromium tests, Storybook check).
 - Browser tests use one engine per run, Chromium by default, with at most 4 workers. On demand:
   `pnpm test:webkit`, `pnpm test:iphone` and `pnpm test:catalog:webkit`, one at a time. Never
   start several at once: it can freeze a development container (D-124).
-- Catalog: `pnpm storybook` (dev) and `pnpm build-storybook`. Stories live in `stories/`, use
+- Storybook: `pnpm storybook` (dev) and `pnpm build-storybook`. Stories live in `stories/`, use
   CSF factories (`preview.meta(...)`, `meta.story(...)`) and made-up sample content only.
   Guideline pages render the Markdown in `docs/guidelines/` raw, so it stays the one source.
 - Format with `pnpm format`. Lint is oxlint with type-aware rules (oxlint-tsgolint).
@@ -83,15 +83,15 @@ React components and usage guidelines that apps install and build on.
 
 - CI runs on pull requests only, with concurrency and cancel-in-progress, and two jobs that
   `main` can require: `ci` (format check, lint, type check, every test in every engine) and `build`
-  (package build, catalog build, catalog check). They share no files; both use
+  (package build, Storybook build, Storybook check). They share no files; both use
   `.github/actions/setup`, which caches pnpm and the Playwright browsers. Renaming a job breaks the
   required check, and no other workflow may have a check named `build` (a test checks this).
 - The PR title decides the release: squash merges keep only the title. `fix` and `perf` release a
   patch, `feat` a minor version, and `!` a major one (D-157, D-158).
 - The Release workflow (`.github/workflows/release.yml`) runs on every push to `main`. npm trusts that
   filename: don't rename it. Only its publish job can write, and it installs nothing.
-- The Pages deploy (`.github/workflows/pages.yml`) runs only on pushes to `main` that touch catalog files; keep its
-  `paths` list in step when the catalog reads new folders (a test checks the list).
+- The Pages deploy (`.github/workflows/pages.yml`) runs only on pushes to `main` that touch Storybook files; keep its
+  `paths` list in step when Storybook reads new folders (a test checks the list).
 - No macOS runners.
 
 ## Project rules
@@ -128,7 +128,7 @@ React components and usage guidelines that apps install and build on.
 - A story in its own frame (`inline: false`) sends its default palette and mode back to the docs
   page, so previews are inline.
 - Storybook reloads a page whose toolbar changes while a story is still rendering, which loses the
-  change: catalog checks wait for `storiesFinished` first.
+  change: Storybook checks wait for `storiesFinished` first.
 - A negative margin that hides a tap area's extra height needs matching room around it, or the area
   covers its neighbors.
 - A menu or sheet gives focus back before it says it's closed (`aria-expanded`), so anything that

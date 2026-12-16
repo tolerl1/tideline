@@ -47,7 +47,7 @@ run after the merge should pass and publish nothing.
 
 ## Tasks
 
-- [ ] T1: URL and test — `package.json`, `test/package.test.ts`
-- [ ] T2: docs — the URL in AC-9 of `docs/features/npm-release.md`, edited in place, and `DECISIONS.md`
-- [ ] T3: dry run and registry comparison, recorded in the PR
-- [ ] T4: housekeeping — `docs/features/skeleton-alert-fixes.md` (status `done`, since #23 is merged)
+- [x] T1: URL and test — `package.json`, `test/package.test.ts`
+- [x] T2: docs — the URL in AC-9 of `docs/features/npm-release.md`, edited in place, and `DECISIONS.md`
+- [x] T3: dry run and registry comparison, recorded in the PR
+- [x] T4: housekeeping — `docs/features/skeleton-alert-fixes.md` (status `done`, since #23 is merged)

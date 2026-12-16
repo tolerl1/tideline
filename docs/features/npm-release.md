@@ -24,7 +24,7 @@ Apps install `@tolerl1/tideline` from npm. After the first release, merging a `f
 
 **Package and docs**
 
-- AC-9: `repository.url` is `https://github.com/tolerl1/tideline`, and the package holds only `dist/` (JS, types, CSS), README, LICENSE and package.json, with no source maps. Test: `test/package.test.ts`.
+- AC-9: `repository.url` is `git+https://github.com/tolerl1/tideline.git`, and the package holds only `dist/` (JS, types, CSS), README, LICENSE and package.json, with no source maps. Test: `test/package.test.ts`.
 - AC-10: The README installs with `pnpm add @tolerl1/tideline`, has the npm version badge, no longer mentions the GitHub install, its Node.js and pnpm needs, or v0.1.0 as "next", and links to the releases. Test: `test/readme.test.ts`.
 - AC-11: `docs/PLAN.md` and `AGENTS.md` no longer rule out publishing; `AGENTS.md` has the npm install note, git-cliff as approved for Actions only, and the owner-only npm step. Checked in review.
 

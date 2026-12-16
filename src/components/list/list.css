@@ -39,8 +39,21 @@
   text-underline-offset: 4px;
 }
 
-.tl-list-row__title a:hover {
-  text-decoration-thickness: 2px;
+/* Only where the device can hover: on a touch screen it would stay on after a tap (D-140). */
+@media (hover: hover) {
+  .tl-list-row__title a:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* Pressed, in place of the phone's own tap flash (D-145). */
+.tl-list-row__title a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tl-list-row__title a:active {
+  border-radius: var(--radius-sm);
+  background-color: var(--pressed);
 }
 
 .tl-list-row__title a:focus-visible {
@@ -84,4 +97,13 @@
 
 .tl-list-row__trailing[data-tone="info"] {
   color: var(--info-text);
+}
+
+/* High-contrast mode replaces fills, so show a press in the system's own colors. */
+@media (forced-colors: active) {
+  .tl-list-row__title a:active {
+    background-color: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
 }

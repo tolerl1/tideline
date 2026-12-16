@@ -472,9 +472,9 @@ describe.each(combinations)("%s in %s mode", (palette, theme) => {
           return whileForced(tab, states, () => ({
             what: `${name} ${states.join("+") || "rest"}`,
             text: textContrast(tab),
-            // An unchosen tab at rest has no line.
+            // An unchosen tab at rest has no line, nor hovered on a touch screen (D-140).
             line:
-              name === "Files" && states.length === 0
+              name === "Files" && (isIphone ? !states.includes("active") : states.length === 0)
                 ? 21
                 : contrast(paint(getComputedStyle(tab, "::after").backgroundColor), behind),
           }));

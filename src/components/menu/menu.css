@@ -98,15 +98,39 @@
   color: var(--danger);
 }
 
-/* Not under the focus ring, which needs the plain surface to stay at 3:1. */
-.tl-menu__item:hover:not([aria-disabled="true"], :focus-visible) {
-  background-color: var(--muted);
+/*
+ * Hover, only where the device can: on a touch screen it would stay on after a tap (D-140). Not under
+ * the focus ring, which needs the plain surface to stay at 3:1.
+ */
+@media (hover: hover) {
+  .tl-menu__item:hover:not([aria-disabled="true"], :focus-visible) {
+    background-color: var(--muted);
+  }
+}
+
+/* Pressed, in place of the phone's own tap flash (D-145). */
+.tl-menu__item:not([aria-disabled="true"]) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tl-menu__item:active:not([aria-disabled="true"], [data-tone="danger"]) {
+  background-color: var(--pressed);
+}
+
+/* An edge: a stronger fill would take the label below 4.5:1. */
+.tl-menu__item[data-tone="danger"]:active:not([aria-disabled="true"]) {
+  box-shadow: inset 0 0 0 1px var(--danger);
 }
 
 /* Inside the item, so the scrolling list doesn't cut the ring off. */
 .tl-menu__item:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: -2px;
+}
+
+/* --ring is too faint on the pressed fill. */
+.tl-menu__item:focus-visible:active:not([aria-disabled="true"]) {
+  outline-color: var(--foreground);
 }
 
 .tl-menu__item[aria-disabled="true"] {
@@ -164,7 +188,7 @@
 
 /* High-contrast mode replaces fills, so use the system's own colors. */
 @media (forced-colors: active) {
-  .tl-menu__item:hover:not([aria-disabled="true"], :focus-visible) {
+  .tl-menu__item.tl-menu__item:active:not([aria-disabled="true"]) {
     forced-color-adjust: none;
     background-color: Highlight;
     color: HighlightText;
@@ -176,5 +200,13 @@
 
   .tl-menu__item[aria-disabled="true"] > * {
     opacity: 1;
+  }
+}
+
+@media (forced-colors: active) and (hover: hover) {
+  .tl-menu__item:hover:not([aria-disabled="true"], :focus-visible) {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
   }
 }

@@ -87,10 +87,6 @@
   opacity: 0.6;
 }
 
-.tl-menu-chip:hover:not(:disabled) {
-  border-color: var(--foreground);
-}
-
 /* Open: the fill an open outline button has. */
 .tl-menu-chip[aria-expanded="true"] {
   background-color: var(--muted);
@@ -109,10 +105,6 @@
   font-size: var(--text-sm);
   text-align: start;
   overflow-wrap: anywhere;
-}
-
-.tl-choice-chip:hover:not([aria-pressed="true"], :disabled) {
-  border-color: var(--foreground);
 }
 
 .tl-choice-group {
@@ -146,8 +138,46 @@
   white-space: nowrap;
 }
 
-.tl-segmented__option:hover:not([aria-pressed="true"], :disabled) {
-  background-color: var(--muted);
+/* Hover, only where the device can: on a touch screen it would stay on after a tap (D-140). */
+@media (hover: hover) {
+  .tl-menu-chip:hover:not(:disabled),
+  .tl-choice-chip:hover:not([aria-pressed="true"], :disabled) {
+    border-color: var(--foreground);
+  }
+
+  .tl-segmented__option:hover:not([aria-pressed="true"], :disabled) {
+    background-color: var(--muted);
+  }
+}
+
+/*
+ * Pressed: at once, so a quick tap shows, and in place of the phone's own tap flash (D-145). The
+ * chosen option of a SegmentedControl doesn't react, since pressing it does nothing.
+ */
+.tl-menu-chip:not(:disabled),
+.tl-choice-chip:not(:disabled),
+.tl-segmented__option:not([aria-pressed="true"], :disabled) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tl-menu-chip:active:not(:disabled),
+.tl-choice-chip:active:not(:disabled),
+.tl-segmented__option:active:not([aria-pressed="true"], :disabled) {
+  transition-duration: 0s;
+}
+
+/* --pressed over the chip's own fill. */
+.tl-menu-chip:active:not(:disabled),
+.tl-choice-chip:active:not(:disabled) {
+  background-color: color-mix(in oklab, var(--card), var(--foreground) 16%);
+}
+
+.tl-choice-chip[aria-pressed="true"]:active:not(:disabled) {
+  background-color: color-mix(in oklab, var(--foreground) 70%, transparent);
+}
+
+.tl-segmented__option:active:not([aria-pressed="true"], :disabled) {
+  background-color: var(--pressed);
 }
 
 /* Phones and touch screens: every chip is a comfortable tap target. */
@@ -174,5 +204,19 @@
     background-color: Highlight;
     color: HighlightText;
     forced-color-adjust: none;
+  }
+
+  .tl-menu-chip:active:not(:disabled),
+  .tl-choice-chip:active:not(:disabled),
+  .tl-segmented__option:active:not([aria-pressed="true"], :disabled) {
+    background-color: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  /* Already in those colors, so pressing swaps them. */
+  .tl-choice-chip[aria-pressed="true"]:active:not(:disabled) {
+    background-color: HighlightText;
+    color: Highlight;
   }
 }

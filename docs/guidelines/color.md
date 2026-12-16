@@ -77,6 +77,18 @@ The fill must reach 3:1 against the track and against `--card`; the over-limit f
 by `--warning` on `--card`, already tested at 4.5:1. See the meter guideline
 (`docs/guidelines/meter.md`).
 
+## Hover and pressed
+
+**Hover shows only where the device can hover.** On a touch screen a hover look would stay on after a
+tap, as if the control were selected, so component CSS uses `:hover` only inside
+`@media (hover: hover)`. Selected, checked and open looks never depend on it.
+
+**Every control with a hover look has a pressed look.** Most get the `--pressed` fill: `--foreground`
+at 16%, see-through, so it works on any surface. Hover's `--muted` is too faint for a tap. Controls with
+a fill of their own change that instead, and destructive ones get a `--danger` edge. Text stays at 4.5:1
+on all of them. On `--pressed`, use `--foreground` text and focus rings: `--muted-foreground`,
+`--accent-text`, `--danger` and `--ring` can be too faint there.
+
 ## Sheets and toasts
 
 A sheet's backdrop is `--overlay`: the shadow color at 30%, so it dims the page in every palette

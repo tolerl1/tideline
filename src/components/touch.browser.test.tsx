@@ -1,0 +1,502 @@
+// Hover and pressed looks across components: hover never shows on a touch screen, where it would
+// stay on after a tap, and a press always shows clearly, by touch and by mouse.
+import "../tokens.css";
+import "../components.css";
+import { page, userEvent } from "vitest/browser";
+import { render } from "vitest-browser-react";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { contrast, resolveToken, type Rgb } from "../../test/color.js";
+import { hasTouch, isChromium, setMedia, setTouch } from "../../test/emulate.js";
+import { GROUPS, TABS } from "../../test/nav-fixtures.js";
+import {
+  paint,
+  paintedBackground,
+  parkPointer,
+  sequentially,
+  textContrast,
+  whileForced,
+} from "../../test/states.js";
+import { PALETTES, THEMES } from "../tokens/palettes.js";
+import { Button, type ButtonVariant } from "./button/Button.js";
+import { ChoiceChip } from "./chips/ChoiceChip.js";
+import { MenuChip } from "./chips/MenuChip.js";
+import { SegmentedControl } from "./chips/SegmentedControl.js";
+import { Input } from "./field/Input.js";
+import { List } from "./list/List.js";
+import { ListRow } from "./list/ListRow.js";
+import { Menu } from "./menu/Menu.js";
+import { BottomNav } from "./nav/BottomNav.js";
+import { Sidebar } from "./nav/Sidebar.js";
+import { Checkbox } from "./selection/Checkbox.js";
+import { RadioGroup } from "./selection/RadioGroup.js";
+import { Switch } from "./selection/Switch.js";
+import { Tabs } from "./tabs/Tabs.js";
+import { Toast } from "./toast/Toast.js";
+
+const root = document.documentElement;
+const none = (): void => {};
+const VARIANTS: ButtonVariant[] = [
+  "primary",
+  "accent",
+  "outline",
+  "secondary",
+  "ghost",
+  "danger",
+  "link",
+];
+
+// Read final colors, not values partway through a transition or animation.
+const noMotion = document.createElement("style");
+noMotion.textContent =
+  "*, *::before, *::after { transition: none !important; animation: none !important; }";
+document.head.append(noMotion);
+
+/** The button, link or row with exactly this text. */
+function control(text: string): HTMLElement {
+  const found = [...document.querySelectorAll<HTMLElement>("button, a, label")].find(
+    (element) => element.textContent.trim() === text,
+  );
+  if (found === undefined) {
+    throw new Error(`no control "${text}"`);
+  }
+  return found;
+}
+
+/** The part of a control that shows its state: the input of a checkbox, radio or switch row. */
+function faceOf(element: HTMLElement): HTMLElement {
+  return element.querySelector("input") ?? element;
+}
+
+interface Scene {
+  /** The viewport's width. */
+  width: number;
+  draw: () => React.ReactNode;
+  /** Opens what the controls are in. */
+  open?: () => void;
+  /** The controls that react, by their text. */
+  controls: string[];
+  /** Controls that only go on cards, or bring their own surface. */
+  surfaces: ("card" | "background")[];
+}
+
+const BOTH: Scene["surfaces"] = ["card", "background"];
+const SCENES: Record<string, Scene> = {
+  buttons: {
+    width: 1280,
+    draw: () =>
+      VARIANTS.map((variant) => <Button key={variant} variant={variant} children={variant} />),
+    controls: VARIANTS.filter((variant) => variant !== "danger"),
+    surfaces: BOTH,
+  },
+  "danger buttons": {
+    width: 1280,
+    draw: () => <Button variant="danger">danger</Button>,
+    controls: ["danger"],
+    surfaces: ["card"],
+  },
+  chips: {
+    width: 1280,
+    draw: () => (
+      <>
+        <MenuChip>Week</MenuChip>
+        <ChoiceChip>Open</ChoiceChip>
+        <ChoiceChip pressed>Near</ChoiceChip>
+        <SegmentedControl
+          legend="View"
+          options={[
+            { value: "list", label: "List" },
+            { value: "grid", label: "Grid" },
+          ]}
+          value="list"
+          onChange={none}
+        />
+      </>
+    ),
+    controls: ["Week▾", "Open", "Near", "Grid"],
+    surfaces: BOTH,
+  },
+  "tabs and rows": {
+    width: 1280,
+    draw: () => (
+      <>
+        <Tabs
+          label="Trip"
+          items={[
+            { value: "stops", label: "Stops", panel: "Stops" },
+            { value: "notes", label: "Notes", panel: "Notes" },
+          ]}
+          value="stops"
+          onChange={none}
+        />
+        <List>
+          <ListRow title={<a href="#photos">Photos</a>} />
+        </List>
+        <Checkbox label="Off" />
+        <Checkbox label="On" defaultChecked />
+        <Switch label="Quiet" />
+        <Switch label="Loud" defaultChecked />
+        <RadioGroup
+          legend="Size"
+          options={[
+            { value: "small", label: "Small" },
+            { value: "large", label: "Large" },
+          ]}
+          value="small"
+          onChange={none}
+        />
+      </>
+    ),
+    controls: ["Notes", "Photos", "Off", "On", "Quiet", "Loud", "Small", "Large"],
+    surfaces: BOTH,
+  },
+  menu: {
+    width: 1280,
+    draw: () => (
+      <Menu
+        label="File"
+        items={[
+          { label: "Rename", onSelect: none },
+          { label: "Copy", onSelect: none },
+          { label: "Delete", onSelect: none, tone: "danger" },
+        ]}
+      />
+    ),
+    open: () => control("File▾").click(),
+    controls: ["Copy", "Delete"],
+    surfaces: ["card"],
+  },
+  sidebar: {
+    width: 1280,
+    draw: () => <Sidebar groups={GROUPS} current="#home" />,
+    controls: ["Files", "Home"],
+    surfaces: ["card"],
+  },
+  "bottom bar": {
+    width: 390,
+    draw: () => <BottomNav items={TABS} groups={GROUPS} current="#home" />,
+    controls: ["Files", "Home", "More"],
+    surfaces: ["card"],
+  },
+  "More sheet": {
+    width: 390,
+    draw: () => <BottomNav items={[]} groups={GROUPS} current="#home" />,
+    open: () => control("More").click(),
+    controls: ["Files", "Home"],
+    surfaces: ["card"],
+  },
+  toast: {
+    width: 1280,
+    draw: () => (
+      <Toast
+        message={{ text: "Photo moved", action: { label: "Undo", onAction: none } }}
+        onDismiss={none}
+        duration={60_000}
+      />
+    ),
+    controls: ["Undo"],
+    surfaces: ["card"],
+  },
+};
+const NAMES = Object.keys(SCENES);
+
+/** Draws a scene on a surface. */
+async function show(
+  name: string,
+  surface: string,
+): Promise<Scene & { close: () => Promise<void> }> {
+  const scene = SCENES[name];
+  if (scene === undefined) {
+    throw new Error(`no scene "${name}"`);
+  }
+  await page.viewport(scene.width, 900);
+  const screen = await render(
+    <div style={{ padding: 24, color: "var(--foreground)", background: `var(--${surface})` }}>
+      {scene.draw()}
+    </div>,
+  );
+  scene.open?.();
+  return { ...scene, close: async () => screen.unmount() };
+}
+
+/** The colors and lines of an element, or of its pseudo-element. */
+function styleOf(part: Element, pseudo?: string): Record<string, string> {
+  const style = getComputedStyle(part, pseudo);
+  return {
+    fill: style.backgroundColor,
+    text: style.color,
+    border: style.borderTopColor,
+    shadow: style.boxShadow,
+    line: `${style.textDecorationLine} ${style.textDecorationThickness}`,
+  };
+}
+
+/** Everything about a control that hover or a press can change. */
+function lookOf(element: HTMLElement): string {
+  const face = faceOf(element);
+  return JSON.stringify([styleOf(element), styleOf(face), styleOf(face, "::after")]);
+}
+
+/** A control's own fill, as `r,g,b`. */
+function fillOf(text: string): string {
+  return paint(getComputedStyle(faceOf(control(text))).backgroundColor).join();
+}
+
+/** The color an iPhone flashes over a tapped element. */
+function flashOf(element: Element): string {
+  return getComputedStyle(element).getPropertyValue("-webkit-tap-highlight-color");
+}
+
+/** How a press shows: the fill's change, or the contrast of an edge that appears. */
+function pressShows(
+  rest: { fill: Rgb; edge: string },
+  pressed: { fill: Rgb; edge: string },
+  surface: Rgb,
+): boolean {
+  const edge = pressed.edge === rest.edge ? 1 : contrast(paint(pressed.edge), surface);
+  return contrast(pressed.fill, rest.fill) >= 1.25 || edge >= 3;
+}
+
+/** A control's painted fill, and the color of its edge: a border, or an inset line. */
+function edgeAndFill(element: HTMLElement): { fill: Rgb; edge: string } {
+  const face = faceOf(element);
+  const { borderTopColor, borderTopWidth, boxShadow } = getComputedStyle(face);
+  const inset = boxShadow.includes("inset") ? /^\w+\([^)]*\)/.exec(boxShadow)?.[0] : undefined;
+  return {
+    fill: paintedBackground(face),
+    edge: inset ?? (borderTopWidth === "0px" ? "none" : borderTopColor),
+  };
+}
+
+/** What's wrong with the pressed looks of controls: too faint, or with text below 4.5:1. */
+async function pressProblems(controls: string[]): Promise<string[]> {
+  const problems = await sequentially(controls, async (text) => {
+    const element = control(text);
+    const rest = edgeAndFill(element);
+    const behind = paintedBackground(faceOf(element).parentElement ?? element);
+    const { pressed, readable } = await whileForced(element, ["active"], () => ({
+      pressed: edgeAndFill(element),
+      readable: textContrast(element),
+    }));
+    return [
+      ...(pressShows(rest, pressed, behind) ? [] : [`${text} doesn't show a press`]),
+      ...(readable >= 4.5 ? [] : [`${text} is ${readable.toFixed(2)}:1`]),
+    ];
+  });
+  return problems.flat();
+}
+
+beforeEach(async () => {
+  await setTouch(false);
+  await parkPointer();
+});
+
+afterEach(async () => {
+  root.removeAttribute("data-palette");
+  root.removeAttribute("data-theme");
+  await setMedia({});
+  await setTouch(false);
+});
+
+// Desktop WebKit can't become a touch screen; the iPhone run covers it.
+describe.skipIf(!hasTouch)("on a touch screen", () => {
+  it.each(NAMES)("hover changes nothing: %s", async (name) => {
+    await setTouch(true);
+    expect(matchMedia("(hover: none)").matches).toBe(true);
+    const { controls } = await show(name, "card");
+    const changed = await sequentially(controls, async (text) => {
+      const element = control(text);
+      const rest = lookOf(element);
+      const hovered = await whileForced(element, ["hover"], () => lookOf(element));
+      return hovered === rest ? [] : [text];
+    });
+    expect(changed.flat()).toEqual([]);
+  });
+
+  it("open, chosen and checked controls keep their looks", async () => {
+    await setTouch(true);
+    await render(
+      <div style={{ background: "var(--card)" }}>
+        <Button variant="outline" aria-expanded="true">
+          Outline
+        </Button>
+        <Button variant="ghost" aria-expanded="true">
+          Ghost
+        </Button>
+        <MenuChip expanded>Week</MenuChip>
+        <ChoiceChip pressed>Near</ChoiceChip>
+        <Checkbox label="On" defaultChecked />
+      </div>,
+    );
+    expect(["Outline", "Ghost", "Week▾", "Near", "On"].map(fillOf)).toEqual(
+      ["muted", "muted", "muted", "foreground", "accent"].map((token) =>
+        resolveToken(token).join(),
+      ),
+    );
+  });
+
+  // An emulated finger never sets `:active` in Chromium, and can't be held down on the iPhone, so
+  // Chromium forces the state and the iPhone run presses with Playwright's mouse.
+  it.each(NAMES)("a press shows: %s", async (name) => {
+    await setTouch(true);
+    const { controls } = await show(name, "card");
+    expect(await pressProblems(controls)).toEqual([]);
+  });
+
+  it("turns the phone's own tap flash off only where a press shows", async () => {
+    await setTouch(true);
+    const clear = "rgba(0, 0, 0, 0)";
+    const flashing = await sequentially(NAMES, async (name) => {
+      const { controls, close } = await show(name, "card");
+      const found = controls.filter((text) => flashOf(faceOf(control(text))) !== clear);
+      await close();
+      return found;
+    });
+    expect(flashing.flat()).toEqual([]);
+
+    await render(
+      <>
+        <Input aria-label="Search" />
+        <Button disabled>Save</Button>
+        <MenuChip disabled>Month</MenuChip>
+        <ChoiceChip disabled>Far</ChoiceChip>
+        <SegmentedControl
+          legend="Sort"
+          options={[
+            { value: "name", label: "Name" },
+            { value: "size", label: "Size", disabled: true },
+          ]}
+          value="name"
+          onChange={none}
+        />
+        <Tabs
+          label="Files"
+          items={[
+            { value: "new", label: "New", panel: "New" },
+            { value: "old", label: "Old", panel: "Old", disabled: true },
+          ]}
+          value="new"
+          onChange={none}
+        />
+        <Checkbox label="Locked" disabled />
+        {SCENES["tabs and rows"]?.draw()}
+        {SCENES["chips"]?.draw()}
+        <Menu
+          label="File"
+          items={[
+            { label: "Copy", onSelect: none, disabled: true },
+            { label: "Rename", onSelect: none },
+          ]}
+        />
+      </>,
+    );
+    const still = ["Stops", "List", "Copy", "Save", "Month▾", "Far", "Size", "Old", "Locked"].map(
+      control,
+    );
+    const input = document.querySelector("input[aria-label]") ?? document.body;
+    expect([...still, input].map(flashOf)).not.toContain(clear);
+  });
+});
+
+const combinations = PALETTES.flatMap((palette) =>
+  THEMES.map((theme) => [palette, theme] as const),
+);
+
+describe.each(combinations)("pressed in %s, %s", (palette, theme) => {
+  beforeEach(() => {
+    root.dataset["palette"] = palette;
+    root.dataset["theme"] = theme;
+  });
+
+  it.each(NAMES.flatMap((name) => (SCENES[name]?.surfaces ?? []).map((on) => [name, on] as const)))(
+    "%s on --%s show it, with text at 4.5:1",
+    async (name, surface) => {
+      const { controls } = await show(name, surface);
+      expect(await pressProblems(controls)).toEqual([]);
+    },
+  );
+
+  // In WebKit a press focuses a menu item afresh, without its ring, so only Chromium can show both.
+  it.each([
+    ...(isChromium ? [["menu", "Copy"] as const] : []),
+    ["tabs and rows", "Notes"] as const,
+    ["bottom bar", "Files"] as const,
+  ])("a focus ring drawn inside stays at 3:1: %s", async (name, text) => {
+    await show(name, "card");
+    const element = control(text);
+    const ring = await whileForced(element, ["focus", "focus-visible", "active"], () =>
+      contrast(paint(getComputedStyle(element).outlineColor), paintedBackground(element)),
+    );
+    expect(ring).toBeGreaterThanOrEqual(3);
+  });
+});
+
+it("a press shows at once, then fades out, without any fade under reduced motion", async () => {
+  noMotion.disabled = true;
+  try {
+    const fades = ["primary", "Week▾", "Open", "Grid", "Notes", "Off", "Quiet", "Small", "Undo"];
+    const duration = (text: string): string =>
+      [...new Set(getComputedStyle(faceOf(control(text))).transitionDuration.split(", "))].join();
+    await render(
+      <>
+        {["buttons", "chips", "tabs and rows", "toast"].map((name) => (
+          <div key={name}>{SCENES[name]?.draw()}</div>
+        ))}
+      </>,
+    );
+    expect(fades.map(duration)).toEqual(fades.map(() => "0.15s"));
+    const pressed = await sequentially(fades, async (text) =>
+      whileForced(control(text), ["active"], () => duration(text)),
+    );
+    expect(pressed).toEqual(fades.map(() => "0s"));
+    await setMedia({ "prefers-reduced-motion": "reduce" });
+    expect(fades.map(duration)).toEqual(fades.map(() => "0s"));
+  } finally {
+    noMotion.disabled = false;
+  }
+});
+
+it("disabled controls, the chosen tab and the chosen option don't react to a press", async () => {
+  await render(
+    <>
+      {SCENES["tabs and rows"]?.draw()}
+      {SCENES["chips"]?.draw()}
+      <Button disabled>Save</Button>
+      <Checkbox label="Locked" disabled />
+      <Menu
+        label="File"
+        items={[
+          { label: "Rename", onSelect: none },
+          { label: "Copy", onSelect: none, disabled: true },
+        ]}
+      />
+    </>,
+  );
+  await userEvent.click(control("File▾"));
+  const reacted = await sequentially(["Copy", "Stops", "List", "Save", "Locked"], async (text) => {
+    const element = control(text);
+    const rest = lookOf(element);
+    const pressed = await whileForced(element, ["active"], () => lookOf(element));
+    return pressed === rest ? [] : [text];
+  });
+  expect(reacted.flat()).toEqual([]);
+});
+
+it("a pressed radio in a group with no choice yet looks off, not chosen", async () => {
+  await render(
+    <>
+      <Checkbox label="Off" />
+      <RadioGroup
+        legend="Size"
+        options={[
+          { value: "small", label: "Small" },
+          { value: "large", label: "Large" },
+        ]}
+        onChange={none}
+      />
+    </>,
+  );
+  const pressed = await sequentially(["Off", "Small"], async (text) =>
+    whileForced(control(text), ["active"], () => fillOf(text)),
+  );
+  expect(pressed[1]).toBe(pressed[0]);
+});

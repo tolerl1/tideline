@@ -78,7 +78,8 @@ as Safari before version 26, show it along the foot of the screen.
 
 ## States
 
-- **Hover:** a `--muted` fill.
+- **Hover:** a `--muted` fill. Hover doesn't show on touch screens.
+- **Pressed:** a `--pressed` fill, or a `--danger` edge on a danger item.
 - **Focus:** a 2px `--ring` outline, drawn inside the item, for keyboard use only.
 
 ## Rules

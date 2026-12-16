@@ -565,7 +565,8 @@ describe.each(combinations)("%s in %s mode", (palette, theme) => {
       const box = screen.getByRole("checkbox", { name, exact: true }).element();
       return whileForced(rowOf(box), ["hover"], () => paint(getComputedStyle(box).borderTopColor));
     };
-    expect(await border("Off")).toEqual(resolveToken("foreground"));
+    // A touch screen never shows hover (D-140).
+    expect(await border("Off")).toEqual(resolveToken(isIphone ? "input" : "foreground"));
     expect(await border("On")).toEqual(resolveToken("accent"));
     expect(await border("Invalid")).toEqual(resolveToken("danger"));
     expect(await border("Invalid on")).toEqual(resolveToken("danger"));

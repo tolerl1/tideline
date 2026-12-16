@@ -56,7 +56,9 @@ costly to load, start loading when its `value` is chosen, and show a `Loading` u
 ## States
 
 - **Chosen:** `--foreground` text over a 2px `--accent-text` line, so color isn't the only signal.
-- **Hover and pressed:** `--foreground` text over a 2px `--input` line.
+- **Hover:** `--foreground` text over a 2px `--input` line. Hover doesn't show on touch screens.
+- **Pressed:** the same, with a `--pressed` fill. The chosen tab doesn't react, since pressing it
+  changes nothing.
 - **Focus:** a 2px `--ring` outline, drawn inside the tab so the row can't cut it off.
 
 ## Rules

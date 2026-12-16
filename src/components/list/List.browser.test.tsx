@@ -176,7 +176,8 @@ describe("List and ListRow", () => {
       ["hover"],
       () => getComputedStyle(link).textDecorationThickness,
     );
-    expect(hover).toBe("2px");
+    // A touch screen never shows hover (D-140).
+    expect(hover).toBe(isIphone ? "1px" : "2px");
     const ring = await whileForced(link, ["focus", "focus-visible"], () => {
       const style = getComputedStyle(link);
       return [style.outlineStyle, style.outlineWidth, style.outlineOffset].join(" ");

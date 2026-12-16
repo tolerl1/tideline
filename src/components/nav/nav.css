@@ -42,14 +42,32 @@
   text-decoration: none;
 }
 
-.tl-nav-link:hover {
-  background-color: var(--secondary);
+/* Only where the device can hover: on a touch screen it would stay on after a tap (D-140). */
+@media (hover: hover) {
+  .tl-nav-link:hover {
+    background-color: var(--secondary);
+  }
 }
 
 /* The current page is the ink inversion, hovered or not. */
 .tl-nav-link[aria-current="page"] {
   background-color: var(--foreground);
   color: var(--card);
+}
+
+/* Pressed links and tabs, in place of the phone's own tap flash (D-145). */
+.tl-nav-link,
+.tl-nav-tab {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tl-nav-link:active,
+.tl-nav-tab:active {
+  background-color: var(--pressed);
+}
+
+.tl-nav-link[aria-current="page"]:active {
+  background-color: color-mix(in oklab, var(--foreground) 70%, transparent);
 }
 
 /* The ring sits outside the link, on the card, so it reads on the ink link too. */
@@ -183,6 +201,12 @@
   outline-offset: -2px;
 }
 
+/* The tab's own colors, and --ring, are too faint on the pressed fill. */
+.tl-nav-tab.tl-nav-tab:active {
+  outline-color: var(--foreground);
+  color: var(--foreground);
+}
+
 @media (max-width: 760px) {
   .tl-sidebar {
     display: none;
@@ -246,5 +270,18 @@
   .tl-nav-tab:is([aria-current="page"], [aria-current="true"])::before {
     background-color: Highlight;
     forced-color-adjust: none;
+  }
+
+  .tl-nav-link:active,
+  .tl-nav-tab.tl-nav-tab:active {
+    background-color: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  /* Already in those colors, so pressing swaps them. */
+  .tl-nav-link[aria-current="page"]:active {
+    background-color: HighlightText;
+    color: Highlight;
   }
 }

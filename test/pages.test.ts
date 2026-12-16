@@ -36,6 +36,11 @@ describe("the Pages workflow", () => {
     expect(on).not.toMatch(/pull_request/);
   });
 
+  it("names its jobs so neither is mistaken for CI's build check", () => {
+    expect(job("build")).toMatch(/^ {4}name: build catalog$/m);
+    expect(job("deploy")).toMatch(/^ {4}name: deploy catalog$/m);
+  });
+
   it("is read-only except for the deploy job", () => {
     expect(workflow).toMatch(/^permissions: read-all$/m);
     expect(job("build")).not.toMatch(/permissions:/);

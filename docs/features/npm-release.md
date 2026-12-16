@@ -1,6 +1,6 @@
 # npm releases
 
-Status: in review
+Status: done
 
 ## Goal
 
@@ -69,4 +69,4 @@ Two jobs. `plan` is read-only: it asks git-cliff for the next version, and if th
 - [x] T5: README — `README.md`, `test/readme.test.ts`
 - [x] T5b: CI split — `.github/workflows/ci.yml`, `.github/actions/setup/action.yml`, `test/ci.test.ts`
 - [x] T6: sample app rehearsal with the tarball (outside the repo)
-- [ ] T7, after the merge: hand over the 0.1.0 commands, then tag, release and check the sample app from npm
+- [x] T7, after the merge: hand over the 0.1.0 commands, then tag, release and check the sample app from npm

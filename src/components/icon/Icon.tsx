@@ -63,7 +63,7 @@ const SHAPES = {
 /** The name of an icon in the set. */
 export type IconName = keyof typeof SHAPES;
 
-/** Every icon's name, for the catalog and tests. */
+/** Every icon's name, for Storybook and tests. */
 export const ICON_NAMES = Object.keys(SHAPES).filter((name): name is IconName => name in SHAPES);
 
 /** Props for `Icon`. Every native `<svg>` prop is accepted too. */

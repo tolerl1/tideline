@@ -10,8 +10,8 @@ and usage guidelines.
 **Status:** The components are in place, and tideline is available on npm. To see what changed in each
 version, see the [releases](https://github.com/tolerl1/tideline/releases).
 
-To see every token and component in each palette and mode, browse the
-[tideline catalog](https://tolerl1.github.io/tideline/). It also includes the usage guidelines.
+**Storybook:** https://tolerl1.github.io/tideline/ shows every token and component in each palette and
+mode, with the usage guidelines.
 
 ## Requirements
 
@@ -68,7 +68,7 @@ import { Button } from "@tolerl1/tideline";
 </Button>;
 ```
 
-The following table lists the components. The catalog has a page for each guideline, with every variant
+The following table lists the components. Storybook has a page for each guideline, with every variant
 and its props.
 
 | Component                                                                | Use it to                                                                | Guideline                                           |
@@ -172,7 +172,7 @@ To work on tideline itself, use Node.js 26, as set in `.nvmrc`, and the pnpm ver
    pnpm exec playwright install --with-deps --only-shell chromium webkit
    ```
 
-3. Start the catalog at `http://localhost:6006`:
+3. Start Storybook at `http://localhost:6006`:
 
    ```sh
    pnpm storybook
@@ -193,13 +193,13 @@ The following table lists the other commands:
 | `pnpm test`                | Runs the Node.js tests, and the browser tests in Chromium |
 | `pnpm test:webkit`         | Runs the browser tests in WebKit, Safari's engine         |
 | `pnpm test:iphone`         | Runs the browser tests in WebKit as an iPhone             |
-| `pnpm test:catalog`        | Checks every page of the built catalog in Chromium        |
-| `pnpm test:catalog:webkit` | Checks every page of the built catalog in WebKit          |
+| `pnpm test:catalog`        | Checks every page of the built Storybook in Chromium      |
+| `pnpm test:catalog:webkit` | Checks every page of the built Storybook in WebKit        |
 
 Each test command starts one browser with at most four workers. Run them one at a time.
 
 On every pull request, CI runs all of these checks in two jobs: `ci` checks the code and runs the tests,
-and `build` builds the package and the catalog and checks the catalog.
+and `build` builds the package and Storybook and checks Storybook.
 
 When a pull request merges, its title decides whether a new version goes to npm. A `fix` or `perf` title
 releases a patch version, `feat` a minor version, and a `!` before the colon, such as `feat!: …`, a major

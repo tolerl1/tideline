@@ -1,4 +1,4 @@
-// The catalog's palette and mode toolbar, and how its values reach the page.
+// Storybook's palette and mode toolbar, and how its values reach the page.
 import {
   DEFAULT_PALETTE,
   PALETTES,

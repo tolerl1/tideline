@@ -10,7 +10,6 @@ import {
   forceStates,
   paint,
   paintedBackground,
-  parkPointer,
   sequentially,
   textContrast,
   whileForced,
@@ -59,7 +58,6 @@ function unnamedIconButton(): React.ReactNode {
 
 beforeEach(async () => {
   await page.viewport(1280, 800);
-  await parkPointer();
 });
 
 afterEach(async () => {

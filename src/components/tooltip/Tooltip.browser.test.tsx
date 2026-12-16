@@ -74,6 +74,7 @@ function More({ text = "More options", onClick }: { text?: string; onClick?: () 
 
 beforeEach(async () => {
   await page.viewport(1280, 800);
+  // `glideMouse` starts from where Playwright last moved the mouse, which the shared reset can't set.
   await commands.moveMouse(0, 0);
   // Otherwise the file's first key press can go to the page around the test's frame.
   window.focus();

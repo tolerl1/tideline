@@ -9,7 +9,6 @@ import { contrast, resolveToken } from "../../../test/color.js";
 import { isIphone, setMedia, setTouch, tapScreens } from "../../../test/emulate.js";
 import {
   paint,
-  parkPointer,
   sequentially,
   textContrast,
   whileForced,
@@ -88,7 +87,6 @@ function query(selector: string, within: ParentNode = document): HTMLElement {
 
 beforeEach(async () => {
   await page.viewport(1280, 800);
-  await parkPointer();
 });
 
 afterEach(async () => {

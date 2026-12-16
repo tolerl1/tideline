@@ -1,4 +1,4 @@
-// Guards the Pages workflow's triggers and permissions: it should deploy only when the catalog
+// Guards the Pages workflow's triggers and permissions: it should deploy only when Storybook
 // changes, and only its deploy job may write to Pages.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -17,7 +17,7 @@ function job(name: string): string {
 }
 
 describe("the Pages workflow", () => {
-  it("runs only on pushes to main that touch catalog files, or by hand", () => {
+  it("runs only on pushes to main that touch Storybook files, or by hand", () => {
     const on = workflow.slice(workflow.indexOf("\non:\n"), workflow.indexOf("\npermissions:"));
     const paths = [...on.matchAll(/^ {6}- "(.+)"$/gm)].map(([, path]) => path);
     expect(paths).toEqual([
@@ -37,8 +37,8 @@ describe("the Pages workflow", () => {
   });
 
   it("names its jobs so neither is mistaken for CI's build check", () => {
-    expect(job("build")).toMatch(/^ {4}name: build catalog$/m);
-    expect(job("deploy")).toMatch(/^ {4}name: deploy catalog$/m);
+    expect(job("build")).toMatch(/^ {4}name: build storybook$/m);
+    expect(job("deploy")).toMatch(/^ {4}name: deploy storybook$/m);
   });
 
   it("is read-only except for the deploy job", () => {

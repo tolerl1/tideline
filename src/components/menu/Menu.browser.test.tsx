@@ -9,7 +9,6 @@ import { contrast, resolveToken } from "../../../test/color.js";
 import { isIphone, setMedia, setTouch, tapScreens } from "../../../test/emulate.js";
 import {
   paint,
-  parkPointer,
   sequentially,
   textContrast,
   whileForced,
@@ -84,7 +83,6 @@ async function press(keys: string[]): Promise<string[]> {
 
 beforeEach(async () => {
   await page.viewport(1280, 800);
-  await parkPointer();
 });
 
 afterEach(async () => {

@@ -1,4 +1,4 @@
-// The catalog's token pages. Every value is read live from the CSS, so the pages follow the
+// Storybook's token pages. Every value is read live from the CSS, so the pages follow the
 // toolbar and show a new palette with no change here.
 import { useLayoutEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { contrast, resolveToken, toHex } from "../../test/color.js";

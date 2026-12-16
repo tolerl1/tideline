@@ -1,4 +1,4 @@
-# Publishes the Storybook catalog to GitHub Pages, only when something the catalog shows changes.
+# Publishes Storybook to GitHub Pages, only when something it shows changes.
 name: Pages
 
 on:
@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   build:
-    name: build catalog
+    name: build storybook
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -44,7 +44,7 @@ jobs:
           path: storybook-static
 
   deploy:
-    name: deploy catalog
+    name: deploy storybook
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10

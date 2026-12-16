@@ -189,8 +189,8 @@ export function paint(color: string): Rgb {
 }
 
 /**
- * Moves the real mouse pointer to the page's far corner, so an element that a click left it on
- * isn't secretly hovered in the next test.
+ * Moves the real mouse pointer to the page's corner, away from what it was on. Every test starts
+ * this way already (see `browser-setup.ts`).
  */
 export async function parkPointer(): Promise<void> {
   if (!isChromium) {

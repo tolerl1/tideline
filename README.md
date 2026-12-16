@@ -1,13 +1,14 @@
 # tideline
 
+[![npm version](https://img.shields.io/npm/v/@tolerl1/tideline)](https://www.npmjs.com/package/@tolerl1/tideline)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 tideline is a personal design system. It provides domain-neutral design tokens, two palettes (Olympic
 Coast and Puget Sound, each with light and dark modes), React components that use only semantic tokens,
 and usage guidelines.
 
-**Status:** The components are in place, and v0.1.0, the first release, is next. For details, see the
-[project plan](docs/PLAN.md).
+**Status:** The components are in place, and tideline is available on npm. To see what changed in each
+version, see the [releases](https://github.com/tolerl1/tideline/releases).
 
 To see every token and component in each palette and mode, browse the
 [tideline catalog](https://tolerl1.github.io/tideline/). It also includes the usage guidelines.
@@ -15,21 +16,17 @@ To see every token and component in each palette and mode, browse the
 ## Requirements
 
 - **React:** React 19. `react` and `react-dom` are peer dependencies.
-- **Package manager:** You can use any package manager. Installing from GitHub also builds the package,
-  which requires Node.js 22 or later and pnpm.
+- **Package manager:** You can use any package manager.
 - **Browsers:** Chrome and Edge 120 or later, Firefox 125 or later, and Safari 17 or later. In older
   supported versions, menus and tooltips use simpler fallbacks.
 
 ## Install in an app
 
-tideline isn't on a registry yet. Install it straight from GitHub; the `prepare` script builds it
-during install:
+Install tideline from npm:
 
 ```sh
-pnpm add github:tolerl1/tideline   # or: npm install github:tolerl1/tideline
+pnpm add @tolerl1/tideline
 ```
-
-The package name is `@tolerl1/tideline`.
 
 ## Use the tokens
 
@@ -201,7 +198,12 @@ The following table lists the other commands:
 
 Each test command starts one browser with at most four workers. Run them one at a time.
 
-On every pull request, CI runs `pnpm check`, and then the commands that use WebKit.
+On every pull request, CI runs all of these checks in two jobs: `ci` checks the code and runs the tests,
+and `Build` builds the package and the catalog and checks the catalog.
+
+When a pull request merges, its title decides whether a new version goes to npm. A `fix` or `perf` title
+releases a patch version, `feat` a minor version, and a `!` before the colon, such as `feat!: …`, a major
+version. Other types, such as `docs`, don't release.
 
 ## License
 

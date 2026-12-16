@@ -52,6 +52,18 @@ describe("the packed package", () => {
     expect(files).toEqual(expect.arrayContaining(["LICENSE", "README.md", "package.json"]));
   });
 
+  it("ships only scripts, types and styles in dist, with no source maps", () => {
+    const built = files.filter((path) => path.startsWith("dist/"));
+    expect(built.filter((path) => !/\.(js|d\.ts|css)$/.test(path))).toEqual([]);
+    expect(readFileSync(join(root, "dist", "index.js"), "utf8")).not.toContain("sourceMappingURL");
+  });
+
+  it("names its repository exactly as npm's trusted publishing expects", () => {
+    expect(manifest).toMatchObject({
+      repository: { type: "git", url: "https://github.com/tolerl1/tideline" },
+    });
+  });
+
   it("exports the token, component, font and Tailwind stylesheets and the boot script", () => {
     const exportsMap =
       typeof manifest === "object" && manifest !== null && "exports" in manifest

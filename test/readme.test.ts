@@ -48,9 +48,16 @@ describe("README.md", () => {
     expect(rows.filter(({ link }) => !link.startsWith("docs/guidelines/"))).toEqual([]);
   });
 
-  it("says the components are in place and v0.1.0 is next", () => {
-    expect(readme).toMatch(/components are in place.*v0\.1\.0.*next/s);
-    expect(readme).not.toMatch(/status: early/i);
+  it("says tideline is on npm and links to the releases", () => {
+    expect(readme).toMatch(/components are in place.*available on npm/s);
+    expect(readme).toContain("](https://github.com/tolerl1/tideline/releases)");
+    expect(readme).not.toMatch(/status: early|v0\.1\.0/i);
+  });
+
+  it("installs from npm, with a version badge, and no longer from GitHub", () => {
+    expect(section("Install in an app")).toContain("pnpm add @tolerl1/tideline");
+    expect(readme).toContain("](https://img.shields.io/npm/v/@tolerl1/tideline)");
+    expect(readme).not.toMatch(/github:tolerl1|from GitHub|on a registry/i);
   });
 
   it("has a license badge, and no CI badge, which an unmerged pull request could turn red", () => {
@@ -72,7 +79,7 @@ describe("README.md", () => {
 
   it("keeps app requirements out of Develop", () => {
     expect(section("Requirements")).toContain("any package manager");
-    expect(section("Requirements")).toContain("Node.js 22 or later and pnpm");
+    expect(section("Requirements")).not.toMatch(/Node\.js|pnpm/);
     expect(section("Develop")).toContain("Node.js 26");
     expect(section("Develop")).not.toMatch(/\bapps?\b|22/);
   });

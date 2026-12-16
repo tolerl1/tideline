@@ -267,3 +267,24 @@ the agent for the owner to review.
 - D-152 No CI badge: CI runs only on pull requests, so an unmerged one could turn it red. (user)
 - D-153 The README lists only minimum browser versions; the Menu and Tooltip guidelines hold the fallback
   details. (user)
+- D-154 Publish to npm with git-cliff versions; release on push to `main`; no release commits.
+  Replaces the "no publishing" part of D-002. (user)
+- D-155 git-cliff approved, GitHub Actions only. (user)
+- D-156 Trusted publishing, no npm token; 0.1.0 is published by hand. (user)
+- D-157 `perf` releases a patch, because apps get the improvement. `refactor` and unconventional
+  titles don't release. (agent's call)
+- D-158 Breaking changes are marked with `!` in the PR title: squash merges here keep only the
+  title, so a `BREAKING CHANGE:` footer would be lost. (agent's call)
+- D-159 git-cliff is downloaded from its GitHub release and checked against a pinned SHA-256, not
+  run through a third-party action. (agent's call)
+- D-160 Source maps aren't published: they point to source files that aren't in the package.
+  (agent's call)
+- D-161 The release reruns only the fast Node tests, not the browser tests: they catch a broken
+  package if two PRs clash, and cost few Actions minutes. (agent's call)
+- D-162 `package.json` stays at `0.0.0` on `main`; the real version is in the tag and on npm.
+  (agent's call)
+- D-163 No CI check on PR titles: a change with a title that isn't conventional ships with the next
+  release but is missing from its changelog. (agent's call)
+- D-164 CI has two jobs, `ci` and `Build`, so each can be a required check. Replaces D-125's single
+  job. (user)
+- D-165 The catalog check runs in both engines in `Build`, as before. (agent's call)

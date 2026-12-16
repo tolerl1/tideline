@@ -1,6 +1,6 @@
 # README refresh
 
-Status: in review
+Status: done
 
 ## Goal
 

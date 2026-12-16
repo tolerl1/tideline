@@ -43,6 +43,8 @@ React components and usage guidelines that apps install and build on.
 - Dev, from F3: `vitest-browser-react`
 - Dev: `react-docgen` (Storybook props tables)
 - Runtime: `@fontsource-variable/geist` (imported by `fonts.css`)
+- GitHub Actions only: git-cliff (versions and changelogs), pinned by version and checksum in
+  `.github/actions/git-cliff`
 
 ## Code
 
@@ -62,7 +64,7 @@ React components and usage guidelines that apps install and build on.
 - Component class names start with `tl-`. Each component has a `.tsx` and a `.css` in
   `src/components/<name>/`.
 - The package must stay registry-agnostic: standard `exports` and `files`, no registry config.
-  Apps install from `github:tolerl1/tideline`, which runs `prepare` to build.
+  Apps install it from npm, not from `github:tolerl1/tideline`.
 - `dist/` is generated: never edit or commit it.
 
 ## Tests
@@ -129,9 +131,10 @@ React components and usage guidelines that apps install and build on.
 ## Owner-only steps
 
 - Repo Settings → Pages → Source: "GitHub Actions" (before F2 merges).
-- Choosing and setting up a package registry.
+- npm: the `@tolerl1` account, publishing v0.1.0 by hand, and the package's Trusted publishing
+  settings (user `tolerl1`, repository `tideline`, workflow `release.yml`, `npm publish` allowed).
 
 ## Not doing
 
-- Registry publishing or release automation, app-specific tokens, data tables, charts, date
+- App-specific tokens, data tables, charts, date
   pickers, icons beyond the small common set (D-126), visual regression testing.

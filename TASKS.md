@@ -30,4 +30,3 @@ here.
 - [ ] Skip an Alert's hidden tone word when `toneLabel` is empty (it reads a lone colon), and treat
       a Skeleton's infinite `lines` as 1 (it throws) — `src/components/alert/Alert.tsx`,
       `src/components/skeleton/Skeleton.tsx`
-- [ ] F7: see `docs/PLAN.md`

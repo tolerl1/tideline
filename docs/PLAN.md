@@ -6,7 +6,7 @@ A personal design system for my apps, shipped as the package `@tolerl1/tideline`
 domain-neutral design tokens (color, type, spacing, radius, shadow), two palettes (Olympic Coast,
 the default, and Puget Sound), each with a light and a dark mode, React components styled only
 through semantic tokens, and usage guidelines. Version 1 is done when an app can install it from
-`github:tolerl1/tideline`, set `data-palette` and `data-theme`, use every component family, and
+npm, set `data-palette` and `data-theme`, use every component family, and
 define its own aliases on top. A Storybook catalog on GitHub Pages shows every component in
 every palette and mode.
 
@@ -16,8 +16,8 @@ every palette and mode.
   and made-up sample content.
 - Components use semantic tokens only, never raw color values. A test enforces this.
 - Adding a palette means adding token values only. No component changes.
-- No registry publishing yet. The build is registry-agnostic (standard `exports` and `files`, no
-  registry-specific config), so adding public npm or GitHub Packages later is a small change.
+- Published to npm by GitHub Actions. The package itself is registry-agnostic (standard `exports` and
+  `files`, no registry-specific config), so adding another registry later is a small change.
 - GitHub Actions minutes are limited. CI runs on pull requests only, with concurrency and
   cancel-in-progress, and caches pnpm and the Playwright browsers. The Pages deploy runs only when
   catalog files change.
@@ -107,12 +107,11 @@ baseline, not a spec (D-082).
       that shows on every control
 - [x] F6k: README refresh — a current status, requirements, supported browsers and a component table,
       and guidelines that match their components
-- [ ] F7: v0.1.0 — verify that a sample app outside the repo installs from GitHub with npm and
-      pnpm, then write the changelog and tag the release
+- [x] F7: npm releases — publish to npm with versions and changelogs from git-cliff, starting with
+      v0.1.0, and verify that a sample app outside the repo installs it
 
 ## Not doing
 
-- Publishing to npm or GitHub Packages, or release automation.
 - App-specific tokens or aliases (apps define their own).
 - Data tables, charts, date pickers, and icons beyond the small set of common UI ones (D-126).
 - Visual regression testing.
@@ -120,4 +119,4 @@ baseline, not a spec (D-082).
 ## Owner-only steps
 
 - Repo Settings → Pages → Source: "GitHub Actions": before F2 merges.
-- Choose a registry, when ready (after v1).
+- npm: publish v0.1.0 by hand, then save the package's Trusted publishing settings: in F7.

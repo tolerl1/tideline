@@ -49,9 +49,10 @@ that's clearly visible, so people on touch screens see their tap register.
   future components.
   Test: `test/guidelines.test.ts` › states the hover and pressed rules.
 - AC-10 (engines): AC-1, AC-4 and AC-5 are tested in the iPhone run and in Chromium with touch
-  emulation, so they also run locally by default. Chromium holds a real touch and reads the look while
-  it's down. The emulated iPhone can only tap, so its held press comes from Playwright's mouse. Desktop WebKit can't emulate touch, so it
-  checks AC-2 and AC-5 only. Existing tests that expect a hover look skip the iPhone run and say why.
+  emulation, so they also run locally by default. An emulated finger never sets `:active` in Chromium,
+  and can't be held on the emulated iPhone, so Chromium forces the pressed state and the iPhone run
+  presses with Playwright's mouse (D-146). Desktop WebKit can't emulate touch, so it checks AC-2 and
+  AC-5 only. Existing tests that expect a hover look skip the iPhone run and say why.
 - AC-11 (one highlight): Given an iPhone, when a control that has a pressed look is tapped, then Safari's
   own gray tap flash doesn't show as well (`-webkit-tap-highlight-color: transparent`). Anything without
   a pressed look keeps the flash: the chosen tab, the chosen `SegmentedControl` option, a disabled menu
@@ -117,6 +118,7 @@ feedback from mouse users.
 - D-143 Pressed danger controls get an edge, not a stronger fill. (agent's call)
 - D-144 Pressed looks appear at once, so a quick tap shows. (agent's call)
 - D-145 Controls with a pressed look turn off the iPhone's own tap flash; anything else keeps it. (user)
+- D-146 Pressed looks are tested with a forced state or a mouse press, not a held finger. (user)
 
 ## Tasks
 

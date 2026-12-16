@@ -257,3 +257,5 @@ the agent for the owner to review.
 - D-143 Pressed danger controls get an edge, not a stronger fill. (agent's call)
 - D-144 Pressed looks appear at once, so a quick tap shows. (agent's call)
 - D-145 Controls with a pressed look turn off the iPhone's own tap flash; anything else keeps it. (user)
+- D-146 Pressed looks are tested with a forced state in Chromium and a mouse press on the emulated
+  iPhone, not a held finger, which never sets `:active` in Chromium. (user)

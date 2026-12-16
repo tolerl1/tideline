@@ -39,7 +39,7 @@ export function Skeleton({
   if (blockSize !== undefined) {
     size.blockSize = blockSize;
   }
-  const count = Math.max(1, Math.floor(lines) || 1);
+  const count = Number.isFinite(lines) ? Math.max(1, Math.floor(lines)) : 1;
   return (
     <span
       {...rest}

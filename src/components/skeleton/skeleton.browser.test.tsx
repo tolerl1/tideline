@@ -56,15 +56,18 @@ describe("Skeleton", () => {
     expect(lines.map((line) => line.getBoundingClientRect().width)).toEqual([200, 200, 120]);
   });
 
-  it.each([0, -2, 0.5, Number.NaN])("draws one full line for lines={%s}", async (lines) => {
-    await render(
-      <div style={{ inlineSize: "200px" }}>
-        <Skeleton lines={lines} />
-      </div>,
-    );
-    const drawn = [...(skeletons()[0]?.children ?? [])];
-    expect(drawn.map((line) => line.getBoundingClientRect().width)).toEqual([200]);
-  });
+  it.each([0, -2, 0.5, Number.NaN, Infinity, -Infinity])(
+    "draws one full line for lines={%s}",
+    async (lines) => {
+      await render(
+        <div style={{ inlineSize: "200px" }}>
+          <Skeleton lines={lines} />
+        </div>,
+      );
+      const drawn = [...(skeletons()[0]?.children ?? [])];
+      expect(drawn.map((line) => line.getBoundingClientRect().width)).toEqual([200]);
+    },
+  );
 
   it("draws blocks and circles at their default or given sizes", async () => {
     await render(

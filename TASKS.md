@@ -27,8 +27,5 @@ here.
       of string-matching `preview.tsx` — `stories/support/docs-theme.browser.test.ts`
 - [ ] Add a standalone ChoiceChip to the chips' phone and touch tap-target test —
       `src/components/chips/chips.browser.test.tsx`
-- [ ] Skip an Alert's hidden tone word when `toneLabel` is empty (it reads a lone colon), and treat
-      a Skeleton's infinite `lines` as 1 (it throws) — `src/components/alert/Alert.tsx`,
-      `src/components/skeleton/Skeleton.tsx`
 - [ ] Stop with an error, not quietly, if the publish script can't read the tip of `main`, and test
       its message when a command can't start — `scripts/release-publish.mjs`, `test/release.test.ts`

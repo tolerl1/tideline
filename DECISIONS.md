@@ -291,3 +291,6 @@ the agent for the owner to review.
 - D-166 CI's second check is `build`, and the Pages jobs are `build catalog` and `deploy catalog`.
   Replaces the name `Build` in D-164 and D-165. (user)
 - D-167 A test checks that no other workflow has a check named `build`. (agent's call)
+- D-168 A `Skeleton` with infinite `lines` draws one line. (from `TASKS.md`)
+- D-169 An `Alert` with an empty `toneLabel` has no tone word, with no fallback to the default. (from
+  `TASKS.md`) A blank label counts as empty. (agent's call)

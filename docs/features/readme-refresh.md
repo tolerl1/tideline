@@ -11,21 +11,28 @@ component is for. Guidelines that don't match their components are corrected.
 
 - AC-1 (status): The README says that the components are in place and v0.1.0 is next, and no longer says
   "early".
+  Test: `test/readme.test.ts` › says the components are in place….
 - AC-2 (badge): The top of the README has an MIT license badge that links to `LICENSE`, and no CI badge.
+  Test: `test/readme.test.ts` › has a license badge, and no CI badge….
 - AC-3 (components): One table has a row per component family: its components, what it's for, and a link
   to its guideline. Every component the package exports is listed, and every link points to a file that
   exists.
+  Test: `test/readme.test.ts` › lists every exported component once…; › links only to files that exist.
 - AC-4 (requirements): The README names React 19 (`react` and `react-dom`) as a peer dependency and lists
   the oldest supported browsers: Chrome and Edge 120, Firefox 125 and Safari 17. One line says that menus
   and tooltips have simpler fallbacks in older browsers.
+  Test: `test/readme.test.ts` › names the React peer dependency and the oldest supported browsers.
 - AC-5 (older browsers): The Menu and Tooltip guidelines say what falls back before Safari 26, Chrome and
   Edge 131, and Firefox 147: a menu opens along the foot of the screen, and a tooltip closes when the page
   scrolls. The Menu guideline also says that before iOS 18.3, a tap outside an open menu doesn't close it
   (WebKit bug 267688).
+  Test: `test/guidelines.test.ts` › menu.md and tooltip.md say what older browsers do.
 - AC-6 (Develop note): Develop covers only working on tideline. Requirements says that apps can use any
   package manager, and that installing from GitHub runs a build that needs Node 22 or newer and pnpm.
+  Test: `test/readme.test.ts` › keeps app requirements out of Develop.
 - AC-7 (Install): The Install section doesn't change at all. Checked in the diff.
 - AC-8 (guidelines): Every mismatch in the table below is fixed, with a test for each corrected statement.
+  Test: `test/guidelines.test.ts` › the guidelines match their components.
 - AC-9 (style): The README text outside Install follows the Google developer documentation style guide.
   Checked in review, since a test can't judge it.
 - AC-10 (docs only): Nothing under `src/` changes. Checked in the diff.
@@ -70,6 +77,6 @@ Listing only current browsers would be simpler, but would say less than the code
 ## Tasks
 
 - [x] T1: Doc, decisions, plan entry; mark the touch hover doc done — `docs/`, `DECISIONS.md`
-- [ ] T2: README and its test, failing first — `README.md`, `test/readme.test.ts`
-- [ ] T3: Guideline fixes with tests, and a one-time type check of every code example —
+- [x] T2: README and its test, failing first — `README.md`, `test/readme.test.ts`
+- [x] T3: Guideline fixes with tests, and a one-time type check of every code example —
       `docs/guidelines/`, `test/guidelines.test.ts`

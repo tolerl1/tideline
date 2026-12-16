@@ -39,6 +39,16 @@ import "@tolerl1/tideline/components.css";
   (`docs/guidelines/menu.md`).
 - **Information, not a control:** `Badge`. If people can press it, it isn't a badge.
 
+## A ChoiceChip alone
+
+Pass `pressed` to say whether it's on, and change it in `onPressedChange`, which gets the new state:
+
+```tsx
+<ChoiceChip pressed={onlyUnread} onPressedChange={setOnlyUnread}>
+  Only unread
+</ChoiceChip>
+```
+
 ## Groups
 
 `ChoiceChipGroup` and `SegmentedControl` take an `options` array of `{ value, label, disabled? }`
@@ -57,8 +67,8 @@ and a controlled `value` with `onChange`. Labels can be text or text with an ico
   guideline says. Screen readers hear it as "pressed".
 - **Hover:** MenuChip and ChoiceChip borders turn `--foreground`; an unchosen segment gets a
   `--muted` fill. Hover doesn't show on touch screens.
-- **Pressed:** a `--pressed` fill, at once; a selected ChoiceChip's ink lightens instead. The chosen
-  segment doesn't react, since pressing it changes nothing.
+- **Pressed:** a `--pressed` fill, at once; a selected ChoiceChip's ink fades toward the
+  surface instead. The chosen segment doesn't react, since pressing it changes nothing.
 - **Open:** a MenuChip with `expanded` has a `--muted` fill while its menu or sheet is open.
 - **Focus:** keyboard focus shows a 2px `--ring` outline, offset 2px.
 

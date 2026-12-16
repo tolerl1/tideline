@@ -44,7 +44,8 @@ A control without a Field needs an `aria-label`, such as a search box in a toolb
 
 ## States
 
-- **Focus:** keyboard focus shows a 2px `--ring` outline, offset 2px.
+- **Focus:** a 2px `--ring` outline, offset 2px. `Input` and `Textarea` show it on a click or tap too,
+  because people are about to type.
 - **Disabled:** shown at 50% opacity, skipped by Tab, and not editable. Prefer showing a value
   as plain text if it can never be edited.
 - **Invalid:** a `--danger` border, from the Field's `error` or from `aria-invalid` on a control

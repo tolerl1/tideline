@@ -23,10 +23,16 @@ That covers the four states of anything that loads: loading, failed, empty and l
 
 ## Skeleton
 
+Set `shape` to what it stands in for:
+
 - **`text`** (the default): `lines` of text, each as tall as a line of the text around it, so the
   page doesn't jump when the real text arrives. Put it inside the element that sets the text size.
-- **`block`**: a picture, chart or panel. Give it the `height` of what it stands in for.
+- **`block`**: a picture, chart or panel. Give it the `height` of what it stands in for; it's 96px
+  tall unless you do.
 - **`circle`**: something round, 40px unless you set `width`.
+
+Whatever the shape:
+
 - **Screen readers skip it,** and it pulses gently, or stays still when the device asks for reduced
   motion.
 - **It's soft on purpose.** Its `--border` fill has no contrast minimum, because the spoken label

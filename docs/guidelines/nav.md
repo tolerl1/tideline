@@ -120,7 +120,7 @@ instead of 20px, so they clear it. Your own `--tl-toast-offset` on `:root` still
 
 Both parts are a `--card` fill with a `--border` line. Sidebar links are 40px tall (at least 44px
 on touch screens) in 15px text, with a `--secondary` fill on hover, except on touch
-screens. A pressed link or tab gets a `--pressed` fill; the current page's link lightens its ink instead. Tabs are at least 52px tall, a
-20px icon over an 11px label. The More sheet runs edge to edge along the foot of the screen, at
+screens. A pressed link or tab gets a `--pressed` fill; the current page's link fades its ink toward
+the surface instead. Tabs are at least 52px tall, a 20px icon over an 11px label. The More sheet runs edge to edge along the foot of the screen, at
 most 82% of its height, with 48px links. It closes by itself if the screen becomes wide, such as
 when a phone is turned.

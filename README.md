@@ -1,14 +1,24 @@
 # tideline
 
-A personal design system: domain-neutral design tokens, two palettes (Olympic Coast and Puget
-Sound, each with light and dark modes), React components that use semantic tokens only, and usage
-guidelines.
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-> Status: early. Tokens, palettes, the theme runtime and the catalog are in place; components
-> land feature by feature (see [docs/PLAN.md](docs/PLAN.md)).
+tideline is a personal design system. It provides domain-neutral design tokens, two palettes (Olympic
+Coast and Puget Sound, each with light and dark modes), React components that use only semantic tokens,
+and usage guidelines.
 
-**Catalog:** <https://tolerl1.github.io/tideline/>: every token in every palette and mode, with
-a toolbar to switch them, and the usage guidelines.
+**Status:** The components are in place, and v0.1.0, the first release, is next. For details, see the
+[project plan](docs/PLAN.md).
+
+To see every token and component in each palette and mode, browse the
+[tideline catalog](https://tolerl1.github.io/tideline/). It also includes the usage guidelines.
+
+## Requirements
+
+- **React:** React 19. `react` and `react-dom` are peer dependencies.
+- **Package manager:** You can use any package manager. Installing from GitHub also builds the package,
+  which requires Node.js 22 or later and pnpm.
+- **Browsers:** Chrome and Edge 120, Firefox 125, and Safari 17, or later. In the older of these
+  versions, menus and tooltips use simpler fallbacks.
 
 ## Install in an app
 
@@ -23,8 +33,8 @@ The package name is `@tolerl1/tideline`.
 
 ## Use the tokens
 
-Import the tokens (and, optionally, the Geist font) once, then pick a palette and mode on the
-root element:
+Import the tokens once, and optionally the Geist font. Then set a palette and mode on the root
+element:
 
 ```css
 @import "@tolerl1/tideline/fonts.css"; /* optional: Geist Variable */
@@ -35,19 +45,23 @@ root element:
 <html data-palette="olympic-coast" data-theme="light">
 ```
 
-Palettes: `olympic-coast` (default) and `puget-sound`. Modes: `light` (default) and `dark`.
-Use the semantic tokens (`var(--card)`, `var(--accent)`, `var(--positive)`, `var(--space-4)`,
-`var(--radius-lg)` and so on) and alias them for your app's own names. See
-[the color guideline](docs/guidelines/color.md) for what each color means and when to use it.
+The palettes are `olympic-coast` (the default) and `puget-sound`. The modes are `light` (the default)
+and `dark`.
+
+In your CSS, use the semantic tokens, such as `var(--card)`, `var(--accent)`, `var(--space-4)`, and
+`var(--radius-lg)`. To use your app's own names, define them as aliases of these tokens. For what each
+color means and when to use it, see the [color guideline](docs/guidelines/color.md).
 
 ## Use the components
 
-Import the component styles after the tokens, then use the React components:
+Import the component styles after the tokens:
 
 ```css
 @import "@tolerl1/tideline/tokens.css";
 @import "@tolerl1/tideline/components.css";
 ```
+
+Then use the React components:
 
 ```tsx
 import { Button } from "@tolerl1/tideline";
@@ -57,27 +71,38 @@ import { Button } from "@tolerl1/tideline";
 </Button>;
 ```
 
-Each component has a guideline in [`docs/guidelines/`](docs/guidelines/) and a page with every
-variant and its props in the catalog. Components so far: [Button](docs/guidelines/button.md),
-[Icon](docs/guidelines/icon.md),
-[Field, Input, Textarea and Select](docs/guidelines/inputs.md),
-[Checkbox, RadioGroup and Switch](docs/guidelines/selection.md),
-[Badge, MenuChip, ChoiceChip, ChoiceChipGroup and SegmentedControl](docs/guidelines/chips.md),
-[Card](docs/guidelines/card.md), [List and ListRow](docs/guidelines/list.md),
-[Meter](docs/guidelines/meter.md), [Sheet and PickerSheet](docs/guidelines/sheet.md),
-[Toast](docs/guidelines/toast.md), [Alert](docs/guidelines/alert.md),
-[EmptyState](docs/guidelines/empty-state.md),
-[Skeleton and Loading](docs/guidelines/skeleton.md), [Tabs](docs/guidelines/tabs.md), [Menu](docs/guidelines/menu.md),
-[StatTile and StatRow](docs/guidelines/stat.md), [Tooltip](docs/guidelines/tooltip.md), and [Sidebar and BottomNav](docs/guidelines/nav.md).
+The following table lists the components. The catalog has a page for each guideline, with every variant
+and its props.
+
+| Component                                                                | Use it to                                                                | Guideline                                           |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------ | --------------------------------------------------- |
+| `Alert`                                                                  | Show a message that stays until it no longer applies                     | [Alert](docs/guidelines/alert.md)                   |
+| `Button`                                                                 | Start an action, such as saving a form or opening a sheet                | [Button](docs/guidelines/button.md)                 |
+| `Card`                                                                   | Group related content on a raised panel                                  | [Card](docs/guidelines/card.md)                     |
+| `Checkbox`, `RadioGroup`, `Switch`                                       | Turn an option on or off, or choose one from a few                       | [Selection](docs/guidelines/selection.md)           |
+| `Badge`, `MenuChip`, `ChoiceChip`, `ChoiceChipGroup`, `SegmentedControl` | Label an item, filter a list, or switch a view                           | [Chips](docs/guidelines/chips.md)                   |
+| `EmptyState`                                                             | Say that there's nothing to show yet, and help people add the first item | [Empty state](docs/guidelines/empty-state.md)       |
+| `Field`, `Input`, `Textarea`, `Select`                                   | Collect what people type or choose, with a label, hint, and error        | [Inputs](docs/guidelines/inputs.md)                 |
+| `Icon`                                                                   | Show a common action or place, such as search or settings                | [Icon](docs/guidelines/icon.md)                     |
+| `List`, `ListRow`                                                        | Show a short set of items, such as files or tasks                        | [List](docs/guidelines/list.md)                     |
+| `Menu`                                                                   | Open a short list of actions from a button                               | [Menu](docs/guidelines/menu.md)                     |
+| `Meter`                                                                  | Show an amount within a known limit, such as storage used                | [Meter](docs/guidelines/meter.md)                   |
+| `Sidebar`, `BottomNav`                                                   | Move between an app's pages on wide screens and phones                   | [Navigation](docs/guidelines/nav.md)                |
+| `Sheet`, `PickerSheet`                                                   | Focus on one short task or choice in a modal panel                       | [Sheet](docs/guidelines/sheet.md)                   |
+| `Skeleton`, `Loading`                                                    | Hold the layout while content loads, and tell screen readers             | [Skeleton and loading](docs/guidelines/skeleton.md) |
+| `StatRow`, `StatTile`                                                    | Show key figures and how they changed                                    | [Stat tile](docs/guidelines/stat.md)                |
+| `Tabs`                                                                   | Switch between panels on one page                                        | [Tabs](docs/guidelines/tabs.md)                     |
+| `Toast`                                                                  | Confirm something that just happened, with an optional action            | [Toast](docs/guidelines/toast.md)                   |
+| `Tooltip`                                                                | Show what an icon-only button does                                       | [Tooltip](docs/guidelines/tooltip.md)               |
 
 ## Theme: palette and mode per device
 
-tideline can save each device's choice (mode `system`, `light` or `dark`, plus a palette) and
-show it with no flash of the wrong mode.
+tideline can save a palette and a mode (`system`, `light`, or `dark`) on each device, and apply them
+before the page first appears, so the wrong mode never flashes.
 
-1. Serve `node_modules/@tolerl1/tideline/dist/theme/theme-boot.js` as a static file (copy it into
-   your public folder), and load it in `<head>` right after your stylesheet. It's a separate
-   file, not inline, so it works under a Content-Security-Policy that blocks inline scripts:
+1. Copy `node_modules/@tolerl1/tideline/dist/theme/theme-boot.js` into your public folder, and load it
+   in `<head>` right after your stylesheet. Because it's a separate file, it works under a Content
+   Security Policy that blocks inline scripts:
 
    ```html
    <meta name="theme-color" content="#ffffff" />
@@ -85,11 +110,11 @@ show it with no flash of the wrong mode.
    <script src="/theme-boot.js" data-storage-key="my-app.theme"></script>
    ```
 
-   It sets `data-theme` and `data-palette` from the saved choice before the first paint, and
-   colors the browser's bar with `--card`.
+   The script sets `data-theme` and `data-palette` from the saved choice, and colors the browser's bar
+   with `--card`.
 
-2. When the app starts, hand over to the runtime with the same key. In `system` mode it follows
-   the device's setting live:
+2. When your app starts, call `startTheme` with the same key. In `system` mode, the theme then follows
+   the device's setting as it changes:
 
    ```ts
    import { startTheme } from "@tolerl1/tideline";
@@ -97,7 +122,7 @@ show it with no flash of the wrong mode.
    startTheme({ storageKey: "my-app.theme" });
    ```
 
-3. Read and change the choice from React:
+3. To read and change the choice in React, use the `useTheme` hook:
 
    ```tsx
    import { useTheme } from "@tolerl1/tideline";
@@ -119,11 +144,13 @@ show it with no flash of the wrong mode.
    }
    ```
 
-Both default to the key `tideline.theme`. React 19 is a peer dependency. `useTheme` reads the
-saved choice on the client, so in server-rendered apps use it only in client components.
+If you don't set a key, the script and `startTheme` both use `tideline.theme`. `useTheme` reads the saved
+choice on the client, so in a server-rendered app, use it only in client components.
 
-With Tailwind v4, add the optional theme after the tokens to get utilities such as `bg-card`,
-`text-accent-text` and `rounded-lg`:
+## Use Tailwind CSS
+
+To get Tailwind CSS v4 utilities such as `bg-card`, `text-accent-text`, and `rounded-lg`, import the
+optional theme after the tokens:
 
 ```css
 @import "tailwindcss";
@@ -133,27 +160,49 @@ With Tailwind v4, add the optional theme after the tokens to get utilities such 
 
 ## Develop
 
-Develop on Node 26 (see `.nvmrc`); apps installing the package need Node 22 or newer and pnpm 12 (the exact version is pinned in `package.json`).
+To work on tideline itself, use Node.js 26, as set in `.nvmrc`, and the pnpm version that's pinned in
+`package.json`.
 
-```sh
-pnpm install     # also builds dist/ through the prepare script
-pnpm build       # compile src/ to dist/ and copy the CSS
-pnpm test        # run the Node tests, and the browser tests in Chromium
-pnpm test:webkit # the browser tests in WebKit, Safari's engine
-pnpm test:iphone # the browser tests in WebKit as an iPhone
-pnpm test:catalog # check every docs page of the built catalog (or test:catalog:webkit)
-pnpm format      # format everything with oxfmt
-pnpm storybook   # the catalog at http://localhost:6006
-pnpm check       # format check, lint, type check, build, catalog build, Chromium tests, catalog check
-```
+1. Install the dependencies. This also builds `dist/`:
 
-Browser tests run in Playwright's browsers. Install them once with
-`pnpm exec playwright install --with-deps --only-shell chromium webkit`. Each command starts one
-browser, with at most four workers; run them one at a time.
+   ```sh
+   pnpm install
+   ```
 
-Run `pnpm check` before pushing. CI runs it on every pull request, then the
-WebKit and iPhone commands.
+2. Install the browsers that the tests use:
+
+   ```sh
+   pnpm exec playwright install --with-deps --only-shell chromium webkit
+   ```
+
+3. Start the catalog at `http://localhost:6006`:
+
+   ```sh
+   pnpm storybook
+   ```
+
+4. Before you push, run every check that uses Chromium:
+
+   ```sh
+   pnpm check
+   ```
+
+The following table lists the other commands:
+
+| Command                    | What it does                                              |
+| -------------------------- | --------------------------------------------------------- |
+| `pnpm build`               | Compiles `src/` to `dist/` and copies the CSS             |
+| `pnpm format`              | Formats every file                                        |
+| `pnpm test`                | Runs the Node.js tests, and the browser tests in Chromium |
+| `pnpm test:webkit`         | Runs the browser tests in WebKit, Safari's engine         |
+| `pnpm test:iphone`         | Runs the browser tests in WebKit as an iPhone             |
+| `pnpm test:catalog`        | Checks every page of the built catalog in Chromium        |
+| `pnpm test:catalog:webkit` | Checks every page of the built catalog in WebKit          |
+
+Each test command starts one browser with at most four workers. Run them one at a time.
+
+On every pull request, CI runs `pnpm check`, and then the commands that use WebKit.
 
 ## License
 
-[MIT](LICENSE)
+tideline is available under the [MIT License](LICENSE).

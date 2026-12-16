@@ -1,0 +1,79 @@
+// The README is the first thing people read, so its component table and requirements stay true.
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import packageJson from "../package.json" with { type: "json" };
+
+const root = join(import.meta.dirname, "..");
+const readme = readFileSync(join(root, "README.md"), "utf8");
+const index = readFileSync(join(root, "src", "index.ts"), "utf8");
+
+/** A section's text, by its heading, with line breaks as spaces. */
+function section(heading: string): string {
+  const text = readme.split(`\n## ${heading}\n`)[1]?.split("\n## ")[0] ?? "";
+  return text.replaceAll(/\s+/g, " ");
+}
+
+/** Every component the package exports: its value exports from src/components/. */
+const components = [...index.matchAll(/^export \{([^}]+)\} from "\.\/components\//gm)]
+  .flatMap(([, names]) => names?.split(",") ?? [])
+  .map((name) => name.trim())
+  .filter(Boolean);
+
+/** Alphabetical order. */
+const byName = (a = "", b = ""): number => a.localeCompare(b);
+
+/** The component table's rows: the components each one names, what it says, and its link. */
+const rows = [...readme.matchAll(/^\| (`[A-Z].*?) +\| (.+?) +\| \[[^\]]+\]\(([^)]+)\) +\|$/gm)].map(
+  ([, names = "", use = "", link = ""]) => ({
+    names: [...names.matchAll(/`(\w+)`/g)].map(([, name]) => name),
+    use,
+    link,
+  }),
+);
+
+describe("README.md", () => {
+  it("lists every exported component once, with what it's for", () => {
+    expect(components.length).toBeGreaterThan(20);
+    expect(rows.flatMap(({ names }) => names).toSorted(byName)).toEqual(
+      components.toSorted(byName),
+    );
+    expect(rows.filter(({ use }) => use.length < 10)).toEqual([]);
+  });
+
+  it("links only to files that exist", () => {
+    const links = [...readme.matchAll(/\]\((?!https?:|#)([^)]+)\)/g)].map(([, link = ""]) => link);
+    expect(links.length).toBeGreaterThan(rows.length);
+    expect(links.filter((link) => !existsSync(join(root, link)))).toEqual([]);
+    expect(rows.filter(({ link }) => !link.startsWith("docs/guidelines/"))).toEqual([]);
+  });
+
+  it("says the components are in place and v0.1.0 is next", () => {
+    expect(readme).toMatch(/components are in place.*v0\.1\.0.*next/s);
+    expect(readme).not.toMatch(/status: early/i);
+  });
+
+  it("has a license badge, and no CI badge, which an unmerged pull request could turn red", () => {
+    expect(readme).toMatch(/\[!\[[^\]]*MIT[^\]]*\]\(https:\/\/[^)]+\)\]\(LICENSE\)/);
+    expect(readme).not.toContain("badge.svg");
+  });
+
+  it("names the React peer dependency and the oldest supported browsers", () => {
+    const requirements = section("Requirements");
+    expect(packageJson.peerDependencies).toEqual({ react: "^19", "react-dom": "^19" });
+    for (const phrase of ["React 19", "`react-dom`", "peer dependencies"]) {
+      expect(requirements).toContain(phrase);
+    }
+    for (const version of ["Chrome and Edge 120", "Firefox 125", "Safari 17"]) {
+      expect(requirements).toContain(version);
+    }
+    expect(requirements).toMatch(/menus and tooltips use simpler fallbacks/i);
+  });
+
+  it("keeps app requirements out of Develop", () => {
+    expect(section("Requirements")).toContain("any package manager");
+    expect(section("Requirements")).toContain("Node.js 22 or later and pnpm");
+    expect(section("Develop")).toContain("Node.js 26");
+    expect(section("Develop")).not.toMatch(/\bapps?\b|22/);
+  });
+});

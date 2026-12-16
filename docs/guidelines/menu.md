@@ -37,6 +37,7 @@ import "@tolerl1/tideline/components.css";
   confirm them in a sheet.
 - **`disabled`** items stay visible at 50% opacity. The arrow keys still reach them, so people using a
   screen reader know they exist.
+- **The whole menu** can be off too: `disabled` on `Menu` disables its button.
 - **Separators** at either end, or two in a row, aren't drawn. A menu with no actions has a disabled
   button.
 
@@ -65,8 +66,16 @@ The `Tooltip` shows the name to people who see only the icon (`docs/guidelines/t
 
 The menu opens 4px below the button, lined up with its start. Where it doesn't fit, it opens above or
 lines up with the other edge. It's at most just under half the screen tall, then it scrolls. Nothing
-on the page cuts it off, and it works inside a sheet. Browsers that can't attach it to the button, such
-as Safari before version 26, show it along the foot of the screen.
+on the page cuts it off, and it works inside a sheet.
+
+### Older browsers
+
+Attaching the menu to its button needs Safari 26, Chrome or Edge 131, or Firefox 147. Before those, the
+menu opens along the foot of the screen instead, and can be almost as tall as the screen before it
+scrolls.
+
+On iPhones and iPads before iOS 18.3, a tap outside an open menu doesn't close it
+([WebKit bug 267688](https://webkit.org/b/267688)). Choosing an action still does.
 
 ## Keyboard
 

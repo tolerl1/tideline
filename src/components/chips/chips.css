@@ -154,9 +154,9 @@
  * Pressed: at once, so a quick tap shows, and in place of the phone's own tap flash (D-145). The
  * chosen option of a SegmentedControl doesn't react, since pressing it does nothing.
  */
-.tl-menu-chip,
-.tl-choice-chip,
-.tl-segmented__option:not([aria-pressed="true"]) {
+.tl-menu-chip:not(:disabled),
+.tl-choice-chip:not(:disabled),
+.tl-segmented__option:not([aria-pressed="true"], :disabled) {
   -webkit-tap-highlight-color: transparent;
 }
 

@@ -48,8 +48,6 @@
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
-  /* The pressed look replaces the phone's own tap flash (D-145). */
-  -webkit-tap-highlight-color: transparent;
   text-decoration: none;
   transition:
     background-color 150ms,
@@ -179,7 +177,12 @@
   background-color: var(--tl-button-ghost-hover);
 }
 
-/* Pressed: stronger than hover, and at once, so a quick tap shows. */
+/* Pressed: stronger than hover, and at once, so a quick tap shows. In place of the phone's own tap
+ * flash (D-145), which a disabled button keeps. */
+.tl-button:not(:disabled) {
+  -webkit-tap-highlight-color: transparent;
+}
+
 .tl-button:active:not(:disabled) {
   transition-duration: 0s;
 }

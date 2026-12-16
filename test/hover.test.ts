@@ -30,12 +30,15 @@ function selectorsOf(css: string): { selector: string; within: string[] }[] {
   return found;
 }
 
+/** A media query that only matches where the device can hover, alone or with other conditions. */
+const HOVERS = /^@media (\([\w-]+: [\w-]+\) and )*\(hover: hover\)$/;
+
 /** The problems with how a stylesheet uses `:hover`; empty when it follows the rule. */
 function hoverProblems(css: string): string[] {
   const rules = selectorsOf(css);
   const problems = rules
     .filter(({ selector }) => selector.includes(":hover"))
-    .filter(({ within }) => !within.some((rule) => rule.includes("(hover: hover)")))
+    .filter(({ within }) => !within.some((rule) => HOVERS.test(rule)))
     .map(({ selector }) => `hovers on touch screens: ${selector}`);
   const classesWith = (state: string): string[] =>
     rules
@@ -58,6 +61,8 @@ describe("the hover guard", () => {
     for (const css of [
       `.tl-a:hover { color: var(--accent); } ${pressed}`,
       `@media (forced-colors: active) { .tl-a:hover { color: Highlight; } } ${pressed}`,
+      `@media not (hover: hover) { .tl-a:hover { top: 0; } } ${pressed}`,
+      `@media (hover: hover), (width > 0) { .tl-a:hover { top: 0; } } ${pressed}`,
       ".tl-a:is(:hover, :active) { color: var(--accent); }",
       `@media (hover: hover) { .tl-b { top: 0; } } .tl-a:hover { top: 0; } ${pressed}`,
     ]) {

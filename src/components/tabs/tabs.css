@@ -67,7 +67,7 @@
  * Pressed: at once, so a quick tap shows, and in place of the phone's own tap flash (D-145). The
  * chosen tab doesn't react, since pressing it does nothing.
  */
-.tl-tabs__tab:not([aria-selected="true"]) {
+.tl-tabs__tab:not([aria-selected="true"], :disabled) {
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -148,13 +148,17 @@
     forced-color-adjust: none;
   }
 
+  .tl-tabs__tab:active:not([aria-selected="true"], :disabled)::after {
+    background-color: HighlightText;
+  }
+
   .tl-tabs__tab[aria-selected="true"]::after {
     background-color: Highlight;
   }
 }
 
 @media (forced-colors: active) and (hover: hover) {
-  .tl-tabs__tab:hover:not([aria-selected="true"], :disabled)::after {
+  .tl-tabs__tab:hover:not([aria-selected="true"], :active, :disabled)::after {
     background-color: ButtonText;
   }
 }

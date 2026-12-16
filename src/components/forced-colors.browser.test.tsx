@@ -5,7 +5,7 @@ import "../components.css";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { isChromium } from "../../test/emulate.js";
+import { isChromium, setTouch } from "../../test/emulate.js";
 import { colorsOf, setForcedColors, systemColor } from "../../test/forced-colors.js";
 import { paint, sequentially, whileForced } from "../../test/states.js";
 import { GROUPS, TABS } from "../../test/nav-fixtures.js";
@@ -367,6 +367,29 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
       await whileForced(control(name), ["active"], () => fill(name)),
     ]);
     expect(pressed).toEqual(expected);
+  });
+
+  it("a pressed tab keeps its line on a touch screen, in a system color", async () => {
+    await setTouch(true);
+    try {
+      await render(
+        <Tabs
+          label="Trip"
+          items={[
+            { value: "stops", label: "Stops", panel: "Stops" },
+            { value: "notes", label: "Notes", panel: "Notes" },
+          ]}
+          value="stops"
+          onChange={() => {}}
+        />,
+      );
+      const line = await whileForced(control("Notes"), ["active"], () =>
+        paint(getComputedStyle(control("Notes"), "::after").backgroundColor).join(),
+      );
+      expect(line).toBe(systemColor("HighlightText"));
+    } finally {
+      await setTouch(false);
+    }
   });
 
   it("a press shows on a bottom bar's tab", async () => {

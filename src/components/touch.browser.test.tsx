@@ -356,6 +356,28 @@ describe.skipIf(!hasTouch)("on a touch screen", () => {
     await render(
       <>
         <Input aria-label="Search" />
+        <Button disabled>Save</Button>
+        <MenuChip disabled>Month</MenuChip>
+        <ChoiceChip disabled>Far</ChoiceChip>
+        <SegmentedControl
+          legend="Sort"
+          options={[
+            { value: "name", label: "Name" },
+            { value: "size", label: "Size", disabled: true },
+          ]}
+          value="name"
+          onChange={none}
+        />
+        <Tabs
+          label="Files"
+          items={[
+            { value: "new", label: "New", panel: "New" },
+            { value: "old", label: "Old", panel: "Old", disabled: true },
+          ]}
+          value="new"
+          onChange={none}
+        />
+        <Checkbox label="Locked" disabled />
         {SCENES["tabs and rows"]?.draw()}
         {SCENES["chips"]?.draw()}
         <Menu
@@ -367,7 +389,9 @@ describe.skipIf(!hasTouch)("on a touch screen", () => {
         />
       </>,
     );
-    const still = ["Stops", "List", "Copy"].map(control);
+    const still = ["Stops", "List", "Copy", "Save", "Month▾", "Far", "Size", "Old", "Locked"].map(
+      control,
+    );
     const input = document.querySelector("input[aria-label]") ?? document.body;
     expect([...still, input].map(flashOf)).not.toContain(clear);
   });

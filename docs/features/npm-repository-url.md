@@ -1,6 +1,6 @@
 # npm repository URL
 
-Status: in review
+Status: done
 
 ## Goal
 

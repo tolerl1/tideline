@@ -296,3 +296,8 @@ the agent for the owner to review.
   `TASKS.md`) A blank label counts as empty. (agent's call)
 - D-170 `repository.url` is `git+https://github.com/tolerl1/tideline.git`, the form npm publishes.
   (user)
+- D-171 The catalog is called "Storybook" wherever readers see it, and the Pages jobs are
+  `build storybook` and `deploy storybook`. Replaces those job names in D-166. (user)
+- D-172 The `test:catalog` scripts and the files named after the catalog keep their names. (agent's
+  call)
+- D-173 No test guards the wording; it's checked by searching. (user)

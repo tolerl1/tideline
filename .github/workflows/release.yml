@@ -48,6 +48,7 @@ jobs:
           name: dist
           path: dist
           if-no-files-found: error
+          overwrite: true
 
   # The only job that can publish. It installs no dependencies and runs no package scripts.
   publish:

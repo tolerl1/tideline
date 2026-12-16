@@ -20,7 +20,7 @@ function attempt(command, args) {
   try {
     return { ok: true, out: run(command, args, { stdio: "pipe" }) };
   } catch (error) {
-    return { ok: false, out: `${error.stdout}${error.stderr}` };
+    return { ok: false, out: `${error.stdout ?? ""}${error.stderr ?? error.message}` };
   }
 }
 
@@ -58,6 +58,17 @@ function publishedFrom(name) {
   return gitHead;
 }
 
+/** The newest vX.Y.Z tag this commit includes. */
+function lastTag(commit) {
+  const last = run("git", ["tag", "--merged", commit, "--sort=-version:refname"])
+    .split("\n")
+    .find((name) => /^v\d+\.\d+\.\d+$/.test(name));
+  if (!last) {
+    throw new Error("There's no version tag yet. The first version is published by hand.");
+  }
+  return last;
+}
+
 function hasRelease() {
   const { ok, out } = attempt("gh", ["release", "view", tag]);
   if (!ok && !out.includes("release not found")) {
@@ -72,12 +83,19 @@ if (!/^\d+\.\d+\.\d+$/.test(version) || !/^[\da-f]{40}$/.test(head)) {
 checkNpm();
 const { name } = JSON.parse(readFileSync("package.json", "utf8"));
 const published = publishedFrom(name);
+
+// npm calls whatever is published last "latest", so retrying an old run mustn't publish.
+const [tip] = run("git", ["ls-remote", "origin", "refs/heads/main"]).split(/\s/);
+if (published === undefined && tip !== head) {
+  console.log("Nothing published: main has moved on, so the newer commit's run covers this one.");
+  process.exit(0);
+}
+
 const commit = published ?? head;
 
 if (!hasRelease()) {
   // Written before publishing, so a changelog problem can't leave a version without a release.
-  const last = run("git", ["describe", "--tags", "--abbrev=0", "--match=v[0-9]*", commit]);
-  const notes = run("git-cliff", ["--tag", tag, "--strip", "all", `${last}..${commit}`]);
+  const notes = run("git-cliff", ["--tag", tag, "--strip", "all", `${lastTag(commit)}..${commit}`]);
   if (published === undefined) {
     // Only this job's copy changes. `gitHead` lets a later run find the commit.
     run("npm", ["pkg", "set", `version=${version}`, `gitHead=${head}`]);

@@ -70,6 +70,10 @@ describe("the Release workflow", () => {
     expect(existsSync(join(root, ".npmrc"))).toBe(false);
   });
 
+  it("replaces the built files when all jobs run again", () => {
+    expect(planJob).toMatch(/^ {10}overwrite: true$/m);
+  });
+
   it("pins every action to a commit SHA and git-cliff to a checksum", () => {
     const uses = [...workflow.matchAll(/uses: (\S+)/g)].map(([, action = ""]) => action);
     expect(uses.length).toBeGreaterThan(0);
@@ -119,6 +123,7 @@ function sandbox({ tag = true } = {}) {
   return {
     first,
     commit,
+    tag: (name: string) => git("tag", name),
     manifest: (): unknown => JSON.parse(readFileSync(join(cwd, "package.json"), "utf8")),
     status: () => git("rev-parse", "HEAD"),
     /** Runs a script with stand-in commands; each is the body of a shell script. */
@@ -226,6 +231,23 @@ describe("release-publish.mjs", () => {
     expect(result.calls).toContain(`git-cliff --tag v0.1.1 --strip all v0.1.0..${repo.first}`);
     expect(repo.manifest()).toMatchObject({ version: "0.1.1", gitHead: repo.first });
     expect(repo.status()).toBe(repo.first);
+  });
+
+  it("publishes nothing once main has moved on, so an old retry can't become npm's latest", () => {
+    const repo = sandbox();
+    repo.commit("feat: newer");
+    const result = publish(repo, {});
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain("main has moved on");
+    expect(changes(result.calls)).toEqual([]);
+  });
+
+  it("starts the changelog at the last version tag, not at other tags", () => {
+    const repo = sandbox();
+    repo.tag("v0.1.1-rc.1");
+    expect(publish(repo, {}).calls).toContain(
+      `git-cliff --tag v0.1.1 --strip all v0.1.0..${repo.first}`,
+    );
   });
 
   it("doesn't tag a version that failed to publish", () => {

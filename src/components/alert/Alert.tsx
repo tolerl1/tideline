@@ -15,7 +15,7 @@ export interface AlertProps extends Omit<ComponentPropsWithRef<"div">, "title"> 
   actions?: ReactNode;
   /**
    * The word screen readers hear first: "Note", "Success", "Warning" or "Error" unless set. Use it
-   * to translate the word.
+   * to translate the word. An empty one leaves the word out: make the tone clear in the text.
    */
   toneLabel?: string;
   /** The message: what happened, and what to do about it. */
@@ -55,7 +55,7 @@ export function Alert({
       <div className="tl-alert__main">
         <span className="tl-alert__mark" aria-hidden="true" />
         <div className="tl-alert__text">
-          <span className="tl-visually-hidden">{toneLabel}: </span>
+          {hasContent(toneLabel) ? <span className="tl-visually-hidden">{toneLabel}: </span> : null}
           {hasContent(title) ? <div className="tl-alert__title">{title}</div> : null}
           {hasContent(children) ? <div>{children}</div> : null}
         </div>

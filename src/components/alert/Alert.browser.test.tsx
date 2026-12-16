@@ -93,6 +93,19 @@ describe("wording", () => {
     await expect.element(screen.getByText("Achtung:")).toBeInTheDocument();
   });
 
+  it.each(["", "   "])(
+    "leaves out the tone word and its colon for an empty or blank label (%j)",
+    async (toneLabel) => {
+      await render(
+        <Alert toneLabel={toneLabel} title="Backup">
+          It ran at noon.
+        </Alert>,
+      );
+      expect(alertOf("info").textContent).toBe("BackupIt ran at noon.");
+      expect(alertOf("info").querySelector(".tl-visually-hidden")).toBeNull();
+    },
+  );
+
   it("announces only danger, unless the app passes a role", async () => {
     const screen = await render(<div />);
     await screen.rerender(

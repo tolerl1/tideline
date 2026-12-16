@@ -1,6 +1,6 @@
 # CI check names
 
-Status: in review
+Status: done
 
 ## Goal
 

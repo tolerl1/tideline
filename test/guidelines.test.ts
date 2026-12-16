@@ -288,3 +288,46 @@ describe("the stat tile guideline", () => {
     expect(stat).toContain("**No plus or minus sign in a trend's value.**");
   });
 });
+
+describe("the guidelines match their components", () => {
+  it.each([
+    [
+      "button",
+      [
+        "`primary` and `accent` fade toward the surface",
+        "**Ghost in dark mode:** its hover and open fill is half as strong",
+      ],
+    ],
+    ["button", ["**Hover:** `primary` and `accent` fade a little"]],
+    ["chips", ["ink fades toward the surface", "`pressed`", "`onPressedChange`"]],
+    ["nav", ["fades its ink toward the surface"]],
+    ["selection", ["accent fades toward the surface"]],
+    ["inputs", ["`Input` and `Textarea` show it on a click or tap too"]],
+    ["skeleton", ["Set `shape`", "96px tall unless you do"]],
+    ["menu", ["`disabled` on `Menu` disables its button", "almost as tall as the screen"]],
+    ["tooltip", ["`start` and `end` try above, then below", "or when `text` is empty"]],
+    [
+      "color",
+      ["Also the fill of form controls.", "meter tracks and skeletons", "pressed controls use"],
+    ],
+  ])("%s.md says what the component does", (name, phrases) => {
+    const text = read(name).replaceAll(/\s+/g, " ");
+    for (const phrase of phrases) {
+      expect(text).toContain(phrase);
+    }
+    expect(text).not.toMatch(/lightens?\b|input backgrounds, tracks/);
+  });
+
+  it("menu.md and tooltip.md say what older browsers do", () => {
+    const [menu = "", tooltip = ""] = ["menu", "tooltip"].map((name) =>
+      read(name).replaceAll(/\s+/g, " "),
+    );
+    for (const text of [menu, tooltip]) {
+      expect(text).toContain("needs Safari 26, Chrome or Edge 131, or Firefox 147");
+    }
+    expect(menu).toContain("opens along the foot of the screen");
+    expect(menu).toContain("before iOS 18.3, a tap outside an open menu doesn't close it");
+    expect(menu).toContain("https://webkit.org/b/267688");
+    expect(tooltip).toContain("closes when the page scrolls");
+  });
+});

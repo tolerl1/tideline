@@ -23,11 +23,11 @@ or mode by setting both attributes on its own element.
 | Token                | Use it for                                                                                                   |
 | -------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `--background`       | The page behind everything.                                                                                  |
-| `--card`             | Raised surfaces: cards, sheets, popovers, list containers.                                                   |
-| `--secondary`        | Quiet fills: secondary buttons, input backgrounds, tracks, hover states.                                     |
+| `--card`             | Raised surfaces: cards, sheets, popovers, list containers. Also the fill of form controls.                   |
+| `--secondary`        | Quiet fills: secondary buttons, badges, hover states.                                                        |
 | `--foreground`       | Body text and icons, on any surface.                                                                         |
 | `--muted-foreground` | Secondary text: hints, captions, timestamps, placeholder text. Also an outline button's border in dark mode. |
-| `--border`           | Dividers and card outlines. Decorative, so it has no contrast minimum.                                       |
+| `--border`           | Dividers, card outlines, meter tracks and skeletons. Decorative, so it has no contrast minimum.              |
 | `--input`            | Borders of form controls, which must be visible (3:1).                                                       |
 
 ## Accent
@@ -134,9 +134,10 @@ guideline (`docs/guidelines/alert.md`).
 
 Some people set their system to replace every page's colors with a few high-contrast ones (CSS
 calls this `forced-colors`). Fills disappear there, so anything tideline shows with a fill is
-drawn again in the system's own colors: chosen chips, checked controls and the current page use
-`Highlight` with `HighlightText`, and a meter gets an outline and a fill in the text color. These system colors are
-only for `@media (forced-colors: active)` blocks; everywhere else, use tokens.
+drawn again in the system's own colors: chosen chips, checked controls, the current page and
+pressed controls use `Highlight` with `HighlightText`, and a meter gets an outline and a fill in the
+text color. These system colors are only for `@media (forced-colors: active)` blocks; everywhere else,
+use tokens.
 
 ## Rules
 

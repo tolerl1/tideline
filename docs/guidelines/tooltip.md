@@ -47,12 +47,19 @@ hears the name twice. Any other text becomes the element's description, read aft
 - **Stays** while the pointer is on the element or the tooltip, or the element has keyboard focus.
 - **Hides** when both are gone, on **Escape**, and when the element is pressed. Inside a sheet, the
   first Escape hides the tooltip and the next closes the sheet.
-- **Doesn't show** on a disabled element, or on a menu's button while the menu is open.
+- **Doesn't show** on a disabled element, on a menu's button while the menu is open, or when `text` is
+  empty.
 
 ## Place
 
 It sits 4px above the element. `placement` picks another side: `bottom`, `start` or `end`. Where it
-doesn't fit, it flips to the other side or shifts to stay on screen.
+doesn't fit, it flips to the other side or shifts to stay on screen. If neither side has room, `start`
+and `end` try above, then below.
+
+### Older browsers
+
+Staying attached to the element needs Safari 26, Chrome or Edge 131, or Firefox 147. Before those, the
+tooltip is placed once, when it shows, and closes when the page scrolls or the window changes size.
 
 ## What it wraps
 

@@ -58,9 +58,9 @@ describe("the packed package", () => {
     expect(readFileSync(join(root, "dist", "index.js"), "utf8")).not.toContain("sourceMappingURL");
   });
 
-  it("names its repository exactly as npm's trusted publishing expects", () => {
+  it("names its repository in the form npm publishes, which trusted publishing matches", () => {
     expect(manifest).toMatchObject({
-      repository: { type: "git", url: "https://github.com/tolerl1/tideline" },
+      repository: { type: "git", url: "git+https://github.com/tolerl1/tideline.git" },
     });
   });
 

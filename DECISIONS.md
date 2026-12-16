@@ -288,3 +288,6 @@ the agent for the owner to review.
 - D-164 CI has two jobs, `ci` and `Build`, so each can be a required check. Replaces D-125's single
   job. (user)
 - D-165 The catalog check runs in both engines in `Build`, as before. (agent's call)
+- D-166 CI's second check is `build`, and the Pages jobs are `build catalog` and `deploy catalog`.
+  Replaces the name `Build` in D-164 and D-165. (user)
+- D-167 A test checks that no other workflow has a check named `build`. (agent's call)

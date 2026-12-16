@@ -267,7 +267,9 @@ describe("states", () => {
     const link = screen.getByRole("button", { name: "Edit" }).element();
     const locked = screen.getByRole("button", { name: "Locked" }).element();
     expect(line(link)).toBe("underline 1px 4px");
-    expect(await whileForced(link, ["hover"], () => line(link))).toBe("underline 2px 4px");
+    // A touch screen never shows hover (D-140), so there the line stays as it is.
+    const hovered = isIphone ? "underline 1px 4px" : "underline 2px 4px";
+    expect(await whileForced(link, ["hover"], () => line(link))).toBe(hovered);
     expect(await whileForced(locked, ["hover"], () => line(locked))).toBe("underline 1px 4px");
   });
 
@@ -283,7 +285,10 @@ describe("states", () => {
     const share = screen.getByRole("button", { name: "Share" }).element();
     expect(fill(share)).toBe("rgba(0, 0, 0, 0)");
     const muted = resolveToken("muted");
-    expect(await whileForced(share, ["hover"], () => paint(fill(share)))).toEqual(muted);
+    // A touch screen never shows hover (D-140), so there it keeps no fill.
+    expect(await whileForced(share, ["hover"], () => paint(fill(share)))).toEqual(
+      isIphone ? paint("rgba(0, 0, 0, 0)") : muted,
+    );
     expect(paint(fill(screen.getByRole("button", { name: "Menu" }).element()))).toEqual(muted);
   });
 
@@ -302,7 +307,8 @@ describe("states", () => {
     ]).toEqual(["outline", "lg", false]);
   });
 
-  it("changes its fill on hover", async () => {
+  // A touch screen never shows hover (D-140); touch.browser.test.tsx checks that.
+  it.skipIf(isIphone)("changes its fill on hover", async () => {
     const screen = await render(
       <div style={{ background: "var(--card)" }}>
         {VARIANTS.filter((variant) => variant !== "link").map((variant) => (

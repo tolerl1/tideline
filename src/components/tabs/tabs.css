@@ -52,12 +52,34 @@
   transition: background-color 150ms;
 }
 
-.tl-tabs__tab:is(:hover, :active):not([aria-selected="true"], :disabled) {
-  color: var(--foreground);
+/* Hover, only where the device can: on a touch screen it would stay on after a tap (D-140). */
+@media (hover: hover) {
+  .tl-tabs__tab:hover:not([aria-selected="true"], :disabled) {
+    color: var(--foreground);
+  }
+
+  .tl-tabs__tab:hover:not([aria-selected="true"], :disabled)::after {
+    background-color: var(--input);
+  }
 }
 
-.tl-tabs__tab:is(:hover, :active):not([aria-selected="true"], :disabled)::after {
+/*
+ * Pressed: at once, so a quick tap shows, and in place of the phone's own tap flash (D-145). The
+ * chosen tab doesn't react, since pressing it does nothing.
+ */
+.tl-tabs__tab:not([aria-selected="true"]) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tl-tabs__tab:active:not([aria-selected="true"], :disabled) {
+  background-color: var(--pressed);
+  color: var(--foreground);
+  transition-duration: 0s;
+}
+
+.tl-tabs__tab:active:not([aria-selected="true"], :disabled)::after {
   background-color: var(--input);
+  transition-duration: 0s;
 }
 
 .tl-tabs__tab[aria-selected="true"] {
@@ -77,6 +99,11 @@
 .tl-tabs__tab:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: -2px;
+}
+
+/* --ring is too faint on the pressed fill. */
+.tl-tabs__tab:focus-visible:active:not([aria-selected="true"]) {
+  outline-color: var(--foreground);
 }
 
 .tl-tabs__panel {
@@ -115,11 +142,19 @@
     forced-color-adjust: none;
   }
 
-  .tl-tabs__tab:is(:hover, :active):not([aria-selected="true"], :disabled)::after {
-    background-color: ButtonText;
+  .tl-tabs__tab:active:not([aria-selected="true"], :disabled) {
+    background-color: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
   }
 
   .tl-tabs__tab[aria-selected="true"]::after {
     background-color: Highlight;
+  }
+}
+
+@media (forced-colors: active) and (hover: hover) {
+  .tl-tabs__tab:hover:not([aria-selected="true"], :disabled)::after {
+    background-color: ButtonText;
   }
 }

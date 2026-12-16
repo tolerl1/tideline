@@ -32,6 +32,12 @@ describe("docs/guidelines/color.md", () => {
     expect(guide).not.toMatch(/selected (chip|indicators|item)/);
   });
 
+  it("states the hover and pressed rules", () => {
+    expect(guide).toContain("**Hover shows only where the device can hover.**");
+    expect(guide).toContain("**Every control with a hover look has a pressed look.**");
+    expect(guide).toContain("`--pressed`");
+  });
+
   it("states the two text rules", () => {
     expect(guide).toContain("**Text uses `--accent-text`, never `--accent`.**");
     expect(guide).toContain("**Status text appears on cards, except error text.**");

@@ -89,9 +89,25 @@
   border-radius: var(--radius-full);
 }
 
-/* :where() keeps hover weaker than the checked and invalid borders below. */
-:where(.tl-selection:hover) > :where(:not(:disabled)):is(.tl-checkbox, .tl-radio, .tl-switch) {
+/*
+ * Hover, only where the device can: on a touch screen it would stay on after a tap (D-140). :where()
+ * keeps hover and pressed weaker than the checked and invalid borders below.
+ */
+@media (hover: hover) {
+  :where(.tl-selection:hover) > :where(:not(:disabled)):is(.tl-checkbox, .tl-radio, .tl-switch) {
+    border-color: var(--foreground);
+  }
+}
+
+/* Pressed: at once, so a quick tap shows, and in place of the phone's own tap flash (D-145). */
+.tl-selection:not(:has(> :disabled)) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(.tl-selection:active) > :where(:not(:disabled)):is(.tl-checkbox, .tl-radio, .tl-switch) {
   border-color: var(--foreground);
+  background-color: color-mix(in oklab, var(--card), var(--foreground) 16%);
+  transition-duration: 0s;
 }
 
 .tl-checkbox:checked,
@@ -100,6 +116,15 @@
 .tl-switch:checked {
   border-color: var(--accent);
   background-color: var(--accent);
+}
+
+/* Only a checkbox's :indeterminate: a radio has it too, while its group has no choice. */
+:where(.tl-selection:active)
+  > :where(:not(:disabled)):is(.tl-checkbox, .tl-radio, .tl-switch):is(
+    :checked,
+    .tl-checkbox:indeterminate
+  ) {
+  background-color: color-mix(in oklab, var(--accent) 80%, transparent);
 }
 
 .tl-checkbox[aria-invalid="true"],
@@ -167,6 +192,12 @@
 .tl-switch:checked::before {
   inset-inline-start: calc(100% - 1.1875rem);
   background-color: var(--on-accent);
+}
+
+/* --input is too faint on the pressed track. */
+.tl-selection:active > .tl-switch:not(:checked, :disabled)::before {
+  background-color: var(--foreground);
+  transition-duration: 0s;
 }
 
 /* RadioGroup: the legend, the options, then the hint and error. */
@@ -237,5 +268,29 @@
   .tl-radio:checked::before,
   .tl-switch:checked::before {
     background-color: HighlightText;
+  }
+
+  .tl-selection:active > :is(.tl-checkbox, .tl-radio, .tl-switch):not(:disabled) {
+    background-color: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .tl-selection:active > .tl-switch:not(:checked, :disabled)::before {
+    background-color: HighlightText;
+  }
+
+  /* Already in that color, so pressing swaps it with its mark's. */
+  .tl-selection:active
+    > :is(.tl-checkbox, .tl-radio, .tl-switch):is(:checked, .tl-checkbox:indeterminate):not(
+      :disabled
+    ) {
+    background-color: HighlightText;
+  }
+
+  .tl-selection:active
+    > :is(.tl-checkbox, .tl-radio, .tl-switch):is(:checked, .tl-checkbox:indeterminate):not(
+      :disabled
+    )::before {
+    background-color: Highlight;
   }
 }

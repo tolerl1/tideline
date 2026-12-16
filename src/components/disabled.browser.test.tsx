@@ -3,6 +3,7 @@ import "../tokens.css";
 import "../components.css";
 import { render } from "vitest-browser-react";
 import { describe, expect, it } from "vitest";
+import { isIphone } from "../../test/emulate.js";
 import { sequentially, whileForced } from "../../test/states.js";
 import { Button, type ButtonVariant } from "./button/Button.js";
 import { ChoiceChip } from "./chips/ChoiceChip.js";
@@ -122,7 +123,8 @@ describe("disabled controls", () => {
       const hovered = await whileForced(row, ["hover"], () => look(input));
       return JSON.stringify(hovered) !== JSON.stringify(rest);
     });
-    // The enabled one shows that hovering a row does reach its control.
-    expect(changed).toEqual([false, false, false, false, false, true]);
+    // The enabled one shows that hovering a row does reach its control, except on a touch screen,
+    // which never shows hover (D-140).
+    expect(changed).toEqual([false, false, false, false, false, !isIphone]);
   });
 });

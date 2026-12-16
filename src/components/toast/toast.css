@@ -67,8 +67,21 @@
   transition: background-color 150ms;
 }
 
-.tl-toast__action:hover {
-  background-color: color-mix(in srgb, var(--card) 15%, transparent);
+/* Only where the device can hover: on a touch screen it would stay on after a tap (D-140). */
+@media (hover: hover) {
+  .tl-toast__action:hover {
+    background-color: color-mix(in srgb, var(--card) 15%, transparent);
+  }
+}
+
+/* Pressed: at once, so a quick tap shows, and in place of the phone's own tap flash (D-145). */
+.tl-toast__action {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tl-toast__action:active {
+  background-color: color-mix(in srgb, var(--card) 30%, transparent);
+  transition-duration: 0s;
 }
 
 /* The bar is ink, so the ring is the card color instead of --ring. */
@@ -105,5 +118,11 @@
 @media (forced-colors: active) {
   .tl-toast__bar {
     outline: 1px solid CanvasText;
+  }
+
+  .tl-toast__action:active {
+    background-color: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
   }
 }

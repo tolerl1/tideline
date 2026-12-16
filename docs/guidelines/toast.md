@@ -45,7 +45,8 @@ Only the bar takes clicks; the rest of the strip lets them through to the page.
 An ink bar: a `--foreground` fill with `--card` text, 16px of side padding (8px beside an
 action), 14px corners, the large shadow, at most 440px wide (or the screen minus 24px). The
 action is outlined in `--card` at 70%, 40px tall (at least 44px on phones and touch screens),
-and its focus ring is `--card`, since `--ring` isn't tested on ink. The bar fades and rises in
+and its focus ring is `--card`, since `--ring` isn't tested on ink. It has a faint `--card` fill on
+hover, except on touch screens, and a stronger one while pressed. The bar fades and rises in
 over 150ms, without motion when the device asks for reduced motion.
 
 ## Writing messages

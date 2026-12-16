@@ -212,6 +212,7 @@ describe.each(combinations)("%s in %s mode", (palette, theme) => {
     const screen = await render(<Sidebar groups={GROUPS} current="#home" />);
     const link = screen.getByRole("link", { name: "Files" }).element();
     const current = screen.getByRole("link", { name: "Home" }).element();
+    const rest = fill(link);
     const hoverLink = await whileForced(link, ["hover"], () => [textContrast(link), fill(link)]);
     const hoverCurrent = await whileForced(current, ["hover"], () => [
       textContrast(current),
@@ -227,7 +228,8 @@ describe.each(combinations)("%s in %s mode", (palette, theme) => {
       Number(hoverCurrent[0]),
     ];
     expect(texts.filter((ratio) => !(ratio >= 4.5))).toEqual([]);
-    expect(hoverLink[1]).toBe(resolveToken("secondary").join());
+    // A touch screen never shows hover (D-140).
+    expect(hoverLink[1]).toBe(isIphone ? rest : resolveToken("secondary").join());
     expect(fill(current)).toBe(resolveToken("foreground").join());
     expect(hoverCurrent[1]).toBe(resolveToken("foreground").join());
     for (const { shape, ratio } of [linkRing, currentRing]) {

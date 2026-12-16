@@ -56,7 +56,9 @@ and a controlled `value` with `onChange`. Labels can be text or text with an ico
 - **Selected:** the ink inversion, a `--foreground` fill with `--card` text, as the color
   guideline says. Screen readers hear it as "pressed".
 - **Hover:** MenuChip and ChoiceChip borders turn `--foreground`; an unchosen segment gets a
-  `--muted` fill.
+  `--muted` fill. Hover doesn't show on touch screens.
+- **Pressed:** a `--pressed` fill, at once; a selected ChoiceChip's ink lightens instead. The chosen
+  segment doesn't react, since pressing it changes nothing.
 - **Open:** a MenuChip with `expanded` has a `--muted` fill while its menu or sheet is open.
 - **Focus:** keyboard focus shows a 2px `--ring` outline, offset 2px.
 

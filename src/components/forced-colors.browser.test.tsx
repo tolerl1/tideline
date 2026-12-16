@@ -7,12 +7,16 @@ import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { isChromium } from "../../test/emulate.js";
 import { colorsOf, setForcedColors, systemColor } from "../../test/forced-colors.js";
-import { paint, whileForced } from "../../test/states.js";
+import { paint, sequentially, whileForced } from "../../test/states.js";
 import { GROUPS, TABS } from "../../test/nav-fixtures.js";
 import { Alert } from "./alert/Alert.js";
+import { Button } from "./button/Button.js";
 import { ChoiceChip } from "./chips/ChoiceChip.js";
+import { MenuChip } from "./chips/MenuChip.js";
 import { SegmentedControl } from "./chips/SegmentedControl.js";
 import { Select } from "./field/Select.js";
+import { List } from "./list/List.js";
+import { ListRow } from "./list/ListRow.js";
 import { Menu } from "./menu/Menu.js";
 import { Meter } from "./meter/Meter.js";
 import { BottomNav } from "./nav/BottomNav.js";
@@ -40,6 +44,17 @@ beforeEach(async () => {
 afterEach(async () => {
   await setForcedColors(false);
 });
+
+/** The button, link or row with exactly this text. */
+function control(text: string): HTMLElement {
+  const found = [...document.querySelectorAll<HTMLElement>("button, a, label")].find(
+    (element) => element.textContent.trim() === text,
+  );
+  if (found === undefined) {
+    throw new Error(`no control "${text}"`);
+  }
+  return found;
+}
 
 // Safari has no high-contrast mode, so there is nothing to check in WebKit.
 describe.skipIf(!isChromium)("in high-contrast mode", () => {
@@ -284,5 +299,83 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
     expect([style.borderTopStyle, style.borderTopWidth]).toEqual(["solid", "1px"]);
     expect(paint(style.borderTopColor).join()).not.toBe(canvas);
     expect(colorsOf(tip)).toEqual({ fill: canvas, text: systemColor("CanvasText") });
+  });
+
+  it("a press shows on every control, in the system's selection colors", async () => {
+    await render(
+      <>
+        <Button variant="primary">Save</Button>
+        <Button variant="ghost">Skip</Button>
+        <Button variant="danger">Delete</Button>
+        <MenuChip>Week</MenuChip>
+        <ChoiceChip>Open</ChoiceChip>
+        <ChoiceChip pressed>Near</ChoiceChip>
+        <SegmentedControl
+          legend="View"
+          options={[
+            { value: "list", label: "List" },
+            { value: "grid", label: "Grid" },
+          ]}
+          value="list"
+          onChange={() => {}}
+        />
+        <Tabs
+          label="Trip"
+          items={[
+            { value: "stops", label: "Stops", panel: "Stops" },
+            { value: "notes", label: "Notes", panel: "Notes" },
+          ]}
+          value="stops"
+          onChange={() => {}}
+        />
+        <List>
+          <ListRow title={<a href="#photos">Photos</a>} />
+        </List>
+        <Sidebar groups={GROUPS} current="#home" />
+        <Toast
+          message={{ text: "Moved", action: { label: "Undo", onAction: () => {} } }}
+          onDismiss={() => {}}
+        />
+        <Checkbox label="Off" />
+        <Checkbox label="On" defaultChecked />
+        <Menu
+          label="File"
+          items={[
+            { label: "Rename", onSelect: () => {} },
+            { label: "Remove", onSelect: () => {}, tone: "danger" },
+          ]}
+        />
+      </>,
+    );
+    control("File▾").click();
+    const fill = (text: string): string => {
+      const element = control(text);
+      return colorsOf(element.querySelector("input") ?? element).fill;
+    };
+    const highlight = systemColor("Highlight");
+    const swapped = systemColor("HighlightText");
+    // Some are in the selection colors already, so a press swaps them.
+    const inverted = ["Near", "Home", "On"];
+    const plain = "Save,Skip,Delete,Week▾,Open,Grid,Notes,Photos,Files,Undo,Off,Rename,Remove";
+    const names = [...plain.split(","), ...inverted];
+    const expected = names.map((name) => [name, inverted.includes(name) ? swapped : highlight]);
+    // Read before any press, so nothing is still fading back.
+    const atRest = names.map((name) => [name, fill(name)]);
+    expect(atRest.filter(([, color], index) => color === expected[index]?.[1])).toEqual([]);
+    const pressed = await sequentially(names, async (name) => [
+      name,
+      await whileForced(control(name), ["active"], () => fill(name)),
+    ]);
+    expect(pressed).toEqual(expected);
+  });
+
+  it("a press shows on a bottom bar's tab", async () => {
+    await page.viewport(390, 800);
+    const screen = await render(<BottomNav items={TABS} groups={GROUPS} current="#home" />);
+    const tab = screen.getByRole("link", { name: "Files" }).element();
+    expect(await whileForced(tab, ["active"], () => colorsOf(tab))).toEqual({
+      fill: systemColor("Highlight"),
+      text: systemColor("HighlightText"),
+    });
   });
 });

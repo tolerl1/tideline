@@ -15,12 +15,16 @@ that's clearly visible, so people on touch screens see their tap register.
   every part with a hover look today: `Button` (all variants), `MenuChip`, `ChoiceChip`,
   `SegmentedControl`, `Tabs`, `Menu` items, `Sidebar` and More sheet links, `ListRow` title links,
   checkbox, radio and switch rows, and the toast's action.
+  Test: `touch.browser.test.tsx` › on a touch screen › hover changes nothing: each scene.
 - AC-2 (mouse unchanged): Given a device that can hover, then every hover look is exactly as before.
+  Test: the hover tests of each component, such as `Button.browser.test.tsx` › changes its fill on hover.
 - AC-3 (guard): Given any component CSS, when a `:hover` rule isn't inside `@media (hover: hover)`,
   one in a high-contrast block included, then a test fails. So does one for a component that has a hover look but no pressed look.
+  Test: `test/hover.test.ts` › the hover guard.
 - AC-4 (chosen and open): Given a touch screen, then chosen, current, checked and open controls look
   the same as they do with a mouse: the ink fill, the accent fill, the tab's line, and the `--muted`
   fill of an open `outline`, `ghost` or MenuChip button.
+  Test: `touch.browser.test.tsx` › on a touch screen › open, chosen and checked controls keep their looks.
 - AC-5 (pressed is visible): Given any control in AC-1, plus `BottomNav` tabs, when it's pressed, then
   compared with its resting look either its fill changes by at least 1.25:1, or it gains an edge or
   line of at least 3:1 against the surface. This holds on `--card` and `--background`, in both palettes
@@ -28,17 +32,22 @@ that's clearly visible, so people on touch screens see their tap register.
   Exceptions: disabled controls, the chosen tab and the chosen option of a `SegmentedControl` don't
   react, since a press does nothing there. A chosen `ChoiceChip`, a checked control and the current
   page's link do.
+  Test: `touch.browser.test.tsx` › on a touch screen › a press shows; pressed in each palette and mode › show it, with text at 4.5:1; disabled controls, the chosen tab and the chosen option don't react; a pressed radio in a group with no choice yet looks off.
 - AC-6 (readable while pressed): Given a pressed control, then its text stays at 4.5:1. Where the focus ring
   is drawn inside the control (menu items, tabs and `BottomNav` tabs), it turns `--foreground` while
   pressed, so it stays at 3:1 on the fill. Both hold everywhere AC-5 applies. `danger` buttons keep their cards-only rule (D-048).
+  Test: `touch.browser.test.tsx` › pressed in each palette and mode › show it, with text at 4.5:1; a focus ring drawn inside stays at 3:1.
 - AC-7 (short taps): Given a quick tap, then the pressed look appears at once instead of fading in over
   150ms, and fades out as before. Controls that fade today are covered: buttons, chips, tabs, checkbox, radio,
   switch and the toast action; the others never fade. Under reduced motion nothing fades.
+  Test: `touch.browser.test.tsx` › a press shows at once, then fades out, without any fade under reduced motion.
 - AC-8 (high contrast): With `forced-colors: active`, a pressed control still shows it, in system
   colors.
+  Test: `forced-colors.browser.test.tsx` › a press shows on every control; a press shows on a bottom bar's tab.
 - AC-9 (guidelines): The guidelines for each changed component describe its pressed look, and
   `docs/guidelines/color.md` describes `--pressed` and the hover rule. `AGENTS.md` has the rule for
   future components.
+  Test: `test/guidelines.test.ts` › states the hover and pressed rules.
 - AC-10 (engines): AC-1, AC-4 and AC-5 are tested in the iPhone run and in Chromium with touch
   emulation, so they also run locally by default. Chromium holds a real touch and reads the look while
   it's down. The emulated iPhone can only tap, so its held press comes from Playwright's mouse. Desktop WebKit can't emulate touch, so it
@@ -47,6 +56,7 @@ that's clearly visible, so people on touch screens see their tap register.
   own gray tap flash doesn't show as well (`-webkit-tap-highlight-color: transparent`). Anything without
   a pressed look keeps the flash: the chosen tab, the chosen `SegmentedControl` option, a disabled menu
   item, text fields and `Select`.
+  Test: `touch.browser.test.tsx` › on a touch screen › turns the phone's own tap flash off only where a press shows.
 
 ## Approach
 
@@ -110,9 +120,9 @@ feedback from mouse users.
 
 ## Tasks
 
-- [ ] T0: Doc, decisions, plan entry; mark the tooltip doc done — `docs/`, `DECISIONS.md`
-- [ ] T1: Tests that fail first: the CSS guard and the touch tests — `test/`,
+- [x] T0: Doc, decisions, plan entry; mark the tooltip doc done — `docs/`, `DECISIONS.md`
+- [x] T1: Tests that fail first: the CSS guard and the touch tests — `test/`,
       `src/components/touch.browser.test.tsx`
-- [ ] T2: `--pressed` and every component's CSS — `src/tokens/semantic.css`, `src/components/*/*.css`
-- [ ] T3: Existing hover tests on iPhone, and high contrast — `src/components/**/*.browser.test.tsx`
-- [ ] T4: Guidelines and agent rules — `docs/guidelines/`, `AGENTS.md`
+- [x] T2: `--pressed` and every component's CSS — `src/tokens/semantic.css`, `src/components/*/*.css`
+- [x] T3: Existing hover tests on iPhone, and high contrast — `src/components/**/*.browser.test.tsx`
+- [x] T4: Guidelines and agent rules — `docs/guidelines/`, `AGENTS.md`

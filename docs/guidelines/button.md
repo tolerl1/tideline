@@ -60,12 +60,16 @@ guideline (`docs/guidelines/tooltip.md`).
   for example). A disabled button can't be focused, so it can't explain itself.
 - **Invalid:** `aria-invalid="true"` shows a danger border, for a button that stands in for a
   form field (such as a picker) whose value is wrong.
-- **Pressed:** a button nudges down 1px while pressed, except one that opens a menu or dialog
-  (`aria-haspopup`).
-- **Hover:** fills darken or tint; a `link` button's underline thickens from 1px to 2px.
+- **Pressed:** the fill changes at once, more strongly than on hover, so a tap shows. `outline`,
+  `ghost` and `link` get the `--pressed` fill, `secondary` the same over its own, and `primary` and
+  `accent` lighten. `danger` gets a `--danger` edge, because a stronger fill would make its label hard
+  to read. A button also nudges down 1px, except one that opens a menu or dialog (`aria-haspopup`).
+- **Hover:** fills darken or tint; a `link` button's underline thickens from 1px to 2px. Hover doesn't
+  show on touch screens, where it would stay on after a tap.
 - **Outline border:** `--input` in light mode and the stronger `--muted-foreground` in dark mode,
   where `--input` fades next to filled buttons. It stays quieter than `primary` in both.
-- **Open:** an `outline` or `ghost` button with `aria-expanded="true"` keeps its hover fill.
+- **Open:** an `outline` or `ghost` button with `aria-expanded="true"` has a `--muted` fill, on touch screens
+  too.
 - **Focus:** keyboard focus shows a 2px `--ring` outline, offset 2px.
 
 ## Rules

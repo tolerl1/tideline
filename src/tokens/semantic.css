@@ -13,6 +13,9 @@
   --muted: var(--secondary);
   --ring: var(--accent);
 
+  /* The fill of a pressed control, over whatever it sits on. Hover uses --muted, which is fainter. */
+  --pressed: color-mix(in oklab, var(--foreground) 16%, transparent);
+
   /* Tinted backgrounds for status messages; text on them uses --foreground. */
   --positive-soft: color-mix(in oklab, var(--positive) 14%, var(--card));
   --warning-soft: color-mix(in oklab, var(--warning) 14%, var(--card));

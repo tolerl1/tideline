@@ -31,6 +31,7 @@ export const DERIVED_COLOR_TOKENS = [
   "secondary-foreground",
   "muted",
   "ring",
+  "pressed",
   "positive-soft",
   "warning-soft",
   "danger-soft",

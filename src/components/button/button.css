@@ -48,6 +48,8 @@
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
+  /* The pressed look replaces the phone's own tap flash (D-145). */
+  -webkit-tap-highlight-color: transparent;
   text-decoration: none;
   transition:
     background-color 150ms,
@@ -103,14 +105,10 @@
   padding-inline: 0;
 }
 
-/* Variants. Hover darkens or tints the fill, as in the reference design. */
+/* Variants. */
 .tl-button[data-variant="primary"] {
   background-color: var(--primary);
   color: var(--primary-foreground);
-}
-
-.tl-button[data-variant="primary"]:hover:not(:disabled) {
-  background-color: color-mix(in oklab, var(--primary) 80%, transparent);
 }
 
 .tl-button[data-variant="accent"] {
@@ -118,17 +116,8 @@
   color: var(--on-accent);
 }
 
-.tl-button[data-variant="accent"]:hover:not(:disabled) {
-  background-color: color-mix(in oklab, var(--accent) 85%, transparent);
-}
-
 .tl-button[data-variant="outline"] {
   border-color: var(--tl-button-outline-border);
-}
-
-.tl-button[data-variant="outline"]:hover:not(:disabled),
-.tl-button[data-variant="outline"][aria-expanded="true"] {
-  background-color: var(--muted);
 }
 
 .tl-button[data-variant="secondary"] {
@@ -136,22 +125,9 @@
   color: var(--secondary-foreground);
 }
 
-.tl-button[data-variant="secondary"]:hover:not(:disabled) {
-  background-color: color-mix(in oklch, var(--secondary), var(--foreground) 5%);
-}
-
-.tl-button[data-variant="ghost"]:hover:not(:disabled),
-.tl-button[data-variant="ghost"][aria-expanded="true"] {
-  background-color: var(--tl-button-ghost-hover);
-}
-
 .tl-button[data-variant="danger"] {
   background-color: color-mix(in oklab, var(--danger) 10%, transparent);
   color: var(--danger);
-}
-
-.tl-button[data-variant="danger"]:hover:not(:disabled) {
-  background-color: var(--tl-button-danger-hover);
 }
 
 .tl-button[data-variant="link"] {
@@ -160,8 +136,76 @@
   text-underline-offset: 4px;
 }
 
-.tl-button[data-variant="link"]:hover:not(:disabled) {
-  text-decoration-thickness: 2px;
+/*
+ * Hover darkens or tints the fill, as in the reference design. Only where the device can hover: on a
+ * touch screen it would stay on after a tap (D-140).
+ */
+@media (hover: hover) {
+  .tl-button[data-variant="primary"]:hover:not(:disabled) {
+    background-color: color-mix(in oklab, var(--primary) 80%, transparent);
+  }
+
+  .tl-button[data-variant="accent"]:hover:not(:disabled) {
+    background-color: color-mix(in oklab, var(--accent) 85%, transparent);
+  }
+
+  .tl-button[data-variant="outline"]:hover:not(:disabled) {
+    background-color: var(--muted);
+  }
+
+  .tl-button[data-variant="secondary"]:hover:not(:disabled) {
+    background-color: color-mix(in oklch, var(--secondary), var(--foreground) 5%);
+  }
+
+  .tl-button[data-variant="ghost"]:hover:not(:disabled) {
+    background-color: var(--tl-button-ghost-hover);
+  }
+
+  .tl-button[data-variant="danger"]:hover:not(:disabled) {
+    background-color: var(--tl-button-danger-hover);
+  }
+
+  .tl-button[data-variant="link"]:hover:not(:disabled) {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* Open: the button keeps a fill while its menu or sheet shows. */
+.tl-button[data-variant="outline"][aria-expanded="true"] {
+  background-color: var(--muted);
+}
+
+.tl-button[data-variant="ghost"][aria-expanded="true"] {
+  background-color: var(--tl-button-ghost-hover);
+}
+
+/* Pressed: stronger than hover, and at once, so a quick tap shows. */
+.tl-button:active:not(:disabled) {
+  transition-duration: 0s;
+}
+
+.tl-button[data-variant="primary"]:active:not(:disabled) {
+  background-color: color-mix(in oklab, var(--primary) 70%, transparent);
+}
+
+.tl-button[data-variant="accent"]:active:not(:disabled) {
+  background-color: color-mix(in oklab, var(--accent) 80%, transparent);
+}
+
+.tl-button:is([data-variant="outline"], [data-variant="ghost"], [data-variant="link"]):active:not(
+    :disabled
+  ) {
+  background-color: var(--pressed);
+}
+
+/* --pressed over the button's own fill. */
+.tl-button[data-variant="secondary"]:active:not(:disabled) {
+  background-color: color-mix(in oklab, var(--secondary), var(--foreground) 16%);
+}
+
+/* An edge: a stronger fill would take the label below 4.5:1. */
+.tl-button[data-variant="danger"]:active:not(:disabled) {
+  border-color: var(--danger);
 }
 
 /* States. */
@@ -199,5 +243,14 @@
 @media (prefers-reduced-motion: reduce) {
   .tl-button {
     transition: none;
+  }
+}
+
+/* High-contrast mode replaces fills, so show a press in the system's own colors. */
+@media (forced-colors: active) {
+  .tl-button[data-variant]:active:not(:disabled) {
+    background-color: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
   }
 }

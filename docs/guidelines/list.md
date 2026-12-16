@@ -28,7 +28,7 @@ import { Card, List, ListRow } from "@tolerl1/tideline";
 ## Links
 
 A link in the title reads as ink, not as a blue browser link: it has a thin underline, thicker
-on hover, and shows the 2px `--ring` focus outline. On phones and touch screens its tap area is
+on hover (except on touch screens), gets a `--pressed` fill while pressed, and shows the 2px `--ring` focus outline. On phones and touch screens its tap area is
 at least 44px tall, so linked rows are a little taller there. Link the title only, not the
 whole row, so the row's other parts stay selectable and screen readers hear one clear link.
 

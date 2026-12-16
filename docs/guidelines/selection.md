@@ -77,7 +77,9 @@ import "@tolerl1/tideline/components.css";
 - **Checked or on:** an `--accent` fill with an `--on-accent` tick, dash, dot or knob. Chips and the
   segmented control use ink instead; see Selection in the color guideline.
 - **Off:** an `--input` border on `--card`, so it shows on a card and on the page.
-- **Hover:** the border of an off control turns `--foreground`.
+- **Hover:** the border of an off control turns `--foreground`. Hover doesn't show on touch screens.
+- **Pressed:** an off control gets a `--foreground` border and a `--pressed` fill; a checked one's
+  accent lightens. Pressing anywhere on the row shows it.
 - **Focus:** keyboard focus shows a 2px `--ring` outline, offset 2px.
 - **Disabled:** the row shows at 50% opacity and Tab skips it.
 

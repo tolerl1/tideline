@@ -99,6 +99,13 @@ React components and usage guidelines that apps install and build on.
   pressed and selected, in both palettes and both modes; inverted (ink) areas need their own
   focus ring color.
 - Hover rules exclude `:disabled` (D-066); nothing works only on hover.
+- `:hover` goes only inside `@media (hover: hover)`, also in high-contrast blocks, and never shares a
+  rule with a chosen or open state (D-140). Every control with a hover look has a visible `:active`
+  look (`--pressed`), and only those turn off the phone's tap flash with
+  `-webkit-tap-highlight-color: transparent` (D-145). `test/hover.test.ts` checks the first and the
+  `:active` rule; add new controls to `touch.browser.test.tsx` for the rest.
+- A radio matches `:indeterminate` while its group has no choice: scope that state to `.tl-checkbox`.
+- An emulated finger never sets `:active` in Chromium: force the state to test a pressed look.
 - Tap targets at least 44px at 760px and narrower and on `pointer: coarse` (D-042).
 - High-contrast mode (`forced-colors: active`) removes fills and shadows: a state or shape shown
   only by a fill needs a rule there, in system colors (D-089).

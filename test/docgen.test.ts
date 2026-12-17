@@ -53,7 +53,14 @@ describe("Button's props table", () => {
 describe("the field components' props tables", () => {
   it("lists Field's props with descriptions", () => {
     const props = propsOf("components/field/Field.tsx");
-    expect(Object.keys(props)).toEqual(["label", "hint", "error", "required", "children"]);
+    expect(Object.keys(props)).toEqual([
+      "label",
+      "hint",
+      "error",
+      "required",
+      "orientation",
+      "children",
+    ]);
     expect(Object.values(props).filter((prop) => prop.description === "")).toEqual([]);
   });
 

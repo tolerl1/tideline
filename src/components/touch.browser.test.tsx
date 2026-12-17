@@ -132,6 +132,8 @@ const SCENES: Record<string, Scene> = {
         </List>
         <Checkbox label="Off" />
         <Checkbox label="On" defaultChecked />
+        <Checkbox label="Off at the end" controlPosition="end" />
+        <Checkbox label="On at the end" controlPosition="end" defaultChecked />
         <Switch label="Quiet" />
         <Switch label="Loud" defaultChecked />
         <RadioGroup
@@ -145,7 +147,18 @@ const SCENES: Record<string, Scene> = {
         />
       </>
     ),
-    controls: ["Notes", "Photos", "Off", "On", "Quiet", "Loud", "Small", "Large"],
+    controls: [
+      "Notes",
+      "Photos",
+      "Off",
+      "On",
+      "Off at the end",
+      "On at the end",
+      "Quiet",
+      "Loud",
+      "Small",
+      "Large",
+    ],
     surfaces: BOTH,
   },
   menu: {

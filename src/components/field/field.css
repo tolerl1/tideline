@@ -31,6 +31,55 @@
   color: var(--danger);
 }
 
+/*
+ * A settings row: the text on one side and the control on the other, when the field has the room. A
+ * container has no width of its own to offer, so it asks for all there is.
+ */
+.tl-field--horizontal {
+  container: tl-field / inline-size;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+/* The same as a Switch's label, so a list of settings matches. */
+.tl-field--horizontal > .tl-field > .tl-field__label {
+  color: var(--foreground);
+}
+
+@container tl-field (min-width: 25rem) {
+  .tl-field--horizontal > .tl-field {
+    grid-template-columns: minmax(0, 1fr) 14rem;
+    /* The outer rows share what's left beside short text, which centers it on the control. */
+    grid-template-rows: 1fr auto auto auto 1fr;
+    gap: 0 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .tl-field--horizontal > .tl-field > * {
+    grid-column: 2;
+    grid-row: 1 / span 5;
+    align-self: start;
+  }
+
+  .tl-field--horizontal > .tl-field > .tl-field__label {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .tl-field--horizontal > .tl-field > .tl-field__hint {
+    grid-column: 1;
+    grid-row: 3;
+    margin-block-start: 0.25rem;
+  }
+
+  .tl-field--horizontal > .tl-field > .tl-field__error {
+    grid-column: 1;
+    grid-row: 4;
+    margin-block-start: 0.25rem;
+  }
+}
+
 /* The control itself: the same box for Input, Textarea and Select. */
 .tl-control {
   box-sizing: border-box;

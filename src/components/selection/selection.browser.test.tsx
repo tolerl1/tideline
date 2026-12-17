@@ -160,6 +160,143 @@ describe("Checkbox", () => {
   });
 });
 
+/** A row's size, where its text starts, and where its control ends. */
+const measureRow = (control: Element): number[] => {
+  const row = rowOf(control).getBoundingClientRect();
+  const words = rowOf(control).querySelector(".tl-selection__text")?.getBoundingClientRect();
+  const box = control.getBoundingClientRect();
+  return [
+    row.width,
+    row.height,
+    (words?.left ?? 0) - row.left,
+    (words?.top ?? 0) - row.top,
+    box.right - row.left,
+  ];
+};
+
+/** Everything about a box that its state can change. */
+const lookOf = (box: Element): string => {
+  const { borderTopColor, backgroundColor, outline } = getComputedStyle(box);
+  const mark = getComputedStyle(box, "::before");
+  const { opacity } = getComputedStyle(rowOf(box));
+  return [borderTopColor, backgroundColor, outline, mark.width, mark.height, opacity].join();
+};
+
+describe("a Checkbox at the end of its row", () => {
+  it.each(["block", "flex"])("is laid out like a Switch in a %s parent", async (display) => {
+    const text = { label: "Weekly summary", hint: "Every Monday." };
+    const screen = await render(
+      <>
+        <div style={{ display, inlineSize: "300px" }}>
+          <Switch {...text} />
+        </div>
+        <div style={{ display, inlineSize: "300px" }}>
+          <Checkbox {...text} controlPosition="end" />
+        </div>
+      </>,
+    );
+    const checkbox = measureRow(screen.getByRole("checkbox").element());
+    expect(checkbox).toEqual(measureRow(screen.getByRole("switch").element()));
+    expect(checkbox[2]).toBe(0);
+    expect(checkbox[4]).toBe(checkbox[0]);
+  });
+
+  it("changes nothing without a visible label", async () => {
+    const screen = await render(
+      <>
+        <Checkbox aria-label="Start" />
+        <Checkbox aria-label="End" controlPosition="end" />
+      </>,
+    );
+    const [start, end] = screen
+      .getByRole("checkbox")
+      .elements()
+      .map((box) => rowOf(box));
+    expect(end?.className).toBe(start?.className);
+  });
+
+  it("is ticked by its label, its hint and the space between", async () => {
+    const screen = await render(
+      <div style={{ inlineSize: "300px" }}>
+        <Checkbox label="Photos" hint="Last 30 days." controlPosition="end" />
+      </div>,
+    );
+    const box = screen.getByRole("checkbox", { name: "Photos", exact: true });
+    await screen.getByText("Photos").click();
+    await expect.element(box).toBeChecked();
+    await screen.getByText("Last 30 days.").click();
+    await expect.element(box).not.toBeChecked();
+    const row = rowOf(box.element());
+    // Beside the box, well past the end of the text.
+    await userEvent.click(row, { position: { x: 240, y: 12 } });
+    await expect.element(box).toBeChecked();
+  });
+
+  it("has the same name, description, marks and states as at the start", async () => {
+    const states: ForcedState[][] = [[], ["hover"], ["hover", "active"]];
+    // One at a time: with both drawn, WebKit can count the mouse as still down on the second.
+    const [start, end] = await sequentially(["start", "end"] as const, async (controlPosition) => {
+      const screen = await render(
+        <>
+          <Checkbox
+            controlPosition={controlPosition}
+            label="Photos"
+            hint="Last 30 days."
+            error="Choose one."
+            required
+          />
+          <Checkbox controlPosition={controlPosition} label="Mixed" indeterminate />
+          <Checkbox controlPosition={controlPosition} label="On" defaultChecked />
+          <Checkbox controlPosition={controlPosition} label="Off" disabled />
+        </>,
+      );
+      const photos = screen.getByRole("checkbox", { name: "Photos", exact: true });
+      await expect.element(photos).toHaveAccessibleDescription("Last 30 days. Choose one.");
+      await expect.element(photos).toHaveAttribute("aria-invalid", "true");
+      await expect.element(photos).toHaveAttribute("aria-required", "true");
+      expect(screen.container.querySelectorAll(".tl-required-mark")).toHaveLength(1);
+      await expect.element(screen.getByRole("checkbox", { name: "Mixed" })).toBePartiallyChecked();
+      const looks = await sequentially(screen.getByRole("checkbox").elements(), async (box) => [
+        ...(await sequentially(states, async (state) =>
+          whileForced(rowOf(box), state, () => lookOf(box)),
+        )),
+        box.matches(":disabled")
+          ? "can't have focus"
+          : await whileForced(box, ["focus", "focus-visible"], () => lookOf(box)),
+      ]);
+      await screen.unmount();
+      return looks;
+    });
+    expect(end).toHaveLength(4);
+    expect(end).toEqual(start);
+  });
+
+  it("stays at the end beside long text at 320px, 44px tall and apart", async () => {
+    await page.viewport(320, 800);
+    const long = `Keep a copy of every message on this device ${"x".repeat(60)}`;
+    await render(
+      <div style={{ inlineSize: "288px" }}>
+        <Checkbox label={long} error={long} controlPosition="end" />
+        <Checkbox label="Short" controlPosition="end" />
+      </div>,
+    );
+    const rows = [...document.querySelectorAll(".tl-selection")];
+    expect(rows).toHaveLength(2);
+    for (const row of rows) {
+      const area = row.getBoundingClientRect();
+      const words = row.querySelector(".tl-selection__text")?.getBoundingClientRect();
+      const box = row.querySelector("input")?.getBoundingClientRect();
+      expect(area.height).toBeGreaterThanOrEqual(44);
+      expect(area.width).toBe(288);
+      expect(box?.right).toBe(area.right);
+      expect(box?.left).toBeGreaterThanOrEqual(words?.right ?? Infinity);
+      expect(row.scrollWidth).toBeLessThanOrEqual(288);
+    }
+    const [first, second] = rows.map((row) => row.getBoundingClientRect());
+    expect(second?.top).toBeGreaterThanOrEqual(first?.bottom ?? Infinity);
+  });
+});
+
 describe("RadioGroup", () => {
   it("is one Tab stop, and the arrow keys move the choice past disabled options", async () => {
     const onChange = vi.fn<(value: string) => void>();
@@ -558,6 +695,7 @@ function Everything({ surface }: { surface: string }): React.ReactNode {
       <Checkbox label="Mixed" indeterminate />
       <Checkbox label="Invalid" error="An error." />
       <Checkbox label="Invalid on" error="An error." defaultChecked />
+      <Checkbox label="At the end" hint="A hint." error="An error." controlPosition="end" />
       <Reminders start="daily" hint="A hint." />
       <Reminders start="daily" legend="Invalid group" error="An error." />
       <Switch label="Switch off" hint="A hint." />
@@ -595,7 +733,7 @@ describe.each(combinations)("%s in %s mode", (palette, theme) => {
         }
       }
       const controls = [...document.querySelectorAll(".tl-selection > input:not(:disabled)")];
-      expect(controls).toHaveLength(11);
+      expect(controls).toHaveLength(12);
       const states: ForcedState[][] = [[], ["hover"], ["hover", "active"]];
       await sequentially(controls, async (control) => {
         const name = `${rowOf(control).textContent} ${control.className}`;

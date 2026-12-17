@@ -364,6 +364,51 @@ describe("FieldGroup", () => {
     expect(new Set(boxes(".tl-field").map((box) => box.width)).size).toBe(1);
   });
 
+  it("leaves 32px around a FieldSet, and 20px between fields and around separators", async () => {
+    await render(
+      <FieldGroup className="sections">
+        <Field label="Name">
+          <Input />
+        </Field>
+        <Field label="Nickname">
+          <Input />
+        </Field>
+        <FieldSet legend="Address">{PLACE[0]}</FieldSet>
+        <FieldSet legend="Days" legendSize="label">
+          <Checkbox label="Monday" />
+        </FieldSet>
+        <FieldSet legend="Contact">{PLACE[0]}</FieldSet>
+        <FieldGroup columns={[1, 1]}>{PLACE}</FieldGroup>
+        <FieldSet legend="Pets">{PLACE[0]}</FieldSet>
+        <FieldSeparator />
+        <FieldSet legend="Plants">{PLACE[0]}</FieldSet>
+        <FieldSeparator>or</FieldSeparator>
+        <FieldSet legend="Books">{PLACE[0]}</FieldSet>
+        <RadioGroup legend="Size" options={SIZES} onChange={() => {}} />
+        <Checkbox label="Remember this" />
+      </FieldGroup>,
+    );
+    expect(gaps(boxes(".sections > *"))).toEqual([20, 32, 32, 32, 32, 32, 20, 20, 20, 20, 32, 20]);
+  });
+
+  it("starts FieldSets level side by side, and 32px apart once they stack", async () => {
+    const screen = await render(
+      <div data-testid="box" style={{ inlineSize: "600px" }}>
+        <FieldGroup columns={[1, 1]}>
+          <FieldSet legend="Address">{PLACE[0]}</FieldSet>
+          <FieldSet legend="Contact">{PLACE[1]}</FieldSet>
+        </FieldGroup>
+      </div>,
+    );
+    const tops = boxes(".tl-field-set").map(({ top }) => top);
+    expect(tops[1]).toBe(tops[0]);
+    const box = screen.getByTestId("box").element();
+    if (box instanceof HTMLElement) {
+      box.style.inlineSize = "300px";
+    }
+    expect(gaps(boxes(".tl-field-set"))).toEqual([32]);
+  });
+
   it("shares a row in a container of 400px, on any screen", async () => {
     await render(
       <div style={{ inlineSize: "400px" }}>

@@ -35,6 +35,12 @@ export interface FieldProps extends ComponentPropsWithRef<"div"> {
    * It doesn't turn on the browser's own validation; show a missing value with `error`.
    */
   required?: boolean;
+  /**
+   * `vertical` puts the label above the control. `horizontal` makes a settings row for a `Select` or
+   * `Input`: the label, hint and error on one side and the control on the other. It stacks like a
+   * vertical field when the field is narrower than 25rem (400px).
+   */
+  orientation?: "vertical" | "horizontal";
   /** One control: `Input`, `Textarea` or `Select`. */
   children: ReactNode;
 }
@@ -51,6 +57,7 @@ export function Field({
   hint,
   error,
   required = false,
+  orientation = "vertical",
   className,
   children,
   ...rest
@@ -65,8 +72,8 @@ export function Field({
     [hasHint ? hintId : null, hasError ? errorId : null]
       .filter((part) => part !== null)
       .join(" ") || undefined;
-  return (
-    <div {...rest} className={withClass("tl-field", className)}>
+  const parts = (
+    <>
       <label className="tl-field__label" htmlFor={id}>
         {label}
         {required ? <RequiredMark /> : null}
@@ -84,6 +91,19 @@ export function Field({
           {error}
         </p>
       ) : null}
+    </>
+  );
+  if (orientation === "horizontal") {
+    // An element can't measure itself in a container query, so the row sits inside its container.
+    return (
+      <div {...rest} className={withClass("tl-field--horizontal", className)}>
+        <div className="tl-field">{parts}</div>
+      </div>
+    );
+  }
+  return (
+    <div {...rest} className={withClass("tl-field", className)}>
+      {parts}
     </div>
   );
 }

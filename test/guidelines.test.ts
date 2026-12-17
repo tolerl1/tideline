@@ -188,11 +188,29 @@ describe("the alert, empty state and skeleton guidelines", () => {
   });
 
   it("show loading, failed, empty and loaded as one example", () => {
-    const loading = read("loading");
+    const skeleton = read("skeleton");
     for (const part of ["<Loading", "<Skeleton", "<Alert", "<EmptyState"]) {
-      expect(loading).toContain(part);
+      expect(skeleton).toContain(part);
     }
-    expect(loading).toContain("loading, failed, empty and loaded");
+    expect(skeleton).toContain("loading, failed, empty and loaded");
+  });
+
+  it("keep Loading's advice on Skeleton's page", () => {
+    const skeleton = read("skeleton").replaceAll(/\s+/g, " ");
+    for (const phrase of [
+      "Show it with `Loading`,",
+      "**Keep `Loading` on the page** before, during and after loading",
+      '"Loading messages", not "Loading". It isn\'t shown.',
+      "Nothing in it takes focus.",
+      "**One `Loading` per area.**",
+      "**Only for a first load.**",
+      "**For a button's own work, change the button:**",
+    ]) {
+      expect(skeleton).toContain(phrase);
+    }
+    for (const other of ["empty-state", "stat"]) {
+      expect(read(other)).toContain("[`Loading`](skeleton.md)");
+    }
   });
 
   it("explain the alert's own tint in the color guideline", () => {

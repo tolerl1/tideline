@@ -2,7 +2,7 @@ import preview from "../../.storybook/preview.js";
 import { Button, Card, EmptyState } from "../../src/index.js";
 
 const meta = preview.meta({
-  title: "Components/Empty state",
+  title: "Feedback/EmptyState",
   component: EmptyState,
   parameters: { layout: "padded" },
   args: {

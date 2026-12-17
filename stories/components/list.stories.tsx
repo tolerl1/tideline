@@ -5,7 +5,7 @@ import { cardPage } from "../support/surface.js";
 const page = cardPage("18rem");
 
 const meta = preview.meta({
-  title: "Components/List",
+  title: "Data display/List",
   component: ListRow,
   parameters: { layout: "fullscreen" },
   args: { title: "Trip notes", meta: "Documents", trailing: "12 KB" },

@@ -12,7 +12,7 @@ const row: React.CSSProperties = {
 };
 
 const meta = preview.meta({
-  title: "Components/Tooltip",
+  title: "Feedback/Tooltip",
   component: Tooltip,
   parameters: { layout: "padded" },
   args: {

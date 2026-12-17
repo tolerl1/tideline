@@ -46,7 +46,7 @@ const WEEKS: MenuProps["items"] = Array.from({ length: 20 }, (_, index) => ({
 }));
 
 const meta = preview.meta({
-  title: "Components/Menu",
+  title: "Actions/Menu",
   component: Menu,
   parameters: { layout: "padded" },
   args: {

@@ -1,0 +1,13 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/menu-chip.md?raw";
+import * as MenuChipStories from "./menu-chip.stories.tsx";
+
+<Meta of={MenuChipStories} />
+
+<Canvas of={MenuChipStories.States} />
+
+## MenuChip props
+
+<ArgTypes of={MenuChipStories} />
+
+<Markdown>{guide}</Markdown>

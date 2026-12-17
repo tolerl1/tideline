@@ -1,0 +1,13 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/choice-chip.md?raw";
+import * as ChoiceChipStories from "./choice-chip.stories.tsx";
+
+<Meta of={ChoiceChipStories} />
+
+<Canvas of={ChoiceChipStories.States} />
+
+## ChoiceChip props
+
+<ArgTypes of={ChoiceChipStories} />
+
+<Markdown>{guide}</Markdown>

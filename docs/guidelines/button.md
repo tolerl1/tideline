@@ -28,8 +28,8 @@ import "@tolerl1/tideline/components.css";
 Use one `primary` or `accent` button per area. If everything stands out, nothing does: the rest
 are `outline`, `secondary` or `ghost`.
 
-When there are more actions than fit, put the less common ones in a `Menu`. See the menu guideline
-(`docs/guidelines/menu.md`).
+When there are more actions than fit, put the less common ones in a `Menu`. See the
+[menu guideline](menu.md).
 
 ## Sizes
 
@@ -42,8 +42,8 @@ for a lone call to action. On phones and touch screens every size grows to at le
 Pass an icon as `iconStart` or `iconEnd` to sit beside the label. The label names the button;
 the icon is decorative and hidden from screen readers. An icon-only button needs `iconOnly` and
 an `aria-label` (or `aria-labelledby`); TypeScript refuses it without one. Wrap it in a
-`Tooltip` with the same text, so people who see only the icon can check what it does. See the tooltip
-guideline (`docs/guidelines/tooltip.md`).
+`Tooltip` with the same text, so people who see only the icon can check what it does. See the
+[tooltip guideline](tooltip.md).
 
 ```tsx
 <Button iconStart={<Icon name="add" />}>Add stop</Button>

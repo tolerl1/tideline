@@ -1,0 +1,28 @@
+# Sidebar
+
+A sidebar lists every page of an app, in groups, beside the content. It shows at 761px and wider; on
+narrower screens, [`BottomNav`](bottom-nav.md) takes over, so render both.
+
+```tsx
+import { Icon, Sidebar } from "@tolerl1/tideline";
+import "@tolerl1/tideline/tokens.css";
+import "@tolerl1/tideline/components.css";
+
+<Sidebar
+  groups={[
+    { items: [{ href: "/", label: "Home", icon: <Icon name="home" /> }] },
+    {
+      heading: "Library",
+      items: [{ href: "/files", label: "Files", icon: <Icon name="folder" /> }],
+    },
+  ]}
+  current="/files"
+  header="Workspace"
+/>;
+```
+
+For groups, the current page, router links, icons and the page layout, see [Navigation](nav.md).
+
+- **Its landmark is named "Pages".** Change it with `aria-label`.
+- **Links** are 40px tall (at least 44px on touch screens) in 15px text, with a `--secondary` fill on
+  hover, except on touch screens.

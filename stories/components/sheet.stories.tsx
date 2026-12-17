@@ -1,32 +1,7 @@
 import { useState } from "react";
 import preview from "../../.storybook/preview.js";
-import {
-  Button,
-  Field,
-  Input,
-  MenuChip,
-  PickerSheet,
-  Sheet,
-  type ChipOption,
-} from "../../src/index.js";
-
-const page: React.CSSProperties = {
-  display: "flex",
-  flexWrap: "wrap",
-  gap: "var(--space-3)",
-  padding: "var(--space-6)",
-  background: "var(--background)",
-  color: "var(--foreground)",
-};
-
-const FOLDERS: ChipOption[] = [
-  { value: "inbox", label: "Inbox" },
-  { value: "projects", label: "Projects" },
-  { value: "archive", label: "Archive" },
-  { value: "photos", label: "Photos" },
-  { value: "recipes", label: "Recipes and meal plans for the whole week" },
-  { value: "shared", label: "Shared", disabled: true },
-];
+import { Button, Field, Input, Sheet } from "../../src/index.js";
+import { opener } from "../support/surface.js";
 
 /** A button that opens a sheet built by `sheet`. */
 function Opener({
@@ -38,7 +13,7 @@ function Opener({
 }): React.ReactNode {
   const [open, setOpen] = useState(false);
   return (
-    <div style={page}>
+    <div style={opener}>
       <Button variant="outline" onClick={() => setOpen(true)}>
         {label}
       </Button>
@@ -48,7 +23,7 @@ function Opener({
 }
 
 const meta = preview.meta({
-  title: "Components/Sheet",
+  title: "Overlays/Sheet",
   component: Sheet,
   parameters: { layout: "fullscreen" },
   args: {
@@ -99,45 +74,6 @@ export const Form = meta.story({
       )}
     />
   ),
-});
-
-/** A MenuChip that opens a PickerSheet: tap a chip to mark it, then Apply. */
-export const Picker = meta.story({
-  render: function Render() {
-    const [folder, setFolder] = useState("inbox");
-    const [open, setOpen] = useState(false);
-    return (
-      <div style={page}>
-        <MenuChip aria-haspopup="dialog" expanded={open} onClick={() => setOpen(true)}>
-          {FOLDERS.find((option) => option.value === folder)?.label}
-        </MenuChip>
-        <PickerSheet
-          open={open}
-          onClose={() => setOpen(false)}
-          title="Move to folder"
-          description="Two files selected."
-          legend="Folder"
-          options={FOLDERS}
-          value={folder}
-          onApply={(next) => {
-            setFolder(next);
-            setOpen(false);
-          }}
-        >
-          <label
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "0.625rem",
-              minBlockSize: "2.75rem",
-            }}
-          >
-            <input type="checkbox" /> Keep a copy here
-          </label>
-        </PickerSheet>
-      </div>
-    );
-  },
 });
 
 /** Content taller than the screen scrolls inside the panel. */

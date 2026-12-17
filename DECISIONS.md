@@ -321,3 +321,5 @@ the agent for the owner to review.
 - D-186 One PR, despite its size. (user)
 - D-187 `ChoiceChip`, `ChoiceChipGroup` and `SegmentedControl` are in Forms, since they choose a value as
   radios and checkboxes do. `MenuChip` is in Actions. (user)
+- D-188 Tokens becomes a real folder with the same three pages, because Storybook lists a page with no
+  folder first, whatever the order. The addresses of its three pages change. (agent's call)

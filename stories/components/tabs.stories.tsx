@@ -52,7 +52,7 @@ function Example({
 }
 
 const meta = preview.meta({
-  title: "Components/Tabs",
+  title: "Navigation/Tabs",
   component: Tabs,
   parameters: { layout: "padded" },
   args: { label: "Project", items: ITEMS, value: "overview", onChange: () => {} },

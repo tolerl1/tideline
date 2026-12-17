@@ -1,0 +1,56 @@
+// Guidelines link to each other by file name, which works on GitHub. In Storybook, those links open
+// the page that shows the guideline.
+
+/** The Storybook page that shows each file in `docs/guidelines/`. A test keeps them in step. */
+export const GUIDELINE_PAGES: Readonly<Record<string, string>> = {
+  "alert.md": "Feedback/Alert",
+  "badge.md": "Data display/Badge",
+  "bottom-nav.md": "Navigation/BottomNav",
+  "button.md": "Actions/Button",
+  "card.md": "Data display/Card",
+  "checkbox.md": "Forms/Checkbox",
+  "chips.md": "Guidelines/Chips",
+  "choice-chip-group.md": "Forms/ChoiceChipGroup",
+  "choice-chip.md": "Forms/ChoiceChip",
+  "color.md": "Guidelines/Color",
+  "empty-state.md": "Feedback/EmptyState",
+  "field.md": "Forms/Field",
+  "icon.md": "Data display/Icon",
+  "input.md": "Forms/Input",
+  "inputs.md": "Guidelines/Form fields",
+  "list.md": "Data display/List",
+  "loading.md": "Feedback/Loading",
+  "menu-chip.md": "Actions/MenuChip",
+  "menu.md": "Actions/Menu",
+  "meter.md": "Data display/Meter",
+  "nav.md": "Guidelines/Navigation",
+  "picker-sheet.md": "Overlays/PickerSheet",
+  "radio-group.md": "Forms/RadioGroup",
+  "segmented-control.md": "Forms/SegmentedControl",
+  "select.md": "Forms/Select",
+  "selection.md": "Guidelines/Selection controls",
+  "sheet.md": "Overlays/Sheet",
+  "sidebar.md": "Navigation/Sidebar",
+  "skeleton.md": "Feedback/Skeleton",
+  "stat.md": "Data display/StatTile",
+  "switch.md": "Forms/Switch",
+  "tabs.md": "Navigation/Tabs",
+  "textarea.md": "Forms/Textarea",
+  "toast.md": "Feedback/Toast",
+  "tooltip.md": "Feedback/Tooltip",
+};
+
+/**
+ * Where a guideline's link goes in Storybook.
+ *
+ * @param href - The link as it's written, such as `tabs.md`.
+ * @returns The address of that guideline's page, relative to the site so it works in a subfolder. Any
+ *   other link comes back as it was.
+ */
+export function storybookHref(href: string): string {
+  const title = GUIDELINE_PAGES[href];
+  if (title === undefined) {
+    return href;
+  }
+  return `./?path=/docs/${title.toLowerCase().replaceAll(/[^a-z\d]+/g, "-")}--docs`;
+}

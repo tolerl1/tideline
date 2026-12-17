@@ -1,0 +1,13 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/switch.md?raw";
+import * as SwitchStories from "./switch.stories.tsx";
+
+<Meta of={SwitchStories} />
+
+<Canvas of={SwitchStories.States} />
+
+## Switch props
+
+<ArgTypes of={SwitchStories} />
+
+<Markdown>{guide}</Markdown>

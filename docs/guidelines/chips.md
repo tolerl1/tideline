@@ -1,53 +1,27 @@
 # Chips
 
-Chips are small, rounded controls for labeling and choosing. tideline has four:
+Chips are small, rounded parts for labeling and choosing. This page helps you pick one, and has the
+advice they share.
 
-| Component          | Use it for                                                                                         |
-| ------------------ | -------------------------------------------------------------------------------------------------- |
-| `Badge`            | A short static label on an item, such as its type ("Weekly") or a count. Not clickable.            |
-| `MenuChip`         | The current value of a filter or picker, such as "This week ▾". Pressing it opens a menu or sheet. |
-| `ChoiceChip`       | One choice that's on or off. Alone it's a toggle; in a `ChoiceChipGroup`, one of a set.            |
-| `SegmentedControl` | Two to four short, joined options that switch a view or order, such as Sort by Date / Name.        |
-
-```tsx
-import { ChoiceChipGroup, MenuChip, SegmentedControl } from "@tolerl1/tideline";
-import "@tolerl1/tideline/tokens.css";
-import "@tolerl1/tideline/components.css";
-
-<SegmentedControl
-  legend="Sort by"
-  options={[
-    { value: "date", label: "Date" },
-    { value: "name", label: "Name" },
-  ]}
-  value={sort}
-  onChange={setSort}
-/>;
-```
+| Component                                  | Use it for                                                                                         |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| [`Badge`](badge.md)                        | A short static label on an item, such as its type ("Weekly") or a count. Not clickable.            |
+| [`MenuChip`](menu-chip.md)                 | The current value of a filter or picker, such as "This week ▾". Pressing it opens a menu or sheet. |
+| [`ChoiceChip`](choice-chip.md)             | One toggle that's on or off.                                                                       |
+| [`ChoiceChipGroup`](choice-chip-group.md)  | One choice from a set of chips.                                                                    |
+| [`SegmentedControl`](segmented-control.md) | Two to four short, joined options that switch a view or order, such as Sort by Date / Name.        |
 
 ## Choosing between them
 
 - **A few options, always visible, switching how something shows:** `SegmentedControl`.
-- **Choices that each show different content:** `Tabs`, not a chip. See the tabs guideline
-  (`docs/guidelines/tabs.md`).
+- **Choices that each show different content:** [`Tabs`](tabs.md), not a chip.
 - **Many options, or options with longer labels, picked once:** `ChoiceChipGroup`, usually in a
   sheet or panel.
-- **A filter in a toolbar that shows the current value and opens the choices:** `MenuChip`. It
-  only triggers: open your own menu or sheet from `onClick`, and pass `expanded` while it's
-  open.
-- **A list of actions, not a value:** `Menu`, not a chip. See the menu guideline
-  (`docs/guidelines/menu.md`).
+- **A filter in a toolbar that shows the current value and opens the choices:** `MenuChip`.
+- **A list of actions, not a value:** [`Menu`](menu.md), not a chip.
 - **Information, not a control:** `Badge`. If people can press it, it isn't a badge.
 
-## A ChoiceChip alone
-
-Pass `pressed` to say whether it's on, and change it in `onPressedChange`, which gets the new state:
-
-```tsx
-<ChoiceChip pressed={onlyUnread} onPressedChange={setOnlyUnread}>
-  Only unread
-</ChoiceChip>
-```
+To compare them with checkboxes, radios and selects, see [Selection controls](selection.md).
 
 ## Groups
 
@@ -63,21 +37,19 @@ and a controlled `value` with `onChange`. Labels can be text or text with an ico
 
 ## States
 
-- **Selected:** the ink inversion, a `--foreground` fill with `--card` text, as the color
-  guideline says. Screen readers hear it as "pressed".
+- **Selected:** the ink inversion, a `--foreground` fill with `--card` text, as the
+  [color guideline](color.md) says. Screen readers hear it as "pressed".
 - **Hover:** MenuChip and ChoiceChip borders turn `--foreground`; an unchosen segment gets a
   `--muted` fill. Hover doesn't show on touch screens.
 - **Pressed:** a `--pressed` fill, at once; a selected ChoiceChip's ink fades toward the
   surface instead. The chosen segment doesn't react, since pressing it changes nothing.
-- **Open:** a MenuChip with `expanded` has a `--muted` fill while its menu or sheet is open.
 - **Focus:** keyboard focus shows a 2px `--ring` outline, offset 2px.
 
 ## Rules
 
 1. **Tap targets:** ChoiceChips are at least 44px tall everywhere. MenuChips and segments are
    36px on desktop and grow to 44px on phones and touch screens.
-2. **Keep labels short.** A ChoiceChip label that doesn't fit wraps, so the chip grows taller;
-   segments never wrap their text, so use one or two words.
+2. **Keep labels short.**
 3. **Don't use a chip to show status.** A status gets text and an icon in the status color, on a
-   card (see the color guideline), not a colored chip.
+   card (see the [color guideline](color.md)), not a colored chip.
 4. **Don't restyle chips with raw colors.** Use the tokens.

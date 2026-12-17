@@ -94,14 +94,11 @@ describe("the sheet and toast guidelines", () => {
 
   it("explain who closes a sheet and how the picker applies a choice", () => {
     const sheet = read("sheet");
-    for (const phrase of [
-      "**The app owns `open`.**",
-      "**Pressing a chip only marks it.**",
-      '`aria-haspopup="dialog"`',
-      "**Toasts wait for the sheet.**",
-    ]) {
-      expect(sheet).toContain(phrase);
-    }
+    expect(sheet).toContain("**The app owns `open`.**");
+    expect(sheet).toContain("**Toasts wait for the sheet.**");
+    const picker = read("picker-sheet");
+    expect(picker).toContain("**Pressing a chip only marks it.**");
+    expect(picker).toContain('`aria-haspopup="dialog"`');
   });
 
   it("document the toast's offset, countdown and action", () => {
@@ -123,15 +120,15 @@ describe("the navigation guideline", () => {
   it("explains groups, the current page, router links, icons and focus", () => {
     for (const phrase of [
       "**Give both parts the same `groups`,**",
-      "**At most four `items` beside More,**",
       "**The app says which page is current.**",
       "**On a sub-page, pass its parent.**",
       "unless you pass `renderLink`",
       "**Move focus to the new page.**",
-      "Use `Icon` (`docs/guidelines/icon.md`),",
+      "Use [`Icon`](icon.md),",
     ]) {
       expect(nav).toContain(phrase);
     }
+    expect(read("bottom-nav")).toContain("**At most four `items` beside More,**");
   });
 
   it("has a layout that keeps the page clear of the bar", () => {
@@ -152,7 +149,8 @@ describe("the polish pass in the guidelines", () => {
   it.each([
     ["button", ["A border with no fill.", "Always underlined.", "**Open:**"]],
     ["card", ["with 8px below it, with or without actions"]],
-    ["chips", ["**Open:** a MenuChip", "doesn't fit wraps"]],
+    ["menu-chip", ["**Open:** pass `expanded`"]],
+    ["choice-chip", ["doesn't fit wraps"]],
     ["list", ["it has a thin underline", "its tap area is at"]],
     ["meter", ["with no limit, nothing is over"]],
     ["toast", ["16px of side padding"]],
@@ -171,7 +169,7 @@ describe("the checkbox, radio group and switch guideline", () => {
     for (const control of ["Checkbox", "Switch", "RadioGroup", "Select", "ChoiceChipGroup"]) {
       expect(text).toContain(`| \`${control}\` `);
     }
-    expect(text).toContain("**It applies at once,**");
+    expect(read("switch")).toContain("**It applies at once,**");
   });
 
   it("matches the color guideline on the accent", () => {
@@ -186,15 +184,15 @@ describe("the alert, empty state and skeleton guidelines", () => {
     for (const phrase of ["| `Alert` ", "| `Toast` ", "| A field's `error` "]) {
       expect(alert).toContain(phrase);
     }
-    expect(read("toast")).toContain("in an `Alert`");
+    expect(read("toast")).toContain("in an [`Alert`](alert.md)");
   });
 
   it("show loading, failed, empty and loaded as one example", () => {
-    const skeleton = read("skeleton");
+    const loading = read("loading");
     for (const part of ["<Loading", "<Skeleton", "<Alert", "<EmptyState"]) {
-      expect(skeleton).toContain(part);
+      expect(loading).toContain(part);
     }
-    expect(skeleton).toContain("loading, failed, empty and loaded");
+    expect(loading).toContain("loading, failed, empty and loaded");
   });
 
   it("explain the alert's own tint in the color guideline", () => {
@@ -209,7 +207,7 @@ describe("the tabs guideline", () => {
       expect(tabs).toContain(phrase);
     }
     for (const other of ["chips", "nav", "color"]) {
-      expect(read(other)).toContain("`docs/guidelines/tabs.md`");
+      expect(read(other)).toContain("](tabs.md)");
     }
   });
 
@@ -230,7 +228,7 @@ describe("the tooltip guideline", () => {
       expect(tooltip).toContain(phrase);
     }
     for (const other of ["button", "menu", "icon", "color"]) {
-      expect(read(other)).toContain("`docs/guidelines/tooltip.md`");
+      expect(read(other)).toContain("](tooltip.md)");
     }
   });
 
@@ -258,7 +256,7 @@ describe("the menu and button guidelines", () => {
       expect(menu).toContain(phrase);
     }
     for (const other of ["button", "chips", "color"]) {
-      expect(read(other)).toContain("`docs/guidelines/menu.md`");
+      expect(read(other)).toContain("](menu.md)");
     }
   });
 
@@ -277,7 +275,7 @@ describe("the stat tile guideline", () => {
       expect(stat).toContain(phrase);
     }
     for (const other of ["meter", "card", "color"]) {
-      expect(read(other)).toContain("`docs/guidelines/stat.md`");
+      expect(read(other)).toContain("](stat.md)");
     }
   });
 
@@ -299,7 +297,8 @@ describe("the guidelines match their components", () => {
       ],
     ],
     ["button", ["**Hover:** `primary` and `accent` fade a little"]],
-    ["chips", ["ink fades toward the surface", "`pressed`", "`onPressedChange`"]],
+    ["chips", ["ink fades toward the surface"]],
+    ["choice-chip", ["`pressed`", "`onPressedChange`"]],
     ["nav", ["fades its ink toward the surface"]],
     ["selection", ["accent fades toward the surface"]],
     ["inputs", ["`Input` and `Textarea` show it on a click or tap too"]],

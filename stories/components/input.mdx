@@ -1,0 +1,13 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/input.md?raw";
+import * as InputStories from "./input.stories.tsx";
+
+<Meta of={InputStories} />
+
+<Canvas of={InputStories.States} />
+
+## Input props
+
+<ArgTypes of={InputStories} />
+
+<Markdown>{guide}</Markdown>

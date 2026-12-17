@@ -48,6 +48,20 @@ describe("README.md", () => {
     expect(rows.filter(({ link }) => !link.startsWith("docs/guidelines/"))).toEqual([]);
   });
 
+  it("has one row per component page, linking to its own guideline", () => {
+    expect(new Set(rows.map(({ link }) => link)).size).toBe(rows.length);
+    expect(rows.filter(({ names }) => names.length > 1).map(({ names }) => names)).toEqual([
+      ["List", "ListRow"],
+      ["StatRow", "StatTile"],
+    ]);
+  });
+
+  it("keeps the shared guidelines that the README on npm links to", () => {
+    for (const name of ["inputs", "selection", "chips", "nav"]) {
+      expect(readme).toContain(`](docs/guidelines/${name}.md)`);
+    }
+  });
+
   it("says tideline is on npm and links to the releases", () => {
     expect(readme).toMatch(/components are in place.*available on npm/s);
     expect(readme).toContain("](https://github.com/tolerl1/tideline/releases)");

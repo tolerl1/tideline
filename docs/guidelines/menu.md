@@ -60,7 +60,7 @@ props it gets onto a `Button`. `label` still names the menu.
 />
 ```
 
-The `Tooltip` shows the name to people who see only the icon (`docs/guidelines/tooltip.md`).
+The [`Tooltip`](tooltip.md) shows the name to people who see only the icon.
 
 ## Place
 

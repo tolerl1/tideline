@@ -14,7 +14,7 @@ import { Button, Icon } from "@tolerl1/tideline";
 - **Beside a label,** to help people find a familiar action or place faster. Every tab in the
   bottom bar has one.
 - **Alone, only in a button people know on sight,** such as close or more. Use an icon-only
-  `Button` with an `aria-label`, in a `Tooltip` that repeats it (`docs/guidelines/tooltip.md`).
+  `Button` with an `aria-label`, in a [`Tooltip`](tooltip.md) that repeats it.
 - **Not as decoration.** If the text is just as clear without it, leave it out.
 
 ## Names for screen readers

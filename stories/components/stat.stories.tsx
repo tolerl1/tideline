@@ -20,7 +20,7 @@ const EXAMPLES: Record<StatTrendTone, Record<StatTrendDirection, string>> = {
 };
 
 const meta = preview.meta({
-  title: "Components/Stat tile",
+  title: "Data display/StatTile",
   component: StatTile,
   parameters: { layout: "padded" },
   args: {

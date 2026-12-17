@@ -44,6 +44,19 @@ describe("docs pages in dark mode", () => {
   it("don't patch individual docs blocks", () => {
     expect(css).not.toMatch(/sbdocs-content|docblock|!important/);
   });
+
+  it("style only guideline tables, not props tables or the token pages", () => {
+    const rules = css.replaceAll(/\/\*.*?\*\//gs, "").match(/[^{}]+(?=\{)/g) ?? [];
+    const loose = rules.filter(
+      (rule) => /\b(table|thead|tbody|tr|th|td)\b/.test(rule) && !rule.includes("table.docs-table"),
+    );
+    expect(rules.length).toBeGreaterThan(5);
+    expect(loose).toEqual([]);
+    const users = globSync("stories/**/*.{ts,tsx,mdx}", { cwd: root }).filter((file) =>
+      readFileSync(join(root, file), "utf8").includes("docs-table"),
+    );
+    expect(users).toEqual([join("stories", "support", "scroll-box.tsx")]);
+  });
 });
 
 describe.each([

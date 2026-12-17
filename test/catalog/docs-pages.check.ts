@@ -8,6 +8,7 @@ import { join } from "node:path";
 import type { Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PALETTES, THEMES } from "../../src/tokens/palettes.js";
+import { GUIDELINE_PAGES, storybookHref } from "../../stories/support/guideline-links.js";
 import {
   docsPages,
   folders,
@@ -224,6 +225,140 @@ describe("the meter's amounts", () => {
     expect(rows.map(({ ragged }) => ragged)).toEqual([0, 0, 0, 0]);
     expect(rows.some(({ wraps }) => wraps)).toBe(true);
     expect(rows.every(({ wraps }) => wraps)).toBe(false);
+  });
+});
+
+/** A table's look, as the browser computed it, next to what the tokens resolve to. */
+interface TableLook {
+  expected: { muted: string; ink: string; line: string };
+  guideline: Array<{
+    width: number;
+    room: number;
+    frame: string[];
+    headings: string[];
+    cells: string[];
+    rowFills: string[];
+    /** The widths of the lines above, below, left and right of each row's cells, row by row. */
+    lines: string[];
+    lineColors: string[];
+  }>;
+  /** Whether each props table got our class, and its headings' size. */
+  props: Array<{ styled: boolean; heading: string }>;
+}
+
+/** Reads every guideline and props table on the page. */
+function tableLooks(): TableLook {
+  const token = (name: string): string => {
+    const probe = document.createElement("span");
+    probe.style.color = `var(--${name})`;
+    document.body.append(probe);
+    const { color } = getComputedStyle(probe);
+    probe.remove();
+    return color;
+  };
+  const unique = (values: string[]): string[] => [...new Set(values)];
+  const all = (root: Element, selector: string): Element[] => [...root.querySelectorAll(selector)];
+  const text = (cell: Element): string => {
+    const { textAlign, fontSize, color } = getComputedStyle(cell);
+    return `${textAlign} ${fontSize} ${color}`;
+  };
+  const sides = (element: Element): string => {
+    const style = getComputedStyle(element);
+    return [
+      style.borderTopWidth,
+      style.borderBottomWidth,
+      style.borderLeftWidth,
+      style.borderRightWidth,
+    ].join(" ");
+  };
+  return {
+    expected: { muted: token("muted-foreground"), ink: token("foreground"), line: token("border") },
+    guideline: all(document.body, ".sbdocs-content table:not(.docblock-argstable)")
+      .filter((table) => table.closest(".sb-story, .docblock-argstable") === null)
+      .map((table) => ({
+        width: table.getBoundingClientRect().width,
+        room: table.parentElement?.clientWidth ?? 0,
+        frame: unique([table, ...all(table, "thead, tbody, tr")].map(sides)),
+        headings: unique(all(table, "th").map(text)),
+        cells: unique(all(table, "td").map((cell) => getComputedStyle(cell).color)),
+        rowFills: unique(
+          all(table, "tr, th, td").map((part) => getComputedStyle(part).backgroundColor),
+        ),
+        lines: all(table, "tr").map((row) => unique(all(row, "th, td").map(sides)).join(" / ")),
+        lineColors: unique(
+          all(table, "tr:not(:last-child) > td, th").map(
+            (cell) => getComputedStyle(cell).borderBottomColor,
+          ),
+        ),
+      })),
+    props: all(document.body, ".docblock-argstable").map((table) => {
+      const heading = table.querySelector("th");
+      return {
+        styled: table.matches(".docs-table") || table.closest(".docs-table") !== null,
+        heading: heading === null ? "" : getComputedStyle(heading).fontSize,
+      };
+    }),
+  };
+}
+
+const NO_LINES = "0px 0px 0px 0px";
+const LINE_BELOW = "0px 1px 0px 0px";
+
+/** How many tables a guideline's Markdown has: one for each `| --- |` line. */
+function tablesIn(file: string): number {
+  const text = readFileSync(join(import.meta.dirname, "../../docs/guidelines", file), "utf8");
+  return (text.match(/^\| *-+ .*\|$/gm) ?? []).length;
+}
+
+const WITH_TABLES = Object.entries(GUIDELINE_PAGES)
+  .map(([file, title]) => ({
+    count: tablesIn(file),
+    id: storybookHref(file).replace("./?path=/docs/", ""),
+    title,
+  }))
+  .filter(({ count }) => count > 0);
+
+describe("guideline tables", () => {
+  it("are on several pages", () => {
+    expect(WITH_TABLES.length).toBeGreaterThan(8);
+  });
+
+  it.each(WITH_TABLES)("have tideline's look on $title", async ({ id, count }) => {
+    await onPage(id, 1280, LIGHT, async (page) => {
+      for (const look of LOOKS) {
+        // oxlint-disable-next-line no-await-in-loop -- one look at a time, on one page
+        await storiesFinished(page);
+        // oxlint-disable-next-line no-await-in-loop -- as above
+        await page.evaluate((globals) => {
+          __STORYBOOK_ADDONS_CHANNEL__.emit("updateGlobals", { globals });
+        }, look);
+        // oxlint-disable-next-line no-await-in-loop -- as above
+        await expect.poll(async () => notShowing(page, look), SLOW).toEqual([]);
+        // oxlint-disable-next-line no-await-in-loop -- as above
+        const { expected, guideline } = await page.evaluate(tableLooks);
+        expect(guideline).toHaveLength(count);
+        for (const table of guideline) {
+          expect(Math.abs(table.width - table.room)).toBeLessThanOrEqual(1);
+          expect(table.frame).toEqual([NO_LINES]);
+          expect(table.headings).toEqual([`left 12px ${expected.muted}`]);
+          expect(table.cells).toEqual([expected.ink]);
+          expect(table.rowFills).toEqual(["rgba(0, 0, 0, 0)"]);
+          expect(table.lines).toEqual(
+            table.lines.map((_, row) => (row < table.lines.length - 1 ? LINE_BELOW : NO_LINES)),
+          );
+          expect(table.lineColors).toEqual([expected.line]);
+        }
+      }
+    });
+  });
+
+  it("don't lend their look to props tables", async () => {
+    const { props, guideline } = await onPage("feedback-alert--docs", 1280, LIGHT, async (page) =>
+      page.evaluate(tableLooks),
+    );
+    expect(guideline.length).toBeGreaterThan(0);
+    // Storybook's own heading size.
+    expect(props).toEqual([{ styled: false, heading: "13px" }]);
   });
 });
 

@@ -1,5 +1,6 @@
-// Storybook's docs blocks, changed in two ways: wide tables scroll inside their own box, so a docs page
-// is never wider than the screen, and links between guidelines open their pages.
+// Storybook's docs blocks, changed in three ways: wide tables scroll inside their own box, so a docs page
+// is never wider than the screen, guideline tables have tideline's look, and links between guidelines
+// open their pages.
 import {
   AnchorMdx,
   ArgTypes as StorybookArgTypes,
@@ -53,10 +54,11 @@ function ArgTypes(props: ComponentProps<typeof StorybookArgTypes>): ReactNode {
   );
 }
 
+/** A guideline's table. Its class is what `.storybook/preview.css` styles, so props tables keep theirs. */
 function Table(props: ComponentProps<"table">): ReactNode {
   return (
     <ScrollBox label="Table">
-      <table {...props} />
+      <table {...props} className="docs-table" />
     </ScrollBox>
   );
 }

@@ -48,7 +48,7 @@ theme colors would restyle the props tables too, and wouldn't remove the cell bo
 
 ## Tasks
 
-- [ ] T1: Table look, test first — `stories/support/scroll-box.tsx`, `.storybook/preview.css`,
+- [x] T1: Table look, test first — `stories/support/scroll-box.tsx`, `.storybook/preview.css`,
       `test/catalog/docs-pages.check.ts`
 - [ ] T2: Merge the pages and guidelines — `stories/`, `docs/guidelines/`, `test/`
 - [ ] T3: README row and page rule — `README.md`, `AGENTS.md`, `test/readme.test.ts`

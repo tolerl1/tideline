@@ -342,6 +342,77 @@ describe("geometry", () => {
   });
 });
 
+describe("width", () => {
+  const option =
+    "The long way round, past every harbor on the coast and back before the tide turns";
+  const controls: Array<[string, React.ReactNode]> = [
+    ["Input", <Input key="input" aria-label="Control" />],
+    ["Textarea", <Textarea key="textarea" aria-label="Control" />],
+    [
+      "Select",
+      <Select key="select" aria-label="Control">
+        <option>{option}</option>
+      </Select>,
+    ],
+  ];
+  const containers: Record<string, React.CSSProperties> = {
+    block: {},
+    grid: { display: "grid" },
+    "flex row": { display: "flex" },
+    "flex column": { display: "flex", flexDirection: "column" },
+  };
+
+  describe.each([320, 390])("on a %ipx screen", (screenWidth) => {
+    describe.each(Object.keys(containers))("in a narrow %s", (container) => {
+      it.each(
+        controls.flatMap(([name, control]): Array<[string, React.ReactNode]> => [
+          [`${name} in a Field`, <Field key={name} label="Route" children={control} />],
+          [`${name} alone`, control],
+        ]),
+      )("keeps %s inside", async (_name, content) => {
+        await page.viewport(screenWidth, 800);
+        const screen = await render(
+          <div data-testid="box" style={{ ...containers[container], inlineSize: "200px" }}>
+            {content}
+          </div>,
+        );
+        const box = screen.getByTestId("box").element();
+        const control = box.querySelector(".tl-control");
+        const { right, width } = control?.getBoundingClientRect() ?? { right: 0, width: 0 };
+        expect(width).toBeGreaterThan(100);
+        expect(right).toBeLessThanOrEqual(box.getBoundingClientRect().right + 0.5);
+      });
+    });
+  });
+
+  it.each(controls)("fills a Field with %s when there's room", async (name, control) => {
+    const screen = await render(
+      <div style={{ inlineSize: "1000px" }}>
+        <Field label="Route">{control}</Field>
+      </div>,
+    );
+    const element = screen.container.querySelector(".tl-control");
+    expect([name, element?.getBoundingClientRect().width]).toEqual([name, 1000]);
+  });
+
+  it.each([
+    ...controls,
+    ["Input with a size", <Input key="size" aria-label="Control" size={60} />],
+  ])("keeps the browser's own width for %s alone when there's room", async (_name, control) => {
+    const screen = await render(<div style={{ inlineSize: "1000px" }}>{control}</div>);
+    const element = screen.container.querySelector<HTMLElement>(".tl-control");
+    if (element === null) {
+      throw new Error("no control");
+    }
+    const { width } = element.getBoundingClientRect();
+    // Without the limits that keep it inside a narrow container.
+    element.style.minInlineSize = "auto";
+    element.style.maxInlineSize = "none";
+    expect(width).toBeCloseTo(element.getBoundingClientRect().width, 1);
+    expect(width).toBeLessThan(1000);
+  });
+});
+
 describe("states", () => {
   it("shows a danger border when invalid, from an error or from aria-invalid", async () => {
     const screen = await render(

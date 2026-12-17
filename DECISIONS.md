@@ -323,3 +323,5 @@ the agent for the owner to review.
   radios and checkboxes do. `MenuChip` is in Actions. (user)
 - D-188 Tokens becomes a real folder with the same three pages, because Storybook lists a page with no
   folder first, whatever the order. The addresses of its three pages change. (agent's call)
+- D-189 Controls shrink to fit, but don't stretch to fill. (agent's call)
+- D-190 An Input or Textarea with no `Field`, directly in a table cell, isn't covered. (user)

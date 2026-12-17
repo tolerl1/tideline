@@ -33,6 +33,7 @@ import "@tolerl1/tideline/components.css";
   The control gets a danger border and `aria-invalid`, and screen readers read the hint and
   error with it. Clear the error as soon as the value is fixed: `undefined`, `null` and an
   empty or whitespace-only string all count as no error.
+- **Required:** set `required` when the field must be filled in. See below.
 - **Ids:** inside a Field, the Field picks the control's `id` (the label points at it), so
   don't set one on the control. Its own `aria-describedby` is kept and added to the Field's.
 
@@ -41,6 +42,28 @@ A control without a Field needs an `aria-label`, such as a search box in a toolb
 ```tsx
 <Input type="search" aria-label="Search trips" placeholder="Search" />
 ```
+
+## Required fields
+
+Mark the fields that must be filled in with `required`. It puts a `--danger` asterisk after the label,
+and tells screen readers the control is required (`aria-required`); they skip the asterisk itself.
+
+```tsx
+<p>* Required</p>
+
+<Field label="Harbor" required error={errors.harbor}>
+  <Input name="harbor" />
+</Field>
+```
+
+- **Explain the asterisk once,** near the top of the form: "\* Required".
+- **If every field is required, don't mark each one.** Say so once before the form instead: "All
+  fields are required".
+- **It doesn't check anything.** Validate on submit or when a field loses focus, and put the message
+  in the Field's `error`.
+- **The browser's own validation stays off,** so its popups never show. An app that wants them can set
+  the native `required` on the control itself: `<Input required />`.
+- **Radio groups and checkboxes** have their own `required`; see the selection guideline.
 
 ## States
 

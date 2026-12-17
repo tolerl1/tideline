@@ -20,10 +20,16 @@ export function Select({
   id,
   "aria-describedby": describedBy,
   "aria-invalid": invalid,
+  "aria-required": required,
   children,
   ...rest
 }: SelectProps): ReactNode {
-  const wired = useFieldControl({ id, "aria-describedby": describedBy, "aria-invalid": invalid });
+  const wired = useFieldControl({
+    id,
+    "aria-describedby": describedBy,
+    "aria-invalid": invalid,
+    "aria-required": required,
+  });
   return (
     <span className="tl-select">
       <select

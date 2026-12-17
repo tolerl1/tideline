@@ -10,7 +10,8 @@ import { withClass } from "../class-name.js";
 import { setRef } from "../set-ref.js";
 import { SelectionRow, useSelectionText } from "./SelectionRow.js";
 
-/** Props for `Checkbox`. Every native `<input>` prop is accepted too, except `type`. */
+/** Props for `Checkbox`. Every native `<input>` prop is accepted too, except `type`;
+ * `required` works differently. */
 export interface CheckboxProps extends Omit<ComponentPropsWithRef<"input">, "type" | "children"> {
   /** The text beside the box. It names the checkbox; without it, set `aria-label`. */
   label?: ReactNode;
@@ -21,6 +22,12 @@ export interface CheckboxProps extends Omit<ComponentPropsWithRef<"input">, "typ
    * whitespace-only string counts as no error.
    */
   error?: ReactNode;
+  /**
+   * Marks the checkbox as required, such as agreeing to terms: an asterisk after the label, and
+   * `aria-required` on the box. Unlike the native attribute, it doesn't turn on the browser's own
+   * validation; show a missing tick with `error`.
+   */
+  required?: boolean | undefined;
   /**
    * Shows a dash instead of a tick, for a checkbox that stands for a set where only some are
    * chosen. It's only a look: `checked` still holds the value.
@@ -39,6 +46,7 @@ export function Checkbox({
   label,
   hint,
   error,
+  required = false,
   indeterminate = false,
   className,
   ref,
@@ -47,12 +55,14 @@ export function Checkbox({
   "aria-labelledby": ariaLabelledBy,
   "aria-describedby": ariaDescribedBy,
   "aria-invalid": ariaInvalid,
+  "aria-required": ariaRequired,
   ...rest
 }: CheckboxProps): ReactNode {
   const { attributes, invalid, text } = useSelectionText({
     label,
     hint,
     error,
+    required,
     "aria-label": ariaLabel,
     "aria-labelledby": ariaLabelledBy,
     "aria-describedby": ariaDescribedBy,
@@ -81,6 +91,7 @@ export function Checkbox({
         ref={setInput}
         type="checkbox"
         aria-invalid={ariaInvalid ?? (invalid ? true : undefined)}
+        aria-required={ariaRequired ?? (required ? true : undefined)}
         className={withClass("tl-checkbox", className)}
         onChange={(event: ChangeEvent<HTMLInputElement>) => {
           // The browser clears the mixed state on every press; it's the app's to clear.

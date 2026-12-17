@@ -353,6 +353,81 @@ describe("hints and errors", () => {
   });
 });
 
+describe("required", () => {
+  it("marks a group's legend and the group, not its options", async () => {
+    const screen = await render(
+      <>
+        <RadioGroup legend="Reminders" options={REMINDERS} onChange={() => {}} required />
+        <RadioGroup legend="Sounds" options={REMINDERS} onChange={() => {}} />
+        <RadioGroup
+          legend="Colors"
+          options={REMINDERS}
+          onChange={() => {}}
+          required
+          aria-required={false}
+        />
+      </>,
+    );
+    const group = screen.getByRole("radiogroup", { name: "Reminders" });
+    await expect.element(group).toHaveAttribute("aria-required", "true");
+    expect(group.element().querySelector("legend")?.textContent).toBe("Reminders*");
+    expect(group.element().querySelectorAll(".tl-required-mark")).toHaveLength(1);
+    expect(group.element().querySelectorAll("input")).toHaveLength(3);
+    expect(group.element().querySelector("[required], input[aria-required]")).toBeNull();
+    const plain = screen.getByRole("radiogroup", { name: "Sounds" }).element();
+    expect(plain.hasAttribute("aria-required")).toBe(false);
+    expect(plain.querySelector(".tl-required-mark")).toBeNull();
+    await expect
+      .element(screen.getByRole("radiogroup", { name: "Colors" }))
+      .toHaveAttribute("aria-required", "false");
+  });
+
+  it("marks a checkbox's own label, above its hint", async () => {
+    const screen = await render(
+      <>
+        <Checkbox label="I agree" hint="Read the rules first." required />
+        <Checkbox label="Send me news" />
+        <Checkbox aria-label="Select this item" required />
+        <Checkbox label="Own" required aria-required={false} />
+      </>,
+    );
+    const box = (name: string): Element => screen.getByRole("checkbox", { name }).element();
+    expect(box("I agree").getAttribute("aria-required")).toBe("true");
+    expect(box("I agree").hasAttribute("required")).toBe(false);
+    const text = rowOf(box("I agree")).querySelector(".tl-selection__text");
+    expect([...(text?.children ?? [])].map((part) => part.textContent)).toEqual([
+      "I agree*",
+      "Read the rules first.",
+    ]);
+    expect(box("Send me news").hasAttribute("aria-required")).toBe(false);
+    expect(rowOf(box("Send me news")).querySelector(".tl-required-mark")).toBeNull();
+    expect(box("Select this item").getAttribute("aria-required")).toBe("true");
+    expect(rowOf(box("Select this item")).querySelector(".tl-required-mark")).toBeNull();
+    expect(box("Own").getAttribute("aria-required")).toBe("false");
+  });
+
+  it("leaves native validation to the app, which can turn it on through a ref", async () => {
+    const screen = await render(
+      <form>
+        <Checkbox
+          label="I agree"
+          required
+          ref={(box) => {
+            if (box !== null) {
+              box.required = true;
+            }
+          }}
+        />
+      </form>,
+    );
+    const form = document.querySelector("form");
+    const box = screen.getByRole("checkbox", { name: "I agree" });
+    expect(form?.checkValidity()).toBe(false);
+    await box.click();
+    expect(form?.checkValidity()).toBe(true);
+  });
+});
+
 describe("geometry", () => {
   it("draws 20px boxes and radios, a 44 by 24px switch, and 14px labels", async () => {
     const screen = await render(

@@ -1,0 +1,8 @@
+/*
+ * The asterisk after a required control's label. The gap is a margin, not a space, so the asterisk
+ * never wraps to a line of its own.
+ */
+.tl-required-mark {
+  margin-inline-start: 0.125rem;
+  color: var(--danger);
+}

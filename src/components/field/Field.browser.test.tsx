@@ -140,6 +140,81 @@ describe("wiring", () => {
   });
 });
 
+/** The three controls, each in its own Field. */
+function Trio({ required = false }: { required?: boolean }): React.ReactNode {
+  return (
+    <>
+      <Field label="Harbor" required={required}>
+        <Input />
+      </Field>
+      <Field label="Notes" required={required}>
+        <Textarea />
+      </Field>
+      <Field label="Boat" required={required}>
+        <Select>
+          <option value="">Pick a boat</option>
+        </Select>
+      </Field>
+    </>
+  );
+}
+
+/** Every control on the page. */
+const allControls = (): Element[] => [...document.querySelectorAll("input, textarea, select")];
+
+/** Every label's text, asterisk included. */
+const labelTexts = (): string[] =>
+  [...document.querySelectorAll(".tl-field__label")].map((label) => label.textContent);
+
+describe("required", () => {
+  it("puts an asterisk after the label and aria-required on the control, not required", async () => {
+    await render(<Trio required />);
+    expect(labelTexts()).toEqual(["Harbor*", "Notes*", "Boat*"]);
+    expect(allControls().map((control) => control.getAttribute("aria-required"))).toEqual([
+      "true",
+      "true",
+      "true",
+    ]);
+    expect(allControls().some((control) => control.hasAttribute("required"))).toBe(false);
+  });
+
+  it("shows and sets nothing without the prop", async () => {
+    await render(<Trio />);
+    expect(labelTexts()).toEqual(["Harbor", "Notes", "Boat"]);
+    expect(allControls()).toHaveLength(3);
+    expect(allControls().some((control) => control.hasAttribute("aria-required"))).toBe(false);
+  });
+
+  it("lets a control's own aria-required win, and passes its native required through", async () => {
+    await render(
+      <>
+        <Field label="Harbor" required>
+          <Input aria-required={false} required />
+        </Field>
+        <Field label="Notes" required>
+          <Textarea aria-required={false} required />
+        </Field>
+        <Field label="Boat" required>
+          <Select aria-required={false} required>
+            <option value="">Pick a boat</option>
+          </Select>
+        </Field>
+        <Field label="Captain">
+          <Input required />
+        </Field>
+      </>,
+    );
+    expect(labelTexts()).toEqual(["Harbor*", "Notes*", "Boat*", "Captain"]);
+    expect(allControls().map((control) => control.getAttribute("aria-required"))).toEqual([
+      "false",
+      "false",
+      "false",
+      null,
+    ]);
+    expect(allControls().every((control) => control.hasAttribute("required"))).toBe(true);
+  });
+});
+
 describe("keyboard", () => {
   it("tabs through the fields in order, takes typing, and changes the select with arrows", async () => {
     const screen = await render(<Form />);

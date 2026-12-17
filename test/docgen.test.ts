@@ -53,7 +53,7 @@ describe("Button's props table", () => {
 describe("the field components' props tables", () => {
   it("lists Field's props with descriptions", () => {
     const props = propsOf("components/field/Field.tsx");
-    expect(Object.keys(props)).toEqual(["label", "hint", "error", "children"]);
+    expect(Object.keys(props)).toEqual(["label", "hint", "error", "required", "children"]);
     expect(Object.values(props).filter((prop) => prop.description === "")).toEqual([]);
   });
 
@@ -90,10 +90,10 @@ describe("the chips' props tables", () => {
 
 describe("the checkbox, radio group and switch props tables", () => {
   it.each([
-    ["components/selection/Checkbox.tsx", ["label", "hint", "error", "indeterminate"]],
+    ["components/selection/Checkbox.tsx", ["label", "hint", "error", "required", "indeterminate"]],
     [
       "components/selection/RadioGroup.tsx",
-      ["legend", "options", "value", "onChange", "name", "hint", "error"],
+      ["legend", "options", "value", "onChange", "name", "hint", "error", "required"],
     ],
     ["components/selection/Switch.tsx", ["label", "hint"]],
   ])("%s lists its props with descriptions", (file, names) => {

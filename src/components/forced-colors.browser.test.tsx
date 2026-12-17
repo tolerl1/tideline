@@ -14,6 +14,8 @@ import { Button } from "./button/Button.js";
 import { ChoiceChip } from "./chips/ChoiceChip.js";
 import { MenuChip } from "./chips/MenuChip.js";
 import { SegmentedControl } from "./chips/SegmentedControl.js";
+import { Field } from "./field/Field.js";
+import { Input } from "./field/Input.js";
 import { Select } from "./field/Select.js";
 import { List } from "./list/List.js";
 import { ListRow } from "./list/ListRow.js";
@@ -138,6 +140,30 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
     const bar = document.querySelector(".tl-toast__bar");
     const edge = bar === null ? undefined : getComputedStyle(bar);
     expect([edge?.outlineStyle, edge?.outlineWidth]).toEqual(["solid", "1px"]);
+  });
+
+  it("a required field's asterisk shows in the system's text color", async () => {
+    await render(
+      <>
+        <Field label="Harbor" required>
+          <Input />
+        </Field>
+        <RadioGroup
+          legend="Reminders"
+          options={[{ value: "daily", label: "Daily" }]}
+          onChange={() => {}}
+          required
+        />
+        <Checkbox label="I agree" required />
+      </>,
+    );
+    const marks = [...document.querySelectorAll(".tl-required-mark")];
+    expect(marks.map((mark) => colorsOf(mark).text)).toEqual(
+      Array.from({ length: 3 }, () => systemColor("CanvasText")),
+    );
+    for (const mark of marks) {
+      expect(mark.getBoundingClientRect().width).toBeGreaterThan(0);
+    }
   });
 
   it("checkboxes, radios and switches show off, on and mixed apart", async () => {

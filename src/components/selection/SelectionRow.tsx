@@ -1,12 +1,15 @@
 import { useId, type ReactNode } from "react";
 import { withClass } from "../class-name.js";
 import { hasContent } from "../has-content.js";
+import { RequiredMark } from "../required-mark.js";
 
 /** The text beside a checkbox, radio or switch, and the names its input already has. */
 interface SelectionText {
   label?: ReactNode;
   hint?: ReactNode;
   error?: ReactNode;
+  /** Shows an asterisk after the label. */
+  required?: boolean;
   "aria-label"?: string | undefined;
   "aria-labelledby"?: string | undefined;
   "aria-describedby"?: string | undefined;
@@ -28,13 +31,14 @@ interface SelectionParts {
  * so that pressing any of them works the control; `aria-labelledby` keeps the hint and error out
  * of its name.
  *
- * @param text - The label, hint and error, plus the input's own naming attributes.
+ * @param text - The label, hint, error and required mark, plus the input's own naming attributes.
  * @returns The input's attributes, whether there's an error, and the text to render.
  */
 export function useSelectionText({
   label,
   hint,
   error,
+  required = false,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
   "aria-describedby": ariaDescribedBy,
@@ -60,7 +64,12 @@ export function useSelectionText({
     text:
       hasLabel || hasHint || hasError ? (
         <span className="tl-selection__text">
-          {hasLabel ? <span id={labelId}>{label}</span> : null}
+          {hasLabel ? (
+            <span id={labelId}>
+              {label}
+              {required ? <RequiredMark /> : null}
+            </span>
+          ) : null}
           {hasHint ? (
             <span className="tl-selection__hint" id={hintId}>
               {hint}

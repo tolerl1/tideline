@@ -1,6 +1,7 @@
 # Field
 
-A field puts a label above one control, and its hint and error below, or makes a settings row. Put an [`Input`](input.md),
+A field puts a label above one control, and its hint and error below. With
+`orientation="horizontal"`, it makes a settings row. Put an [`Input`](input.md),
 [`Textarea`](textarea.md) or [`Select`](select.md) inside it.
 
 ```tsx

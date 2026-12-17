@@ -409,6 +409,23 @@ describe("FieldGroup", () => {
     expect(gaps(boxes(".tl-field-set"))).toEqual([32]);
   });
 
+  it("leaves 32px under FieldSets side by side when more start a new row", async () => {
+    await render(
+      <div style={{ inlineSize: "600px" }}>
+        <FieldGroup columns={[1, 1]}>
+          {["Address", "Contact", "Pets", "Plants"].map((legend) => (
+            <FieldSet key={legend} legend={legend}>
+              {PLACE[0]}
+            </FieldSet>
+          ))}
+        </FieldGroup>
+      </div>,
+    );
+    const [first, second, third, fourth] = boxes(".tl-field-set");
+    expect([second?.top, fourth?.top]).toEqual([first?.top, third?.top]);
+    expect((third?.top ?? 0) - (first?.bottom ?? 0)).toBe(32);
+  });
+
   it("shares a row in a container of 400px, on any screen", async () => {
     await render(
       <div style={{ inlineSize: "400px" }}>

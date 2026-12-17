@@ -88,7 +88,11 @@
     align-items: start;
   }
 
-  /* Side by side, they start level. */
+  /* Side by side, FieldSets start level, and the space goes between the lines of the row. */
+  .tl-field-group--row > .tl-field-group:has(> .tl-field-set) {
+    row-gap: 2rem;
+  }
+
   .tl-field-group--row > .tl-field-group > :is(.tl-field-set, .tl-field-set + *) {
     margin-block-start: 0;
   }

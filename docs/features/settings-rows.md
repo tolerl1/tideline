@@ -38,7 +38,7 @@ automatically.
 - AC-8 (FieldSet spacing): Directly inside a FieldGroup, there's 32px between a FieldSet and whatever is
   next to it, another FieldSet or a field, whatever the legend's size. Fields stay 20px apart, and so does
   a separator from a FieldSet. In a `columns` row, side-by-side FieldSets start level, and are 32px apart
-  once stacked. Test: `form-layout.browser.test.tsx` › FieldGroup › leaves 32px around a FieldSet…; starts FieldSets level….
+  once stacked. Test: `form-layout.browser.test.tsx` › FieldGroup › leaves 32px around a FieldSet…; starts FieldSets level…; leaves 32px under FieldSets side by side….
 - AC-9 (color and high contrast): All text in the new rows has at least 4.5:1 contrast, in both palettes and
   modes, on `--card` and `--background`. In high-contrast mode, an end Checkbox's on and off states look
   different. Test: `settings-rows.browser.test.tsx` › a list of settings › keeps every text at 4.5:1…; `forced-colors.browser.test.tsx` › a checkbox at the end of its row….

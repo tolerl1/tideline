@@ -191,6 +191,18 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
     }
   });
 
+  it("a checkbox at the end of its row shows off and on apart", async () => {
+    const screen = await render(
+      <>
+        <Checkbox label="Off" controlPosition="end" />
+        <Checkbox label="On" controlPosition="end" defaultChecked />
+      </>,
+    );
+    const fill = (name: string): string =>
+      colorsOf(screen.getByRole("checkbox", { name }).element()).fill;
+    expect([fill("Off"), fill("On")]).toEqual([systemColor("Canvas"), systemColor("Highlight")]);
+  });
+
   it("checkboxes, radios and switches show off, on and mixed apart", async () => {
     const options = [
       { value: "small", label: "Small" },

@@ -35,4 +35,4 @@ For when to group fields, and where `required` and `error` go, see "Laying out a
 - **`disabled`** turns off every control inside, and the form doesn't submit them. The legend and labels
   keep their full color.
 - **Spacing:** it spaces its own children, so it needs a [`FieldGroup`](field-group.md) inside only for
-  a row.
+  a row. Put several FieldSets in one FieldGroup, which leaves 32px around each.

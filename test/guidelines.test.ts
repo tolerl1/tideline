@@ -358,3 +358,23 @@ describe("the form layout guidelines", () => {
     );
   });
 });
+
+describe("the settings rows guidelines", () => {
+  it("say which row to use, and link to the advice from each part", () => {
+    const shared = read("inputs");
+    expect(shared).toContain("## Settings rows");
+    expect(shared).toContain("On or off, applied the moment it's pressed.");
+    expect(shared).toContain("On or off, saved later with a Save button.");
+    expect(shared).toContain('`orientation="horizontal"`');
+    for (const part of ["switch", "checkbox", "field"]) {
+      expect(read(part).replaceAll(/\s+/g, " ")).toContain(
+        '"Settings rows" in [Form fields](inputs.md)',
+      );
+    }
+  });
+
+  it("say that a FieldGroup spaces its FieldSets", () => {
+    expect(read("inputs")).toContain("32px around each `FieldSet`");
+    expect(read("inputs")).not.toContain("--space-8");
+  });
+});

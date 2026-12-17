@@ -19,13 +19,18 @@
   cursor: pointer;
 }
 
-/* Switch: the text starts the row and the control ends it. */
+/* A Switch, or a Checkbox with its box at the end: the text starts the row and the control ends it. */
 .tl-selection--end {
-  grid-template-columns: minmax(0, 1fr) auto;
+  /* As wide as a switch for a checkbox too, so text wraps at the same place in every row. */
+  grid-template-columns: minmax(0, 1fr) 2.75rem;
   column-gap: 1rem;
   inline-size: auto;
-  /* Keeps stacked switches apart. */
+  /* Keeps stacked rows apart. */
   padding-block: 0.375rem;
+}
+
+.tl-selection--end > .tl-checkbox {
+  justify-self: end;
 }
 
 /* No text: only the control. */

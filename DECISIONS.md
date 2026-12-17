@@ -337,3 +337,9 @@ the agent for the owner to review.
 - D-198 A separator's text is ordinary text, because screen readers can skip text inside a separator.
   (agent's call)
 - D-199 Separator lines use `--border`, with no contrast minimum. (user)
+- D-200 The props are `controlPosition` on Checkbox and `orientation` on Field. (agent's call)
+- D-201 A horizontal Field stacks below 25rem, like a FieldGroup row, and its control column is 14rem wide.
+  At 25rem that leaves the text 10rem. (agent's call)
+- D-202 A horizontal Field's label is `--foreground`, to match a Switch's. (agent's call)
+- D-203 In a FieldGroup, a FieldSet is 32px from the FieldSet or field next to it, automatically. (user) A
+  separator stays 20px away, since its line already sets the parts apart. (agent's call)

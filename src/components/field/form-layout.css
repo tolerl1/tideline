@@ -62,6 +62,15 @@
 }
 
 /*
+ * More room around a FieldSet than between fields, so its legend clearly belongs to what's below it:
+ * 32px with the gap. A separator already sets the parts apart.
+ */
+.tl-field-group > :not(.tl-field-separator, .tl-field-separator--text) + .tl-field-set,
+.tl-field-group > .tl-field-set + :not(.tl-field-separator, .tl-field-separator--text) {
+  margin-block-start: 0.75rem;
+}
+
+/*
  * A row of fields. It measures the space it's in, not the screen. A container has no width of its
  * own to offer, so it asks for all there is.
  */
@@ -77,6 +86,15 @@
     grid-template-columns: var(--tl-field-columns);
     column-gap: 1rem;
     align-items: start;
+  }
+
+  /* Side by side, FieldSets start level, and the space goes between the lines of the row. */
+  .tl-field-group--row > .tl-field-group:has(> .tl-field-set) {
+    row-gap: 2rem;
+  }
+
+  .tl-field-group--row > .tl-field-group > :is(.tl-field-set, .tl-field-set + *) {
+    margin-block-start: 0;
   }
 }
 

@@ -78,3 +78,26 @@ export const Required = meta.story({
     </BothSurfaces>
   ),
 });
+
+/** Settings that are saved later, with each box at the end of its row. */
+export const AtTheEnd = meta.story({
+  render: () => (
+    <BothSurfaces>
+      <div>
+        <Checkbox
+          label="Weekly summary"
+          hint="Every Monday morning."
+          controlPosition="end"
+          defaultChecked
+        />
+        <Checkbox label="Tips for new features" controlPosition="end" />
+        <Checkbox
+          label="Share my calendar"
+          error="Connect a calendar first."
+          controlPosition="end"
+        />
+        <Checkbox label="Reminders" controlPosition="end" disabled />
+      </div>
+    </BothSurfaces>
+  ),
+});

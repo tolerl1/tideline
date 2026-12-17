@@ -38,7 +38,7 @@ export const Playground = meta.story({});
 export const Sections = meta.story({
   render: () => (
     <BothSurfaces>
-      <div style={{ display: "grid", gap: "var(--space-8)" }}>
+      <FieldGroup>
         <FieldSet legend="Address" hint="Where we send your parcels.">
           <Field label="Street">
             <Input placeholder="12 Harbor Road" />
@@ -63,7 +63,7 @@ export const Sections = meta.story({
             <Input type="email" />
           </Field>
         </FieldSet>
-      </div>
+      </FieldGroup>
     </BothSurfaces>
   ),
 });

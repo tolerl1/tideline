@@ -29,6 +29,11 @@ export interface CheckboxProps extends Omit<ComponentPropsWithRef<"input">, "typ
    */
   required?: boolean | undefined;
   /**
+   * Where the box goes: `start`, before its text, or `end`, at the far end of the row like a `Switch`,
+   * for a list of settings. It stays there on narrow screens.
+   */
+  controlPosition?: "start" | "end";
+  /**
    * Shows a dash instead of a tick, for a checkbox that stands for a set where only some are
    * chosen. It's only a look: `checked` still holds the value.
    */
@@ -47,6 +52,7 @@ export function Checkbox({
   hint,
   error,
   required = false,
+  controlPosition = "start",
   indeterminate = false,
   className,
   ref,
@@ -84,7 +90,7 @@ export function Checkbox({
   }, [indeterminate]);
 
   return (
-    <SelectionRow text={text}>
+    <SelectionRow text={text} end={controlPosition === "end"}>
       <input
         {...rest}
         {...attributes}

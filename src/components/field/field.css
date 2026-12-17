@@ -4,6 +4,8 @@
  */
 .tl-field {
   display: grid;
+  /* As wide as the Field and no wider: an auto column would grow to the control's default width. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.25rem;
   align-content: start;
 }
@@ -32,6 +34,9 @@
 /* The control itself: the same box for Input, Textarea and Select. */
 .tl-control {
   box-sizing: border-box;
+  /* Browsers give text inputs and textareas a default width, so let them shrink to fit. */
+  min-inline-size: 0;
+  max-inline-size: 100%;
   min-block-size: 2.75rem;
   margin: 0;
   padding-inline: 0.75rem;

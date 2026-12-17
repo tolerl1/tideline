@@ -45,7 +45,7 @@ across it.
 
 ## Tasks
 
-- [ ] T1: Failing tests, then the fix — `src/components/field/Field.browser.test.tsx`,
+- [x] T1: Failing tests, then the fix — `src/components/field/Field.browser.test.tsx`,
       `src/components/field/field.css`
-- [ ] T2: Remove the item from `TASKS.md`, and mark the merged `docs/features/component-pages.md` as
+- [x] T2: Remove the item from `TASKS.md`, and mark the merged `docs/features/component-pages.md` as
       `done`

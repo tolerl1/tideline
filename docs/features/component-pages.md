@@ -1,6 +1,6 @@
 # One Storybook page per component
 
-Status: in review
+Status: done
 
 ## Goal
 

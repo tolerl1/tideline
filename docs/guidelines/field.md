@@ -14,6 +14,7 @@ import "@tolerl1/tideline/components.css";
 ```
 
 For choosing a control, required fields, states and the rules all fields share, see
+[Form fields](inputs.md). To group fields or put them side by side, see "Laying out a form" in
 [Form fields](inputs.md).
 
 ## Parts

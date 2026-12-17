@@ -19,8 +19,8 @@ For choosing a control, labels, errors, states and the rules it shares with radi
 - **Mixed:** `indeterminate` shows a dash, for a "select all" box when only some items are chosen.
   It's only a look: the app sets it, and clears it once all or none are chosen.
 - **No label:** for a checkbox in a list row, say what it selects with `aria-label`.
-- **`required`** is for a single box that must be ticked, such as "I agree to the terms". Don't use it
-  for "check at least one" lists: say that in the text above the list.
+- **`required`** is for a single box that must be ticked, such as "I agree to the terms". For a
+  "check at least one" list, put the boxes in a [`FieldSet`](field-set.md) and set `required` there.
 - **Native validation:** `required` isn't the browser's own attribute, as it was in v0.1.1, so no popups
   show. An app that wants them sets it through a ref:
 

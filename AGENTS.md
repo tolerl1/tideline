@@ -143,6 +143,13 @@ React components and usage guidelines that apps install and build on.
   covers its neighbors.
 - A menu or sheet gives focus back before it says it's closed (`aria-expanded`), so anything that
   waits for a closed menu must look again when that changes.
+- `aria-required` and `aria-invalid` aren't valid on a plain group (`<fieldset>`), only on a
+  `radiogroup`: say it in the group's name or description instead.
+- Visually hidden text gets spaces around it in a name, unless it's inline: hide it inline to put a
+  comma right after a word (`.tl-field-set__required`).
+- A `container-type: inline-size` element has no width of its own, so it collapses in a flex row unless
+  it and its parents ask for one.
+- Guidelines link to each other by file name only: Storybook can't follow a link with a `#heading`.
 - Browsers may try only five `position-try-fallbacks`, and skip the rest without a warning (D-117).
 
 ## Owner-only steps

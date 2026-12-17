@@ -1,0 +1,15 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/field-group.md?raw";
+import * as FieldGroupStories from "./field-group.stories.tsx";
+
+<Meta of={FieldGroupStories} />
+
+<Canvas of={FieldGroupStories.Address} />
+
+<Canvas of={FieldGroupStories.Narrow} />
+
+## FieldGroup props
+
+<ArgTypes of={FieldGroupStories} />
+
+<Markdown>{guide}</Markdown>

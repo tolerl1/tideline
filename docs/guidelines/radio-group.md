@@ -28,6 +28,9 @@ see [Selection controls](selection.md).
 - **Hints:** each option can have its own. The group's hint goes below its options.
 - **`required`** marks the legend, not each option. Use it when no option is chosen at first; a group
   that starts with a choice always has an answer.
+- **`legendHidden`** keeps the legend for screen readers only. Use it in a [`FieldSet`](field-set.md)
+  whose legend already says what the group is for, and set `required` on the FieldSet, because the
+  asterisk hides with the legend.
 - **Keyboard:** Tab reaches the group once, and the arrow keys move the choice.
 - **`name`** is what a form submits the choice under. Give each group in a form its own name;
   without one, it gets a unique name.

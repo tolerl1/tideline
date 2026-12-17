@@ -29,8 +29,8 @@ To compare them with checkboxes, radios and selects, see [Selection controls](se
 and a controlled `value` with `onChange`. Labels can be text or text with an icon or badge.
 
 - **Legend:** every group has a `legend`, such as "Category". It names the group for screen
-  readers and isn't shown, as the options speak for themselves on screen. Put a visible heading
-  nearby if the group needs one.
+  readers and isn't shown, as the options speak for themselves on screen. If a
+  `ChoiceChipGroup` needs a visible heading, put it in a [`FieldSet`](field-set.md).
 - **One is always chosen:** pressing the chosen option again keeps it chosen, so a group never
   ends with nothing selected. Start with a sensible default when you can.
 - **Disabled options** stay visible at 50% opacity and are skipped by Tab.

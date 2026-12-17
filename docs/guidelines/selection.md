@@ -28,6 +28,8 @@ For the last two rows, see [Chips](chips.md).
 - **Required:** `Checkbox` and `RadioGroup` take `required`, which puts an asterisk after the label or
   legend and tells screen readers. [Form fields](inputs.md) says when to mark fields and how to explain
   the asterisk. It doesn't check anything: show a missing answer with `error`.
+- **A list of checkboxes** goes in a [`FieldSet`](field-set.md) with a small legend, which takes the hint,
+  error and `required` for the whole list.
 - **No links inside a label or hint:** the whole row is one target, so a link there is easy to miss
   or to press by accident. Put it next to the control.
 - **Don't wrap them in a `Field`.** They carry their own label, hint and error.

@@ -83,6 +83,9 @@ props, and the guideline.
 | `ChoiceChipGroup`     | Choose one from a set of chips                                           | [ChoiceChipGroup](docs/guidelines/choice-chip-group.md)  |
 | `EmptyState`          | Say that there's nothing to show yet, and help people add the first item | [Empty state](docs/guidelines/empty-state.md)            |
 | `Field`               | Give a control a label, hint, and error                                  | [Field](docs/guidelines/field.md)                        |
+| `FieldGroup`          | Space fields evenly, or put short ones side by side                      | [FieldGroup](docs/guidelines/field-group.md)             |
+| `FieldSeparator`      | Draw a line between parts of a form, with optional text                  | [FieldSeparator](docs/guidelines/field-separator.md)     |
+| `FieldSet`            | Group related fields or checkboxes under a legend                        | [FieldSet](docs/guidelines/field-set.md)                 |
 | `Icon`                | Show a common action or place, such as search or settings                | [Icon](docs/guidelines/icon.md)                          |
 | `Input`               | Collect one line of text                                                 | [Input](docs/guidelines/input.md)                        |
 | `List`, `ListRow`     | Show a short set of items, such as files or tasks                        | [List](docs/guidelines/list.md)                          |

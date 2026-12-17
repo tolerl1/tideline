@@ -330,3 +330,31 @@ describe("the guidelines match their components", () => {
     expect(tooltip).toContain("closes when the page scrolls");
   });
 });
+
+describe("the form layout guidelines", () => {
+  it("share their advice, linked from each part's page", () => {
+    const shared = read("inputs");
+    expect(shared).toContain("## Laying out a form");
+    for (const part of ["field-set", "field-group", "field-separator"]) {
+      expect(shared).toContain(`](${part}.md)`);
+      expect(read(part).replaceAll(/\s+/g, " ")).toContain(
+        'see "Laying out a form" in [Form fields](inputs.md)',
+      );
+    }
+    for (const phrase of [
+      "**One visible heading per group.**",
+      "`legendHidden`",
+      "**Mark what must be filled in.**",
+      "**Put the error where the problem is.**",
+      "Keep their labels to a word or two",
+    ]) {
+      expect(shared).toContain(phrase);
+    }
+  });
+
+  it('send "check at least one" lists to FieldSet', () => {
+    expect(read("checkbox").replaceAll(/\s+/g, " ")).toContain(
+      '"check at least one" list, put the boxes in a [`FieldSet`](field-set.md)',
+    );
+  });
+});

@@ -1,0 +1,13 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/field-separator.md?raw";
+import * as FieldSeparatorStories from "./field-separator.stories.tsx";
+
+<Meta of={FieldSeparatorStories} />
+
+<Canvas of={FieldSeparatorStories.Lines} />
+
+## FieldSeparator props
+
+<ArgTypes of={FieldSeparatorStories} />
+
+<Markdown>{guide}</Markdown>

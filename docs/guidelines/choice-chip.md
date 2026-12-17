@@ -1,7 +1,9 @@
 # ChoiceChip
 
-A choice chip is one choice that's on or off, such as a filter. For one choice from a set, use a
-[`ChoiceChipGroup`](choice-chip-group.md).
+A choice chip is one choice that's on or off, such as a filter. A `ChoiceChipGroup` shows a set of them
+and lets people pick one.
+
+## One chip
 
 ```tsx
 import { ChoiceChip } from "@tolerl1/tideline";
@@ -15,6 +17,25 @@ import "@tolerl1/tideline/components.css";
 
 - **The app holds the state:** pass `pressed` to say whether it's on, and change it in
   `onPressedChange`, which gets the new state.
-- **A label that doesn't fit wraps,** so the chip grows taller.
+- **A label that doesn't fit wraps,** so the chip grows taller, in a group too.
 
-For choosing a chip, states and the rules chips share, see [Chips](chips.md).
+## One choice from a set
+
+```tsx
+import { ChoiceChipGroup } from "@tolerl1/tideline";
+
+<ChoiceChipGroup
+  legend="Category"
+  options={[
+    { value: "gear", label: "Gear" },
+    { value: "food", label: "Food and water" },
+  ]}
+  value={category}
+  onChange={setCategory}
+/>;
+```
+
+- **It suits a sheet or panel,** where there's room for big targets.
+- **To ask in a sheet,** use a [`PickerSheet`](picker-sheet.md), which has the group built in.
+
+For a group's legend, options and default, and the states and rules chips share, see [Chips](chips.md).

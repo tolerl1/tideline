@@ -8,7 +8,7 @@ advice they share.
 | [`Badge`](badge.md)                        | A short static label on an item, such as its type ("Weekly") or a count. Not clickable.            |
 | [`PickerChip`](picker-chip.md)             | The current value of a filter or picker, such as "This week ▾". Pressing it opens a menu or sheet. |
 | [`ChoiceChip`](choice-chip.md)             | One toggle that's on or off.                                                                       |
-| [`ChoiceChipGroup`](choice-chip-group.md)  | One choice from a set of chips.                                                                    |
+| [`ChoiceChipGroup`](choice-chip.md)        | One choice from a set of chips.                                                                    |
 | [`SegmentedControl`](segmented-control.md) | Two to four short, joined options that switch a view or order, such as Sort by Date / Name.        |
 
 ## Choosing between them

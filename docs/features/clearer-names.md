@@ -70,7 +70,7 @@ links to those files still work.
 ## Tasks
 
 - [x] T1: Rename, new default and the move to Forms — `src/`, tests, stories, guidelines
-- [ ] T2: ChoiceChip page — `stories/components/`, `docs/guidelines/`, tests
+- [x] T2: ChoiceChip page — `stories/components/`, `docs/guidelines/`, tests
 - [ ] T3: Choosing guideline, FieldSet and FieldGroup openings, new titles — `docs/guidelines/`,
       `stories/guidelines/`, `.storybook/main.ts`, tests
 - [ ] T4: README, the page rule in `AGENTS.md`, and `guideline-tables.md` marked `done`

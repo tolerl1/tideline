@@ -10,7 +10,6 @@ export const GUIDELINE_PAGES: Readonly<Record<string, string>> = {
   "card.md": "Data display/Card",
   "checkbox.md": "Forms/Checkbox",
   "chips.md": "Guidelines/Chips",
-  "choice-chip-group.md": "Forms/ChoiceChipGroup",
   "choice-chip.md": "Forms/ChoiceChip",
   "color.md": "Guidelines/Color",
   "empty-state.md": "Feedback/EmptyState",

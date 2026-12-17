@@ -179,6 +179,22 @@ describe("the picker chip guideline", () => {
   });
 });
 
+describe("the choice chip guideline", () => {
+  it("covers one chip and a group, with all of the group's advice", () => {
+    const text = read("choice-chip").replaceAll(/\s+/g, " ");
+    for (const phrase of [
+      "A `ChoiceChipGroup` shows a set of them and lets people pick one.",
+      "so the chip grows taller, in a group too",
+      "**It suits a sheet or panel,** where there's room for big targets.",
+      "use a [`PickerSheet`](picker-sheet.md), which has the group built in",
+      "<ChoiceChipGroup legend=",
+      "For a group's legend, options and default,",
+    ]) {
+      expect(text).toContain(phrase);
+    }
+  });
+});
+
 describe("the checkbox, radio group and switch guideline", () => {
   it("says when to use each one, a chip or a Select", () => {
     const text = read("selection");

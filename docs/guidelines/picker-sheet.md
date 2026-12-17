@@ -27,7 +27,7 @@ import "@tolerl1/tideline/components.css";
 
 How it opens and closes, its rules and, apart from its size, its look are the same as any
 other [sheet's](sheet.md). For the
-chips, see [ChoiceChipGroup](choice-chip-group.md).
+chips, see [ChoiceChipGroup](choice-chip.md).
 
 - **Pressing a chip only marks it.** Apply reports the marked choice through `onApply` (even if
   it didn't change); set `open` to false there. Cancel calls `onClose` and drops the mark; the

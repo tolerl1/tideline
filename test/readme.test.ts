@@ -51,6 +51,7 @@ describe("README.md", () => {
   it("has one row per component page, linking to its own guideline", () => {
     expect(new Set(rows.map(({ link }) => link)).size).toBe(rows.length);
     expect(rows.filter(({ names }) => names.length > 1).map(({ names }) => names)).toEqual([
+      ["ChoiceChip", "ChoiceChipGroup"],
       ["List", "ListRow"],
       ["Loading", "Skeleton"],
       ["StatRow", "StatTile"],

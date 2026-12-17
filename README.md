@@ -71,40 +71,39 @@ import { Button } from "@tolerl1/tideline";
 The following table lists the components. Storybook has a page for each row, with live examples, the
 props, and the guideline.
 
-| Component             | Use it to                                                                | Guideline                                                |
-| --------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------- |
-| `Alert`               | Show a message that stays until it no longer applies                     | [Alert](docs/guidelines/alert.md)                        |
-| `Badge`               | Label an item, such as its type or a count                               | [Badge](docs/guidelines/badge.md)                        |
-| `BottomNav`           | Move between an app's main pages on phones                               | [BottomNav](docs/guidelines/bottom-nav.md)               |
-| `Button`              | Start an action, such as saving a form or opening a sheet                | [Button](docs/guidelines/button.md)                      |
-| `Card`                | Group related content on a raised panel                                  | [Card](docs/guidelines/card.md)                          |
-| `Checkbox`            | Say yes or no to one thing, or choose any number from a list             | [Checkbox](docs/guidelines/checkbox.md)                  |
-| `ChoiceChip`          | Turn one choice on or off, such as a filter                              | [ChoiceChip](docs/guidelines/choice-chip.md)             |
-| `ChoiceChipGroup`     | Choose one from a set of chips                                           | [ChoiceChipGroup](docs/guidelines/choice-chip-group.md)  |
-| `EmptyState`          | Say that there's nothing to show yet, and help people add the first item | [Empty state](docs/guidelines/empty-state.md)            |
-| `Field`               | Give a control a label, hint, and error                                  | [Field](docs/guidelines/field.md)                        |
-| `FieldGroup`          | Space fields evenly, or put short ones side by side                      | [FieldGroup](docs/guidelines/field-group.md)             |
-| `FieldSeparator`      | Draw a line between parts of a form, with optional text                  | [FieldSeparator](docs/guidelines/field-separator.md)     |
-| `FieldSet`            | Group related fields or checkboxes under a legend                        | [FieldSet](docs/guidelines/field-set.md)                 |
-| `Icon`                | Show a common action or place, such as search or settings                | [Icon](docs/guidelines/icon.md)                          |
-| `Input`               | Collect one line of text                                                 | [Input](docs/guidelines/input.md)                        |
-| `List`, `ListRow`     | Show a short set of items, such as files or tasks                        | [List](docs/guidelines/list.md)                          |
-| `Loading`, `Skeleton` | Hold the layout while content loads, and tell screen readers             | [Skeleton](docs/guidelines/skeleton.md)                  |
-| `Menu`                | Open a short list of actions from a button                               | [Menu](docs/guidelines/menu.md)                          |
-| `Meter`               | Show an amount within a known limit, such as storage used                | [Meter](docs/guidelines/meter.md)                        |
-| `PickerChip`          | Show a choice's value, and open a sheet to change it                     | [PickerChip](docs/guidelines/picker-chip.md)             |
-| `PickerSheet`         | Choose one option from a handful in a modal panel                        | [PickerSheet](docs/guidelines/picker-sheet.md)           |
-| `RadioGroup`          | Choose one from a few options that are all in view                       | [RadioGroup](docs/guidelines/radio-group.md)             |
-| `SegmentedControl`    | Switch a view or an order between two to four options                    | [SegmentedControl](docs/guidelines/segmented-control.md) |
-| `Select`              | Choose one from a longer list of options                                 | [Select](docs/guidelines/select.md)                      |
-| `Sheet`               | Focus on one short task in a modal panel                                 | [Sheet](docs/guidelines/sheet.md)                        |
-| `Sidebar`             | Move between an app's pages on wide screens                              | [Sidebar](docs/guidelines/sidebar.md)                    |
-| `StatRow`, `StatTile` | Show key figures and how they changed                                    | [Stat tile](docs/guidelines/stat.md)                     |
-| `Switch`              | Turn a setting on or off right away                                      | [Switch](docs/guidelines/switch.md)                      |
-| `Tabs`                | Switch between panels on one page                                        | [Tabs](docs/guidelines/tabs.md)                          |
-| `Textarea`            | Collect several lines of text                                            | [Textarea](docs/guidelines/textarea.md)                  |
-| `Toast`               | Confirm something that just happened, with an optional action            | [Toast](docs/guidelines/toast.md)                        |
-| `Tooltip`             | Show what an icon-only button does                                       | [Tooltip](docs/guidelines/tooltip.md)                    |
+| Component                       | Use it to                                                                      | Guideline                                                |
+| ------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------- |
+| `Alert`                         | Show a message that stays until it no longer applies                           | [Alert](docs/guidelines/alert.md)                        |
+| `Badge`                         | Label an item, such as its type or a count                                     | [Badge](docs/guidelines/badge.md)                        |
+| `BottomNav`                     | Move between an app's main pages on phones                                     | [BottomNav](docs/guidelines/bottom-nav.md)               |
+| `Button`                        | Start an action, such as saving a form or opening a sheet                      | [Button](docs/guidelines/button.md)                      |
+| `Card`                          | Group related content on a raised panel                                        | [Card](docs/guidelines/card.md)                          |
+| `Checkbox`                      | Say yes or no to one thing, or choose any number from a list                   | [Checkbox](docs/guidelines/checkbox.md)                  |
+| `ChoiceChip`, `ChoiceChipGroup` | Turn one choice on or off, such as a filter, or choose one from a set of chips | [ChoiceChip](docs/guidelines/choice-chip.md)             |
+| `EmptyState`                    | Say that there's nothing to show yet, and help people add the first item       | [Empty state](docs/guidelines/empty-state.md)            |
+| `Field`                         | Give a control a label, hint, and error                                        | [Field](docs/guidelines/field.md)                        |
+| `FieldGroup`                    | Space fields evenly, or put short ones side by side                            | [FieldGroup](docs/guidelines/field-group.md)             |
+| `FieldSeparator`                | Draw a line between parts of a form, with optional text                        | [FieldSeparator](docs/guidelines/field-separator.md)     |
+| `FieldSet`                      | Group related fields or checkboxes under a legend                              | [FieldSet](docs/guidelines/field-set.md)                 |
+| `Icon`                          | Show a common action or place, such as search or settings                      | [Icon](docs/guidelines/icon.md)                          |
+| `Input`                         | Collect one line of text                                                       | [Input](docs/guidelines/input.md)                        |
+| `List`, `ListRow`               | Show a short set of items, such as files or tasks                              | [List](docs/guidelines/list.md)                          |
+| `Loading`, `Skeleton`           | Hold the layout while content loads, and tell screen readers                   | [Skeleton](docs/guidelines/skeleton.md)                  |
+| `Menu`                          | Open a short list of actions from a button                                     | [Menu](docs/guidelines/menu.md)                          |
+| `Meter`                         | Show an amount within a known limit, such as storage used                      | [Meter](docs/guidelines/meter.md)                        |
+| `PickerChip`                    | Show a choice's value, and open a sheet to change it                           | [PickerChip](docs/guidelines/picker-chip.md)             |
+| `PickerSheet`                   | Choose one option from a handful in a modal panel                              | [PickerSheet](docs/guidelines/picker-sheet.md)           |
+| `RadioGroup`                    | Choose one from a few options that are all in view                             | [RadioGroup](docs/guidelines/radio-group.md)             |
+| `SegmentedControl`              | Switch a view or an order between two to four options                          | [SegmentedControl](docs/guidelines/segmented-control.md) |
+| `Select`                        | Choose one from a longer list of options                                       | [Select](docs/guidelines/select.md)                      |
+| `Sheet`                         | Focus on one short task in a modal panel                                       | [Sheet](docs/guidelines/sheet.md)                        |
+| `Sidebar`                       | Move between an app's pages on wide screens                                    | [Sidebar](docs/guidelines/sidebar.md)                    |
+| `StatRow`, `StatTile`           | Show key figures and how they changed                                          | [Stat tile](docs/guidelines/stat.md)                     |
+| `Switch`                        | Turn a setting on or off right away                                            | [Switch](docs/guidelines/switch.md)                      |
+| `Tabs`                          | Switch between panels on one page                                              | [Tabs](docs/guidelines/tabs.md)                          |
+| `Textarea`                      | Collect several lines of text                                                  | [Textarea](docs/guidelines/textarea.md)                  |
+| `Toast`                         | Confirm something that just happened, with an optional action                  | [Toast](docs/guidelines/toast.md)                        |
+| `Tooltip`                       | Show what an icon-only button does                                             | [Tooltip](docs/guidelines/tooltip.md)                    |
 
 For advice that several components share, see [form fields](docs/guidelines/inputs.md),
 [selection controls](docs/guidelines/selection.md), [chips](docs/guidelines/chips.md), and

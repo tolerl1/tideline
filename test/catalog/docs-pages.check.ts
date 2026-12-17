@@ -390,7 +390,6 @@ describe("the sidebar", () => {
         [
           "Checkbox",
           "ChoiceChip",
-          "ChoiceChipGroup",
           "Field",
           "FieldGroup",
           "FieldSeparator",
@@ -428,7 +427,7 @@ describe("the sidebar", () => {
     const components = [...index.matchAll(/^export \{ (\w+) \} from "\.\/components\//gm)].map(
       ([, name]) => name,
     );
-    const onParent = ["ListRow", "Loading", "StatRow"];
+    const onParent = ["ChoiceChipGroup", "ListRow", "Loading", "StatRow"];
     const pages = folders()
       .filter(([folder]) => folder !== "Guidelines" && folder !== "Tokens")
       .flatMap(([, names]) => names);

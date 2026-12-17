@@ -130,14 +130,8 @@ describe.each([
   [
     "choice-chip",
     "ChoiceChipStories",
-    ["Playground", "States"],
-    ["<BothSurfaces>", "onPressedChange={", "disabled"],
-  ],
-  [
-    "choice-chip-group",
-    "ChoiceChipGroupStories",
-    ["Playground", "States"],
-    ["<BothSurfaces>", "disabled: true"],
+    ["Playground", "States", "Group"],
+    ["<BothSurfaces>", "onPressedChange={", "disabled", "<ChoiceChipGroup", "disabled: true"],
   ],
   [
     "segmented-control",
@@ -254,14 +248,18 @@ describe("parts that stay on their parent's page", () => {
     ["list", "<ArgTypes of={List} />"],
     ["stat", "<ArgTypes of={StatRow} />"],
     ["skeleton", "<ArgTypes of={Loading} />"],
+    ["choice-chip", "<ArgTypes of={ChoiceChipGroup} />"],
   ])("the %s page shows both props tables", (name, table) => {
     const page = readFileSync(join(root, "stories", "components", `${name}.mdx`), "utf8");
     expect(page).toContain(table);
   });
 
-  it("the skeleton page shows Loading's example", () => {
-    const page = readFileSync(join(root, "stories", "components", "skeleton.mdx"), "utf8");
-    expect(page).toContain("<Canvas of={SkeletonStories.WhileLoading} />");
+  it.each([
+    ["skeleton", "<Canvas of={SkeletonStories.WhileLoading} />"],
+    ["choice-chip", "<Canvas of={ChoiceChipStories.Group} />"],
+  ])("the %s page shows the other part's example", (name, example) => {
+    const page = readFileSync(join(root, "stories", "components", `${name}.mdx`), "utf8");
+    expect(page).toContain(example);
   });
 });
 
@@ -321,13 +319,7 @@ describe("links between guidelines", () => {
     const families = {
       "inputs.md": ["field.md", "input.md", "textarea.md", "select.md"],
       "selection.md": ["checkbox.md", "radio-group.md", "switch.md"],
-      "chips.md": [
-        "badge.md",
-        "picker-chip.md",
-        "choice-chip.md",
-        "choice-chip-group.md",
-        "segmented-control.md",
-      ],
+      "chips.md": ["badge.md", "picker-chip.md", "choice-chip.md", "segmented-control.md"],
       "nav.md": ["sidebar.md", "bottom-nav.md"],
       "sheet.md": ["picker-sheet.md"],
     };

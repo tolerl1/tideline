@@ -16,6 +16,30 @@ This page has the advice they share. Checkboxes, radio groups and switches have
 | `Textarea` | Several lines: notes, messages, descriptions.                                                        |
 | `Select`   | One choice from a list of about 4 to 15 known options. For fewer, show them all with a `RadioGroup`. |
 
+## Laying out a form
+
+| Part                                   | Use it for                                                             |
+| -------------------------------------- | ---------------------------------------------------------------------- |
+| [`FieldSet`](field-set.md)             | Fields that belong together under a legend, or a list of checkboxes.   |
+| [`FieldGroup`](field-group.md)         | Even spacing, and short fields side by side, such as city, state, ZIP. |
+| [`FieldSeparator`](field-separator.md) | A line between parts that a legend doesn't already set apart.          |
+
+- **One column by default.** Put fields side by side only if they're short and people think of them as
+  one answer. Keep their labels to a word or two: a label that wraps pushes its control down.
+- **One visible heading per group.** A `RadioGroup` already has a legend, hint and error, so a lone one
+  needs no `FieldSet`. If a `FieldSet` around it already says what it's for, set `legendHidden` on the
+  `RadioGroup`. In a section with several groups, let each keep its small legend. Give the hidden legend
+  its own words ("How often" in "Reminders"), since screen readers say both.
+- **A `ChoiceChipGroup` has no visible legend.** Put it in a `FieldSet` if it needs one.
+- **Mark what must be filled in.** In a section of fields, set `required` on each field. Set it on the
+  `FieldSet` for a list where at least one box must be ticked, or around a group with a hidden legend.
+- **Put the error where the problem is.** Use a field's own `error` for one field, and the `FieldSet`'s
+  for the group as a whole ("Pick at least one day").
+- **Leave more room between sections than between fields,** such as `--space-8` (32px), so each legend
+  clearly belongs to the fields below it.
+- **Legends before lines.** Space and a legend usually set sections apart. Add a separator only where
+  they don't.
+
 ## Without a Field
 
 A control without a Field needs an `aria-label`, such as a search box in a toolbar:

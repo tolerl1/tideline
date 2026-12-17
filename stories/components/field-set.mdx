@@ -1,0 +1,19 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/field-set.md?raw";
+import * as FieldSetStories from "./field-set.stories.tsx";
+
+<Meta of={FieldSetStories} />
+
+<Canvas of={FieldSetStories.Sections} />
+
+<Canvas of={FieldSetStories.CheckboxList} />
+
+<Canvas of={FieldSetStories.NestedGroup} />
+
+<Canvas of={FieldSetStories.Disabled} />
+
+## FieldSet props
+
+<ArgTypes of={FieldSetStories} />
+
+<Markdown>{guide}</Markdown>

@@ -1,6 +1,6 @@
 # Form controls fit narrow containers
 
-Status: in review
+Status: done
 
 ## Goal
 

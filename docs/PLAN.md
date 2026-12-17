@@ -113,6 +113,10 @@ baseline, not a spec (D-082).
       `aria-required`, and a guideline
 - [x] F9: One Storybook page per component — each named as its export, in conventional folders, with
       guidelines split the same way and linked
+- [x] F10: Form layout — FieldSet, FieldGroup and FieldSeparator for sections, rows of short fields and
+      dividers, with guidelines, and a RadioGroup legend that can be hidden
+- [ ] F11: Settings rows — a Checkbox at the end of its row, like Switch, and a horizontal Field for
+      Select and Input that stacks in a narrow container
 
 ## Not doing
 

@@ -325,3 +325,15 @@ the agent for the owner to review.
   folder first, whatever the order. The addresses of its three pages change. (agent's call)
 - D-189 Controls shrink to fit, but don't stretch to fill. (agent's call)
 - D-190 An Input or Textarea with no `Field`, directly in a table cell, isn't covered. (user)
+- D-191 Settings rows extend Switch's own row. Checkbox gets the same layout, and a horizontal Field is
+  for Select and Input. (user)
+- D-192 A switch or checkbox stays on the right on narrow screens. Only wide controls stack. (user)
+- D-193 RadioGroup gets `legendHidden`, set by the app. (user)
+- D-194 Two PRs: form layout, then settings rows. (user)
+- D-195 A required FieldSet says "required" in its name, because `aria-required` isn't valid on a plain
+  group. It means "choose at least one". In a section of fields, mark the fields instead. (agent's call)
+- D-196 A FieldSet error marks no control invalid. (agent's call)
+- D-197 FieldGroup rows take `columns` and stack below 25rem. (agent's call)
+- D-198 A separator's text is ordinary text, because screen readers can skip text inside a separator.
+  (agent's call)
+- D-199 Separator lines use `--border`, with no contrast minimum. (user)

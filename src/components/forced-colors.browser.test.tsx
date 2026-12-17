@@ -15,6 +15,8 @@ import { ChoiceChip } from "./chips/ChoiceChip.js";
 import { MenuChip } from "./chips/MenuChip.js";
 import { SegmentedControl } from "./chips/SegmentedControl.js";
 import { Field } from "./field/Field.js";
+import { FieldSeparator } from "./field/FieldSeparator.js";
+import { FieldSet } from "./field/FieldSet.js";
 import { Input } from "./field/Input.js";
 import { Select } from "./field/Select.js";
 import { List } from "./list/List.js";
@@ -163,6 +165,29 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
     );
     for (const mark of marks) {
       expect(mark.getBoundingClientRect().width).toBeGreaterThan(0);
+    }
+  });
+
+  it("a FieldSet's legend and asterisk show, and a separator's lines", async () => {
+    const screen = await render(
+      <FieldSet legend="Address" required>
+        <FieldSeparator data-testid="plain" />
+        <FieldSeparator data-testid="text">or</FieldSeparator>
+      </FieldSet>,
+    );
+    const text = systemColor("CanvasText");
+    const legend = document.querySelector("legend");
+    const mark = document.querySelector(".tl-required-mark");
+    expect([legend, mark].map((part) => part && colorsOf(part).text)).toEqual([text, text]);
+    const plain = screen.getByTestId("plain").element();
+    const withText = screen.getByTestId("text").element();
+    for (const style of [
+      getComputedStyle(plain),
+      getComputedStyle(withText, "::before"),
+      getComputedStyle(withText, "::after"),
+    ]) {
+      expect([style.borderTopStyle, style.borderTopWidth]).toEqual(["solid", "1px"]);
+      expect(paint(style.borderTopColor).join()).not.toBe(systemColor("Canvas"));
     }
   });
 

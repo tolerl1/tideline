@@ -9,6 +9,7 @@
 @import "./components/icon/icon.css";
 @import "./components/button/button.css";
 @import "./components/field/field.css";
+@import "./components/field/form-layout.css";
 @import "./components/selection/selection.css";
 @import "./components/chips/chips.css";
 @import "./components/card/card.css";

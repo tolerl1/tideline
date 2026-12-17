@@ -1,0 +1,124 @@
+/*
+ * FieldSet, FieldGroup and FieldSeparator: how the parts of a form are grouped and spaced.
+ */
+
+/* Both space their own children, so a simple section needs no FieldGroup inside. */
+.tl-field-set,
+.tl-field-group {
+  display: grid;
+  /* As wide as the group and no wider, like a Field. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.tl-field-set {
+  position: relative;
+  box-sizing: border-box;
+  /* In a flex row, a row of fields inside would otherwise leave it no width. */
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tl-field-set__legend {
+  max-inline-size: 100%;
+  margin-block-end: 0.75rem;
+  padding: 0;
+  color: var(--foreground);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
+}
+
+.tl-field-set__legend:has(+ .tl-field-set__hint) {
+  margin-block-end: 0.25rem;
+}
+
+/*
+ * The word "required" for screen readers. Hidden in the line of text: outside it, or as a block, its
+ * name would get a space before the comma.
+ */
+.tl-field-set__required {
+  clip-path: inset(50%);
+  font-size: 1px;
+  white-space: nowrap;
+}
+
+/* The small legend and its rows: the same as a RadioGroup's. */
+.tl-field-set--label {
+  gap: 0.25rem;
+}
+
+.tl-field-set--label > .tl-field-set__legend {
+  margin-block-end: 0.25rem;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  font-weight: inherit;
+  line-height: var(--leading-normal);
+}
+
+/*
+ * A row of fields. It measures the space it's in, not the screen. A container has no width of its
+ * own to offer, so it asks for all there is.
+ */
+.tl-field-group--row {
+  container: tl-field-group / inline-size;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+@container tl-field-group (min-width: 25rem) {
+  .tl-field-group--row > .tl-field-group {
+    grid-template-columns: var(--tl-field-columns);
+    column-gap: 1rem;
+    align-items: start;
+  }
+}
+
+/* Lines are borders, which high-contrast mode keeps. */
+.tl-field-separator {
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 0;
+  margin: 0;
+  border: 0;
+  border-block-start: 1px solid var(--border);
+}
+
+.tl-field-separator--text {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+.tl-field-separator--text::before,
+.tl-field-separator--text::after {
+  flex: 1 0 1rem;
+  border-block-start: 1px solid var(--border);
+  content: "";
+}
+
+.tl-field-separator__text {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+/* Phones and touch screens: rows have their own room there, so they touch, as in a RadioGroup. */
+@media (max-width: 760px), (pointer: coarse) {
+  .tl-field-set--label {
+    gap: 0;
+  }
+
+  .tl-field-set--label > .tl-field-set__legend {
+    margin-block-end: 0;
+  }
+}

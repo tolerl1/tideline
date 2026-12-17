@@ -23,6 +23,11 @@ export interface RadioGroupProps extends Omit<
 > {
   /** What the group chooses, such as "Reminders". Shown above the options; names the group. */
   legend: ReactNode;
+  /**
+   * Hides the legend on screen, for a group inside a `FieldSet` whose legend already says it. Screen
+   * readers still hear it. The asterisk from `required` hides too, so set `required` on the FieldSet.
+   */
+  legendHidden?: boolean;
   /** The options, in order. */
   options: RadioOption[];
   /** The chosen option's value, or nothing before a first choice. */
@@ -86,6 +91,7 @@ function Radio({
  */
 export function RadioGroup({
   legend,
+  legendHidden = false,
   options,
   value,
   onChange,
@@ -118,7 +124,10 @@ export function RadioGroup({
       aria-required={ariaRequired ?? (required ? true : undefined)}
       className={withClass("tl-radio-group", className)}
     >
-      <legend className="tl-radio-group__legend" id={legendId}>
+      <legend
+        className={legendHidden ? "tl-visually-hidden" : "tl-radio-group__legend"}
+        id={legendId}
+      >
         {legend}
         {required ? <RequiredMark /> : null}
       </legend>

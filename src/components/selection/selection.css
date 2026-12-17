@@ -202,6 +202,7 @@
 
 /* RadioGroup: the legend, the options, then the hint and error. */
 .tl-radio-group {
+  position: relative;
   display: grid;
   gap: 0.25rem;
   min-inline-size: 0;

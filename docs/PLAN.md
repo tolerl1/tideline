@@ -109,6 +109,8 @@ baseline, not a spec (D-082).
       and guidelines that match their components
 - [x] F7: npm releases — publish to npm with versions and changelogs from git-cliff, starting with
       v0.1.0, and verify that a sample app outside the repo installs it
+- [x] F8: Required fields — a `required` prop on Field, RadioGroup and Checkbox, with an asterisk and
+      `aria-required`, and a guideline
 
 ## Not doing
 

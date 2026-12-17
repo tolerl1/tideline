@@ -54,6 +54,7 @@ body,
   color: var(--muted-foreground);
   font-size: var(--text-xs);
   font-weight: var(--weight-medium);
+  line-height: 1.4;
 }
 
 /* The text starts and ends level with the paragraphs around the table. */

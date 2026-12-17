@@ -404,7 +404,7 @@ describe("the sidebar", () => {
         ],
       ],
       ["Data display", ["Badge", "Card", "Icon", "List", "Meter", "StatTile"]],
-      ["Feedback", ["Alert", "EmptyState", "Loading", "Skeleton", "Toast", "Tooltip"]],
+      ["Feedback", ["Alert", "EmptyState", "Skeleton", "Toast", "Tooltip"]],
       ["Overlays", ["PickerSheet", "Sheet"]],
       ["Navigation", ["BottomNav", "Sidebar", "Tabs"]],
     ];
@@ -427,7 +427,7 @@ describe("the sidebar", () => {
     const components = [...index.matchAll(/^export \{ (\w+) \} from "\.\/components\//gm)].map(
       ([, name]) => name,
     );
-    const onParent = ["ListRow", "StatRow"];
+    const onParent = ["ListRow", "Loading", "StatRow"];
     const pages = folders()
       .filter(([folder]) => folder !== "Guidelines" && folder !== "Tokens")
       .flatMap(([, names]) => names);

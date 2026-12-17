@@ -70,5 +70,5 @@ narrower than about 150px, so the row adapts to the space it's in, not only to t
 2. **Keep it to a few tiles.** Four or so is plenty; more than that is a list.
 3. **Shorten big numbers.** A long value wraps, in the middle of the number if it must. Write "12.8K"
    or "1.2M" when the exact figure doesn't matter.
-4. **While it loads,** wrap the whole row in [`Loading`](loading.md) with a skeleton as tall as the
+4. **While it loads,** wrap the whole row in [`Loading`](skeleton.md) with a skeleton as tall as the
    tiles.

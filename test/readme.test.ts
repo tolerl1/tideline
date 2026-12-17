@@ -52,6 +52,7 @@ describe("README.md", () => {
     expect(new Set(rows.map(({ link }) => link)).size).toBe(rows.length);
     expect(rows.filter(({ names }) => names.length > 1).map(({ names }) => names)).toEqual([
       ["List", "ListRow"],
+      ["Loading", "Skeleton"],
       ["StatRow", "StatTile"],
     ]);
   });

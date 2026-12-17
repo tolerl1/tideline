@@ -167,14 +167,16 @@ describe.each([
   [
     "skeleton",
     "SkeletonStories",
-    ["Playground", "Shapes"],
-    ['["card", "background"]', 'shape="circle"', 'shape="block"'],
-  ],
-  [
-    "loading",
-    "LoadingStories",
-    ["Playground", "FourStates"],
-    ["<Skeleton", "<Alert", "<EmptyState", "<List"],
+    ["Playground", "Shapes", "WhileLoading"],
+    [
+      '["card", "background"]',
+      'shape="circle"',
+      'shape="block"',
+      "<Loading",
+      "<Alert",
+      "<EmptyState",
+      "<List",
+    ],
   ],
   [
     "tabs",
@@ -251,9 +253,15 @@ describe("parts that stay on their parent's page", () => {
   it.each([
     ["list", "<ArgTypes of={List} />"],
     ["stat", "<ArgTypes of={StatRow} />"],
+    ["skeleton", "<ArgTypes of={Loading} />"],
   ])("the %s page shows both props tables", (name, table) => {
     const page = readFileSync(join(root, "stories", "components", `${name}.mdx`), "utf8");
     expect(page).toContain(table);
+  });
+
+  it("the skeleton page shows Loading's example", () => {
+    const page = readFileSync(join(root, "stories", "components", "skeleton.mdx"), "utf8");
+    expect(page).toContain("<Canvas of={SkeletonStories.WhileLoading} />");
   });
 });
 
@@ -322,7 +330,6 @@ describe("links between guidelines", () => {
       ],
       "nav.md": ["sidebar.md", "bottom-nav.md"],
       "sheet.md": ["picker-sheet.md"],
-      "skeleton.md": ["loading.md"],
     };
     for (const [shared, parts] of Object.entries(families)) {
       for (const part of parts) {

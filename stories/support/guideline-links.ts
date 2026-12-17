@@ -22,7 +22,6 @@ export const GUIDELINE_PAGES: Readonly<Record<string, string>> = {
   "input.md": "Forms/Input",
   "inputs.md": "Guidelines/Form fields",
   "list.md": "Data display/List",
-  "loading.md": "Feedback/Loading",
   "menu-chip.md": "Actions/MenuChip",
   "menu.md": "Actions/Menu",
   "meter.md": "Data display/Meter",

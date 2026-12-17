@@ -89,7 +89,7 @@ props, and the guideline.
 | `Icon`                | Show a common action or place, such as search or settings                | [Icon](docs/guidelines/icon.md)                          |
 | `Input`               | Collect one line of text                                                 | [Input](docs/guidelines/input.md)                        |
 | `List`, `ListRow`     | Show a short set of items, such as files or tasks                        | [List](docs/guidelines/list.md)                          |
-| `Loading`             | Show a placeholder while content loads, and tell screen readers          | [Loading](docs/guidelines/loading.md)                    |
+| `Loading`, `Skeleton` | Hold the layout while content loads, and tell screen readers             | [Skeleton](docs/guidelines/skeleton.md)                  |
 | `Menu`                | Open a short list of actions from a button                               | [Menu](docs/guidelines/menu.md)                          |
 | `MenuChip`            | Show a filter's current value, and open its choices                      | [MenuChip](docs/guidelines/menu-chip.md)                 |
 | `Meter`               | Show an amount within a known limit, such as storage used                | [Meter](docs/guidelines/meter.md)                        |
@@ -99,7 +99,6 @@ props, and the guideline.
 | `Select`              | Choose one from a longer list of options                                 | [Select](docs/guidelines/select.md)                      |
 | `Sheet`               | Focus on one short task in a modal panel                                 | [Sheet](docs/guidelines/sheet.md)                        |
 | `Sidebar`             | Move between an app's pages on wide screens                              | [Sidebar](docs/guidelines/sidebar.md)                    |
-| `Skeleton`            | Hold the layout while content loads                                      | [Skeleton](docs/guidelines/skeleton.md)                  |
 | `StatRow`, `StatTile` | Show key figures and how they changed                                    | [Stat tile](docs/guidelines/stat.md)                     |
 | `Switch`              | Turn a setting on or off right away                                      | [Switch](docs/guidelines/switch.md)                      |
 | `Tabs`                | Switch between panels on one page                                        | [Tabs](docs/guidelines/tabs.md)                          |

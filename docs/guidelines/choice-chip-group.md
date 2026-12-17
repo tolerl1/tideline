@@ -19,7 +19,7 @@ import "@tolerl1/tideline/components.css";
 />;
 ```
 
-- **Its chips are [`ChoiceChip`](choice-chip.md)s,** so long labels wrap in the same way.
+- **Its chips are [`ChoiceChip`](choice-chip.md)s,** and treat long labels the same way.
 - **To ask in a sheet,** use a [`PickerSheet`](picker-sheet.md), which has the group built in.
 
 For the legend, options and default, and the states and rules chips share, see [Chips](chips.md).

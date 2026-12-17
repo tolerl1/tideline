@@ -19,6 +19,5 @@ import "@tolerl1/tideline/components.css";
 ```
 
 - **Segments never wrap their text,** so use one or two words.
-- **If each option shows different content,** use [`Tabs`](tabs.md).
 
 For the legend, options and default, and the states and rules chips share, see [Chips](chips.md).

@@ -1,6 +1,6 @@
 # One Storybook page per component
 
-Status: building
+Status: in review
 
 ## Goal
 
@@ -56,7 +56,7 @@ The last four Guidelines pages hold only advice that a family of components shar
 
 Each page gets its own `.stories.tsx` and `.mdx` file, and sample data shared by a family moves to
 `stories/support/`. Folders come from each story's title, with their order set in
-`.storybook/preview.tsx`. They sit at the top level, so every page is one click away. A small addition to
+`.storybook/main.ts`. They sit at the top level, so every page is one click away. A small addition to
 the existing Markdown setup turns a link like `tabs.md` into that page's address.
 
 Merging `inputs.md` and `selection.md` into one Forms guideline was considered, but the README already
@@ -88,6 +88,6 @@ published on npm links to both, so those links would break until the next releas
 - [x] T1: Working links between guidelines, test first — `stories/support/`, `docs/guidelines/`, `test/`
 - [x] T2: Forms pages and guidelines — `stories/components/`, `docs/guidelines/`, `test/`
 - [x] T3: Chips, navigation, PickerSheet and Loading pages and guidelines — same folders
-- [x] T4: Folders, their order and the Storybook checks — `stories/`, `.storybook/preview.tsx`, `test/`
+- [x] T4: Folders, their order and the Storybook checks — `stories/`, `.storybook/main.ts`, `test/`
 - [x] T5: README table, the page and folder rule in `AGENTS.md`, F9 in `docs/PLAN.md`, and
       `required-fields.md` marked `done`

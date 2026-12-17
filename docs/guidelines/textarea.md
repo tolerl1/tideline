@@ -12,8 +12,8 @@ import "@tolerl1/tideline/components.css";
 </Field>;
 ```
 
-- **Label it** with a [`Field`](field.md), or with an `aria-label` where it stands alone.
+- **Label it** with a [`Field`](field.md).
 - **It starts at 3 rows** and can be dragged taller.
 
-For choosing a control, required fields, states and the rules all fields share, see
-[Form fields](inputs.md).
+For choosing a control, using one without a Field, required fields, states and the rules all fields
+share, see [Form fields](inputs.md).

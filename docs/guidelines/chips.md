@@ -49,7 +49,8 @@ and a controlled `value` with `onChange`. Labels can be text or text with an ico
 
 1. **Tap targets:** ChoiceChips are at least 44px tall everywhere. MenuChips and segments are
    36px on desktop and grow to 44px on phones and touch screens.
-2. **Keep labels short.**
+2. **Keep labels short.** [`ChoiceChip`](choice-chip.md) and
+   [`SegmentedControl`](segmented-control.md) say what happens to long ones.
 3. **Don't use a chip to show status.** A status gets text and an icon in the status color, on a
    card (see the [color guideline](color.md)), not a colored chip.
 4. **Don't restyle chips with raw colors.** Use the tokens.

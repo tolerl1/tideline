@@ -15,9 +15,9 @@ import "@tolerl1/tideline/components.css";
 </Field>;
 ```
 
-- **Label it** with a [`Field`](field.md), or with an `aria-label` where it stands alone.
+- **Label it** with a [`Field`](field.md).
 - **Options** are the browser's own `<option>` elements.
 
-For choosing a control, required fields, states and the rules all fields share, see
-[Form fields](inputs.md). To compare it with radios and chips, see
+For choosing a control, using one without a Field, required fields, states and the rules all fields
+share, see [Form fields](inputs.md). To compare it with radios and chips, see
 [Selection controls](selection.md).

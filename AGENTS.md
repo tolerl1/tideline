@@ -24,8 +24,10 @@ React components and usage guidelines that apps install and build on.
   Guideline pages render the Markdown in `docs/guidelines/` raw, so it stays the one source.
 - Each exported component has its own Storybook page, named as its export, in a folder: Actions, Forms,
   Data display, Feedback, Overlays or Navigation (D-180). A part used only inside another component
-  stays on that one's page, and `Loading` is on Skeleton's, since people use them together (D-204).
+  stays on that one's page. `Loading` is on Skeleton's page and `ChoiceChipGroup` is on ChoiceChip's,
+  since people use them together (D-204, D-212).
   Advice that several components share goes in one guideline under Guidelines, linked from theirs.
+  Which control to use is only in `docs/guidelines/choosing.md` (D-213): add each new control there.
 - Guidelines link to each other by file name (`[Tabs](tabs.md)`). Add each new one to
   `stories/support/guideline-links.ts`, so the link works in Storybook too.
 - The sidebar's order is `storySorts` in `.storybook/main.ts`. Storybook ignores the older

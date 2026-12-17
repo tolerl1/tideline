@@ -47,7 +47,7 @@ and `dark`.
 
 In your CSS, use the semantic tokens, such as `var(--card)`, `var(--accent)`, `var(--space-4)`, and
 `var(--radius-lg)`. To use your app's own names, define them as aliases of these tokens. For what each
-color means and when to use it, see the [color guideline](docs/guidelines/color.md).
+color means and when to use it, see [Using color](docs/guidelines/color.md).
 
 ## Use the components
 
@@ -105,9 +105,10 @@ props, and the guideline.
 | `Toast`                         | Confirm something that just happened, with an optional action                  | [Toast](docs/guidelines/toast.md)                        |
 | `Tooltip`                       | Show what an icon-only button does                                             | [Tooltip](docs/guidelines/tooltip.md)                    |
 
-For advice that several components share, see [form fields](docs/guidelines/inputs.md),
-[selection controls](docs/guidelines/selection.md), [chips](docs/guidelines/chips.md), and
-[navigation](docs/guidelines/nav.md).
+To pick the right control for a form, a filter or a setting, see
+[Choosing a control](docs/guidelines/choosing.md). For advice that several components share, see
+[Form fields](docs/guidelines/inputs.md), [Selection controls](docs/guidelines/selection.md),
+[Chips](docs/guidelines/chips.md), and [Page navigation](docs/guidelines/nav.md).
 
 ## Theme: palette and mode per device
 

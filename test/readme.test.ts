@@ -64,6 +64,10 @@ describe("README.md", () => {
     }
   });
 
+  it("links to the guide to choosing a control", () => {
+    expect(readme).toContain("[Choosing a control](docs/guidelines/choosing.md)");
+  });
+
   it("says tideline is on npm and links to the releases", () => {
     expect(readme).toMatch(/components are in place.*available on npm/s);
     expect(readme).toContain("](https://github.com/tolerl1/tideline/releases)");

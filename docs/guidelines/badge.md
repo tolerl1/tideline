@@ -10,4 +10,5 @@ import "@tolerl1/tideline/components.css";
 <Badge>Weekly</Badge>;
 ```
 
-For something people can press, and the rules badges share with chips, see [Chips](chips.md).
+For something people can press, see [Choosing a control](choosing.md). For the rules badges share with
+chips, see [Chips](chips.md).

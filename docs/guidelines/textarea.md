@@ -15,5 +15,5 @@ import "@tolerl1/tideline/components.css";
 - **Label it** with a [`Field`](field.md).
 - **It starts at 3 rows** and can be dragged taller.
 
-For choosing a control, using one without a Field, required fields, states and the rules all fields
-share, see [Form fields](inputs.md).
+To pick a control, see [Choosing a control](choosing.md). For one without a Field, required fields,
+states and the rules all fields share, see [Form fields](inputs.md).

@@ -179,6 +179,48 @@ describe("the picker chip guideline", () => {
   });
 });
 
+describe("the choosing guideline", () => {
+  const text = read("choosing");
+
+  it("has one table, with a linked row for every control", () => {
+    const rows = [...text.matchAll(/^\| \[`(\w+)`\]\(([\w-]+\.md)\) +\| \S.* \|$/gm)].map(
+      ([, name, link]) => `${name} ${link}`,
+    );
+    expect(rows).toEqual([
+      "Input input.md",
+      "Textarea textarea.md",
+      "Checkbox checkbox.md",
+      "Switch switch.md",
+      "RadioGroup radio-group.md",
+      "Select select.md",
+      "SegmentedControl segmented-control.md",
+      "ChoiceChip choice-chip.md",
+      "ChoiceChipGroup choice-chip.md",
+      "PickerChip picker-chip.md",
+      "PickerSheet picker-sheet.md",
+    ]);
+    expect(text.match(/^\| -+/gm)).toHaveLength(1);
+  });
+
+  it("says when to use tabs, a menu or a badge instead", () => {
+    for (const phrase of [
+      "**Choices that each show different content:** [`Tabs`](tabs.md)",
+      "**A list of actions, not a value:** [`Menu`](menu.md)",
+      "**Information, not a control:** [`Badge`](badge.md)",
+    ]) {
+      expect(text).toContain(phrase);
+    }
+  });
+
+  it("replaces the tables in the other three", () => {
+    // Form fields keeps its Settings rows table, with Checkbox and Switch.
+    for (const other of ["inputs", "selection", "chips"]) {
+      expect(read(other)).not.toMatch(/^#+ Choosing/m);
+      expect(read(other)).not.toMatch(/^\| \[?`(Input|Textarea|Select|RadioGroup|\w*Chip|Badge)`/m);
+    }
+  });
+});
+
 describe("the choice chip guideline", () => {
   it("covers one chip and a group, with all of the group's advice", () => {
     const text = read("choice-chip").replaceAll(/\s+/g, " ");
@@ -196,11 +238,7 @@ describe("the choice chip guideline", () => {
 });
 
 describe("the checkbox, radio group and switch guideline", () => {
-  it("says when to use each one, a chip or a Select", () => {
-    const text = read("selection");
-    for (const control of ["Checkbox", "Switch", "RadioGroup", "Select", "ChoiceChipGroup"]) {
-      expect(text).toContain(`| \`${control}\` `);
-    }
+  it("says a switch applies at once", () => {
     expect(read("switch")).toContain("**It applies at once,**");
   });
 
@@ -256,7 +294,7 @@ describe("the tabs guideline", () => {
     for (const phrase of ["| `Tabs` ", "| `SegmentedControl` ", "| `Sidebar` / `BottomNav` "]) {
       expect(tabs).toContain(phrase);
     }
-    for (const other of ["chips", "nav", "color"]) {
+    for (const other of ["choosing", "nav", "color"]) {
       expect(read(other)).toContain("](tabs.md)");
     }
   });
@@ -305,7 +343,7 @@ describe("the menu and button guidelines", () => {
     ]) {
       expect(menu).toContain(phrase);
     }
-    for (const other of ["button", "chips", "color"]) {
+    for (const other of ["button", "choosing", "color"]) {
       expect(read(other)).toContain("](menu.md)");
     }
   });
@@ -381,7 +419,22 @@ describe("the guidelines match their components", () => {
   });
 });
 
+/** A guideline's text before its first example. */
+const opening = (name: string): string =>
+  (read(name).split("```")[0] ?? "").replaceAll(/\s+/g, " ");
+
 describe("the form layout guidelines", () => {
+  it("open with how FieldSet and FieldGroup differ, and link to each other", () => {
+    expect(opening("field-set")).toContain("names a group of fields with a legend");
+    expect(opening("field-set")).toContain(
+      "[`FieldGroup`](field-group.md) only handles the spacing",
+    );
+    expect(opening("field-group")).toContain("only handles spacing");
+    expect(opening("field-group")).toContain(
+      "To name a group with a legend, use a [`FieldSet`](field-set.md).",
+    );
+  });
+
   it("share their advice, linked from each part's page", () => {
     const shared = read("inputs");
     expect(shared).toContain("## Laying out a form");

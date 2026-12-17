@@ -10,7 +10,14 @@ export default defineMain({
       method: "alphabetical",
       order: [
         "Guidelines",
-        ["Color", "Form fields", "Selection controls", "Chips", "Navigation"],
+        [
+          "Using color",
+          "Choosing a control",
+          "Form fields",
+          "Selection controls",
+          "Chips",
+          "Page navigation",
+        ],
         "Tokens",
         ["Colors", "Scales and type", "Contrast"],
         "Actions",

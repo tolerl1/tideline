@@ -10,8 +10,8 @@ import "@tolerl1/tideline/components.css";
 <Switch label="Notifications" checked={on} onChange={(event) => setOn(event.target.checked)} />;
 ```
 
-For choosing a control, labels, states and the rules it shares with checkboxes and radios, see
-[Selection controls](selection.md).
+To pick a control, see [Choosing a control](choosing.md). For labels, states and the rules it shares
+with checkboxes and radios, see [Selection controls](selection.md).
 
 ## Using it
 

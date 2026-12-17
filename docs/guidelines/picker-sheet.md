@@ -25,9 +25,9 @@ import "@tolerl1/tideline/components.css";
 />;
 ```
 
-How it opens and closes, its rules and, apart from its size, its look are the same as any
-other [sheet's](sheet.md). For the
-chips, see [ChoiceChipGroup](choice-chip.md).
+To pick a control, see [Choosing a control](choosing.md). How it opens and closes, its rules and, apart
+from its size, its look are the same as any other [sheet's](sheet.md). For the chips, see
+[ChoiceChipGroup](choice-chip.md).
 
 - **Pressing a chip only marks it.** Apply reports the marked choice through `onApply` (even if
   it didn't change); set `open` to false there. Cancel calls `onClose` and drops the mark; the
@@ -35,6 +35,6 @@ chips, see [ChoiceChipGroup](choice-chip.md).
 - Apply is disabled until a chip is marked. `applyLabel` and `cancelLabel` change the labels.
 - `children` go between the chips and the buttons, such as a checkbox that changes what Apply
   does.
-- Open it from a [`PickerChip`](picker-chip.md), with `expanded` while it's open. From any other button, set
-  `aria-haspopup="dialog"` too.
+- Open it from a [`PickerChip`](picker-chip.md), with `expanded` while it's open. From any other
+  button, set `aria-haspopup="dialog"` too.
 - It has 20px padding and is 400px wide from 601px.

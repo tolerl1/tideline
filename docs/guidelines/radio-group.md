@@ -18,8 +18,8 @@ import "@tolerl1/tideline/components.css";
 />;
 ```
 
-For choosing a control, labels, errors, states and the rules it shares with checkboxes and switches,
-see [Selection controls](selection.md).
+To pick a control, see [Choosing a control](choosing.md). For labels, errors, states and the rules it
+shares with checkboxes and switches, see [Selection controls](selection.md).
 
 ## Using it
 

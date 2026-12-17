@@ -11,7 +11,7 @@ describe("the color guideline page", () => {
     const page = readFileSync(join(root, "stories", "guidelines", "color.mdx"), "utf8");
     expect(page).toContain('import guide from "../../docs/guidelines/color.md?raw";');
     expect(page).toContain("<Markdown>{guide}</Markdown>");
-    expect(page).toContain('<Meta title="Guidelines/Color" />');
+    expect(page).toContain('<Meta title="Guidelines/Using color" />');
   });
 });
 
@@ -265,15 +265,17 @@ describe("parts that stay on their parent's page", () => {
 
 describe("the shared guideline pages", () => {
   it.each([
+    ["choosing", "Choosing a control"],
     ["inputs", "Form fields"],
     ["selection", "Selection controls"],
     ["chips", "Chips"],
-    ["nav", "Navigation"],
+    ["nav", "Page navigation"],
   ])("%s.md is on the %s page", (name, title) => {
     const page = readFileSync(join(root, "stories", "guidelines", `${name}.mdx`), "utf8");
     expect(page).toContain(`import guide from "../../docs/guidelines/${name}.md?raw";`);
     expect(page).toContain("<Markdown>{guide}</Markdown>");
     expect(page).toContain(`<Meta title="Guidelines/${title}" />`);
+    expect(read(`${name}.md`)).toMatch(new RegExp(`^# ${title}\n`));
   });
 });
 
@@ -317,6 +319,22 @@ describe("links between guidelines", () => {
 
   it("join each split guideline to its family's shared one, and back", () => {
     const families = {
+      "choosing.md": [
+        "input.md",
+        "textarea.md",
+        "select.md",
+        "checkbox.md",
+        "switch.md",
+        "radio-group.md",
+        "choice-chip.md",
+        "segmented-control.md",
+        "picker-chip.md",
+        "picker-sheet.md",
+        "badge.md",
+        "inputs.md",
+        "selection.md",
+        "chips.md",
+      ],
       "inputs.md": ["field.md", "input.md", "textarea.md", "select.md"],
       "selection.md": ["checkbox.md", "radio-group.md", "switch.md"],
       "chips.md": ["badge.md", "picker-chip.md", "choice-chip.md", "segmented-control.md"],

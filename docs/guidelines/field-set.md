@@ -1,7 +1,8 @@
 # FieldSet
 
-A field set groups related fields under a legend, such as an address or a list of checkboxes. Screen
-readers say the legend when people enter the group.
+A field set names a group of fields with a legend, such as an address or a list of checkboxes. Screen
+readers say the legend when people enter the group. A [`FieldGroup`](field-group.md) only handles the
+spacing between fields, and names nothing.
 
 ```tsx
 import { Checkbox, Field, FieldSet, Input } from "@tolerl1/tideline";

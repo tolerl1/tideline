@@ -18,4 +18,5 @@ import "@tolerl1/tideline/components.css";
 - **If it doesn't open a sheet,** set `aria-haspopup` to what it does open, such as `menu` or `listbox`.
   Screen readers say it, and it's `dialog` unless you set it.
 
-For choosing a chip, states and the rules chips share, see [Chips](chips.md).
+To pick a control, see [Choosing a control](choosing.md). For states and the rules chips share, see
+[Chips](chips.md).

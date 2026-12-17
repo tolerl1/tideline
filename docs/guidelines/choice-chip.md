@@ -38,4 +38,5 @@ import { ChoiceChipGroup } from "@tolerl1/tideline";
 - **It suits a sheet or panel,** where there's room for big targets.
 - **To ask in a sheet,** use a [`PickerSheet`](picker-sheet.md), which has the group built in.
 
-For a group's legend, options and default, and the states and rules chips share, see [Chips](chips.md).
+To pick a control, see [Choosing a control](choosing.md). For a group's legend, options and default, and
+the states and rules chips share, see [Chips](chips.md).

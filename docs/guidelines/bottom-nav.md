@@ -19,7 +19,7 @@ import "@tolerl1/tideline/components.css";
 />;
 ```
 
-For groups, the current page, router links, icons and the page layout, see [Navigation](nav.md).
+For groups, the current page, router links, icons and the page layout, see [Page navigation](nav.md).
 
 ## Tabs
 

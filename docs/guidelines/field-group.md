@@ -1,6 +1,7 @@
 # FieldGroup
 
-A field group stacks fields evenly, or puts short ones side by side.
+A field group only handles spacing: it stacks fields evenly, or puts short ones side by side. To name a
+group with a legend, use a [`FieldSet`](field-set.md).
 
 ```tsx
 import { Field, FieldGroup, Input } from "@tolerl1/tideline";

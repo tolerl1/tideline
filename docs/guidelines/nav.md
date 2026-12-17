@@ -1,4 +1,4 @@
-# Navigation
+# Page navigation
 
 [`Sidebar`](sidebar.md) and [`BottomNav`](bottom-nav.md) are one navigation for two screen sizes.
 Sidebar lists every page, in groups, at 761px and wider. BottomNav is a bar along the foot of the

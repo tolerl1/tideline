@@ -311,3 +311,13 @@ the agent for the owner to review.
 - D-178 An `aria-required` set directly on a control or group wins over `required`, like
   `aria-invalid`. (agent's call)
 - D-179 A Checkbox with no visible label gets `aria-required` but no asterisk. (agent's call)
+- D-180 One page per component, named as exported, in folders; small parts stay with a parent. (user)
+- D-181 `Badge` is in Data display: it's a static label that can't be pressed. (agent's call)
+- D-182 `Sheet` and `PickerSheet` are in a new Overlays folder. (agent's call)
+- D-183 `PickerSheet` and `Loading` have their own pages: apps use each one directly. (agent's call)
+- D-184 The four family guideline files stay, for shared advice. (agent's call)
+- D-185 Guidelines link to each other with Markdown links, which Storybook turns into page links.
+  (agent's call)
+- D-186 One PR, despite its size. (user)
+- D-187 `ChoiceChip`, `ChoiceChipGroup` and `SegmentedControl` are in Forms, since they choose a value as
+  radios and checkboxes do. `MenuChip` is in Actions. (user)

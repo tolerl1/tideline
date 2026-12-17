@@ -302,3 +302,12 @@ the agent for the owner to review.
   call)
 - D-173 No test guards the wording; it's checked by searching. (user)
 - D-174 The mouse goes to the page's corner before every browser test, in one shared setup file. (user)
+- D-175 `required` on Field, RadioGroup and Checkbox shows an asterisk and sets `aria-required`, never
+  the native attribute; no `optional` prop. (user)
+- D-176 Checkbox's `required` no longer passes the native attribute; apps that want native validation
+  set it through a ref. (user)
+- D-177 It releases as a minor version, v0.2.0, without `!`, although Checkbox's `required` changes.
+  (user)
+- D-178 An `aria-required` set directly on a control or group wins over `required`, like
+  `aria-invalid`. (agent's call)
+- D-179 A Checkbox with no visible label gets `aria-required` but no asterisk. (agent's call)

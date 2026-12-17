@@ -20,9 +20,15 @@ export function Textarea({
   id,
   "aria-describedby": describedBy,
   "aria-invalid": invalid,
+  "aria-required": required,
   ...rest
 }: TextareaProps): ReactNode {
-  const wired = useFieldControl({ id, "aria-describedby": describedBy, "aria-invalid": invalid });
+  const wired = useFieldControl({
+    id,
+    "aria-describedby": describedBy,
+    "aria-invalid": invalid,
+    "aria-required": required,
+  });
   return (
     <textarea
       {...rest}

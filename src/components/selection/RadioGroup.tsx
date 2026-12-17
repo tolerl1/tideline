@@ -1,6 +1,7 @@
 import { useId, type ComponentPropsWithRef, type ReactNode } from "react";
 import { withClass } from "../class-name.js";
 import { hasContent } from "../has-content.js";
+import { RequiredMark } from "../required-mark.js";
 import { SelectionRow, useSelectionText } from "./SelectionRow.js";
 
 /** One option in a RadioGroup. */
@@ -37,6 +38,12 @@ export interface RadioGroupProps extends Omit<
    * whitespace-only string counts as no error.
    */
   error?: ReactNode;
+  /**
+   * Marks the group as required: an asterisk after the legend, and `aria-required` on the group.
+   * For a group that starts with no option chosen. It doesn't turn on the browser's own
+   * validation; show a missing choice with `error`.
+   */
+  required?: boolean;
 }
 
 /** One option's radio and text. */
@@ -85,9 +92,11 @@ export function RadioGroup({
   name,
   hint,
   error,
+  required = false,
   className,
   "aria-describedby": ariaDescribedBy,
   "aria-invalid": ariaInvalid,
+  "aria-required": ariaRequired,
   ...rest
 }: RadioGroupProps): ReactNode {
   const base = useId();
@@ -106,10 +115,12 @@ export function RadioGroup({
       role="radiogroup"
       aria-describedby={describedBy || undefined}
       aria-invalid={ariaInvalid ?? (hasError ? true : undefined)}
+      aria-required={ariaRequired ?? (required ? true : undefined)}
       className={withClass("tl-radio-group", className)}
     >
       <legend className="tl-radio-group__legend" id={legendId}>
         {legend}
+        {required ? <RequiredMark /> : null}
       </legend>
       {options.map((option) => (
         <Radio

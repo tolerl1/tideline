@@ -20,9 +20,15 @@ export function Input({
   id,
   "aria-describedby": describedBy,
   "aria-invalid": invalid,
+  "aria-required": required,
   ...rest
 }: InputProps): ReactNode {
-  const wired = useFieldControl({ id, "aria-describedby": describedBy, "aria-invalid": invalid });
+  const wired = useFieldControl({
+    id,
+    "aria-describedby": describedBy,
+    "aria-invalid": invalid,
+    "aria-required": required,
+  });
   return (
     <input
       {...rest}

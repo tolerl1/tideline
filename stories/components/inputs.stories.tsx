@@ -1,5 +1,6 @@
 import preview from "../../.storybook/preview.js";
-import { Field, Input, Select, Textarea } from "../../src/index.js";
+import { useState } from "react";
+import { Checkbox, Field, Input, RadioGroup, Select, Textarea } from "../../src/index.js";
 
 /** One column that may be narrower than a text input's default width, as it is on phones. */
 const column: React.CSSProperties = {
@@ -62,6 +63,55 @@ export const Controls = meta.story({
               <Boats />
             </Select>
           </Field>
+        </div>
+      ))}
+    </div>
+  ),
+});
+
+/** A radio group with nothing chosen yet. */
+function Meals(): React.ReactNode {
+  const [value, setValue] = useState<string>();
+  return (
+    <RadioGroup
+      legend="Meals"
+      options={[
+        { value: "packed", label: "Bring my own" },
+        { value: "shared", label: "Cook together" },
+      ]}
+      {...(value === undefined ? {} : { value })}
+      onChange={setValue}
+      required
+    />
+  );
+}
+
+/** Required fields in a form, with the asterisk explained once near the top. */
+export const Required = meta.story({
+  render: () => (
+    <div style={{ ...column, gap: "var(--space-4)" }}>
+      {["card", "background"].map((background) => (
+        <div key={background} style={surface(background)}>
+          <p style={{ margin: 0, color: "var(--muted-foreground)", fontSize: "var(--text-sm)" }}>
+            * Required
+          </p>
+          <Field label="Harbor" hint="Where the trip starts." required>
+            <Input placeholder="Port Haven" />
+          </Field>
+          <Field label="Boat" required error="Pick a boat.">
+            <Select defaultValue="">
+              <option value="">Pick one</option>
+              <Boats />
+            </Select>
+          </Field>
+          <Field label="Notes for the crew" required>
+            <Textarea />
+          </Field>
+          <Field label="Phone number">
+            <Input type="tel" />
+          </Field>
+          <Meals />
+          <Checkbox label="I agree to the safety rules" required />
         </div>
       ))}
     </div>

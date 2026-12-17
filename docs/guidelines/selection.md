@@ -48,6 +48,9 @@ import "@tolerl1/tideline/components.css";
 - **Error:** `Checkbox` and `RadioGroup` take an `error` that says how to fix the problem. The
   control gets a `--danger` border and `aria-invalid`. `undefined`, `null` and an empty or
   whitespace-only string all count as no error.
+- **Required:** `Checkbox` and `RadioGroup` take `required`, which puts an asterisk after the label or
+  legend and tells screen readers. The inputs guideline says when to mark fields and how to explain
+  the asterisk. It doesn't check anything: show a missing answer with `error`.
 - **No links inside a label or hint:** the whole row is one target, so a link there is easy to miss
   or to press by accident. Put it next to the control.
 - **Don't wrap them in a `Field`.** They carry their own label, hint and error.
@@ -57,11 +60,27 @@ import "@tolerl1/tideline/components.css";
 - **Ticked or not:** use `checked` with `onChange`, or `defaultChecked` to let the form hold it.
 - **Mixed:** `indeterminate` shows a dash, for a "select all" box when only some items are chosen.
   It's only a look: the app sets it, and clears it once all or none are chosen.
+- **`required`** is for a single box that must be ticked, such as "I agree to the terms". Don't use it
+  for "check at least one" lists: say that in the text above the list.
+- **Native validation:** `required` isn't the browser's own attribute, as it was in v0.1.1, so no popups
+  show. An app that wants them sets it through a ref:
+
+```tsx
+<Checkbox
+  label="I agree to the terms"
+  required
+  ref={(box) => {
+    if (box) box.required = true;
+  }}
+/>
+```
 
 ## RadioGroup
 
 - **The app holds the choice** in `value`. Leave it out until someone chooses, when no option is a
   safe default.
+- **`required`** marks the legend, not each option. Use it when no option is chosen at first; a group
+  that starts with a choice always has an answer.
 - **Keyboard:** Tab reaches the group once, and the arrow keys move the choice.
 - **`name`** is what a form submits the choice under. Give each group in a form its own name;
   without one, it gets a unique name.

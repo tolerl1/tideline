@@ -7,12 +7,14 @@ import {
 } from "react";
 import { withClass } from "../class-name.js";
 import { hasContent } from "../has-content.js";
+import { RequiredMark } from "../required-mark.js";
 
 /** What a Field tells the control inside it. */
 interface FieldContextValue {
   id: string;
   describedBy: string | undefined;
   invalid: boolean;
+  required: boolean;
 }
 
 const FieldContext = createContext<FieldContextValue | null>(null);
@@ -28,18 +30,31 @@ export interface FieldProps extends ComponentPropsWithRef<"div"> {
    * whitespace-only string counts as no error.
    */
   error?: ReactNode;
+  /**
+   * Marks the field as required: an asterisk after the label, and `aria-required` on the control.
+   * It doesn't turn on the browser's own validation; show a missing value with `error`.
+   */
+  required?: boolean;
   /** One control: `Input`, `Textarea` or `Select`. */
   children: ReactNode;
 }
 
 /**
  * A labeled form field. It names its control with the label, links the hint and error to it, and
- * marks it invalid when there's an error.
+ * marks it invalid when there's an error and required when it must be filled in.
  *
  * @param props - See `FieldProps`.
  * @returns The field.
  */
-export function Field({ label, hint, error, className, children, ...rest }: FieldProps): ReactNode {
+export function Field({
+  label,
+  hint,
+  error,
+  required = false,
+  className,
+  children,
+  ...rest
+}: FieldProps): ReactNode {
   const base = useId();
   const id = `${base}-control`;
   const hintId = `${base}-hint`;
@@ -54,8 +69,11 @@ export function Field({ label, hint, error, className, children, ...rest }: Fiel
     <div {...rest} className={withClass("tl-field", className)}>
       <label className="tl-field__label" htmlFor={id}>
         {label}
+        {required ? <RequiredMark /> : null}
       </label>
-      <FieldContext value={{ id, describedBy, invalid: hasError }}>{children}</FieldContext>
+      <FieldContext value={{ id, describedBy, invalid: hasError, required }}>
+        {children}
+      </FieldContext>
       {hasHint ? (
         <p className="tl-field__hint" id={hintId}>
           {hint}
@@ -75,11 +93,13 @@ interface ControlAttributes {
   id?: string | undefined;
   "aria-describedby"?: string | undefined;
   "aria-invalid"?: boolean | "true" | "false" | "grammar" | "spelling" | undefined;
+  "aria-required"?: boolean | "true" | "false" | undefined;
 }
 
 /**
  * Merges a control's own attributes with its Field's: inside a Field, the Field's id wins (the
- * label points at it), descriptions are joined, and an error marks the control invalid.
+ * label points at it), descriptions are joined, an error marks the control invalid, and a required
+ * Field marks it required.
  *
  * @param own - The control's own attributes.
  * @returns The attributes to render.
@@ -96,5 +116,6 @@ export function useFieldControl(own: ControlAttributes): ControlAttributes {
     id: field.id,
     "aria-describedby": describedBy,
     "aria-invalid": own["aria-invalid"] ?? (field.invalid ? true : undefined),
+    "aria-required": own["aria-required"] ?? (field.required ? true : undefined),
   };
 }

@@ -56,10 +56,12 @@ function Reminders({
   start,
   error,
   disabled = false,
+  required = false,
 }: {
   start?: string;
   error?: string;
   disabled?: boolean;
+  required?: boolean;
 }): React.ReactNode {
   const [value, setValue] = useState(start);
   return (
@@ -71,6 +73,7 @@ function Reminders({
       onChange={setValue}
       error={error}
       disabled={disabled}
+      required={required}
     />
   );
 }
@@ -102,6 +105,25 @@ export const Controls = meta.story({
             <Switch label="Notifications" hint="On this device only." defaultChecked />
             <Switch label="Play sounds" />
           </div>
+        </div>
+      ))}
+    </div>
+  ),
+});
+
+/** A required group with nothing chosen yet, and a checkbox that must be ticked. */
+export const Required = meta.story({
+  render: () => (
+    <div style={{ display: "grid", gap: "var(--space-4)" }}>
+      {["card", "background"].map((background) => (
+        <div key={background} style={surface(background)}>
+          <p style={{ margin: 0, color: "var(--muted-foreground)", fontSize: "var(--text-sm)" }}>
+            * Required
+          </p>
+          <Reminders required />
+          <Checkbox label="Send me a weekly summary" />
+          <Checkbox label="I agree to the terms" required />
+          <Checkbox label="I agree to the house rules" required error="Agree to continue." />
         </div>
       ))}
     </div>

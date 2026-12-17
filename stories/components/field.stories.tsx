@@ -1,6 +1,6 @@
 import { useState } from "react";
 import preview from "../../.storybook/preview.js";
-import { Checkbox, Field, Input, RadioGroup, Select, Textarea } from "../../src/index.js";
+import { Checkbox, Field, Input, RadioGroup, Select, Switch, Textarea } from "../../src/index.js";
 import { Boats, BothSurfaces, Panel, RequiredNote } from "../support/panel.js";
 
 const meta = preview.meta({
@@ -78,6 +78,31 @@ export const Required = meta.story({
       </Field>
       <Meals />
       <Checkbox label="I agree to the safety rules" required />
+    </BothSurfaces>
+  ),
+});
+
+/** Settings rows: a Switch, then horizontal fields that stack when there's no room. */
+export const Settings = meta.story({
+  render: () => (
+    <BothSurfaces>
+      <Switch label="Notifications" hint="On this device only." defaultChecked />
+      <Field orientation="horizontal" label="Language" hint="For menus and messages.">
+        <Select defaultValue="en">
+          <option value="en">English</option>
+          <option value="es">Spanish</option>
+          <option value="fr">French</option>
+        </Select>
+      </Field>
+      <Field orientation="horizontal" label="First day of the week">
+        <Select defaultValue="monday">
+          <option value="monday">Monday</option>
+          <option value="sunday">Sunday</option>
+        </Select>
+      </Field>
+      <Field orientation="horizontal" label="Device name" error="Give this device a name." required>
+        <Input />
+      </Field>
     </BothSurfaces>
   ),
 });

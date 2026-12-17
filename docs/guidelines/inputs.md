@@ -35,10 +35,26 @@ This page has the advice they share. Checkboxes, radio groups and switches have
   `FieldSet` for a list where at least one box must be ticked, or around a group with a hidden legend.
 - **Put the error where the problem is.** Use a field's own `error` for one field, and the `FieldSet`'s
   for the group as a whole ("Pick at least one day").
-- **Leave more room between sections than between fields,** such as `--space-8` (32px), so each legend
-  clearly belongs to the fields below it.
+- **Put the whole form in a `FieldGroup`.** It leaves 20px between fields and 32px around each `FieldSet`,
+  so a legend clearly belongs to the fields below it. You don't need to set that space yourself.
 - **Legends before lines.** Space and a legend usually set sections apart. Add a separator only where
   they don't.
+
+## Settings rows
+
+A list of settings has the text on the left and the control on the right, so people can scan one edge.
+
+| Row                                                    | Use it for                                     |
+| ------------------------------------------------------ | ---------------------------------------------- |
+| [`Switch`](switch.md)                                  | On or off, applied the moment it's pressed.    |
+| [`Checkbox`](checkbox.md) with `controlPosition="end"` | On or off, saved later with a Save button.     |
+| [`Field`](field.md) with `orientation="horizontal"`    | A `Select`, or an `Input` for something short. |
+
+- **Switches and checkboxes stay on the right** on phones. A horizontal Field stacks when it's narrower
+  than 25rem (400px), because its control needs the room.
+- **Don't mix switches and checkboxes in one list.** People can't tell which ones wait for Save.
+- **Keep a form vertical.** Horizontal rows suit settings that people change one at a time, not a form
+  they fill in from top to bottom.
 
 ## Without a Field
 

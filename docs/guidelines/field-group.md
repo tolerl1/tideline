@@ -30,7 +30,8 @@ For when fields can share a row, see "Laying out a form" in
 
 ## Using it
 
-- **Without `columns`,** fields stack 20px apart.
+- **Without `columns`,** fields stack 20px apart, with 32px around a [`FieldSet`](field-set.md) that's
+  directly inside. A [`FieldSeparator`](field-separator.md) stays 20px from what's next to it.
 - **With `columns`,** they share a row in those proportions: `[2, 1, 1]` makes the first twice as wide as
   the others. Give one number for each field; extra fields start a new row.
 - **It stacks by itself** when the group is narrower than 25rem (400px), in a sheet or a side panel as

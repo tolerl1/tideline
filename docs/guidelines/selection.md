@@ -32,7 +32,8 @@ For the last two rows, see [Chips](chips.md).
   error and `required` for the whole list.
 - **No links inside a label or hint:** the whole row is one target, so a link there is easy to miss
   or to press by accident. Put it next to the control.
-- **Don't wrap them in a `Field`.** They carry their own label, hint and error.
+- **Don't wrap them in a `Field`.** They carry their own label, hint and error. For a settings row, use a
+  `Switch`, or a `Checkbox` with `controlPosition="end"`.
 
 ## States
 

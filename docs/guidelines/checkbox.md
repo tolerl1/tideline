@@ -18,6 +18,9 @@ For choosing a control, labels, errors, states and the rules it shares with radi
 - **Ticked or not:** use `checked` with `onChange`, or `defaultChecked` to let the form hold it.
 - **Mixed:** `indeterminate` shows a dash, for a "select all" box when only some items are chosen.
   It's only a look: the app sets it, and clears it once all or none are chosen.
+- **`controlPosition="end"`** puts the box at the right of its row, like a [`Switch`](switch.md), for a
+  list of settings that's saved later. It stays there on phones. See "Settings rows" in
+  [Form fields](inputs.md).
 - **No label:** for a checkbox in a list row, say what it selects with `aria-label`.
 - **`required`** is for a single box that must be ticked, such as "I agree to the terms". For a
   "check at least one" list, put the boxes in a [`FieldSet`](field-set.md) and set `required` there.

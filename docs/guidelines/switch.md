@@ -18,3 +18,4 @@ For choosing a control, labels, states and the rules it shares with checkboxes a
 - **It applies at once,** so it has no `error`. If saving fails, set it back and say so in a toast.
 - **It never waits for a Save button.** In a form that's submitted, use a [`Checkbox`](checkbox.md).
 - **The label starts the row and the switch ends it,** so a list of settings lines up.
+  For rows with other controls, see "Settings rows" in [Form fields](inputs.md).

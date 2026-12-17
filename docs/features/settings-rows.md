@@ -14,38 +14,38 @@ automatically.
 - AC-1 (Checkbox row): `<Checkbox controlPosition="end">` puts its label, hint and error on the left and its
   box at the right edge. The row has the same width, height, text position and right edge as a Switch with
   the same text, including inside a flex row. The default, `start`, looks as it does today. With no visible
-  label, the prop changes nothing. Test: TBD
+  label, the prop changes nothing. Test: `selection.browser.test.tsx` › a Checkbox at the end of its row › is laid out like a Switch…; changes nothing without a visible label. The default: the file's existing tests.
 - AC-2 (Checkbox behavior): Pressing the label, the hint or the empty space in that row ticks the box. On
   phones and touch screens, rows are at least 44px tall and don't overlap. At 320px the box stays on the
   right, and long text wraps beside it. The name, description, error, asterisk, mixed state, and the hover,
-  pressed, focus and disabled looks are the same as with the box at the start. Test: TBD
+  pressed, focus and disabled looks are the same as with the box at the start. Test: `selection.browser.test.tsx` › a Checkbox at the end of its row › is ticked by its label…; has the same name, description, marks and states…; stays at the end beside long text…. `touch.browser.test.tsx` › tabs and rows.
 - AC-3 (Field row): `<Field orientation="horizontal">` applies when the Field is at least 25rem (400px)
   wide. The label, hint and error are on the left, in that order. The control is at the right edge, in a
   14rem (224px) column. A label alone is centered on the control. Taller text starts level with the
   control's top. At exactly 25rem, a long label, hint or error wraps, even with one unbroken word, and
-  never overlaps the control. Test: TBD
+  never overlaps the control. Test: `settings-rows.browser.test.tsx` › a horizontal Field with room (4 tests).
 - AC-4 (Field stacks): In a container narrower than 25rem, on any screen, the order is label, control, hint,
-  error. The control is as wide as the Field, as in a vertical Field. Test: TBD
+  error. The control is as wide as the Field, as in a vertical Field. Test: `settings-rows.browser.test.tsx` › stacks like a vertical Field under 400px….
 - AC-5 (one list): A horizontal Field's label has the same size and color as a Switch's, stacked or not. The
   right edges of a Switch, an end Checkbox and a horizontal Field's control line up. A vertical Field
-  doesn't change. Test: TBD
+  doesn't change. Test: `settings-rows.browser.test.tsx` › a list of settings › lines up on the right, with labels that match.
 - AC-6 (Field wiring): A horizontal Field names and describes its control, and marks it invalid and
   required, as a vertical one does. Its `className`, `style`, `ref` and other props go on its outermost
-  element, as they do today. Test: TBD
+  element, as they do today. Test: `settings-rows.browser.test.tsx` › names, describes and marks its control, and takes the Field's own props.
 - AC-7 (fits): At 320px and 390px, a horizontal Field keeps an Input, and a Select with a long option, inside
   its container. This covers block, grid, flex row and flex column parents, and a FieldGroup `columns` row.
-  It never collapses to no width. Test: TBD
+  It never collapses to no width. Test: `settings-rows.browser.test.tsx` › in a narrow container › keeps… inside…; fits a FieldGroup row….
 - AC-8 (FieldSet spacing): Directly inside a FieldGroup, there's 32px between a FieldSet and whatever is
   next to it, another FieldSet or a field, whatever the legend's size. Fields stay 20px apart, and so does
   a separator from a FieldSet. In a `columns` row, side-by-side FieldSets start level, and are 32px apart
-  once stacked. Test: TBD
+  once stacked. Test: `form-layout.browser.test.tsx` › FieldGroup › leaves 32px around a FieldSet…; starts FieldSets level….
 - AC-9 (color and high contrast): All text in the new rows has at least 4.5:1 contrast, in both palettes and
   modes, on `--card` and `--background`. In high-contrast mode, an end Checkbox's on and off states look
-  different. Test: TBD
+  different. Test: `settings-rows.browser.test.tsx` › a list of settings › keeps every text at 4.5:1…; `forced-colors.browser.test.tsx` › a checkbox at the end of its row….
 - AC-10 (docs): The Checkbox and Field pages show the new rows, including a settings list with a Switch. The
   guidelines say which to use: `Switch` applies at once, an end Checkbox waits for Save, and a horizontal
   Field is for Select and Input. "Laying out a form" says FieldSets in a FieldGroup space themselves, and the
-  FieldSet story relies on that instead of its own gap. Test: TBD
+  FieldSet story relies on that instead of its own gap. Test: `guidelines.test.ts` › the settings rows guidelines; the Storybook check; the rest of the text in review.
 
 ## Approach
 
@@ -72,11 +72,11 @@ alternative, but when stacked it would put the hint above the control, unlike ev
 
 ## Tasks
 
-- [ ] T1: Checkbox row, with tests — `selection/Checkbox.tsx`, `selection.browser.test.tsx`,
+- [x] T1: Checkbox row, with tests — `selection/Checkbox.tsx`, `selection.browser.test.tsx`,
       `touch.browser.test.tsx`, `forced-colors.browser.test.tsx`
-- [ ] T2: Horizontal Field, with tests — `field/Field.tsx`, `field.css`,
+- [x] T2: Horizontal Field, with tests — `field/Field.tsx`, `field.css`,
       `field/settings-rows.browser.test.tsx`
-- [ ] T3: FieldSet spacing, with tests — `form-layout.css`, `form-layout.browser.test.tsx`
-- [ ] T4: Guidelines and stories — `docs/guidelines/`, `stories/components/`
+- [x] T3: FieldSet spacing, with tests — `form-layout.css`, `form-layout.browser.test.tsx`
+- [x] T4: Guidelines and stories — `docs/guidelines/`, `stories/components/`
 - [x] T5: Tick F11 in `docs/PLAN.md`, and mark `form-layout.md` as `done`
-- [ ] T6: Run the field and selection tests in WebKit and as an iPhone before pushing
+- [x] T6: Run the field and selection tests in WebKit and as an iPhone before pushing

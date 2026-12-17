@@ -91,8 +91,8 @@ props, and the guideline.
 | `List`, `ListRow`     | Show a short set of items, such as files or tasks                        | [List](docs/guidelines/list.md)                          |
 | `Loading`, `Skeleton` | Hold the layout while content loads, and tell screen readers             | [Skeleton](docs/guidelines/skeleton.md)                  |
 | `Menu`                | Open a short list of actions from a button                               | [Menu](docs/guidelines/menu.md)                          |
-| `MenuChip`            | Show a filter's current value, and open its choices                      | [MenuChip](docs/guidelines/menu-chip.md)                 |
 | `Meter`               | Show an amount within a known limit, such as storage used                | [Meter](docs/guidelines/meter.md)                        |
+| `PickerChip`          | Show a choice's value, and open a sheet to change it                     | [PickerChip](docs/guidelines/picker-chip.md)             |
 | `PickerSheet`         | Choose one option from a handful in a modal panel                        | [PickerSheet](docs/guidelines/picker-sheet.md)           |
 | `RadioGroup`          | Choose one from a few options that are all in view                       | [RadioGroup](docs/guidelines/radio-group.md)             |
 | `SegmentedControl`    | Switch a view or an order between two to four options                    | [SegmentedControl](docs/guidelines/segmented-control.md) |

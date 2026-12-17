@@ -98,6 +98,7 @@ describe("the sheet and toast guidelines", () => {
     expect(sheet).toContain("**Toasts wait for the sheet.**");
     const picker = read("picker-sheet");
     expect(picker).toContain("**Pressing a chip only marks it.**");
+    expect(picker).toContain("Open it from a [`PickerChip`](picker-chip.md)");
     expect(picker).toContain('`aria-haspopup="dialog"`');
   });
 
@@ -149,7 +150,7 @@ describe("the polish pass in the guidelines", () => {
   it.each([
     ["button", ["A border with no fill.", "Always underlined.", "**Open:**"]],
     ["card", ["with 8px below it, with or without actions"]],
-    ["menu-chip", ["**Open:** pass `expanded`"]],
+    ["picker-chip", ["**Open:** pass `expanded`"]],
     ["choice-chip", ["doesn't fit wraps"]],
     ["list", ["it has a thin underline", "its tap area is at"]],
     ["meter", ["with no limit, nothing is over"]],
@@ -160,6 +161,21 @@ describe("the polish pass in the guidelines", () => {
     for (const phrase of phrases) {
       expect(text).toContain(phrase);
     }
+  });
+});
+
+describe("the picker chip guideline", () => {
+  const chip = read("picker-chip").replaceAll(/\s+/g, " ");
+
+  it("opens by saying it shows a value and opens whatever the app connects", () => {
+    expect(chip).toMatch(
+      /^# PickerChip A picker chip shows a choice's value and opens whatever the app connects, usually a \[`PickerSheet`\]\(picker-sheet\.md\)\./,
+    );
+  });
+
+  it("says to set aria-haspopup when it opens something else", () => {
+    expect(chip).toContain("**If it doesn't open a sheet,** set `aria-haspopup`");
+    expect(chip).toContain("`dialog` unless you set it");
   });
 });
 
@@ -267,7 +283,7 @@ describe("the menu and button guidelines", () => {
     const menu = read("menu");
     for (const phrase of [
       "| `Menu` ",
-      "| `MenuChip` and `PickerSheet` ",
+      "| `PickerChip` and `PickerSheet` ",
       "| `Select` ",
       "| `Button` ",
     ]) {

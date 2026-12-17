@@ -1,0 +1,13 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/picker-chip.md?raw";
+import * as PickerChipStories from "./picker-chip.stories.tsx";
+
+<Meta of={PickerChipStories} />
+
+<Canvas of={PickerChipStories.States} />
+
+## PickerChip props
+
+<ArgTypes of={PickerChipStories} />
+
+<Markdown>{guide}</Markdown>

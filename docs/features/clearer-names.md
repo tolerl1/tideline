@@ -69,7 +69,7 @@ links to those files still work.
 
 ## Tasks
 
-- [ ] T1: Rename, new default and the move to Forms — `src/`, tests, stories, guidelines
+- [x] T1: Rename, new default and the move to Forms — `src/`, tests, stories, guidelines
 - [ ] T2: ChoiceChip page — `stories/components/`, `docs/guidelines/`, tests
 - [ ] T3: Choosing guideline, FieldSet and FieldGroup openings, new titles — `docs/guidelines/`,
       `stories/guidelines/`, `.storybook/main.ts`, tests

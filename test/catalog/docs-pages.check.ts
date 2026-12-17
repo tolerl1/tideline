@@ -384,7 +384,7 @@ describe("the sidebar", () => {
     const expected = [
       ["Guidelines", ["Color", "Form fields", "Selection controls", "Chips", "Navigation"]],
       ["Tokens", ["Colors", "Scales and type", "Contrast"]],
-      ["Actions", ["Button", "Menu", "MenuChip"]],
+      ["Actions", ["Button", "Menu"]],
       [
         "Forms",
         [
@@ -396,6 +396,7 @@ describe("the sidebar", () => {
           "FieldSeparator",
           "FieldSet",
           "Input",
+          "PickerChip",
           "RadioGroup",
           "SegmentedControl",
           "Select",

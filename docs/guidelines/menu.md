@@ -21,12 +21,12 @@ import "@tolerl1/tideline/components.css";
 
 ## A menu, a picker, a select or buttons
 
-| Use                          | When                                                                           |
-| ---------------------------- | ------------------------------------------------------------------------------ |
-| `Menu`                       | Three or more actions on one thing, where each does something different.       |
-| `MenuChip` and `PickerSheet` | Choosing a value for a filter, such as "This week". The chip shows the choice. |
-| `Select`                     | Choosing a value in a form.                                                    |
-| `Button`                     | One or two actions, or the main one. Keep those in view, not in a menu.        |
+| Use                            | When                                                                           |
+| ------------------------------ | ------------------------------------------------------------------------------ |
+| `Menu`                         | Three or more actions on one thing, where each does something different.       |
+| `PickerChip` and `PickerSheet` | Choosing a value for a filter, such as "This week". The chip shows the choice. |
+| `Select`                       | Choosing a value in a form.                                                    |
+| `Button`                       | One or two actions, or the main one. Keep those in view, not in a menu.        |
 
 ## Items
 

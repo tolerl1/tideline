@@ -28,7 +28,7 @@ export interface PickerSheetProps extends Omit<SheetProps, "actions"> {
 
 /**
  * A sheet with a grid of choice chips. Pressing a chip only marks it; Apply reports the marked
- * choice and Cancel discards it. Open it from a `MenuChip` with `aria-haspopup="dialog"`.
+ * choice and Cancel discards it. Open it from a `PickerChip`.
  *
  * @param props - See `PickerSheetProps`.
  * @returns The picker sheet.

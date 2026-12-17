@@ -6,7 +6,7 @@ advice they share.
 | Component                                  | Use it for                                                                                         |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------- |
 | [`Badge`](badge.md)                        | A short static label on an item, such as its type ("Weekly") or a count. Not clickable.            |
-| [`MenuChip`](menu-chip.md)                 | The current value of a filter or picker, such as "This week ▾". Pressing it opens a menu or sheet. |
+| [`PickerChip`](picker-chip.md)             | The current value of a filter or picker, such as "This week ▾". Pressing it opens a menu or sheet. |
 | [`ChoiceChip`](choice-chip.md)             | One toggle that's on or off.                                                                       |
 | [`ChoiceChipGroup`](choice-chip-group.md)  | One choice from a set of chips.                                                                    |
 | [`SegmentedControl`](segmented-control.md) | Two to four short, joined options that switch a view or order, such as Sort by Date / Name.        |
@@ -17,7 +17,7 @@ advice they share.
 - **Choices that each show different content:** [`Tabs`](tabs.md), not a chip.
 - **Many options, or options with longer labels, picked once:** `ChoiceChipGroup`, usually in a
   sheet or panel.
-- **A filter in a toolbar that shows the current value and opens the choices:** `MenuChip`.
+- **A filter in a toolbar that shows the current value and opens the choices:** `PickerChip`.
 - **A list of actions, not a value:** [`Menu`](menu.md), not a chip.
 - **Information, not a control:** `Badge`. If people can press it, it isn't a badge.
 
@@ -39,7 +39,7 @@ and a controlled `value` with `onChange`. Labels can be text or text with an ico
 
 - **Selected:** the ink inversion, a `--foreground` fill with `--card` text, as the
   [color guideline](color.md) says. Screen readers hear it as "pressed".
-- **Hover:** MenuChip and ChoiceChip borders turn `--foreground`; an unchosen segment gets a
+- **Hover:** PickerChip and ChoiceChip borders turn `--foreground`; an unchosen segment gets a
   `--muted` fill. Hover doesn't show on touch screens.
 - **Pressed:** a `--pressed` fill, at once; a selected ChoiceChip's ink fades toward the
   surface instead. The chosen segment doesn't react, since pressing it changes nothing.
@@ -47,7 +47,7 @@ and a controlled `value` with `onChange`. Labels can be text or text with an ico
 
 ## Rules
 
-1. **Tap targets:** ChoiceChips are at least 44px tall everywhere. MenuChips and segments are
+1. **Tap targets:** ChoiceChips are at least 44px tall everywhere. PickerChips and segments are
    36px on desktop and grow to 44px on phones and touch screens.
 2. **Keep labels short.** [`ChoiceChip`](choice-chip.md) and
    [`SegmentedControl`](segmented-control.md) say what happens to long ones.

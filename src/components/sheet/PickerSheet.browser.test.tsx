@@ -1,11 +1,11 @@
-// PickerSheet in a real browser: marking, Apply and Cancel, opened from a MenuChip.
+// PickerSheet in a real browser: marking, Apply and Cancel, opened from a PickerChip.
 import "../../tokens.css";
 import "../../components.css";
 import { useState } from "react";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { MenuChip } from "../chips/MenuChip.js";
+import { PickerChip } from "../chips/PickerChip.js";
 import type { ChipOption } from "../chips/options.js";
 import { PickerSheet } from "./PickerSheet.js";
 
@@ -20,7 +20,7 @@ beforeEach(async () => {
   await page.viewport(1280, 800);
 });
 
-/** A MenuChip showing the current folder, opening a PickerSheet to change it. */
+/** A PickerChip showing the current folder, opening a PickerSheet to change it. */
 function FolderPicker({
   initial,
   onApply = () => {},
@@ -35,9 +35,9 @@ function FolderPicker({
   const label = FOLDERS.find((option) => option.value === folder)?.label ?? "No folder";
   return (
     <>
-      <MenuChip aria-haspopup="dialog" expanded={open} onClick={() => setOpen(true)}>
+      <PickerChip expanded={open} onClick={() => setOpen(true)}>
         {label}
-      </MenuChip>
+      </PickerChip>
       <PickerSheet
         open={open}
         onClose={() => {
@@ -166,7 +166,7 @@ describe("PickerSheet", () => {
     await expect.element(screen.getByRole("button", { name: "Keep as is" })).toBeVisible();
   });
 
-  it("returns focus to the MenuChip after Apply or Cancel", async () => {
+  it("returns focus to the PickerChip after Apply or Cancel", async () => {
     const screen = await render(<FolderPicker initial="inbox" />);
     const chip = screen.getByRole("button", { name: "Inbox" }).element();
     const dialog = screen.getByRole("dialog", { includeHidden: true });

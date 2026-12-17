@@ -1,6 +1,6 @@
 import { useState } from "react";
 import preview from "../../.storybook/preview.js";
-import { Checkbox, MenuChip, PickerSheet, type ChipOption } from "../../src/index.js";
+import { Checkbox, PickerChip, PickerSheet, type ChipOption } from "../../src/index.js";
 import { opener } from "../support/surface.js";
 
 const FOLDERS: ChipOption[] = [
@@ -30,16 +30,16 @@ const meta = preview.meta({
   argTypes: { children: { control: false } },
 });
 
-/** A MenuChip that opens a PickerSheet: tap a chip to mark it, then Apply. */
+/** A PickerChip that opens a PickerSheet: tap a chip to mark it, then Apply. */
 export const Playground = meta.story({
   render: function Render(args) {
     const [folder, setFolder] = useState("inbox");
     const [open, setOpen] = useState(false);
     return (
       <div style={opener}>
-        <MenuChip aria-haspopup="dialog" expanded={open} onClick={() => setOpen(true)}>
+        <PickerChip expanded={open} onClick={() => setOpen(true)}>
           {FOLDERS.find((option) => option.value === folder)?.label}
-        </MenuChip>
+        </PickerChip>
         <PickerSheet
           {...args}
           open={open}

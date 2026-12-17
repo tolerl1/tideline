@@ -20,7 +20,7 @@ import { PickerSheet } from "../sheet/PickerSheet.js";
 import { Badge } from "./Badge.js";
 import { ChoiceChip } from "./ChoiceChip.js";
 import { ChoiceChipGroup } from "./ChoiceChipGroup.js";
-import { MenuChip } from "./MenuChip.js";
+import { PickerChip } from "./PickerChip.js";
 import type { ChipOption } from "./options.js";
 import { SegmentedControl } from "./SegmentedControl.js";
 
@@ -123,25 +123,25 @@ describe("Badge", () => {
   });
 });
 
-describe("MenuChip", () => {
-  it("is a button that announces its popup and whether it's open", async () => {
+describe("PickerChip", () => {
+  it("is a button that announces its popup, a dialog unless set, and whether it's open", async () => {
     const open = vi.fn<() => void>();
     const screen = await render(
       <>
-        <MenuChip onClick={open}>This week</MenuChip>
-        <MenuChip expanded aria-haspopup="dialog">
+        <PickerChip onClick={open}>This week</PickerChip>
+        <PickerChip expanded aria-haspopup="menu">
           Kelp Bay
-        </MenuChip>
+        </PickerChip>
       </>,
     );
     const week = screen.getByRole("button", { name: "This week" });
-    await expect.element(week).toHaveAttribute("aria-haspopup", "menu");
+    await expect.element(week).toHaveAttribute("aria-haspopup", "dialog");
     await expect.element(week).toHaveAttribute("aria-expanded", "false");
     await expect.element(week).toHaveAttribute("type", "button");
     await week.click();
     expect(open).toHaveBeenCalledOnce();
     const bay = screen.getByRole("button", { name: "Kelp Bay" });
-    await expect.element(bay).toHaveAttribute("aria-haspopup", "dialog");
+    await expect.element(bay).toHaveAttribute("aria-haspopup", "menu");
     await expect.element(bay).toHaveAttribute("aria-expanded", "true");
   });
 
@@ -149,10 +149,10 @@ describe("MenuChip", () => {
   it.skipIf(isIphone)(
     "matches the reference pill, with a ▾ marker and a --foreground border on hover",
     async () => {
-      const screen = await render(<MenuChip>This week</MenuChip>);
+      const screen = await render(<PickerChip>This week</PickerChip>);
       const chip = screen.getByRole("button", { name: "This week" }).element();
       const style = getComputedStyle(chip);
-      const marker = chip.querySelector(".tl-menu-chip__marker");
+      const marker = chip.querySelector(".tl-picker-chip__marker");
       expect({
         height: chip.getBoundingClientRect().height,
         radius: style.borderTopLeftRadius,
@@ -326,7 +326,7 @@ describe("keyboard", () => {
   it("tabs to every enabled chip, skips disabled ones, and presses with Enter and Space", async () => {
     const screen = await render(
       <>
-        <MenuChip>This week</MenuChip>
+        <PickerChip>This week</PickerChip>
         <Groups />
       </>,
     );
@@ -363,7 +363,7 @@ describe("tap targets", () => {
     await setUp();
     const screen = await render(
       <>
-        <MenuChip>This week</MenuChip>
+        <PickerChip>This week</PickerChip>
         <Groups />
       </>,
     );
@@ -385,8 +385,8 @@ describe.each(combinations)("%s in %s mode", (palette, theme) => {
     root.dataset.theme = theme;
   });
 
-  it("shows an open MenuChip with a --muted fill and a readable label", async () => {
-    const screen = await render(<MenuChip expanded>This week</MenuChip>);
+  it("shows an open PickerChip with a --muted fill and a readable label", async () => {
+    const screen = await render(<PickerChip expanded>This week</PickerChip>);
     const chip = screen.getByRole("button", { name: "This week" }).element();
     expect(paintedBackground(chip)).toEqual(resolveToken("muted"));
     expect(textContrast(chip)).toBeGreaterThanOrEqual(4.5);
@@ -402,7 +402,7 @@ describe.each(combinations)("%s in %s mode", (palette, theme) => {
           <div>
             <Badge>Weekly</Badge>
           </div>
-          <MenuChip>This week</MenuChip>
+          <PickerChip>This week</PickerChip>
           <ChoiceChip>Open harbors</ChoiceChip>
           <Groups />
         </div>,

@@ -12,7 +12,7 @@ import { GROUPS, TABS } from "../../test/nav-fixtures.js";
 import { Alert } from "./alert/Alert.js";
 import { Button } from "./button/Button.js";
 import { ChoiceChip } from "./chips/ChoiceChip.js";
-import { MenuChip } from "./chips/MenuChip.js";
+import { PickerChip } from "./chips/PickerChip.js";
 import { SegmentedControl } from "./chips/SegmentedControl.js";
 import { Field } from "./field/Field.js";
 import { FieldSeparator } from "./field/FieldSeparator.js";
@@ -370,7 +370,7 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
         <Button variant="primary">Save</Button>
         <Button variant="ghost">Skip</Button>
         <Button variant="danger">Delete</Button>
-        <MenuChip>Week</MenuChip>
+        <PickerChip>Week</PickerChip>
         <ChoiceChip>Open</ChoiceChip>
         <ChoiceChip pressed>Near</ChoiceChip>
         <SegmentedControl

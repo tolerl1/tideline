@@ -1,5 +1,5 @@
 /*
- * Badge, MenuChip, ChoiceChip, ChoiceChipGroup and SegmentedControl. Shapes, sizes and states
+ * Badge, PickerChip, ChoiceChip, ChoiceChipGroup and SegmentedControl. Shapes, sizes and states
  * follow the reference design's chips; colors are tokens only.
  */
 
@@ -29,7 +29,7 @@
 }
 
 /* The parts every chip button shares. */
-.tl-menu-chip,
+.tl-picker-chip,
 .tl-choice-chip,
 .tl-segmented__option {
   box-sizing: border-box;
@@ -45,14 +45,14 @@
     color 150ms;
 }
 
-.tl-menu-chip:focus-visible,
+.tl-picker-chip:focus-visible,
 .tl-choice-chip:focus-visible,
 .tl-segmented__option:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 
-.tl-menu-chip:disabled,
+.tl-picker-chip:disabled,
 .tl-choice-chip:disabled,
 .tl-segmented__option:disabled {
   opacity: 0.5;
@@ -67,8 +67,8 @@
   color: var(--card);
 }
 
-/* MenuChip: a pill with a ▾ marker. */
-.tl-menu-chip {
+/* PickerChip: a pill with a ▾ marker. */
+.tl-picker-chip {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -83,12 +83,12 @@
 }
 
 /* The ▾ marker is decoration, hidden from screen readers in the markup. */
-.tl-menu-chip__marker {
+.tl-picker-chip__marker {
   opacity: 0.6;
 }
 
 /* Open: the fill an open outline button has. */
-.tl-menu-chip[aria-expanded="true"] {
+.tl-picker-chip[aria-expanded="true"] {
   background-color: var(--muted);
 }
 
@@ -140,7 +140,7 @@
 
 /* Hover, only where the device can: on a touch screen it would stay on after a tap (D-140). */
 @media (hover: hover) {
-  .tl-menu-chip:hover:not(:disabled),
+  .tl-picker-chip:hover:not(:disabled),
   .tl-choice-chip:hover:not([aria-pressed="true"], :disabled) {
     border-color: var(--foreground);
   }
@@ -154,20 +154,20 @@
  * Pressed: at once, so a quick tap shows, and in place of the phone's own tap flash (D-145). The
  * chosen option of a SegmentedControl doesn't react, since pressing it does nothing.
  */
-.tl-menu-chip:not(:disabled),
+.tl-picker-chip:not(:disabled),
 .tl-choice-chip:not(:disabled),
 .tl-segmented__option:not([aria-pressed="true"], :disabled) {
   -webkit-tap-highlight-color: transparent;
 }
 
-.tl-menu-chip:active:not(:disabled),
+.tl-picker-chip:active:not(:disabled),
 .tl-choice-chip:active:not(:disabled),
 .tl-segmented__option:active:not([aria-pressed="true"], :disabled) {
   transition-duration: 0s;
 }
 
 /* --pressed over the chip's own fill. */
-.tl-menu-chip:active:not(:disabled),
+.tl-picker-chip:active:not(:disabled),
 .tl-choice-chip:active:not(:disabled) {
   background-color: color-mix(in oklab, var(--card), var(--foreground) 16%);
 }
@@ -182,14 +182,14 @@
 
 /* Phones and touch screens: every chip is a comfortable tap target. */
 @media (max-width: 760px), (pointer: coarse) {
-  .tl-menu-chip,
+  .tl-picker-chip,
   .tl-segmented__option {
     min-block-size: 2.75rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tl-menu-chip,
+  .tl-picker-chip,
   .tl-choice-chip,
   .tl-segmented__option {
     transition: none;
@@ -206,7 +206,7 @@
     forced-color-adjust: none;
   }
 
-  .tl-menu-chip:active:not(:disabled),
+  .tl-picker-chip:active:not(:disabled),
   .tl-choice-chip:active:not(:disabled),
   .tl-segmented__option:active:not([aria-pressed="true"], :disabled) {
     background-color: Highlight;

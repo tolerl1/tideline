@@ -1,5 +1,5 @@
 // Guards the repo-level settings that every feature relies on.
-import { readFileSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -42,5 +42,19 @@ describe("the dependency cooldown", () => {
 describe("dependency install scripts", () => {
   it("decides esbuild's install script, so installs in CI don't fail on an undecided build", () => {
     expect(read("pnpm-workspace.yaml")).toMatch(/^allowBuilds:\n {2}esbuild: false$/m);
+  });
+});
+
+describe("the old name of PickerChip", () => {
+  it("is only in the history: DECISIONS.md, docs/PLAN.md and docs/features/", () => {
+    const files = globSync(
+      ["*.md", "{src,stories,test,scripts,.storybook}/**/*.*", "docs/guidelines/*.md"],
+      { cwd: root },
+    ).filter((file) => file !== "DECISIONS.md");
+    expect(files.length).toBeGreaterThan(100);
+    expect(files).toContain("README.md");
+    // The brackets keep this file from matching itself.
+    const old = /menu[C]hip|menu[- ][c]hip/i;
+    expect(files.filter((file) => old.test(file) || old.test(read(file)))).toEqual([]);
   });
 });

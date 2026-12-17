@@ -122,10 +122,10 @@ describe.each([
   ],
   ["badge", "BadgeStories", ["Playground", "Examples"], ["<BothSurfaces>", "<Badge>"]],
   [
-    "menu-chip",
-    "MenuChipStories",
+    "picker-chip",
+    "PickerChipStories",
     ["Playground", "States"],
-    ["<BothSurfaces>", "expanded={", 'aria-haspopup="dialog"', "disabled"],
+    ["<BothSurfaces>", "expanded={", 'aria-haspopup="menu"', "disabled"],
   ],
   [
     "choice-chip",
@@ -213,7 +213,7 @@ describe.each([
     "picker-sheet",
     "PickerSheetStories",
     ["Playground"],
-    ["<PickerSheet", 'aria-haspopup="dialog"', "<MenuChip", "description:"],
+    ["<PickerSheet", "<PickerChip", "expanded={open}", "description:"],
   ],
   [
     "toast",
@@ -323,7 +323,7 @@ describe("links between guidelines", () => {
       "selection.md": ["checkbox.md", "radio-group.md", "switch.md"],
       "chips.md": [
         "badge.md",
-        "menu-chip.md",
+        "picker-chip.md",
         "choice-chip.md",
         "choice-chip-group.md",
         "segmented-control.md",

@@ -1,6 +1,6 @@
 # Settings rows
 
-Status: in review
+Status: done
 
 ## Goal
 

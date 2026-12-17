@@ -343,3 +343,9 @@ the agent for the owner to review.
 - D-202 A horizontal Field's label is `--foreground`, to match a Switch's. (agent's call)
 - D-203 In a FieldGroup, a FieldSet is 32px from the FieldSet or field next to it, automatically. (user) A
   separator stays 20px away, since its line already sets the parts apart. (agent's call)
+- D-204 `Loading` is on Skeleton's page, with one guideline. Replaces the `Loading` part of D-183. (user)
+- D-205 Guideline tables get tideline's look; props tables keep Storybook's. (user)
+- D-206 Guideline tables fill the text column, so the lines reach its edge. (agent's call)
+- D-207 `loading.md` is deleted with nothing left in its place. The README on npm links to it until the next
+  release. (agent's call)
+- D-208 Loading's Playground story goes; the four-state example still switches between states. (agent's call)

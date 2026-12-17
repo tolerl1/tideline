@@ -38,7 +38,7 @@ const surface = (background: string): React.CSSProperties => ({
 });
 
 const meta = preview.meta({
-  title: "Components/Button",
+  title: "Actions/Button",
   component: Button,
   parameters: { layout: "padded" },
   args: { children: "Save trip", variant: "primary", size: "md" },

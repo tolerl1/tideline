@@ -7,6 +7,8 @@ here.
 
 ## Later
 
+- [ ] Let a text input shrink inside a narrow `Field`: in a panel under about 244px wide, as on a phone, it
+      runs past the panel's edge — `src/components/field/field.css`
 - [ ] Cover the "✗ Fail" path on Storybook's contrast page with a known failing pair —
       `stories/tokens/token-pages.browser.test.tsx`
 - [ ] Give the theme tests' "nothing changed" checks a positive control instead of a fixed

@@ -1,20 +1,13 @@
 import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
 import guide from "../../docs/guidelines/skeleton.md?raw";
-import { Loading } from "../../src/index.js";
 import * as SkeletonStories from "./skeleton.stories.tsx";
 
 <Meta of={SkeletonStories} />
 
-<Canvas of={SkeletonStories.FourStates} />
+<Canvas of={SkeletonStories.Shapes} />
 
 ## Skeleton props
 
 <ArgTypes of={SkeletonStories} />
-
-<Canvas of={SkeletonStories.Shapes} />
-
-## Loading props
-
-<ArgTypes of={Loading} />
 
 <Markdown>{guide}</Markdown>

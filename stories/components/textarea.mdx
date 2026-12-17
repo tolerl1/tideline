@@ -1,0 +1,13 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/textarea.md?raw";
+import * as TextareaStories from "./textarea.stories.tsx";
+
+<Meta of={TextareaStories} />
+
+<Canvas of={TextareaStories.States} />
+
+## Textarea props
+
+<ArgTypes of={TextareaStories} />
+
+<Markdown>{guide}</Markdown>

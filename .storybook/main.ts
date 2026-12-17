@@ -4,6 +4,24 @@ export default defineMain({
   framework: "@storybook/react-vite",
   stories: ["../stories/**/*.mdx", "../stories/**/*.stories.tsx"],
   addons: ["@storybook/addon-docs"],
+  // The sidebar's folders, in order. Pages inside a folder are alphabetical unless listed.
+  storySorts: [
+    {
+      method: "alphabetical",
+      order: [
+        "Guidelines",
+        ["Color", "Form fields", "Selection controls", "Chips", "Navigation"],
+        "Tokens",
+        ["Colors", "Scales and type", "Contrast"],
+        "Actions",
+        "Forms",
+        "Data display",
+        "Feedback",
+        "Overlays",
+        "Navigation",
+      ],
+    },
+  ],
   // Props tables come from react-docgen, which reads components without the TypeScript compiler
   // (TypeScript 7 has no JS API for the default react-docgen-typescript).
   typescript: { reactDocgen: "react-docgen" },

@@ -3,11 +3,14 @@
 // oxlint-disable eslint/no-underscore-dangle -- Storybook's own name for its channel
 // oxlint-disable unicorn/consistent-function-scoping -- functions passed to page.evaluate() run in
 // the browser, so they can't use anything from this file
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PALETTES, THEMES } from "../../src/tokens/palettes.js";
 import {
   docsPages,
+  folders,
   openCatalog,
   storiesFinished,
   type Catalog,
@@ -145,7 +148,7 @@ describe.each(docsPages())("%s", (id) => {
 });
 
 describe("previews", () => {
-  it.each(["components-card--docs", "components-list--docs"])(
+  it.each(["data-display-card--docs", "data-display-list--docs"])(
     "fill their frame on the %s page",
     async (id) => {
       const { frame, area, cards } = await onPage(id, PHONE, LIGHT, async (page) =>
@@ -173,28 +176,29 @@ describe("previews", () => {
     },
   );
 
-  it.each([PHONE, 1280])("show both navigation parts, without a gap, at %ipx", async (width) => {
-    const gaps = await onPage("components-navigation--docs", width, LIGHT, async (page) =>
-      page.evaluate(() =>
-        [".tl-sidebar", ".tl-bottom-nav"].map((part) => {
-          const element = document.querySelector(`.sbdocs-preview ${part}`);
-          const own = element?.getBoundingClientRect().height ?? 0;
-          const frame = element?.closest(".sbdocs-preview")?.getBoundingClientRect().height ?? 0;
-          return { shows: own > 40, gap: frame - own };
-        }),
-      ),
+  it.each([
+    ["navigation-sidebar--docs", ".tl-sidebar", PHONE],
+    ["navigation-sidebar--docs", ".tl-sidebar", 1280],
+    ["navigation-bottomnav--docs", ".tl-bottom-nav", PHONE],
+    ["navigation-bottomnav--docs", ".tl-bottom-nav", 1280],
+  ])("on the %s page show %s, without a gap, at %ipx", async (id, part, width) => {
+    const { own, frame } = await onPage(id, width, LIGHT, async (page) =>
+      page.evaluate((selector) => {
+        const element = document.querySelector(`.sbdocs-preview ${selector}`);
+        return {
+          own: element?.getBoundingClientRect().height ?? 0,
+          frame: element?.closest(".sbdocs-preview")?.getBoundingClientRect().height ?? 0,
+        };
+      }, part),
     );
-    expect(gaps).toHaveLength(2);
-    for (const { shows, gap } of gaps) {
-      expect(shows).toBe(true);
-      expect(gap).toBeLessThanOrEqual(48);
-    }
+    expect(own).toBeGreaterThan(40);
+    expect(frame - own).toBeLessThanOrEqual(48);
   });
 });
 
 describe("the meter's amounts", () => {
   it("move below their names, at the row's end, when both don't fit", async () => {
-    const rows = await onPage("components-meter--docs", PHONE, LIGHT, async (page) =>
+    const rows = await onPage("data-display-meter--docs", PHONE, LIGHT, async (page) =>
       page.evaluate(() =>
         [...document.querySelectorAll(".sb-story .tl-meter")].map((meter) => {
           const row = meter.previousElementSibling;
@@ -224,7 +228,7 @@ describe("the meter's amounts", () => {
 });
 
 describe("wide tables", () => {
-  it.each(["components-navigation--docs", "guidelines-color--docs"])(
+  it.each(["navigation-sidebar--docs", "guidelines-color--docs"])(
     "scroll in a named box with the arrow keys on the %s page",
     async (id) => {
       await onPage(id, PHONE, LIGHT, async (page) => {
@@ -238,4 +242,98 @@ describe("wide tables", () => {
       });
     },
   );
+});
+
+describe("the sidebar", () => {
+  it("has a page for every component, in folders, in order", async () => {
+    const expected = [
+      ["Guidelines", ["Color", "Form fields", "Selection controls", "Chips", "Navigation"]],
+      ["Tokens", ["Colors", "Scales and type", "Contrast"]],
+      ["Actions", ["Button", "Menu", "MenuChip"]],
+      [
+        "Forms",
+        [
+          "Checkbox",
+          "ChoiceChip",
+          "ChoiceChipGroup",
+          "Field",
+          "Input",
+          "RadioGroup",
+          "SegmentedControl",
+          "Select",
+          "Switch",
+          "Textarea",
+        ],
+      ],
+      ["Data display", ["Badge", "Card", "Icon", "List", "Meter", "StatTile"]],
+      ["Feedback", ["Alert", "EmptyState", "Loading", "Skeleton", "Toast", "Tooltip"]],
+      ["Overlays", ["PickerSheet", "Sheet"]],
+      ["Navigation", ["BottomNav", "Sidebar", "Tabs"]],
+    ];
+    expect(folders()).toEqual(expected);
+    // Storybook can draw the sidebar in another order than its index, so look at that too.
+    const page = await catalog.openSite("guidelines-color--docs");
+    try {
+      const tree = page.getByRole("navigation").first();
+      await tree.getByText("BottomNav", { exact: true }).waitFor();
+      const shown = (await tree.innerText()).split("\n").map((line) => line.trim());
+      // The heading over the whole list comes first.
+      expect(shown.filter(Boolean)).toEqual(["Stories", ...expected.flat(2)]);
+    } finally {
+      await page.close();
+    }
+  });
+
+  it("names each page as its component is exported", () => {
+    const index = readFileSync(join(import.meta.dirname, "../../src/index.ts"), "utf8");
+    const components = [...index.matchAll(/^export \{ (\w+) \} from "\.\/components\//gm)].map(
+      ([, name]) => name,
+    );
+    const onParent = ["ListRow", "StatRow"];
+    const pages = folders()
+      .filter(([folder]) => folder !== "Guidelines" && folder !== "Tokens")
+      .flatMap(([, names]) => names);
+    expect(pages).toHaveLength(components.length - onParent.length);
+    expect(new Set([...pages, ...onParent])).toEqual(new Set(components));
+  });
+});
+
+describe("links between guidelines", () => {
+  it("all go to a page that exists", async () => {
+    const pages = docsPages();
+    for (const id of pages) {
+      // oxlint-disable-next-line no-await-in-loop -- one page at a time
+      const links = await onPage(id, PHONE, LIGHT, async (page) =>
+        page.evaluate(() =>
+          [...document.querySelectorAll(".sbdocs-content a[href]")]
+            .filter((link) => link.closest(".sb-story") === null)
+            .map((link) => link.getAttribute("href") ?? ""),
+        ),
+      );
+      const broken = links.filter(
+        (href) => !/^(https?:|#)/.test(href) && !pages.includes(href.replace("./?path=/docs/", "")),
+      );
+      expect({ id, broken }).toEqual({ id, broken: [] });
+    }
+  });
+
+  it("open the page when clicked, with the site in a subfolder", async () => {
+    const page = await catalog.openSite("guidelines-chips--docs");
+    try {
+      await page
+        .frameLocator("#storybook-preview-iframe")
+        .getByRole("link", { name: "Tabs" })
+        .first()
+        .click();
+      await page
+        .frameLocator("#storybook-preview-iframe")
+        .getByRole("heading", { level: 1, name: "Tabs" })
+        .waitFor();
+      const { pathname, search } = new URL(page.url());
+      expect(pathname).toBe("/tideline/");
+      expect(search).toContain("path=/docs/navigation-tabs--docs");
+    } finally {
+      await page.close();
+    }
+  });
 });

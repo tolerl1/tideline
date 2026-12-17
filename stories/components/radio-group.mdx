@@ -1,0 +1,15 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/radio-group.md?raw";
+import * as RadioGroupStories from "./radio-group.stories.tsx";
+
+<Meta of={RadioGroupStories} />
+
+<Canvas of={RadioGroupStories.States} />
+
+<Canvas of={RadioGroupStories.Required} />
+
+## RadioGroup props
+
+<ArgTypes of={RadioGroupStories} />
+
+<Markdown>{guide}</Markdown>

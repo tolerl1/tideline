@@ -1,0 +1,15 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/field.md?raw";
+import * as FieldStories from "./field.stories.tsx";
+
+<Meta of={FieldStories} />
+
+<Canvas of={FieldStories.Controls} />
+
+<Canvas of={FieldStories.Required} />
+
+## Field props
+
+<ArgTypes of={FieldStories} />
+
+<Markdown>{guide}</Markdown>

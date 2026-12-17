@@ -53,11 +53,11 @@ control, and any other "this one is chosen" state use it, in every palette and m
 
 Checkboxes, radios and switches are the exception: checked or on is an `--accent` fill with an
 `--on-accent` mark or knob, as people know them from most apps. Their tick, dash, dot or knob
-position shows the state too. See the guideline for them (`docs/guidelines/selection.md`).
+position shows the state too. See [Selection controls](selection.md).
 
 Tabs are the other exception: the chosen tab has `--foreground` text over a 2px `--accent-text` line,
 and the rest are `--muted-foreground`. The thin `--border` line under the row is decorative. See the
-tabs guideline (`docs/guidelines/tabs.md`).
+[tabs guideline](tabs.md).
 
 Don't show any other selection with `--accent`, and none with `--accent-soft`: those mark what's
 actionable and what's highlighted, which can differ from what's chosen.
@@ -67,15 +67,15 @@ actionable and what's highlighted, which can differ from what's chosen.
 The current page in the sidebar and the More sheet is the ink inversion, like any selection. The
 bottom bar is the exception: its current tab is `--accent-text` with a short line of the same
 color above it, so color isn't the only signal. Other tabs are `--muted-foreground`. See the
-navigation guideline (`docs/guidelines/nav.md`).
+[navigation guideline](nav.md).
 
 ## Meters
 
 A meter's fill is ink (`--foreground`) on a `--border` track, not the accent: it shows an
 amount, not something to act on. Over its limit the bar is full and the fill turns `--warning`.
 The fill must reach 3:1 against the track and against `--card`; the over-limit fill is covered
-by `--warning` on `--card`, already tested at 4.5:1. See the meter guideline
-(`docs/guidelines/meter.md`).
+by `--warning` on `--card`, already tested at 4.5:1. See the
+[meter guideline](meter.md).
 
 ## Hover and pressed
 
@@ -96,19 +96,19 @@ and mode. It is decorative and has no contrast minimum.
 
 A toast is an ink bar: a `--foreground` fill with `--card` text, the same pair as selection.
 Its action is outlined in `--card` at 70%, and its focus ring is `--card`, because `--ring` is
-tested on surfaces, not on ink. See the sheet and toast guidelines (`docs/guidelines/sheet.md`,
-`docs/guidelines/toast.md`).
+tested on surfaces, not on ink. See the [sheet](sheet.md) and [toast](toast.md)
+guidelines.
 
 ## Tooltips
 
-A tooltip is the same ink as a toast: a `--foreground` fill with `--card` text. See the tooltip
-guideline (`docs/guidelines/tooltip.md`).
+A tooltip is the same ink as a toast: a `--foreground` fill with `--card` text. See the
+[tooltip guideline](tooltip.md).
 
 ## Menus
 
 A menu is `--popover` with an `--input` border, so its edge shows on every surface. A hovered item has
 a `--muted` fill; the focus ring sits on the plain surface instead, because `--ring` can fall below 3:1
-on `--muted` in dark mode. See the menu guideline (`docs/guidelines/menu.md`).
+on `--muted` in dark mode. See the [menu guideline](menu.md).
 
 ## Status colors
 
@@ -127,8 +127,8 @@ Each status also has a soft background derived from the card color: `--positive-
 
 An alert has its own tint: the same as the soft background in light mode, but weaker and mixed over
 `--background` in dark mode. On the dark soft backgrounds, focus rings and `--input` borders fall
-below 3:1, so use an `Alert`, not a soft background, around buttons and fields. See the alert
-guideline (`docs/guidelines/alert.md`).
+below 3:1, so use an `Alert`, not a soft background, around buttons and fields. See the
+[alert guideline](alert.md).
 
 ## High-contrast mode
 
@@ -146,7 +146,7 @@ use tokens.
 2. **Accent is for interaction, status is for state.** Don't use `--accent` to mean "good", and
    don't use a status color for a button that isn't about that status (a delete button is
    `--danger`; the Save button that submits a form is `--accent`). Other main actions use the
-   ink `--primary` fill; see the button guideline (`docs/guidelines/button.md`).
+   ink `--primary` fill; see the [button guideline](button.md).
 3. **Text uses `--accent-text`, never `--accent`.** On an accent fill, text is `--on-accent`.
 4. **Status text appears on cards, except error text.** `--positive`, `--warning` and
    `--info-text` as text are tested only against `--card`; elsewhere, show those states with an
@@ -156,7 +156,7 @@ use tokens.
    is too faint on the light page background, so put them on cards.
    A list row with a status-toned value (`trailingTone`) sits on a card for the same reason. A stat
    tile has its own `--card` fill, so its trend can be toned anywhere: `--positive` for good,
-   `--danger` for bad (`docs/guidelines/stat.md`).
+   `--danger` for bad; see the [stat tile guideline](stat.md).
 5. **Use `--danger` sparingly.** It is for real problems and destructive actions, not for every
    number that goes down.
 6. **No raw colors.** Component CSS refers only to tokens; a test enforces this. Apps that need

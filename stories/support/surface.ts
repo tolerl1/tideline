@@ -35,3 +35,13 @@ export function cardPage(column: string): React.CSSProperties {
     color: "var(--foreground)",
   };
 }
+
+/** The page around a button that opens a sheet. */
+export const opener: React.CSSProperties = {
+  display: "flex",
+  flexWrap: "wrap",
+  gap: "var(--space-3)",
+  padding: "var(--space-6)",
+  background: "var(--background)",
+  color: "var(--foreground)",
+};

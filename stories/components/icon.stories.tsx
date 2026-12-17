@@ -19,7 +19,7 @@ const cell: React.CSSProperties = {
 };
 
 const meta = preview.meta({
-  title: "Components/Icon",
+  title: "Data display/Icon",
   component: Icon,
   parameters: { layout: "padded" },
   args: { name: "home" },

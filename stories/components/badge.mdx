@@ -1,0 +1,13 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/badge.md?raw";
+import * as BadgeStories from "./badge.stories.tsx";
+
+<Meta of={BadgeStories} />
+
+<Canvas of={BadgeStories.Examples} />
+
+## Badge props
+
+<ArgTypes of={BadgeStories} />
+
+<Markdown>{guide}</Markdown>

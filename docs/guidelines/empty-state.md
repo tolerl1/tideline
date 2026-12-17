@@ -27,10 +27,10 @@ It's aligned to the start, like the content it stands in for, and sits on a card
 
 ## Rules
 
-1. **Empty isn't an error.** If something failed to load, use a `danger` Alert with a way to try
-   again (`docs/guidelines/alert.md`).
-2. **Empty isn't loading.** Show it only once you know there's nothing; until then, use `Loading`
-   (`docs/guidelines/skeleton.md`).
+1. **Empty isn't an error.** If something failed to load, use a `danger` [`Alert`](alert.md) with a way
+   to try again.
+2. **Empty isn't loading.** Show it only once you know there's nothing; until then, use
+   [`Loading`](loading.md).
 3. **Say why when a filter hides everything:** "No unread messages", with a button that clears the
    filter.
 4. **One main action.** Don't list everything people could do.

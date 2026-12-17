@@ -1,7 +1,8 @@
 // The catalog's guideline pages render the Markdown in docs/guidelines/, so there is one source.
-import { globSync, readFileSync } from "node:fs";
+import { existsSync, globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { GUIDELINE_PAGES, storybookHref } from "../stories/support/guideline-links.js";
 
 const root = join(import.meta.dirname, "..");
 
@@ -45,71 +46,6 @@ describe("docs pages in dark mode", () => {
   });
 });
 
-describe("the Inputs docs page", () => {
-  const page = readFileSync(join(root, "stories", "components", "inputs.mdx"), "utf8");
-
-  it("shows a props table for Field and each control, and renders docs/guidelines/inputs.md", () => {
-    for (const block of [
-      "<ArgTypes of={InputStories} />",
-      "<ArgTypes of={Input} />",
-      "<ArgTypes of={Textarea} />",
-      "<ArgTypes of={Select} />",
-    ]) {
-      expect(page).toContain(block);
-    }
-    expect(page).toContain('import guide from "../../docs/guidelines/inputs.md?raw";');
-    expect(page).toContain("<Markdown>{guide}</Markdown>");
-  });
-
-  it("has stories for the controls and their states, on card and background", () => {
-    const stories = readFileSync(join(root, "stories", "components", "inputs.stories.tsx"), "utf8");
-    for (const name of ["Playground", "Controls", "States"]) {
-      expect(stories).toContain(`export const ${name} = meta.story(`);
-    }
-    expect(stories).toContain('["card", "background"]');
-    for (const state of ["error=", "disabled", "placeholder=", "aria-label="]) {
-      expect(stories).toContain(state);
-    }
-  });
-});
-
-describe("the Chips docs page", () => {
-  const page = readFileSync(join(root, "stories", "components", "chips.mdx"), "utf8");
-
-  it("shows a props table for each chip and renders docs/guidelines/chips.md", () => {
-    for (const block of [
-      "<ArgTypes of={ChipStories} />",
-      "<ArgTypes of={ChoiceChipGroup} />",
-      "<ArgTypes of={SegmentedControl} />",
-      "<ArgTypes of={ChoiceChip} />",
-      "<ArgTypes of={Badge} />",
-    ]) {
-      expect(page).toContain(block);
-    }
-    expect(page).toContain('import guide from "../../docs/guidelines/chips.md?raw";');
-    expect(page).toContain("<Markdown>{guide}</Markdown>");
-  });
-
-  it("has stories for every chip and state, on card and background", () => {
-    const stories = readFileSync(join(root, "stories", "components", "chips.stories.tsx"), "utf8");
-    for (const name of ["Playground", "AllStates"]) {
-      expect(stories).toContain(`export const ${name} = meta.story(`);
-    }
-    expect(stories).toContain('["card", "background"]');
-    for (const part of [
-      "<Badge>",
-      "<MenuChip",
-      "expanded={",
-      "<ChoiceChip ",
-      "<ChoiceChipGroup",
-      "<SegmentedControl",
-      "disabled: true",
-    ]) {
-      expect(stories).toContain(part);
-    }
-  });
-});
-
 describe.each([
   ["card", "CardStories", ["Playground", "Variants"], ["actions={", "aria-label="]],
   [
@@ -126,18 +62,75 @@ describe.each([
   ],
   ["meter", "MeterStories", ["Playground", "AllStates"], ["value: 12, max: 10", "value: 0"]],
   [
-    "selection",
-    "SelectionStories",
-    ["Playground", "Controls", "States"],
+    "field",
+    "FieldStories",
+    ["Playground", "Controls", "Required"],
     [
-      '["card", "background"]',
-      "indeterminate=",
-      "<RadioGroup",
-      "<Switch",
+      "<BothSurfaces>",
       "error=",
-      "disabled",
-      "aria-label=",
+      "hint=",
+      "<Input",
+      "<Textarea",
+      "<Select",
+      "<RadioGroup",
+      "<Checkbox",
     ],
+  ],
+  [
+    "input",
+    "InputStories",
+    ["Playground", "States"],
+    ["<BothSurfaces>", "error=", "disabled", "placeholder=", "aria-label="],
+  ],
+  [
+    "textarea",
+    "TextareaStories",
+    ["Playground", "States"],
+    ["<BothSurfaces>", "error=", "disabled", "placeholder="],
+  ],
+  ["select", "SelectStories", ["Playground", "States"], ["<BothSurfaces>", "error=", "disabled"]],
+  [
+    "checkbox",
+    "CheckboxStories",
+    ["Playground", "States", "Required"],
+    ["<BothSurfaces>", "indeterminate=", "error=", "disabled", "aria-label=", "required"],
+  ],
+  [
+    "radio-group",
+    "RadioGroupStories",
+    ["Playground", "States", "Required"],
+    ["<BothSurfaces>", "error=", "disabled", "required"],
+  ],
+  [
+    "switch",
+    "SwitchStories",
+    ["Playground", "States"],
+    ["<BothSurfaces>", "defaultChecked", "disabled"],
+  ],
+  ["badge", "BadgeStories", ["Playground", "Examples"], ["<BothSurfaces>", "<Badge>"]],
+  [
+    "menu-chip",
+    "MenuChipStories",
+    ["Playground", "States"],
+    ["<BothSurfaces>", "expanded={", 'aria-haspopup="dialog"', "disabled"],
+  ],
+  [
+    "choice-chip",
+    "ChoiceChipStories",
+    ["Playground", "States"],
+    ["<BothSurfaces>", "onPressedChange={", "disabled"],
+  ],
+  [
+    "choice-chip-group",
+    "ChoiceChipGroupStories",
+    ["Playground", "States"],
+    ["<BothSurfaces>", "disabled: true"],
+  ],
+  [
+    "segmented-control",
+    "SegmentedControlStories",
+    ["Playground", "States"],
+    ["<BothSurfaces>", "<Badge>", "disabled: true"],
   ],
   [
     "alert",
@@ -161,8 +154,14 @@ describe.each([
   [
     "skeleton",
     "SkeletonStories",
-    ["Playground", "Shapes", "FourStates"],
-    ['shape="circle"', 'shape="block"', "<Loading", "<Alert", "<EmptyState", "<List"],
+    ["Playground", "Shapes"],
+    ['["card", "background"]', 'shape="circle"', 'shape="block"'],
+  ],
+  [
+    "loading",
+    "LoadingStories",
+    ["Playground", "FourStates"],
+    ["<Skeleton", "<Alert", "<EmptyState", "<List"],
   ],
   [
     "tabs",
@@ -194,11 +193,12 @@ describe.each([
       "<Loading",
     ],
   ],
+  ["sheet", "SheetStories", ["Playground", "Form", "LongContent"], ["<Sheet", "description="]],
   [
-    "sheet",
-    "SheetStories",
-    ["Playground", "Form", "Picker", "LongContent"],
-    ["<PickerSheet", 'aria-haspopup="dialog"', "<MenuChip", "description="],
+    "picker-sheet",
+    "PickerSheetStories",
+    ["Playground"],
+    ["<PickerSheet", 'aria-haspopup="dialog"', "<MenuChip", "description:"],
   ],
   [
     "toast",
@@ -208,11 +208,12 @@ describe.each([
   ],
   ["icon", "IconStories", ["Playground", "AllIcons"], ['["card", "background"]', "ICON_NAMES"]],
   [
-    "nav",
-    "NavStories",
-    ["Playground", "SidebarPreview", "BottomNavPreview", "Phone", "MoreIsCurrent", "PageLayout"],
-    ["<Sidebar", "<BottomNav", "renderLink", "heading:", "<Toast"],
+    "sidebar",
+    "SidebarStories",
+    ["Playground", "Preview", "PageLayout"],
+    ["<Sidebar", "<BottomNav", "<Toast"],
   ],
+  ["bottom-nav", "BottomNavStories", ["Playground", "Preview", "MoreIsCurrent"], ["<BottomNav"]],
 ])("the %s docs page", (name, stories, storyNames, parts) => {
   const page = readFileSync(join(root, "stories", "components", `${name}.mdx`), "utf8");
   const source = readFileSync(join(root, "stories", "components", `${name}.stories.tsx`), "utf8");
@@ -233,32 +234,96 @@ describe.each([
   });
 });
 
-describe("the skeleton docs page", () => {
-  it("shows Loading's props table too", () => {
-    const page = readFileSync(join(root, "stories", "components", "skeleton.mdx"), "utf8");
-    expect(page).toContain("<ArgTypes of={Loading} />");
+describe("parts that stay on their parent's page", () => {
+  it.each([
+    ["list", "<ArgTypes of={List} />"],
+    ["stat", "<ArgTypes of={StatRow} />"],
+  ])("the %s page shows both props tables", (name, table) => {
+    const page = readFileSync(join(root, "stories", "components", `${name}.mdx`), "utf8");
+    expect(page).toContain(table);
   });
 });
 
-describe("the stat tile docs page", () => {
-  it("shows StatRow's props table too", () => {
-    const page = readFileSync(join(root, "stories", "components", "stat.mdx"), "utf8");
-    expect(page).toContain("<ArgTypes of={StatRow} />");
+describe("the shared guideline pages", () => {
+  it.each([
+    ["inputs", "Form fields"],
+    ["selection", "Selection controls"],
+    ["chips", "Chips"],
+    ["nav", "Navigation"],
+  ])("%s.md is on the %s page", (name, title) => {
+    const page = readFileSync(join(root, "stories", "guidelines", `${name}.mdx`), "utf8");
+    expect(page).toContain(`import guide from "../../docs/guidelines/${name}.md?raw";`);
+    expect(page).toContain("<Markdown>{guide}</Markdown>");
+    expect(page).toContain(`<Meta title="Guidelines/${title}" />`);
   });
 });
 
-describe("the checkbox, radio and switch docs page", () => {
-  it("shows RadioGroup's and Switch's props tables too", () => {
-    const page = readFileSync(join(root, "stories", "components", "selection.mdx"), "utf8");
-    expect(page).toContain("<ArgTypes of={RadioGroup} />");
-    expect(page).toContain("<ArgTypes of={Switch} />");
-  });
-});
+/** A guideline's Markdown, by file name. */
+function read(file: string): string {
+  return readFileSync(join(root, "docs", "guidelines", file), "utf8");
+}
 
-describe("the navigation docs page", () => {
-  it("shows BottomNav's props table too", () => {
-    const page = readFileSync(join(root, "stories", "components", "nav.mdx"), "utf8");
-    expect(page).toContain("<ArgTypes of={BottomNav} />");
+/** The page title in a page's `.mdx`, or in the stories it belongs to. */
+function titleOf(page: string): string {
+  const stories = page.replace(/\.mdx$/, ".stories.tsx");
+  const file = existsSync(join(root, stories)) ? stories : page;
+  return /\btitle[:=] ?"([^"/]+\/[^"]+)"/.exec(readFileSync(join(root, file), "utf8"))?.[1] ?? "";
+}
+
+describe("links between guidelines", () => {
+  const files = globSync("*.md", { cwd: join(root, "docs", "guidelines") });
+
+  it("open the page that shows each guideline", () => {
+    const pages = globSync("stories/{components,guidelines}/*.mdx", { cwd: root });
+    const shown = pages.map((page) => {
+      const source = readFileSync(join(root, page), "utf8");
+      return [/guidelines\/([\w-]+\.md)\?raw/.exec(source)?.[1] ?? "", titleOf(page)];
+    });
+    expect(Object.keys(GUIDELINE_PAGES).toSorted()).toEqual(files.toSorted());
+    expect(Object.fromEntries(shown)).toEqual(GUIDELINE_PAGES);
+    expect(shown).toHaveLength(files.length);
+  });
+
+  it("go only to guidelines that exist, and never as plain file names", () => {
+    const broken = files.flatMap((file) => {
+      const text = read(file);
+      const links = [...text.matchAll(/\]\(([^)]+)\)/g)].map(([, href = ""]) => href);
+      return [
+        ...links.filter((href) => !/^(https?:|#)/.test(href) && !files.includes(href)),
+        ...(text.match(/docs\/guidelines\//g) ?? []),
+      ].map((problem) => `${file}: ${problem}`);
+    });
+    expect(broken).toEqual([]);
+  });
+
+  it("join each split guideline to its family's shared one, and back", () => {
+    const families = {
+      "inputs.md": ["field.md", "input.md", "textarea.md", "select.md"],
+      "selection.md": ["checkbox.md", "radio-group.md", "switch.md"],
+      "chips.md": [
+        "badge.md",
+        "menu-chip.md",
+        "choice-chip.md",
+        "choice-chip-group.md",
+        "segmented-control.md",
+      ],
+      "nav.md": ["sidebar.md", "bottom-nav.md"],
+      "sheet.md": ["picker-sheet.md"],
+      "skeleton.md": ["loading.md"],
+    };
+    for (const [shared, parts] of Object.entries(families)) {
+      for (const part of parts) {
+        expect(read(part)).toContain(`](${shared})`);
+        expect(read(shared)).toContain(`](${part})`);
+      }
+    }
+  });
+
+  it("leave every other link alone", () => {
+    expect(storybookHref("tabs.md")).toBe("./?path=/docs/navigation-tabs--docs");
+    for (const href of ["https://example.com/tabs.md", "#look", "missing.md"]) {
+      expect(storybookHref(href)).toBe(href);
+    }
   });
 });
 

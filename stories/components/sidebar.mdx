@@ -1,0 +1,15 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/sidebar.md?raw";
+import * as SidebarStories from "./sidebar.stories.tsx";
+
+<Meta of={SidebarStories} />
+
+Sidebar shows at 761px and wider:
+
+<Canvas of={SidebarStories.Preview} />
+
+## Sidebar props
+
+<ArgTypes of={SidebarStories} />
+
+<Markdown>{guide}</Markdown>

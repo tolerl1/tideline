@@ -1,0 +1,13 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/picker-sheet.md?raw";
+import * as PickerSheetStories from "./picker-sheet.stories.tsx";
+
+<Meta of={PickerSheetStories} />
+
+<Canvas of={PickerSheetStories.Playground} />
+
+## PickerSheet props
+
+<ArgTypes of={PickerSheetStories} />
+
+<Markdown>{guide}</Markdown>

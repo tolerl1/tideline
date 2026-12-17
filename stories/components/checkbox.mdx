@@ -1,0 +1,15 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/checkbox.md?raw";
+import * as CheckboxStories from "./checkbox.stories.tsx";
+
+<Meta of={CheckboxStories} />
+
+<Canvas of={CheckboxStories.States} />
+
+<Canvas of={CheckboxStories.Required} />
+
+## Checkbox props
+
+<ArgTypes of={CheckboxStories} />
+
+<Markdown>{guide}</Markdown>

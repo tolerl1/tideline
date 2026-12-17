@@ -1,0 +1,13 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/select.md?raw";
+import * as SelectStories from "./select.stories.tsx";
+
+<Meta of={SelectStories} />
+
+<Canvas of={SelectStories.States} />
+
+## Select props
+
+<ArgTypes of={SelectStories} />
+
+<Markdown>{guide}</Markdown>

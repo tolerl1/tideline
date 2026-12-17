@@ -3,7 +3,7 @@ import { Alert, Button } from "../../src/index.js";
 import { surface } from "../support/surface.js";
 
 const meta = preview.meta({
-  title: "Components/Alert",
+  title: "Feedback/Alert",
   component: Alert,
   parameters: { layout: "padded" },
   args: {

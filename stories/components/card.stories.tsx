@@ -5,7 +5,7 @@ import { cardPage } from "../support/surface.js";
 const page = cardPage("16rem");
 
 const meta = preview.meta({
-  title: "Components/Card",
+  title: "Data display/Card",
   component: Card,
   parameters: { layout: "fullscreen" },
   args: { title: "Recent files", headingLevel: 2, children: "Three files changed today." },

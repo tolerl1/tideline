@@ -1,0 +1,15 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/bottom-nav.md?raw";
+import * as BottomNavStories from "./bottom-nav.stories.tsx";
+
+<Meta of={BottomNavStories} />
+
+BottomNav shows at 760px and narrower, where More opens every page in a sheet:
+
+<Canvas of={BottomNavStories.Preview} />
+
+## BottomNav props
+
+<ArgTypes of={BottomNavStories} />
+
+<Markdown>{guide}</Markdown>

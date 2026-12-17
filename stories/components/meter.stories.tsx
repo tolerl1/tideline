@@ -12,7 +12,7 @@ const line: React.CSSProperties = {
 const amount: React.CSSProperties = { marginInlineStart: "auto", textAlign: "end" };
 
 const meta = preview.meta({
-  title: "Components/Meter",
+  title: "Data display/Meter",
   component: Meter,
   parameters: { layout: "padded" },
   args: { label: "Storage", value: 7.4, max: 10, valueText: "7.4 GB of 10 GB used" },

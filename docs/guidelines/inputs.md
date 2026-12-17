@@ -1,41 +1,22 @@
-# Inputs
+# Form fields
 
 Fields collect what people type or choose: a name, a note, one option from a short list.
-`Field` labels a control and shows its hint and error; `Input`, `Textarea` and `Select` are the
-controls. They're the browser's own elements underneath, so forms, autofill, password managers
-and phone keyboards all behave as usual.
+[`Field`](field.md) labels a control and shows its hint and error; [`Input`](input.md),
+[`Textarea`](textarea.md) and [`Select`](select.md) are the controls. They're the browser's own
+elements underneath, so forms, autofill, password managers and phone keyboards all behave as usual.
 
-```tsx
-import { Field, Input, Select, Textarea } from "@tolerl1/tideline";
-import "@tolerl1/tideline/tokens.css";
-import "@tolerl1/tideline/components.css";
-
-<Field label="Harbor" hint="Where the trip starts." error={errors.harbor}>
-  <Input name="harbor" autoComplete="off" />
-</Field>;
-```
+This page has the advice they share. Checkboxes, radio groups and switches have
+[their own](selection.md).
 
 ## Choosing a control
 
 | Control    | Use it for                                                                                           |
 | ---------- | ---------------------------------------------------------------------------------------------------- |
-| `Input`    | One line of text: names, numbers, email addresses, search. Set `type` for the right keyboard.        |
-| `Textarea` | Several lines: notes, messages, descriptions. It starts at 3 rows and can be dragged taller.         |
+| `Input`    | One line of text: names, numbers, email addresses, search.                                           |
+| `Textarea` | Several lines: notes, messages, descriptions.                                                        |
 | `Select`   | One choice from a list of about 4 to 15 known options. For fewer, show them all with a `RadioGroup`. |
 
-## Field
-
-- **Label:** every field has one, above the control. Say what goes in it ("Harbor"), not an
-  instruction ("Enter a harbor"). The label names the control for screen readers.
-- **Hint:** optional help below the control, such as the expected format. It stays visible when
-  there's an error, so don't repeat it in the error.
-- **Error:** set `error` to say what's wrong and how to fix it ("Pick a harbor on the coast").
-  The control gets a danger border and `aria-invalid`, and screen readers read the hint and
-  error with it. Clear the error as soon as the value is fixed: `undefined`, `null` and an
-  empty or whitespace-only string all count as no error.
-- **Required:** set `required` when the field must be filled in. See below.
-- **Ids:** inside a Field, the Field picks the control's `id` (the label points at it), so
-  don't set one on the control. Its own `aria-describedby` is kept and added to the Field's.
+## Without a Field
 
 A control without a Field needs an `aria-label`, such as a search box in a toolbar:
 
@@ -63,7 +44,8 @@ and tells screen readers the control is required (`aria-required`); they skip th
   in the Field's `error`.
 - **The browser's own validation stays off,** so its popups never show. An app that wants them can set
   the native `required` on the control itself: `<Input required />`.
-- **Radio groups and checkboxes** have their own `required`; see the selection guideline.
+- **Radio groups and checkboxes** have their own `required`; see the guidelines for
+  [RadioGroup](radio-group.md) and [Checkbox](checkbox.md).
 
 ## States
 
@@ -81,4 +63,4 @@ and tells screen readers the control is required (`aria-required`); they skip th
 3. **Error text is `--danger`; hint and label are `--muted-foreground`.** Both pass contrast on
    `--card` and `--background`, so fields can sit on a card or on the page.
 4. **Validate on submit or when a field loses focus,** not on every keystroke.
-5. **Don't restyle controls with raw colors.** Use the tokens, as the color guideline says.
+5. **Don't restyle controls with raw colors.** Use the tokens, as the [color guideline](color.md) says.

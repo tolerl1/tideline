@@ -111,6 +111,8 @@ baseline, not a spec (D-082).
       v0.1.0, and verify that a sample app outside the repo installs it
 - [x] F8: Required fields — a `required` prop on Field, RadioGroup and Checkbox, with an asterisk and
       `aria-required`, and a guideline
+- [x] F9: One Storybook page per component — each named as its export, in conventional folders, with
+      guidelines split the same way and linked
 
 ## Not doing
 

@@ -1,4 +1,5 @@
-// Wide docs tables scroll inside their own box, so a docs page is never wider than the screen.
+// Storybook's docs blocks, changed in two ways: wide tables scroll inside their own box, so a docs page
+// is never wider than the screen, and links between guidelines open their pages.
 import {
   AnchorMdx,
   ArgTypes as StorybookArgTypes,
@@ -7,6 +8,7 @@ import {
   Markdown as StorybookMarkdown,
 } from "@storybook/addon-docs/blocks";
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { storybookHref } from "./guideline-links.js";
 
 /**
  * A box that scrolls sideways when its content is wider. While it does, it's a Tab stop with a
@@ -59,12 +61,16 @@ function Table(props: ComponentProps<"table">): ReactNode {
   );
 }
 
-/** Passing overrides replaces Storybook's own, so this repeats them and adds the table. */
-const overrides = { code: CodeOrSourceMdx, a: AnchorMdx, ...HeadersMdx, table: Table };
+function Link({ href, ...rest }: ComponentProps<typeof AnchorMdx>): ReactNode {
+  return <AnchorMdx {...rest} href={storybookHref(href)} />;
+}
+
+/** Passing overrides replaces Storybook's own, so this repeats them, with our link and table. */
+const overrides = { code: CodeOrSourceMdx, a: Link, ...HeadersMdx, table: Table };
 
 function Markdown(props: ComponentProps<typeof StorybookMarkdown>): ReactNode {
   return <StorybookMarkdown {...props} options={{ overrides }} />;
 }
 
-/** Storybook's docs blocks with their tables in scroll boxes, for `parameters.docs.components`. */
+/** The changed docs blocks, for `parameters.docs.components`. */
 export const scrollingBlocks = { ArgTypes, Markdown };

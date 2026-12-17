@@ -30,7 +30,7 @@ function Shower({ next, duration }: { next: ToastMessage; duration?: number }): 
 }
 
 const meta = preview.meta({
-  title: "Components/Toast",
+  title: "Feedback/Toast",
   component: Toast,
   parameters: { layout: "fullscreen" },
   args: { message: null, onDismiss: () => {}, duration: 6000 },

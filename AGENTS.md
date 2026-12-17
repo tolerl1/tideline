@@ -22,6 +22,14 @@ React components and usage guidelines that apps install and build on.
 - Storybook: `pnpm storybook` (dev) and `pnpm build-storybook`. Stories live in `stories/`, use
   CSF factories (`preview.meta(...)`, `meta.story(...)`) and made-up sample content only.
   Guideline pages render the Markdown in `docs/guidelines/` raw, so it stays the one source.
+- Each exported component has its own Storybook page, named as its export, in a folder: Actions, Forms,
+  Data display, Feedback, Overlays or Navigation (D-180). A part used only inside another component
+  stays on that one's page. Advice that several components share goes in one guideline under
+  Guidelines, linked from theirs.
+- Guidelines link to each other by file name (`[Tabs](tabs.md)`). Add each new one to
+  `stories/support/guideline-links.ts`, so the link works in Storybook too.
+- The sidebar's order is `storySorts` in `.storybook/main.ts`. Storybook ignores the older
+  `parameters.options.storySort`, without a warning.
 - Format with `pnpm format`. Lint is oxlint with type-aware rules (oxlint-tsgolint).
 - Commit scopes: `tokens`, `theme`, `components`, `storybook`, `ci`, `build`, `docs`.
 

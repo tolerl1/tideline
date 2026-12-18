@@ -7,7 +7,7 @@ import { isIphone } from "../../test/emulate.js";
 import { sequentially, whileForced } from "../../test/states.js";
 import { Button, type ButtonVariant } from "./button/Button.js";
 import { ChoiceChip } from "./chips/ChoiceChip.js";
-import { MenuChip } from "./chips/MenuChip.js";
+import { PickerChip } from "./chips/PickerChip.js";
 import { SegmentedControl } from "./chips/SegmentedControl.js";
 import { Input } from "./field/Input.js";
 import { Select } from "./field/Select.js";
@@ -56,9 +56,9 @@ describe("disabled controls", () => {
             {variant}
           </Button>
         ))}
-        <MenuChip disabled data-testid="control">
+        <PickerChip disabled data-testid="control">
           This week
-        </MenuChip>
+        </PickerChip>
         <ChoiceChip disabled data-testid="control">
           Unread
         </ChoiceChip>

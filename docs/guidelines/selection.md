@@ -1,21 +1,9 @@
 # Selection controls
 
 [`Checkbox`](checkbox.md), [`RadioGroup`](radio-group.md) and [`Switch`](switch.md) turn things on and
-off, or pick one option from a few. They're the browser's own inputs underneath, so forms, keyboards
-and screen readers work as usual. This page has the advice they share.
-
-## Choosing a control
-
-| Use                              | For                                                                          |
-| -------------------------------- | ---------------------------------------------------------------------------- |
-| `Checkbox`                       | Yes or no in a form that's saved later, or choosing any number from a list.  |
-| `Switch`                         | A setting that applies the moment it's pressed, with no Save button.         |
-| `RadioGroup`                     | One of about two to six options in a form, when people should see them all.  |
-| `Select`                         | One of a longer list of known options, or where space is tight.              |
-| `ChoiceChipGroup`                | One of several short options in a sheet or panel, where big targets help.    |
-| `SegmentedControl`, `ChoiceChip` | Changing how something is shown, such as a sort order or a filter that's on. |
-
-For the last two rows, see [Chips](chips.md).
+off, or pick one option from a few. They're the browser's own inputs underneath, so forms, keyboards and
+screen readers work as usual. This page has the advice they share. To pick one, or compare them with
+chips and selects, see [Choosing a control](choosing.md).
 
 ## Labels, hints and errors
 
@@ -38,7 +26,7 @@ For the last two rows, see [Chips](chips.md).
 ## States
 
 - **Checked or on:** an `--accent` fill with an `--on-accent` tick, dash, dot or knob. Chips and the
-  segmented control use ink instead; see Selection in the [color guideline](color.md).
+  segmented control use ink instead; see Selection in [Using color](color.md).
 - **Off:** an `--input` border on `--card`, so it shows on a card and on the page.
 - **Hover:** the border of an off control turns `--foreground`. Hover doesn't show on touch screens.
 - **Pressed:** an off control gets a `--foreground` border and a `--pressed` fill; a checked one's

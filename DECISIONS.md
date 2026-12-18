@@ -349,3 +349,15 @@ the agent for the owner to review.
 - D-207 `loading.md` is deleted with nothing left in its place. The README on npm links to it until the next
   release. (agent's call)
 - D-208 Loading's Playground story goes; the four-state example still switches between states. (agent's call)
+- D-209 `MenuChip` is now `PickerChip`, with no alias, because it has no menu of its own. (user)
+- D-210 That rename releases as a minor version without `!`, because no app uses tideline yet. A one-time
+  exception to D-158. (user)
+- D-211 PickerChip's `aria-haspopup` is `dialog` unless set, since it usually opens a PickerSheet. (user)
+- D-212 `ChoiceChipGroup` is on ChoiceChip's page, with one guideline. Amends D-180. (user)
+- D-213 One "Choosing a control" guideline replaces the tables in Form fields, Selection controls and
+  Chips, which keep their other advice. Amends D-184. (user)
+- D-214 The Color and Navigation guidelines are titled "Using color" and "Page navigation". (user) Their
+  files keep their names, so existing links still work. (agent's call)
+- D-215 ChoiceChipGroup's Playground story goes; its states example stays. (agent's call)
+- D-216 `PickerChip` is in Forms, since it shows and picks a value as Select does. Replaces the `MenuChip`
+  part of D-187. (user)

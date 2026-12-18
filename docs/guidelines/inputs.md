@@ -6,15 +6,7 @@ Fields collect what people type or choose: a name, a note, one option from a sho
 elements underneath, so forms, autofill, password managers and phone keyboards all behave as usual.
 
 This page has the advice they share. Checkboxes, radio groups and switches have
-[their own](selection.md).
-
-## Choosing a control
-
-| Control    | Use it for                                                                                           |
-| ---------- | ---------------------------------------------------------------------------------------------------- |
-| `Input`    | One line of text: names, numbers, email addresses, search.                                           |
-| `Textarea` | Several lines: notes, messages, descriptions.                                                        |
-| `Select`   | One choice from a list of about 4 to 15 known options. For fewer, show them all with a `RadioGroup`. |
+[their own](selection.md). To pick between them all, see [Choosing a control](choosing.md).
 
 ## Laying out a form
 
@@ -103,4 +95,4 @@ and tells screen readers the control is required (`aria-required`); they skip th
 3. **Error text is `--danger`; hint and label are `--muted-foreground`.** Both pass contrast on
    `--card` and `--background`, so fields can sit on a card or on the page.
 4. **Validate on submit or when a field loses focus,** not on every keystroke.
-5. **Don't restyle controls with raw colors.** Use the tokens, as the [color guideline](color.md) says.
+5. **Don't restyle controls with raw colors.** Use the tokens, as [Using color](color.md) says.

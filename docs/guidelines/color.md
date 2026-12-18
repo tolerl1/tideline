@@ -1,4 +1,4 @@
-# Color
+# Using color
 
 tideline's colors are semantic: each token names a job, not a hue. Components use these tokens
 only, never raw values, and every palette sets the same tokens. Pick a token by what you mean,
@@ -66,8 +66,8 @@ actionable and what's highlighted, which can differ from what's chosen.
 
 The current page in the sidebar and the More sheet is the ink inversion, like any selection. The
 bottom bar is the exception: its current tab is `--accent-text` with a short line of the same
-color above it, so color isn't the only signal. Other tabs are `--muted-foreground`. See the
-[navigation guideline](nav.md).
+color above it, so color isn't the only signal. Other tabs are `--muted-foreground`. See
+[Page navigation](nav.md).
 
 ## Meters
 

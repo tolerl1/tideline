@@ -10,8 +10,8 @@ import "@tolerl1/tideline/components.css";
 <Checkbox label="Send me a weekly summary" name="summary" />;
 ```
 
-For choosing a control, labels, errors, states and the rules it shares with radios and switches, see
-[Selection controls](selection.md).
+To pick a control, see [Choosing a control](choosing.md). For labels, errors, states and the rules it
+shares with radios and switches, see [Selection controls](selection.md).
 
 ## Using it
 

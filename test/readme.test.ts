@@ -51,6 +51,7 @@ describe("README.md", () => {
   it("has one row per component page, linking to its own guideline", () => {
     expect(new Set(rows.map(({ link }) => link)).size).toBe(rows.length);
     expect(rows.filter(({ names }) => names.length > 1).map(({ names }) => names)).toEqual([
+      ["ChoiceChip", "ChoiceChipGroup"],
       ["List", "ListRow"],
       ["Loading", "Skeleton"],
       ["StatRow", "StatTile"],
@@ -61,6 +62,10 @@ describe("README.md", () => {
     for (const name of ["inputs", "selection", "chips", "nav"]) {
       expect(readme).toContain(`](docs/guidelines/${name}.md)`);
     }
+  });
+
+  it("links to the guide to choosing a control", () => {
+    expect(readme).toContain("[Choosing a control](docs/guidelines/choosing.md)");
   });
 
   it("says tideline is on npm and links to the releases", () => {

@@ -11,7 +11,7 @@ describe("the color guideline page", () => {
     const page = readFileSync(join(root, "stories", "guidelines", "color.mdx"), "utf8");
     expect(page).toContain('import guide from "../../docs/guidelines/color.md?raw";');
     expect(page).toContain("<Markdown>{guide}</Markdown>");
-    expect(page).toContain('<Meta title="Guidelines/Color" />');
+    expect(page).toContain('<Meta title="Guidelines/Using color" />');
   });
 });
 
@@ -122,22 +122,16 @@ describe.each([
   ],
   ["badge", "BadgeStories", ["Playground", "Examples"], ["<BothSurfaces>", "<Badge>"]],
   [
-    "menu-chip",
-    "MenuChipStories",
+    "picker-chip",
+    "PickerChipStories",
     ["Playground", "States"],
-    ["<BothSurfaces>", "expanded={", 'aria-haspopup="dialog"', "disabled"],
+    ["<BothSurfaces>", "expanded={", 'aria-haspopup="menu"', "disabled"],
   ],
   [
     "choice-chip",
     "ChoiceChipStories",
-    ["Playground", "States"],
-    ["<BothSurfaces>", "onPressedChange={", "disabled"],
-  ],
-  [
-    "choice-chip-group",
-    "ChoiceChipGroupStories",
-    ["Playground", "States"],
-    ["<BothSurfaces>", "disabled: true"],
+    ["Playground", "States", "Group"],
+    ["<BothSurfaces>", "onPressedChange={", "disabled", "<ChoiceChipGroup", "disabled: true"],
   ],
   [
     "segmented-control",
@@ -213,7 +207,7 @@ describe.each([
     "picker-sheet",
     "PickerSheetStories",
     ["Playground"],
-    ["<PickerSheet", 'aria-haspopup="dialog"', "<MenuChip", "description:"],
+    ["<PickerSheet", "<PickerChip", "expanded={open}", "description:"],
   ],
   [
     "toast",
@@ -254,28 +248,34 @@ describe("parts that stay on their parent's page", () => {
     ["list", "<ArgTypes of={List} />"],
     ["stat", "<ArgTypes of={StatRow} />"],
     ["skeleton", "<ArgTypes of={Loading} />"],
+    ["choice-chip", "<ArgTypes of={ChoiceChipGroup} />"],
   ])("the %s page shows both props tables", (name, table) => {
     const page = readFileSync(join(root, "stories", "components", `${name}.mdx`), "utf8");
     expect(page).toContain(table);
   });
 
-  it("the skeleton page shows Loading's example", () => {
-    const page = readFileSync(join(root, "stories", "components", "skeleton.mdx"), "utf8");
-    expect(page).toContain("<Canvas of={SkeletonStories.WhileLoading} />");
+  it.each([
+    ["skeleton", "<Canvas of={SkeletonStories.WhileLoading} />"],
+    ["choice-chip", "<Canvas of={ChoiceChipStories.Group} />"],
+  ])("the %s page shows the other part's example", (name, example) => {
+    const page = readFileSync(join(root, "stories", "components", `${name}.mdx`), "utf8");
+    expect(page).toContain(example);
   });
 });
 
 describe("the shared guideline pages", () => {
   it.each([
+    ["choosing", "Choosing a control"],
     ["inputs", "Form fields"],
     ["selection", "Selection controls"],
     ["chips", "Chips"],
-    ["nav", "Navigation"],
+    ["nav", "Page navigation"],
   ])("%s.md is on the %s page", (name, title) => {
     const page = readFileSync(join(root, "stories", "guidelines", `${name}.mdx`), "utf8");
     expect(page).toContain(`import guide from "../../docs/guidelines/${name}.md?raw";`);
     expect(page).toContain("<Markdown>{guide}</Markdown>");
     expect(page).toContain(`<Meta title="Guidelines/${title}" />`);
+    expect(read(`${name}.md`)).toMatch(new RegExp(`^# ${title}\n`));
   });
 });
 
@@ -319,15 +319,25 @@ describe("links between guidelines", () => {
 
   it("join each split guideline to its family's shared one, and back", () => {
     const families = {
+      "choosing.md": [
+        "input.md",
+        "textarea.md",
+        "select.md",
+        "checkbox.md",
+        "switch.md",
+        "radio-group.md",
+        "choice-chip.md",
+        "segmented-control.md",
+        "picker-chip.md",
+        "picker-sheet.md",
+        "badge.md",
+        "inputs.md",
+        "selection.md",
+        "chips.md",
+      ],
       "inputs.md": ["field.md", "input.md", "textarea.md", "select.md"],
       "selection.md": ["checkbox.md", "radio-group.md", "switch.md"],
-      "chips.md": [
-        "badge.md",
-        "menu-chip.md",
-        "choice-chip.md",
-        "choice-chip-group.md",
-        "segmented-control.md",
-      ],
+      "chips.md": ["badge.md", "picker-chip.md", "choice-chip.md", "segmented-control.md"],
       "nav.md": ["sidebar.md", "bottom-nav.md"],
       "sheet.md": ["picker-sheet.md"],
     };

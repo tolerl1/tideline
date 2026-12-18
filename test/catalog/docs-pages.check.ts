@@ -363,7 +363,7 @@ describe("guideline tables", () => {
 });
 
 describe("wide tables", () => {
-  it.each(["navigation-sidebar--docs", "guidelines-color--docs"])(
+  it.each(["navigation-sidebar--docs", "guidelines-using-color--docs"])(
     "scroll in a named box with the arrow keys on the %s page",
     async (id) => {
       await onPage(id, PHONE, LIGHT, async (page) => {
@@ -382,20 +382,30 @@ describe("wide tables", () => {
 describe("the sidebar", () => {
   it("has a page for every component, in folders, in order", async () => {
     const expected = [
-      ["Guidelines", ["Color", "Form fields", "Selection controls", "Chips", "Navigation"]],
+      [
+        "Guidelines",
+        [
+          "Using color",
+          "Choosing a control",
+          "Form fields",
+          "Selection controls",
+          "Chips",
+          "Page navigation",
+        ],
+      ],
       ["Tokens", ["Colors", "Scales and type", "Contrast"]],
-      ["Actions", ["Button", "Menu", "MenuChip"]],
+      ["Actions", ["Button", "Menu"]],
       [
         "Forms",
         [
           "Checkbox",
           "ChoiceChip",
-          "ChoiceChipGroup",
           "Field",
           "FieldGroup",
           "FieldSeparator",
           "FieldSet",
           "Input",
+          "PickerChip",
           "RadioGroup",
           "SegmentedControl",
           "Select",
@@ -410,7 +420,7 @@ describe("the sidebar", () => {
     ];
     expect(folders()).toEqual(expected);
     // Storybook can draw the sidebar in another order than its index, so look at that too.
-    const page = await catalog.openSite("guidelines-color--docs");
+    const page = await catalog.openSite("guidelines-using-color--docs");
     try {
       const tree = page.getByRole("navigation").first();
       await tree.getByText("BottomNav", { exact: true }).waitFor();
@@ -427,7 +437,7 @@ describe("the sidebar", () => {
     const components = [...index.matchAll(/^export \{ (\w+) \} from "\.\/components\//gm)].map(
       ([, name]) => name,
     );
-    const onParent = ["ListRow", "Loading", "StatRow"];
+    const onParent = ["ChoiceChipGroup", "ListRow", "Loading", "StatRow"];
     const pages = folders()
       .filter(([folder]) => folder !== "Guidelines" && folder !== "Tokens")
       .flatMap(([, names]) => names);
@@ -456,7 +466,7 @@ describe("links between guidelines", () => {
   });
 
   it("open the page when clicked, with the site in a subfolder", async () => {
-    const page = await catalog.openSite("guidelines-chips--docs");
+    const page = await catalog.openSite("guidelines-choosing-a-control--docs");
     try {
       await page
         .frameLocator("#storybook-preview-iframe")

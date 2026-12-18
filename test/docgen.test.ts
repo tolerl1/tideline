@@ -78,7 +78,7 @@ describe("the field components' props tables", () => {
 
 describe("the chips' props tables", () => {
   it.each([
-    ["components/chips/MenuChip.tsx", ["children", "expanded", "aria-haspopup"]],
+    ["components/chips/PickerChip.tsx", ["children", "expanded", "aria-haspopup"]],
     ["components/chips/ChoiceChip.tsx", ["children", "pressed", "onPressedChange"]],
     ["components/chips/ChoiceChipGroup.tsx", ["legend", "options", "value", "onChange"]],
     ["components/chips/SegmentedControl.tsx", ["legend", "options", "value", "onChange"]],

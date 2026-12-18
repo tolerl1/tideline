@@ -34,7 +34,7 @@ show importance; order cards by importance instead.
 ## Rules
 
 1. **Status text belongs on cards.** Positive, warning, danger and info text are tested against
-   `--card` only (see the [color guideline](color.md)), so put status values inside a card.
+   `--card` only (see [Using color](color.md)), so put status values inside a card.
 2. **Don't nest cards.** A card inside a card adds a border without adding meaning; use a `List`
    or a divider instead.
 3. **Key figures have their own tile.** Use a [`StatRow`](stat.md) on the page, not a card per

@@ -11,7 +11,7 @@ import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import { Button } from "../button/Button.js";
 import { ChoiceChip } from "../chips/ChoiceChip.js";
 import { ChoiceChipGroup } from "../chips/ChoiceChipGroup.js";
-import { MenuChip } from "../chips/MenuChip.js";
+import { PickerChip } from "../chips/PickerChip.js";
 import { SegmentedControl } from "../chips/SegmentedControl.js";
 import { Checkbox } from "../selection/Checkbox.js";
 import { RadioGroup } from "../selection/RadioGroup.js";
@@ -122,7 +122,7 @@ function Everything({ disabled }: { disabled: boolean }): React.ReactNode {
         <ChoiceChip>Starred</ChoiceChip>
         <ChoiceChipGroup legend="Seat" options={SIZES} value="small" onChange={() => {}} />
         <SegmentedControl legend="View" options={SIZES} value="small" onChange={() => {}} />
-        <MenuChip>This week</MenuChip>
+        <PickerChip>This week</PickerChip>
         <Button name="save">Save</Button>
       </FieldSet>
     </form>

@@ -18,7 +18,7 @@ import {
 import { PALETTES, THEMES } from "../tokens/palettes.js";
 import { Button, type ButtonVariant } from "./button/Button.js";
 import { ChoiceChip } from "./chips/ChoiceChip.js";
-import { MenuChip } from "./chips/MenuChip.js";
+import { PickerChip } from "./chips/PickerChip.js";
 import { SegmentedControl } from "./chips/SegmentedControl.js";
 import { Input } from "./field/Input.js";
 import { List } from "./list/List.js";
@@ -97,7 +97,7 @@ const SCENES: Record<string, Scene> = {
     width: 1280,
     draw: () => (
       <>
-        <MenuChip>Week</MenuChip>
+        <PickerChip>Week</PickerChip>
         <ChoiceChip>Open</ChoiceChip>
         <ChoiceChip pressed>Near</ChoiceChip>
         <SegmentedControl
@@ -333,7 +333,7 @@ describe.skipIf(!hasTouch)("on a touch screen", () => {
         <Button variant="ghost" aria-expanded="true">
           Ghost
         </Button>
-        <MenuChip expanded>Week</MenuChip>
+        <PickerChip expanded>Week</PickerChip>
         <ChoiceChip pressed>Near</ChoiceChip>
         <Checkbox label="On" defaultChecked />
       </div>,
@@ -368,7 +368,7 @@ describe.skipIf(!hasTouch)("on a touch screen", () => {
       <>
         <Input aria-label="Search" />
         <Button disabled>Save</Button>
-        <MenuChip disabled>Month</MenuChip>
+        <PickerChip disabled>Month</PickerChip>
         <ChoiceChip disabled>Far</ChoiceChip>
         <SegmentedControl
           legend="Sort"

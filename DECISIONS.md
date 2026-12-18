@@ -361,3 +361,5 @@ the agent for the owner to review.
 - D-215 ChoiceChipGroup's Playground story goes; its states example stays. (agent's call)
 - D-216 `PickerChip` is in Forms, since it shows and picks a value as Select does. Replaces the `MenuChip`
   part of D-187. (user)
+- D-217 Storybook opens in dark mode, and an unknown mode falls back to dark. Apps that install tideline
+  still default to light. (user)

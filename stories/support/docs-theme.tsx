@@ -4,9 +4,9 @@ import { DocsContainer, type DocsContainerProps } from "@storybook/addon-docs/bl
 import { useSyncExternalStore, type ReactNode } from "react";
 import { themes } from "storybook/theming";
 import type { Theme } from "../../src/index.js";
-import { toChoice } from "./globals.js";
+import { DEFAULT_MODE, toChoice } from "./globals.js";
 
-let mode: Theme = "light";
+let mode: Theme = DEFAULT_MODE;
 const listeners = new Set<() => void>();
 
 /**

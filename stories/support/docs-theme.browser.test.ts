@@ -10,9 +10,9 @@ describe("the docs mode", () => {
     expect(docsMode()).toBe("light");
   });
 
-  it("falls back to light for an unknown mode", () => {
-    followDocsMode({ theme: "dark" });
+  it("falls back to dark, Storybook's default, for an unknown mode", () => {
+    followDocsMode({ theme: "light" });
     followDocsMode({ theme: "sepia" });
-    expect(docsMode()).toBe("light");
+    expect(docsMode()).toBe("dark");
   });
 });

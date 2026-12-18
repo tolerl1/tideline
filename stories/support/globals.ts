@@ -4,6 +4,7 @@ import {
   PALETTES,
   THEMES,
   applyTheme,
+  type Theme,
   type ThemeChoice,
 } from "../../src/index.js";
 
@@ -37,12 +38,15 @@ export const globalTypes = {
   },
 };
 
+/** The mode Storybook opens in. Apps still default to light; only the catalog starts dark. */
+export const DEFAULT_MODE: Theme = "dark";
+
 /** The toolbar's starting values. */
-export const initialGlobals = { palette: DEFAULT_PALETTE, theme: "light" };
+export const initialGlobals = { palette: DEFAULT_PALETTE, theme: DEFAULT_MODE };
 
 /**
  * The theme choice for a set of toolbar values. Unknown or missing values fall back to the
- * default palette in light mode.
+ * default palette in the default mode.
  *
  * @param globals - Storybook's globals.
  * @returns The choice.
@@ -50,7 +54,7 @@ export const initialGlobals = { palette: DEFAULT_PALETTE, theme: "light" };
 export function toChoice(globals: Record<string, unknown>): ThemeChoice {
   return {
     palette: PALETTES.find((known) => known === globals["palette"]) ?? DEFAULT_PALETTE,
-    mode: THEMES.find((known) => known === globals["theme"]) ?? "light",
+    mode: THEMES.find((known) => known === globals["theme"]) ?? DEFAULT_MODE,
   };
 }
 

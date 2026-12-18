@@ -12,14 +12,14 @@ afterEach(() => {
 });
 
 describe("the catalog toolbar", () => {
-  it("offers every palette and mode, starting at the default palette in light", () => {
+  it("offers every palette and mode, starting at the default palette in dark", () => {
     expect(globalTypes.palette.toolbar.items.map((item) => item.value)).toEqual([...PALETTES]);
     expect(globalTypes.theme.toolbar.items.map((item) => item.value)).toEqual([...THEMES]);
     expect(globalTypes.palette.toolbar.items.map((item) => item.title)).toEqual([
       "Olympic Coast",
       "Puget Sound",
     ]);
-    expect(toChoice(initialGlobals)).toEqual({ palette: "olympic-coast", mode: "light" });
+    expect(toChoice(initialGlobals)).toEqual({ palette: "olympic-coast", mode: "dark" });
   });
 
   it.each(PALETTES.flatMap((palette) => THEMES.map((theme) => [palette, theme] as const)))(
@@ -31,9 +31,9 @@ describe("the catalog toolbar", () => {
     },
   );
 
-  it("falls back to the default palette in light for unknown values", () => {
+  it("falls back to the default palette in dark for unknown values", () => {
     applyGlobals({ palette: "lagoon", theme: "sepia" });
     expect(root.dataset.palette).toBe("olympic-coast");
-    expect(root.dataset.theme).toBe("light");
+    expect(root.dataset.theme).toBe("dark");
   });
 });

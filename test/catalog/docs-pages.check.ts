@@ -379,6 +379,29 @@ describe("wide tables", () => {
   );
 });
 
+describe("a page opened with no palette or mode in its address", () => {
+  it("starts in the default palette, in dark mode, docs included", async () => {
+    const page = await catalog.openSite("actions-button--docs");
+    try {
+      const frame = page.frameLocator("#storybook-preview-iframe");
+      await frame.locator(".sbdocs-content h1").waitFor();
+      const shown = await frame.locator("html").evaluate((root) => ({
+        palette: root.dataset["palette"],
+        theme: root.dataset["theme"],
+        docs: getComputedStyle(document.querySelector(".sbdocs-wrapper") ?? root).backgroundColor,
+      }));
+      const [r = 255, g = 255, b = 255] = (shown.docs.match(/[\d.]+/g) ?? []).map(Number);
+      expect({ ...shown, docs: r + g + b < 384 ? "dark" : "light" }).toEqual({
+        palette: "olympic-coast",
+        theme: "dark",
+        docs: "dark",
+      });
+    } finally {
+      await page.close();
+    }
+  });
+});
+
 describe("the sidebar", () => {
   it("has a page for every component, in folders, in order", async () => {
     const expected = [

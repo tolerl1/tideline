@@ -522,9 +522,11 @@ describe.each(["ltr", "rtl"])("where it opens, in %s text", (dir) => {
     expectOnScreen(place);
   });
 
-  it.each([8, 120, 250])("stays on a 390px screen, from %spx", async (start) => {
+  it.each([8, 120, 220])("stays on a 390px screen, from %spx", async (start) => {
     await page.viewport(390, 800);
     const place = await placeAt({ top: 100, ...fromStart(start) }, RANGE, dir);
+    // The panel lines up with its button, so the button itself keeps 8px from the edges.
+    expect(Math.min(place.button.left, 390 - place.button.right)).toBeGreaterThanOrEqual(8);
     expectOnScreen(place);
     expect(place.panel.top - place.button.bottom).toBeCloseTo(4, 0);
   });

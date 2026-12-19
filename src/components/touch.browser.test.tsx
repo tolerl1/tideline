@@ -229,6 +229,8 @@ const SCENES: Record<string, Scene> = {
         columns={[{ key: "trail", label: "Trail" }]}
         rows={[{ id: "cedar", trail: "Cedar Hollow" }]}
         rowKey={(row) => row.id}
+        loadingLabel="Loading trails"
+        empty={{ title: "No trails yet" }}
         onRowOpen={none}
       />
     ),

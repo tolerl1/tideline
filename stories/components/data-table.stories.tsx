@@ -68,6 +68,15 @@ const REPORTS: Report[] = [
   },
 ];
 
+/** What the table says while loading and when there are no rows: the app's own words (D-250). */
+const WORDING = {
+  loadingLabel: "Loading trail reports",
+  empty: {
+    title: "No trail reports yet",
+    text: "Reports people file show up here.",
+  },
+};
+
 const DATE = new Intl.DateTimeFormat("en", { month: "short", day: "numeric" });
 
 const COLUMNS: DataTableColumn<Report>[] = [
@@ -129,6 +138,7 @@ const meta = preview.meta({
     columns: COLUMNS,
     rows: REPORTS,
     rowKey: (row: Report) => row.id,
+    ...WORDING,
   },
   argTypes: {
     columns: { control: false },
@@ -154,6 +164,7 @@ export const Sorting = meta.story({
         columns={COLUMNS}
         rows={sortedReports(sort)}
         rowKey={(row) => row.id}
+        {...WORDING}
         sort={sort}
         onSortChange={setSort}
       />
@@ -178,6 +189,7 @@ export const OpenAndActions = meta.story({
           columns={COLUMNS}
           rows={REPORTS}
           rowKey={(row) => row.id}
+          {...WORDING}
           rowHref={(row) => `#trail-${row.id}`}
           renderLink={(props) => (
             <a
@@ -208,6 +220,7 @@ export const Narrow = meta.story({
         columns={COLUMNS}
         rows={REPORTS}
         rowKey={(row) => row.id}
+        {...WORDING}
         rowActions={ACTIONS}
       />
     </div>
@@ -234,6 +247,7 @@ export const Surfaces = meta.story({
             columns={COLUMNS}
             rows={REPORTS.slice(0, 3)}
             rowKey={(row) => row.id}
+            {...WORDING}
             onRowOpen={() => {}}
             rowActions={ACTIONS}
           />
@@ -259,6 +273,7 @@ export const RightToLeft = meta.story({
         columns={RTL_COLUMNS}
         rows={REPORTS}
         rowKey={(row) => row.id}
+        {...WORDING}
         rowActions={ACTIONS}
         defaultSort={{ key: "distance", direction: "ascending" }}
       />

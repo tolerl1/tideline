@@ -1,6 +1,7 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentPropsWithRef,
@@ -11,8 +12,10 @@ import {
 } from "react";
 import { Button } from "../button/Button.js";
 import { withClass } from "../class-name.js";
+import { EmptyState } from "../empty-state/EmptyState.js";
 import { Icon } from "../icon/Icon.js";
 import { Menu } from "../menu/Menu.js";
+import { Skeleton } from "../skeleton/Skeleton.js";
 import { Tooltip } from "../tooltip/Tooltip.js";
 
 /** What a column holds. It sets the default sort direction, and the filter a column gets. */
@@ -67,6 +70,26 @@ export interface DataTableLinkProps {
   children: ReactNode;
 }
 
+/** What the No data state says, in the app's words (D-250). */
+export interface DataTableEmpty {
+  /** What's missing, such as "No trails yet". Screen readers hear it when the state shows. */
+  title: string;
+  /** A line on what will show here, or how to add the first one. */
+  text?: ReactNode;
+  /** A button or link that fills it, such as "Add a trail". */
+  action?: ReactNode;
+}
+
+/** What the error state says, in the app's words (D-250). */
+export interface DataTableError {
+  /** What went wrong, such as "Couldn't load trails". Screen readers hear it when the state shows. */
+  title: string;
+  /** A line on what to do, such as "Check your connection and try again." */
+  text?: ReactNode;
+  /** The Try again button's text. It shows when `onRetry` is given. */
+  retryLabel: string;
+}
+
 /** Props for `DataTable`. Every native `<div>` prop is accepted too. */
 export interface DataTableProps<Row> extends Omit<ComponentPropsWithRef<"div">, "children"> {
   /** The table's name for screen readers, such as "Trail reports". */
@@ -95,6 +118,19 @@ export interface DataTableProps<Row> extends Omit<ComponentPropsWithRef<"div">, 
   rowActionsLabel?: (row: Row) => string;
   /** Tells screen readers how to move between rows, when Tab lands on them. */
   rowKeysHint?: string;
+  /**
+   * Whether rows are on their way. With no rows yet, placeholder rows show; with rows, they fade and
+   * pause until the new ones arrive.
+   */
+  loading?: boolean;
+  /** What's loading, such as "Loading trails". Read by screen readers, not shown. */
+  loadingLabel: string;
+  /** What the table says when there are no rows at all. */
+  empty: DataTableEmpty;
+  /** Set when the rows couldn't load: the table shows it in place of the rows. */
+  error?: DataTableError | null;
+  /** Called by the error state's Try again button. Load the rows again. */
+  onRetry?: () => void;
 }
 
 /** A column without a width is never narrower than this, in px (D-304). */
@@ -108,6 +144,16 @@ const FOCUS_SCROLL = 100;
 /** The tooltip's gap from its cell, and from the window's edges, in px. */
 const GAP = 4;
 const EDGE = 8;
+
+/** How many placeholder rows a first load shows (D-313). */
+const PLACEHOLDER_ROWS = 6;
+/** The placeholder bars' widths, in %, so they look like text of different lengths. */
+const PLACEHOLDER_WIDTHS = [70, 55, 60, 48, 62];
+/** How long the hidden lines wait before speaking: a screen reader misses text there at once. */
+const ANNOUNCE_AFTER = 100;
+
+/** What the table's body shows (D-312). */
+type View = "rows" | "paused" | "placeholder" | "error" | "empty";
 
 /** Controls inside a row, which do their own thing rather than open it. */
 const CONTROLS = "a[href], button, input, select, textarea, [role='menu'], [popover]";
@@ -334,21 +380,45 @@ export function DataTable<Row>({
   rowActions,
   rowActionsLabel,
   rowKeysHint = "Up and Down move between rows.",
+  loading = false,
+  loadingLabel,
+  empty,
+  error,
+  onRetry,
   className,
   ...rest
 }: DataTableProps<Row>): ReactNode {
   const hintId = useId();
   const bodyRef = useRef<HTMLTableSectionElement>(null);
+  const tableRef = useRef<HTMLTableElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
+  /** Whether focus is in the body, so it can be kept in the table when its element goes. */
+  const focusInBody = useRef(false);
   const [ownSort, setOwnSort] = useState<DataTableSort | null>(defaultSort ?? null);
   const [usedKey, setUsedKey] = useState<string | null>(null);
   const [hinted, setHinted] = useState(true);
+  const [said, setSaid] = useState({ status: "", alert: "" });
+  /** The first cell's text, for ⋯ names of rows with no plain value under its key (D-317). */
+  const [cellNames, setCellNames] = useState<Record<string, string>>({});
+
+  const view: View = loading
+    ? rows.length === 0 || (error ?? null) !== null
+      ? "placeholder"
+      : "paused"
+    : (error ?? null) !== null
+      ? "error"
+      : rows.length === 0
+        ? "empty"
+        : "rows";
+  const paused = view === "paused";
+  const showsRows = view === "rows" || paused;
 
   const shown = sort === undefined ? ownSort : sort;
   const sorted = columns.some((column) => column.key === shown?.key) ? shown : null;
   const keys = rows.map(rowKey);
   const stopKey = usedKey !== null && keys.includes(usedKey) ? usedKey : (keys[0] ?? null);
-  const opens = onRowOpen !== undefined || rowHref !== undefined;
+  const opens = (onRowOpen !== undefined || rowHref !== undefined) && !paused;
   const hasActions = rowActions !== undefined && rowActions.length > 0;
 
   useEffect(() => {
@@ -356,6 +426,84 @@ export function DataTable<Row>({
     const tip = tipRef.current;
     return body === null || tip === null ? undefined : runTip(body, tip, opens);
   }, [opens]);
+
+  // The hidden lines speak a moment after a state shows, so screen readers notice (D-314).
+  const statusText =
+    view === "placeholder" || view === "paused"
+      ? loadingLabel
+      : view === "empty"
+        ? empty.title
+        : "";
+  const alertText = view === "error" ? (error?.title ?? "") : "";
+  useEffect(() => {
+    if (statusText === "" && alertText === "") {
+      return undefined;
+    }
+    const timer = setTimeout(
+      () => setSaid({ status: statusText, alert: alertText }),
+      ANNOUNCE_AFTER,
+    );
+    return () => {
+      clearTimeout(timer);
+      setSaid({ status: "", alert: "" });
+    };
+  }, [statusText, alertText]);
+
+  // A ⋯ menu open when a load starts closes; Menu gives focus back to its button (D-311).
+  useEffect(() => {
+    if (paused) {
+      for (const menu of bodyRef.current?.querySelectorAll<HTMLElement>(
+        ".tl-menu__list:popover-open",
+      ) ?? []) {
+        menu.hidePopover();
+      }
+    }
+  }, [paused]);
+
+  // The state's message is as wide as the part of the box you can see (D-315).
+  useEffect(() => {
+    const scroll = scrollRef.current;
+    if (scroll === null) {
+      return undefined;
+    }
+    const measure = (): void =>
+      scroll.style.setProperty("--tl-data-table-box", `${scroll.clientWidth}px`);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(scroll);
+    return () => observer.disconnect();
+  }, []);
+
+  // After every render: keep focus in the table when its element went (D-316), and read the first
+  // cells' text for ⋯ names (D-317).
+  useLayoutEffect(() => {
+    const active = document.activeElement;
+    if (focusInBody.current && (active === null || active === document.body)) {
+      const stop = bodyRef.current?.querySelector<HTMLElement>(":scope > tr[tabindex='0']");
+      (stop ?? tableRef.current)?.focus({ preventScroll: true });
+      focusInBody.current = stop !== null && stop !== undefined;
+    }
+    if (!hasActions || rowActionsLabel !== undefined) {
+      return;
+    }
+    const first = columns[0];
+    const next: Record<string, string> = {};
+    for (const row of showsRows && first !== undefined ? rows : []) {
+      const key = rowKey(row);
+      if (valueOf(row, first?.key ?? "") === "") {
+        const text = bodyRef.current?.querySelector(
+          `:scope > tr[data-key="${CSS.escape(key)}"] > td:first-child .tl-data-table__text`,
+        );
+        next[key] = text?.textContent.trim() ?? "";
+      }
+    }
+    const changed =
+      Object.keys(next).length !== Object.keys(cellNames).length ||
+      Object.entries(next).some(([key, text]) => cellNames[key] !== text);
+    if (changed) {
+      setCellNames(next);
+    }
+  });
 
   const press = (column: DataTableColumn<Row>): void => {
     const next: DataTableSort =
@@ -388,6 +536,11 @@ export function DataTable<Row>({
     if (event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey) {
       return;
     }
+    if (event.key === "Enter" && paused) {
+      // Paused rows don't open (D-311).
+      event.preventDefault();
+      return;
+    }
     if (event.key === "Enter" && opens && !event.repeat) {
       event.preventDefault();
       open(row, event.currentTarget);
@@ -418,7 +571,30 @@ export function DataTable<Row>({
     }
   };
 
+  // While paused, a click does nothing: not a link, not a ⋯ button, not opening the row (D-311).
+  const onBodyClickCapture = (event: MouseEvent<HTMLTableSectionElement>): void => {
+    if (paused) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  };
+
+  const onBodyBlur = (event: FocusEvent<HTMLTableSectionElement>): void => {
+    const from = event.target;
+    const to = event.relatedTarget;
+    if (to instanceof Node && event.currentTarget.contains(to)) {
+      return;
+    }
+    // An element that's being taken away can blur as it goes: that's no reason to forget.
+    queueMicrotask(() => {
+      if (from.isConnected) {
+        focusInBody.current = false;
+      }
+    });
+  };
+
   const onBodyFocus = (event: FocusEvent<HTMLTableSectionElement>): void => {
+    focusInBody.current = true;
     const row = (event.target as Element).closest("tr");
     if (row?.dataset["key"] !== undefined) {
       setUsedKey(row.dataset["key"]);
@@ -453,12 +629,65 @@ export function DataTable<Row>({
     return content;
   };
 
+  const span = columns.length + (hasActions ? 1 : 0);
+
+  /** The first load's placeholder rows, hidden from screen readers (D-313). */
+  const placeholders = (): ReactNode =>
+    Array.from({ length: PLACEHOLDER_ROWS }, (_, at) => (
+      <tr key={at} className="tl-data-table__placeholder" aria-hidden="true">
+        {columns.map((column, index) => (
+          <td key={column.key} className="tl-data-table__cell" data-type={column.type ?? "text"}>
+            <Skeleton
+              className="tl-data-table__bar-text"
+              width={`${PLACEHOLDER_WIDTHS[(at + index) % PLACEHOLDER_WIDTHS.length] ?? 60}%`}
+            />
+          </td>
+        ))}
+        {hasActions ? <td className="tl-data-table__cell" data-type="actions" /> : null}
+      </tr>
+    ));
+
+  /** No data or the error, in one cell across every column (D-315). */
+  const state = (): ReactNode => {
+    const failed = view === "error" && error !== undefined && error !== null;
+    return (
+      <tr className="tl-data-table__state-row">
+        <td colSpan={span} className="tl-data-table__state-cell">
+          <div className="tl-data-table__state" data-state={failed ? "error" : "empty"}>
+            {failed ? (
+              <EmptyState
+                icon={<Icon name="alert" />}
+                title={error.title}
+                actions={
+                  onRetry === undefined ? undefined : (
+                    <Button variant="outline" onClick={onRetry}>
+                      {error.retryLabel}
+                    </Button>
+                  )
+                }
+              >
+                {error.text}
+              </EmptyState>
+            ) : (
+              <EmptyState icon={<Icon name="list" />} title={empty.title} actions={empty.action}>
+                {empty.text}
+              </EmptyState>
+            )}
+          </div>
+        </td>
+      </tr>
+    );
+  };
+
   return (
     <div {...rest} className={withClass("tl-data-table", className)}>
-      <div className="tl-data-table__scroll">
+      <div ref={scrollRef} className="tl-data-table__scroll">
         <table
+          ref={tableRef}
+          tabIndex={-1}
           className="tl-data-table__table"
           aria-label={label}
+          aria-busy={loading ? true : undefined}
           style={{ minInlineSize: `${minWidth}px` }}
         >
           <colgroup>
@@ -509,13 +738,24 @@ export function DataTable<Row>({
               ) : null}
             </tr>
           </thead>
-          <tbody ref={bodyRef} onFocus={onBodyFocus}>
-            {rows.map((row, at) => {
+          <tbody
+            ref={bodyRef}
+            className="tl-data-table__body"
+            data-paused={paused ? "" : undefined}
+            onFocus={onBodyFocus}
+            onBlur={onBodyBlur}
+            onClickCapture={onBodyClickCapture}
+          >
+            {view === "placeholder" ? placeholders() : null}
+            {view === "error" || view === "empty" ? state() : null}
+            {(showsRows ? rows : []).map((row, at) => {
               const key = keys[at] ?? String(at);
               const isStop = key === stopKey;
               const tab = isStop ? 0 : -1;
+              const plain = valueOf(row, columns[0]?.key ?? "");
               const name =
-                rowActionsLabel?.(row) ?? `Actions for ${valueOf(row, columns[0]?.key ?? "")}`;
+                rowActionsLabel?.(row) ??
+                `Actions for ${plain === "" ? (cellNames[key] ?? "") : plain}`.trim();
               return (
                 <tr
                   key={key}
@@ -547,10 +787,14 @@ export function DataTable<Row>({
                           ...(action.icon === undefined ? {} : { icon: action.icon }),
                           ...(action.tone === undefined ? {} : { tone: action.tone }),
                         }))}
-                        renderTrigger={(props) => (
+                        renderTrigger={({ popoverTarget, onKeyDown, ...props }) => (
                           <Tooltip text={name}>
                             <Button
                               {...props}
+                              // Paused, it opens nothing: no click, Enter, Space, Up or Down (D-311).
+                              popoverTarget={paused ? undefined : popoverTarget}
+                              onKeyDown={paused ? (event) => event.preventDefault() : onKeyDown}
+                              aria-disabled={paused ? true : undefined}
                               tabIndex={tab}
                               variant="ghost"
                               iconOnly
@@ -569,8 +813,17 @@ export function DataTable<Row>({
           </tbody>
         </table>
       </div>
+      {/* Along the top of the box, outside it so it doesn't scroll sideways with the columns. */}
+      {paused ? <div className="tl-data-table__progress" aria-hidden="true" /> : null}
       <span id={hintId} className="tl-visually-hidden">
         {rowKeysHint}
+      </span>
+      {/* Outside the busy table: screen readers may hold back changes inside one (D-314). */}
+      <span role="status" className="tl-visually-hidden">
+        {said.status}
+      </span>
+      <span role="alert" className="tl-visually-hidden">
+        {said.alert}
       </span>
       <div ref={tipRef} popover="manual" aria-hidden="true" className="tl-data-table__tip" />
     </div>

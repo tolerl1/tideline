@@ -9,7 +9,7 @@ import { cdp, commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
-import { hasTouch, isChromium, isIphone, setTouch } from "../../../test/emulate.js";
+import { hasTouch, isChromium, isIphone, setMedia, setTouch } from "../../../test/emulate.js";
 import {
   paint,
   parkPointer,
@@ -18,7 +18,7 @@ import {
   whileForced,
 } from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
-import { Icon } from "../icon/Icon.js";
+import { Icon, type IconName } from "../icon/Icon.js";
 import {
   DataTable,
   type DataTableColumn,
@@ -82,7 +82,15 @@ const keyOf = (row: Trail): string => row.id;
 /** A table of the sample trails, with any other props. */
 function Trails(props: Partial<DataTableProps<Trail>>): React.ReactNode {
   return (
-    <DataTable label="Trail reports" columns={COLUMNS} rows={TRAILS} rowKey={keyOf} {...props} />
+    <DataTable
+      label="Trail reports"
+      columns={COLUMNS}
+      rows={TRAILS}
+      rowKey={keyOf}
+      loadingLabel="Loading trails"
+      empty={{ title: "No trails yet" }}
+      {...props}
+    />
   );
 }
 
@@ -122,7 +130,7 @@ function align(selector: string): string {
 }
 
 /** An icon's drawing, as Icon draws it by itself. */
-function drawn(name: "sort" | "arrow-down"): string {
+function drawn(name: IconName): string {
   const probe = document.createElement("div");
   document.body.append(probe);
   const holder = createRoot(probe);
@@ -519,6 +527,12 @@ describe("opening rows", () => {
   });
 });
 
+/** Each ⋯ button's name. */
+const actionNames = (): string[] =>
+  [...document.querySelectorAll(".tl-data-table__actions .tl-button")].map(
+    (button) => button.getAttribute("aria-label") ?? "",
+  );
+
 describe("row actions", () => {
   it("is a ⋯ menu named for its row, with a tooltip, and nothing on right-click", async () => {
     const onSelect = vi.fn<(row: Trail) => void>();
@@ -556,6 +570,37 @@ describe("row actions", () => {
     await expect
       .element(screen.getByRole("button", { name: "More for Cedar Hollow, Foothills" }))
       .toBeInTheDocument();
+  });
+
+  it("falls back to the first cell's text, and follows it after new rows", async () => {
+    // A first column drawn with `cell`, under a key the rows don't have.
+    const columns: DataTableColumn<Trail>[] = [
+      { key: "name", label: "Trail", cell: (row) => <strong>{row.trail}</strong> },
+      ...COLUMNS.slice(1),
+    ];
+    const actions = [{ label: "Rename", onSelect: () => {} }];
+    const screen = await render(<Trails columns={columns} rowActions={actions} />);
+    await expect
+      .poll(actionNames)
+      .toEqual(["Actions for Cedar Hollow", "Actions for Lantern Ridge", "Actions for Otter Bend"]);
+    // The menu has the same name.
+    expect(
+      [...document.querySelectorAll(".tl-data-table__actions .tl-menu__list")].map((menu) =>
+        menu.getAttribute("aria-label"),
+      ),
+    ).toEqual(actionNames());
+    // New rows, in a new order, with a renamed trail.
+    const next = [{ ...TRAILS[2]!, trail: "Otter Bend South" }, TRAILS[0]!];
+    await screen.rerender(<Trails columns={columns} rowActions={actions} rows={next} />);
+    await expect
+      .poll(actionNames)
+      .toEqual(["Actions for Otter Bend South", "Actions for Cedar Hollow"]);
+    // Its tooltip says it too.
+    rowNamed("Otter Bend South").focus();
+    await userEvent.keyboard("{Tab}");
+    await expect
+      .poll(() => document.querySelector(".tl-tooltip__text:popover-open")?.textContent)
+      .toBe("Actions for Otter Bend South");
   });
 
   // An iPhone can't hover: there it's always visible, as the next test checks.
@@ -780,6 +825,35 @@ describe("widths", () => {
 });
 
 describe("the look", () => {
+  it("draws the row link's ring inside it, where the cell can't clip it", async () => {
+    await render(
+      <>
+        <button type="button">Before</button>
+        <Trails rowHref={(row) => `#trail-${row.id}`} />
+      </>,
+    );
+    query("button").focus();
+    await userEvent.keyboard("{Tab}".repeat(5));
+    await userEvent.keyboard("{Tab}");
+    const link = query(".tl-data-table__link:focus-visible");
+    const style = getComputedStyle(link);
+    expect([style.outlineStyle, style.outlineWidth, style.outlineOffset]).toEqual([
+      "solid",
+      "2px",
+      "-2px",
+    ]);
+    // The ring is inside the link, and the link is inside the text that clips.
+    const ring = link.getBoundingClientRect();
+    const clip = query(
+      ".tl-data-table__text",
+      link.closest("td") ?? document,
+    ).getBoundingClientRect();
+    expect(ring.left).toBeGreaterThanOrEqual(clip.left);
+    expect(ring.right).toBeLessThanOrEqual(clip.right);
+    expect(ring.top).toBeGreaterThanOrEqual(clip.top);
+    expect(ring.bottom).toBeLessThanOrEqual(clip.bottom);
+  });
+
   it("has a 3:1 edge and heading line, light lines between rows, and a ring on the focused row", async () => {
     await render(<Trails />);
     const edge = getComputedStyle(query(".tl-data-table__scroll"));
@@ -833,6 +907,336 @@ describe("the look", () => {
     const fill = (): string => getComputedStyle(sort).backgroundColor;
     expect(await whileForced(sort, ["hover"], () => paint(fill()))).toEqual(resolveToken("muted"));
     expect(await whileForced(sort, ["active"], fill)).not.toBe("rgba(0, 0, 0, 0)");
+  });
+});
+
+/** Which state the body shows: what's in it, by its parts. */
+function bodyShows(): string {
+  const body = query("tbody");
+  if (body.querySelector(".tl-data-table__placeholder") !== null) {
+    return `placeholders ${body.querySelectorAll(".tl-data-table__placeholder").length}`;
+  }
+  const state = body.querySelector<HTMLElement>(".tl-data-table__state");
+  if (state !== null) {
+    return `${state.dataset["state"] ?? ""} ${state.querySelector(".tl-empty-state__title")?.textContent ?? ""}`;
+  }
+  return `${body.hasAttribute("data-paused") ? "paused" : "rows"} ${rowsOf().length}`;
+}
+
+const FAILED = {
+  title: "Couldn't load trails",
+  text: "Check your connection.",
+  retryLabel: "Try again",
+};
+
+/** Where a cell's content ends, inside its padding. */
+const contentEnd = (cell: HTMLElement): number =>
+  cell.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(cell).paddingRight);
+/** Where a cell's content starts, inside its padding. */
+const contentStart = (cell: HTMLElement): number =>
+  cell.getBoundingClientRect().left + Number.parseFloat(getComputedStyle(cell).paddingLeft);
+/** A placeholder cell's bar. */
+const barIn = (cell: HTMLElement): DOMRect => query(".tl-skeleton", cell).getBoundingClientRect();
+/** The loading bar's animation. */
+const slideOf = (bar: Element): string => getComputedStyle(bar, "::after").animationName;
+
+describe("states", () => {
+  it("shows placeholders, faded rows, the error, No data or the rows, with headings in each", async () => {
+    const screen = await render(<Trails loading rows={[]} />);
+    const seen: string[] = [];
+    const look = (): void => {
+      seen.push(bodyShows());
+      expect(document.querySelectorAll("th .tl-data-table__sort")).toHaveLength(4);
+    };
+    look();
+    await screen.rerender(<Trails loading />);
+    look();
+    await screen.rerender(<Trails error={FAILED} />);
+    look();
+    // Try again with the old rows still there: placeholders, not the old rows.
+    await screen.rerender(<Trails loading error={FAILED} />);
+    look();
+    await screen.rerender(<Trails rows={[]} />);
+    look();
+    await screen.rerender(<Trails error={null} />);
+    look();
+    expect(seen).toEqual([
+      "placeholders 6",
+      "paused 3",
+      "error Couldn't load trails",
+      "placeholders 6",
+      "empty No trails yet",
+      "rows 3",
+    ]);
+  });
+
+  it("draws six placeholder rows, a bar per cell, hidden and with no Tab stop or loading bar", async () => {
+    await render(
+      <Trails loading rows={[]} rowActions={[{ label: "Rename", onSelect: () => {} }]} />,
+    );
+    const rows = [...document.querySelectorAll<HTMLElement>(".tl-data-table__placeholder")];
+    expect(rows).toHaveLength(6);
+    for (const row of rows) {
+      expect(row.getAttribute("aria-hidden")).toBe("true");
+      expect(row.querySelectorAll(".tl-skeleton")).toHaveLength(4);
+      expect(row.querySelectorAll("[tabindex], a, button")).toHaveLength(0);
+    }
+    expect(new Set(rows[0]!.querySelectorAll<HTMLElement>(".tl-skeleton")).size).toBe(4);
+    const widths = [...rows[0]!.querySelectorAll(".tl-skeleton")].map(
+      (bar) => bar.getBoundingClientRect().width,
+    );
+    expect(new Set(widths).size).toBeGreaterThan(1);
+    // The number column's bar ends at the cell's end edge, the others start at its start.
+    const cells = [...rows[0]!.querySelectorAll<HTMLElement>("td")];
+    expect(Math.abs(barIn(cells[3]!).right - contentEnd(cells[3]!))).toBeLessThan(1);
+    expect(Math.abs(barIn(cells[0]!).left - contentStart(cells[0]!))).toBeLessThan(1);
+    expect(document.querySelector(".tl-data-table__progress")).toBeNull();
+  });
+
+  it("fades and pauses the rows on a later load, keeping focus, arrow keys and sorting", async () => {
+    const onRowOpen = vi.fn<(row: Trail) => void>();
+    const onSortChange = vi.fn<(sort: DataTableSort) => void>();
+    const screen = await render(<Trails onRowOpen={onRowOpen} onSortChange={onSortChange} />);
+    rowNamed("Lantern Ridge").focus();
+    await screen.rerender(<Trails loading onRowOpen={onRowOpen} onSortChange={onSortChange} />);
+    expect(focused()).toBe("row Lantern Ridge");
+    expect(getComputedStyle(query("tbody")).opacity).toBe("0.45");
+    expect(query(".tl-data-table__progress").getBoundingClientRect().height).toBe(2);
+    // Paused: no opening by Enter or a click, and no pressable look.
+    await userEvent.keyboard("{Enter}");
+    await screen.getByRole("cell", { name: "Foothills" }).click();
+    expect(onRowOpen).not.toHaveBeenCalled();
+    expect(rowsOf().filter((row) => row.hasAttribute("data-opens"))).toHaveLength(0);
+    // Reading isn't paused: arrow keys move, and headings sort.
+    rowNamed("Lantern Ridge").focus();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(focused()).toBe("row Otter Bend");
+    await screen.getByRole("button", { name: "Region" }).click();
+    expect(onSortChange).toHaveBeenCalledTimes(1);
+    // Done loading: it opens again.
+    await screen.rerender(<Trails onRowOpen={onRowOpen} onSortChange={onSortChange} />);
+    rowNamed("Otter Bend").focus();
+    await userEvent.keyboard("{Enter}");
+    expect(onRowOpen.mock.calls.map(([row]) => row.id)).toEqual(["t3"]);
+    expect(document.querySelector(".tl-data-table__progress")).toBeNull();
+  });
+
+  it("pauses the row link while loading", async () => {
+    const followed: string[] = [];
+    const link = (props: { href: string }): React.ReactNode => (
+      <a
+        {...props}
+        onClick={(event) => {
+          event.preventDefault();
+          followed.push(props.href);
+        }}
+      />
+    );
+    const screen = await render(
+      <Trails loading rowHref={(row) => `#trail-${row.id}`} renderLink={link} />,
+    );
+    const before = window.location.hash;
+    await screen.getByRole("link", { name: "Cedar Hollow" }).click();
+    rowNamed("Otter Bend").focus();
+    await userEvent.keyboard("{Enter}");
+    expect(followed).toEqual([]);
+    expect(window.location.hash).toBe(before);
+    // A plain link, without renderLink, doesn't go either.
+    await screen.rerender(<Trails loading rowHref={(row) => `#trail-${row.id}`} />);
+    await screen.getByRole("link", { name: "Lantern Ridge" }).click();
+    expect(window.location.hash).toBe(before);
+  });
+
+  it("pauses the ⋯ button: it says so, and opens nothing by click or key", async () => {
+    const screen = await render(
+      <Trails loading rowActions={[{ label: "Rename", onSelect: () => {} }]} />,
+    );
+    const button = screen.getByRole("button", { name: "Actions for Cedar Hollow" });
+    await expect.element(button).toHaveAttribute("aria-disabled", "true");
+    rowsOf()[0]!.focus();
+    await userEvent.keyboard("{Tab}");
+    expect(focused()).toBe("Actions for Cedar Hollow");
+    const opened = await sequentially(["{ArrowDown}", "{ArrowUp}", "{Enter}", " "], async (key) => {
+      await userEvent.keyboard(key);
+      return document.querySelectorAll(".tl-menu__list:popover-open").length;
+    });
+    expect(opened).toEqual([0, 0, 0, 0]);
+    // Playwright waits for a button with aria-disabled to be enabled: press it anyway.
+    await button.click({ force: true });
+    expect(document.querySelectorAll(".tl-menu__list:popover-open")).toHaveLength(0);
+    await screen.rerender(<Trails rowActions={[{ label: "Rename", onSelect: () => {} }]} />);
+    await expect.element(button).not.toHaveAttribute("aria-disabled");
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.poll(focused).toBe("Rename");
+  });
+
+  it("closes an open ⋯ menu when a load starts, with focus back on its button", async () => {
+    const actions = [{ label: "Rename", onSelect: () => {} }];
+    const screen = await render(<Trails rowActions={actions} />);
+    await screen.getByRole("button", { name: "Actions for Otter Bend" }).click();
+    await expect.poll(focused).toBe("Rename");
+    await screen.rerender(<Trails loading rowActions={actions} />);
+    await expect
+      .poll(() => document.querySelectorAll(".tl-menu__list:popover-open").length)
+      .toBe(0);
+    expect(focused()).toBe("Actions for Otter Bend");
+  });
+
+  it("slides the loading bar the other way in right-to-left text, and stills it under reduced motion", async () => {
+    noMotion.remove();
+    try {
+      await render(
+        <>
+          <Trails loading />
+          <div dir="rtl">
+            <Trails loading />
+          </div>
+        </>,
+      );
+      const bars = [...document.querySelectorAll(".tl-data-table__progress")];
+      expect(bars.map(slideOf)).toEqual(["tl-data-table-slide", "tl-data-table-slide-rtl"]);
+      expect(paint(getComputedStyle(bars[0]!, "::after").backgroundColor)).toEqual(
+        resolveToken("accent"),
+      );
+      expect(getComputedStyle(query("tbody")).transitionDuration).toBe("0.15s");
+      await setMedia({ "prefers-reduced-motion": "reduce" });
+      expect(bars.map(slideOf)).toEqual(["none", "none"]);
+      for (const bar of bars) {
+        expect(getComputedStyle(bar, "::after").width).toBe(getComputedStyle(bar).width);
+      }
+      expect(getComputedStyle(query("tbody")).transitionDuration).toBe("0s");
+    } finally {
+      await setMedia({ "prefers-reduced-motion": "no-preference" });
+      document.head.append(noMotion);
+    }
+  });
+
+  it("tells screen readers it's busy, then says loading, No data or the error after a moment", async () => {
+    const lines = (): [string, string] => [
+      query('[role="status"]', query(".tl-data-table")).textContent,
+      query('[role="alert"]', query(".tl-data-table")).textContent,
+    ];
+    const screen = await render(<Trails loading rows={[]} />);
+    expect(query("table").getAttribute("aria-busy")).toBe("true");
+    // Not at once: screen readers miss text that's there from the start.
+    expect(lines()).toEqual(["", ""]);
+    await expect.poll(lines).toEqual(["Loading trails", ""]);
+    // Outside the busy table.
+    expect(query("table").contains(query('[role="status"]', query(".tl-data-table")))).toBe(false);
+    await screen.rerender(<Trails rows={[]} />);
+    expect(query("table").hasAttribute("aria-busy")).toBe(false);
+    await expect.poll(lines).toEqual(["No trails yet", ""]);
+    await screen.rerender(<Trails rows={[]} error={FAILED} />);
+    await expect.poll(lines).toEqual(["", "Couldn't load trails"]);
+    await screen.rerender(<Trails />);
+    expect(lines()).toEqual(["", ""]);
+    // The visible states aren't live regions themselves.
+    expect(document.querySelectorAll(".tl-data-table__state [role]")).toHaveLength(0);
+  });
+
+  it.skipIf(!isChromium)(
+    "puts the spoken lines, and not the placeholders, in the accessibility tree",
+    async () => {
+      await render(<Trails loading rows={[]} />);
+      await expect
+        .poll(() => query('[role="status"]', query(".tl-data-table")).textContent)
+        .toBe("Loading trails");
+      const nodes = await axTree();
+      expect(nodes.filter((node) => node.role?.value === "row")).toHaveLength(1);
+      expect(
+        nodes
+          .find((node) => node.role?.value === "table")
+          ?.properties?.find((prop) => prop.name === "busy")?.value.value,
+      ).toBeTruthy();
+      const status = nodes.find((node) => node.role?.value === "status");
+      const texts = nodes
+        .filter((node) => node.role?.value === "StaticText")
+        .map((node) => node.name?.value);
+      expect(status).toBeDefined();
+      expect(texts).toContain("Loading trails");
+    },
+  );
+
+  it("shows No data with a list icon and the app's words, centered in the box", async () => {
+    const screen = await render(
+      <Trails
+        rows={[]}
+        empty={{
+          title: "No trails yet",
+          text: "Trails you add show here.",
+          action: <button type="button">Add a trail</button>,
+        }}
+      />,
+    );
+    await expect.element(screen.getByText("Trails you add show here.")).toBeVisible();
+    await expect.element(screen.getByRole("button", { name: "Add a trail" })).toBeVisible();
+    const cell = query(".tl-data-table__state-cell");
+    expect(cell.getAttribute("colspan")).toBe("4");
+    expect(query(".tl-empty-state__icon svg", cell).innerHTML).toBe(drawn("list"));
+    const box = query(".tl-data-table__scroll").getBoundingClientRect();
+    const title = screen.getByText("No trails yet").element().getBoundingClientRect();
+    expect(Math.abs((title.left + title.right) / 2 - (box.left + box.right) / 2)).toBeLessThan(2);
+  });
+
+  it("keeps the state in view in a narrow container, as the box scrolls sideways", async () => {
+    await page.viewport(400, 800);
+    await render(
+      <div style={{ inlineSize: 360 }}>
+        <Trails rows={[]} error={FAILED} onRetry={() => {}} />
+      </div>,
+    );
+    const scroll = query(".tl-data-table__scroll");
+    expect(scroll.scrollWidth).toBeGreaterThan(scroll.clientWidth);
+    const inside = (): void => {
+      const box = scroll.getBoundingClientRect();
+      for (const part of query(".tl-empty-state").children) {
+        const at = part.getBoundingClientRect();
+        expect(at.left).toBeGreaterThanOrEqual(box.left);
+        expect(at.right).toBeLessThanOrEqual(box.right);
+      }
+    };
+    inside();
+    scroll.scrollLeft = scroll.scrollWidth;
+    await expect.poll(() => scroll.scrollLeft).toBeGreaterThan(0);
+    inside();
+  });
+
+  it("shows the error with an alert icon in --danger, and Try again calls onRetry once", async () => {
+    const onRetry = vi.fn<() => void>();
+    const screen = await render(<Trails error={FAILED} onRetry={onRetry} />);
+    await expect.element(screen.getByText("Check your connection.")).toBeVisible();
+    const icon = query(".tl-data-table__state .tl-empty-state__icon");
+    expect(query("svg", icon).innerHTML).toBe(drawn("alert"));
+    expect(paint(getComputedStyle(icon).color)).toEqual(resolveToken("danger"));
+    await screen.getByRole("button", { name: "Try again" }).click();
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    await screen.rerender(<Trails error={FAILED} />);
+    expect(document.querySelectorAll(".tl-data-table__state button")).toHaveLength(0);
+  });
+
+  it("keeps focus in the table when Try again goes, and doesn't move it when rows arrive", async () => {
+    const screen = await render(<Trails rows={[]} error={FAILED} onRetry={() => {}} />);
+    screen.getByRole("button", { name: "Try again" }).element().focus();
+    await userEvent.keyboard("{Enter}");
+    await screen.rerender(<Trails rows={[]} loading error={FAILED} onRetry={() => {}} />);
+    await expect.poll(() => document.activeElement).toBe(query("table"));
+    await screen.rerender(<Trails />);
+    expect(document.activeElement).toBe(query("table"));
+    // Tab goes on to the headings, then the rows.
+    await userEvent.keyboard("{Tab}");
+    expect(focused()).toBe("Trail");
+  });
+
+  it("moves focus to the Tab-stop row when the focused row goes after a reload", async () => {
+    const screen = await render(<Trails />);
+    rowNamed("Otter Bend").focus();
+    await screen.rerender(<Trails rows={TRAILS.slice(0, 2)} />);
+    await expect.poll(focused).toBe("row Cedar Hollow");
+    // A click elsewhere on the page then leaves focus be.
+    rowNamed("Cedar Hollow").blur();
+    await Promise.resolve();
+    await screen.rerender(<Trails rows={TRAILS.slice(1, 2)} />);
+    expect(focused()).toBe("page");
   });
 });
 

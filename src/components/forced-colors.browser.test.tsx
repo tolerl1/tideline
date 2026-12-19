@@ -483,6 +483,8 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
           columns={[{ key: "trail", label: "Trail" }]}
           rows={rows}
           rowKey={(row) => row.id}
+          loadingLabel="Loading trails"
+          empty={{ title: "No trails yet" }}
           onRowOpen={() => {}}
         />
       </div>,

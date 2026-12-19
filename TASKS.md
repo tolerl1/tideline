@@ -22,24 +22,25 @@ PR's heading (D-263).
       and a start icon (D-279, D-280) (F13c) — `src/components/field/Input.tsx`, `InputButton.tsx`,
       `field.css`, `InputButton.browser.test.tsx`, `stories/components/input.stories.tsx`,
       `docs/guidelines/input.md`
-- [ ] Popover: a non-modal panel anchored to a button, which takes focus, closes on Escape or a click
+- [x] Popover: a non-modal panel anchored to a button, which takes focus, closes on Escape or a click
       outside and returns focus (D-223, D-254, D-262) — `src/components/popover/` (`Popover.tsx`,
       `popover.css`, `Popover.browser.test.tsx`), `src/index.ts`, `src/components.css`,
       `stories/components/popover.stories.tsx` and `.mdx`, `docs/guidelines/popover.md`,
-      `stories/support/guideline-links.ts`, `README.md`
+      `stories/support/guideline-links.ts`, `README.md` (F13d)
 - [x] Icons: filter, arrow-up, arrow-down, sort and width; `search` was already in the set, and the
       View button uses `settings` (D-260, D-268) (F13a) — `src/components/icon/Icon.tsx`,
       `Icon.browser.test.tsx`, `docs/guidelines/icon.md`
 - [x] Menu's checkbox and radio items: tap areas, hover and pressed looks, high-contrast mode and
       contrast (D-254) (F13a)
-- [ ] Each other new control's tap areas, hover and pressed looks, high-contrast mode, reduced motion
-      and contrast (D-254) — `src/components/touch.browser.test.tsx`,
+- [x] Each other new control's tap areas, hover and pressed looks, high-contrast mode, reduced motion
+      and contrast (D-254): InputButton in F13c; Popover adds no tap target of its own, and keeps its
+      edge in high-contrast mode (F13d) — `src/components/touch.browser.test.tsx`,
       `src/components/forced-colors.browser.test.tsx`, `test/hover.test.ts`
 - [x] Add the new Menu items to the guide to choosing a control (D-213) —
       `docs/guidelines/choosing.md` (F13a)
-- [ ] Add Popover to the guide to choosing a control, if it counts as a control (D-213); the side
-      Sheet isn't a control, so `choosing.md` doesn't list it (F13b) —
-      `docs/guidelines/choosing.md`
+- [x] Add Popover to the guide to choosing a control, if it counts as a control (D-213); the side
+      Sheet isn't a control, so `choosing.md` doesn't list it (F13b). Popover isn't one either, so it's
+      under "When it isn't one of these" (D-293) (F13d) — `docs/guidelines/choosing.md`
 
 #### F14: DataTable, wide layout
 
@@ -56,6 +57,8 @@ Region, Difficulty, Status, Last report, Distance in miles).
 - [ ] Column widths, hidden columns and density saved per person under an app's key; View → Reset
       column widths (D-220)
 - [ ] No built-in actions: row actions, selection actions and row opening come from the app (D-221)
+- [ ] A column's filter button stays enabled while the table reloads (search, filter, sort), so an
+      open filter panel stays open while its results load (D-294)
 - [ ] Sort on every column, default directions (dates newest first, others A→Z), `aria-sort`
       (D-222, D-254)
 - [ ] A filter button per column: text contains, date presets, number range with unit, checklist

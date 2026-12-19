@@ -158,6 +158,10 @@ React components and usage guidelines that apps install and build on.
   it and its parents ask for one.
 - Guidelines link to each other by file name only: Storybook can't follow a link with a `#heading`.
 - Browsers may try only five `position-try-fallbacks`, and skip the rest without a warning (D-117).
+- React passes a popover's `toggle` event on to the `onToggle` of a popover around it: check
+  `event.target === event.currentTarget`.
+- Escape on a popover inside another leaves focus on its hidden item, not on the page: on close, give
+  focus back if it's on the page or still inside the closed popover.
 
 ## Owner-only steps
 

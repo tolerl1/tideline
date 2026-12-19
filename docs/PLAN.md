@@ -121,7 +121,7 @@ baseline, not a spec (D-082).
 - [x] F13a: Menu checkbox and radio items, and the icons the data table uses
 - [x] F13b: Sheet's side placement — a drawer from the edge of the screen
 - [x] F13c: A button inside the end of an Input, for the phone table's filter button
-- [ ] F13d: Popover — a small panel under a button, for the data table's column filters
+- [x] F13d: Popover — a small panel under a button, for the data table's column filters
 - [ ] F14: DataTable, wide layout — sort, filters, resize, row actions, selection, View menu, pager or
       endless scroll, and its states, with a Storybook page under Data display and a guideline
 - [ ] F15: DataTable, phone layout — stacked rows, grouping, filter chips and sheet, details sheet,

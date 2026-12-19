@@ -70,6 +70,8 @@ export type {
 } from "./components/menu/Menu.js";
 export { Meter } from "./components/meter/Meter.js";
 export type { MeterProps } from "./components/meter/Meter.js";
+export { Popover } from "./components/popover/Popover.js";
+export type { PopoverProps, PopoverTriggerProps } from "./components/popover/Popover.js";
 export { BottomNav } from "./components/nav/BottomNav.js";
 export type { BottomNavProps } from "./components/nav/BottomNav.js";
 export type { NavGroup, NavItem, NavLinkProps, RenderNavLink } from "./components/nav/nav-links.js";

@@ -438,7 +438,7 @@ describe("the sidebar", () => {
       ],
       ["Data display", ["Badge", "Card", "Icon", "List", "Meter", "StatTile"]],
       ["Feedback", ["Alert", "EmptyState", "Skeleton", "Toast", "Tooltip"]],
-      ["Overlays", ["PickerSheet", "Sheet"]],
+      ["Overlays", ["PickerSheet", "Popover", "Sheet"]],
       ["Navigation", ["BottomNav", "Sidebar", "Tabs"]],
     ];
     expect(folders()).toEqual(expected);

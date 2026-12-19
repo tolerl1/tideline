@@ -221,6 +221,15 @@ describe("the menu props table", () => {
   });
 });
 
+describe("the popover props table", () => {
+  it("lists every prop with a description, and the panel's content", () => {
+    const props = propsOf("components/popover/Popover.tsx");
+    expect(Object.keys(props)).toEqual(["label", "children", "renderTrigger", "disabled"]);
+    expect(Object.values(props).filter((prop) => prop.description === "")).toEqual([]);
+    expect(props["children"]?.type).toBe("ReactNode | ((close: () => void) => ReactNode)");
+  });
+});
+
 describe("the tooltip props table", () => {
   it("lists every prop with a description, the sides and the default", () => {
     const props = propsOf("components/tooltip/Tooltip.tsx");

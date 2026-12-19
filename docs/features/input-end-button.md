@@ -1,6 +1,6 @@
 # A button inside the end of an Input
 
-Status: in review
+Status: done
 
 ## Goal
 

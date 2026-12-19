@@ -1,0 +1,17 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/popover.md?raw";
+import * as PopoverStories from "./popover.stories.tsx";
+
+<Meta of={PopoverStories} />
+
+<Canvas of={PopoverStories.ColumnFilters} />
+
+## Popover props
+
+<ArgTypes of={PopoverStories} />
+
+<Canvas of={PopoverStories.NearTheEdge} />
+
+<Canvas of={PopoverStories.RightToLeft} />
+
+<Markdown>{guide}</Markdown>

@@ -188,6 +188,19 @@ describe.each([
     ['["card", "background"]', "disabled: true", "<Tabs", "<Badge>", "<Textarea"],
   ],
   [
+    "popover",
+    "PopoverStories",
+    ["Playground", "ColumnFilters", "NearTheEdge", "RightToLeft"],
+    [
+      '["card", "background"]',
+      "<Popover",
+      "renderTrigger=",
+      "{(close) =>",
+      'dir="rtl"',
+      '<Icon name="filter" />',
+    ],
+  ],
+  [
     "menu",
     "MenuStories",
     ["Playground", "AllStates", "OwnButton", "ManyActions", "ViewSettings"],

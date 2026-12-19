@@ -26,6 +26,7 @@ export const GUIDELINE_PAGES: Readonly<Record<string, string>> = {
   "meter.md": "Data display/Meter",
   "nav.md": "Guidelines/Page navigation",
   "picker-chip.md": "Forms/PickerChip",
+  "popover.md": "Overlays/Popover",
   "picker-sheet.md": "Overlays/PickerSheet",
   "radio-group.md": "Forms/RadioGroup",
   "segmented-control.md": "Forms/SegmentedControl",

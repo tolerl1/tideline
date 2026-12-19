@@ -1,0 +1,93 @@
+/*
+ * Popover: a button and the small panel it opens, such as a column's filter form. The panel is a
+ * native popover, so it sits above the page and nothing cuts it off; colors are tokens only.
+ */
+
+/* As big as its button, so the panel lines up with the button itself. */
+.tl-popover {
+  display: inline-block;
+  inline-size: fit-content;
+  block-size: fit-content;
+  vertical-align: middle;
+}
+
+/* Along the foot of the screen, for browsers that can't attach it to the button (see below). */
+.tl-popover__panel {
+  box-sizing: border-box;
+  position: fixed;
+  inset: auto 0.75rem 0.75rem;
+  inline-size: auto;
+  min-inline-size: min(13rem, 100vw - 1.5rem);
+  max-inline-size: 20rem;
+  block-size: fit-content;
+  max-block-size: calc(100dvh - 1.5rem);
+  margin: 0 auto;
+  padding: 0.75rem;
+  overflow: hidden auto;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--shadow-lg);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-normal);
+  text-align: start;
+  white-space: normal;
+}
+
+/* Focus lands on the panel only when it holds no control, or after a click on its text. */
+.tl-popover__panel:focus {
+  outline: none;
+}
+
+/*
+ * Attached to the button, as a menu is (D-290): below it at its start edge, else above, else at its
+ * end edge, else across the screen when it's too wide for either edge. Browsers may try only five
+ * fallbacks, so height has none: at just under half the screen, the panel always fits above or below,
+ * and taller content scrolls (D-117).
+ */
+@supports (anchor-scope: --tl-popover) {
+  .tl-popover {
+    anchor-name: --tl-popover;
+    anchor-scope: --tl-popover;
+  }
+
+  .tl-popover__panel {
+    position-anchor: --tl-popover;
+    position-area: self-block-end span-self-inline-end;
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline,
+      --tl-popover-across,
+      --tl-popover-across flip-block;
+    inset: auto;
+    inline-size: max-content;
+    max-inline-size: min(20rem, 100vw - 1.5rem);
+    max-block-size: calc(50dvh - 2.25rem);
+    margin: 0.25rem 0;
+  }
+}
+
+@position-try --tl-popover-across {
+  position-area: self-block-end span-all;
+  margin: 0.25rem 0.75rem;
+}
+
+@keyframes tl-popover-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.tl-popover__panel:popover-open {
+  animation: tl-popover-fade 150ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-popover__panel:popover-open {
+    animation: none;
+  }
+}

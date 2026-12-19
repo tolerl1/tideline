@@ -499,3 +499,18 @@ the agent for the owner to review.
   first to the ×: an edit form starts on its first field, and Escape closes a details drawer at
   once. (user)
 - D-278 `PickerSheet` doesn't take `placement` or `closeLabel`. (agent's call)
+- D-279 Input takes a button inside its end through an `end` slot, filled with a new `InputButton`
+  (icon, label, count, and every button prop). (user)
+- D-280 Input takes a decorative start `icon`, such as `search`. (user)
+- D-281 F15 adds tideline's own 44px clear button to the phone table's search field, the same in every
+  browser, instead of relying on the browser's own. (user)
+- D-282 An Input with neither `icon` nor `end` renders a bare `<input>`, as before. (agent's call)
+- D-283 `InputButton` is a 44×44px tap area at 760px and narrower and on touch screens, and a 36px
+  square on desktop, inside the field's own height, with a 32px visible shape inside it and a tooltip
+  repeating its label. A field with a button is as tall as one without. (user, D-042)
+- D-284 `InputButton`'s `label` is its whole accessible name, written by the app (D-250); the badge is
+  only visual and shows "99+" above 99. (agent's call)
+- D-285 A plain `Input type="search"` keeps the browser's own clear button, which sits just before the
+  end button. (agent's call)
+- D-286 `Input disabled` disables its `InputButton` too; with filters on (`count` above 0) the button's
+  icon is `--accent-text`. (agent's call)

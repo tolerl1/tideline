@@ -170,11 +170,30 @@ const SCENES: Record<string, Scene> = {
           { label: "Rename", onSelect: none },
           { label: "Copy", onSelect: none },
           { label: "Delete", onSelect: none, tone: "danger" },
+          "separator",
+          {
+            type: "group",
+            label: "Show columns",
+            items: [
+              { type: "checkbox", label: "Region", checked: true, onCheckedChange: none },
+              { type: "checkbox", label: "Status", checked: false, onCheckedChange: none },
+            ],
+          },
+          {
+            type: "radio",
+            label: "Row density",
+            value: "comfortable",
+            options: [
+              { value: "comfortable", label: "Comfortable" },
+              { value: "compact", label: "Compact" },
+            ],
+            onValueChange: none,
+          },
         ]}
       />
     ),
     open: () => control("File▾").click(),
-    controls: ["Copy", "Delete"],
+    controls: ["Copy", "Delete", "Region", "Status", "Comfortable", "Compact"],
     surfaces: ["card"],
   },
   sidebar: {
@@ -396,13 +415,29 @@ describe.skipIf(!hasTouch)("on a touch screen", () => {
           items={[
             { label: "Copy", onSelect: none, disabled: true },
             { label: "Rename", onSelect: none },
+            {
+              type: "checkbox",
+              label: "Pinned",
+              checked: true,
+              disabled: true,
+              onCheckedChange: none,
+            },
           ]}
         />
       </>,
     );
-    const still = ["Stops", "List", "Copy", "Save", "Month▾", "Far", "Size", "Old", "Locked"].map(
-      control,
-    );
+    const still = [
+      "Stops",
+      "List",
+      "Copy",
+      "Pinned",
+      "Save",
+      "Month▾",
+      "Far",
+      "Size",
+      "Old",
+      "Locked",
+    ].map(control);
     const input = document.querySelector("input[aria-label]") ?? document.body;
     expect([...still, input].map(flashOf)).not.toContain(clear);
   });
@@ -478,12 +513,23 @@ it("disabled controls, the chosen tab and the chosen option don't react to a pre
         items={[
           { label: "Rename", onSelect: none },
           { label: "Copy", onSelect: none, disabled: true },
+          {
+            type: "radio",
+            label: "Row density",
+            value: "compact",
+            options: [
+              { value: "comfortable", label: "Comfortable", disabled: true },
+              { value: "compact", label: "Compact" },
+            ],
+            onValueChange: none,
+          },
         ]}
       />
     </>,
   );
   await userEvent.click(control("File▾"));
-  const reacted = await sequentially(["Copy", "Stops", "List", "Save", "Locked"], async (text) => {
+  const still = ["Copy", "Comfortable", "Stops", "List", "Save", "Locked"];
+  const reacted = await sequentially(still, async (text) => {
     const element = control(text);
     const rest = lookOf(element);
     const pressed = await whileForced(element, ["active"], () => lookOf(element));

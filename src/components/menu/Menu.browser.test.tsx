@@ -9,6 +9,7 @@ import { contrast, resolveToken } from "../../../test/color.js";
 import { isIphone, setMedia, setTouch, tapScreens } from "../../../test/emulate.js";
 import {
   paint,
+  paintedBackground,
   sequentially,
   textContrast,
   whileForced,
@@ -17,7 +18,7 @@ import {
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import { Button } from "../button/Button.js";
 import { Sheet } from "../sheet/Sheet.js";
-import { Menu, type MenuItem, type MenuProps } from "./Menu.js";
+import { Menu, type MenuCheckboxItem, type MenuItem, type MenuProps } from "./Menu.js";
 
 const root = document.documentElement;
 
@@ -660,5 +661,334 @@ describe("edge cases", () => {
     await openWith("{Enter}");
     await screen.rerender(<Menu label="File" items={ITEMS} disabled />);
     expect(isOpen()).toBe(false);
+  });
+});
+
+/** A View menu with columns to show and a density to pick, as a data table has. */
+function ViewMenu({
+  onCheckedChange,
+  onValueChange,
+}: {
+  onCheckedChange?: (label: string, checked: boolean) => void;
+  onValueChange?: (value: string) => void;
+}): React.ReactNode {
+  const [shown, setShown] = useState<Record<string, boolean>>({ Region: true, Status: false });
+  const [density, setDensity] = useState("comfortable");
+  const column = (label: string): MenuCheckboxItem => ({
+    type: "checkbox",
+    label,
+    checked: shown[label] === true,
+    onCheckedChange: (checked) => {
+      onCheckedChange?.(label, checked);
+      setShown((now) => ({ ...now, [label]: checked }));
+    },
+  });
+  return (
+    <Menu
+      label="View"
+      items={[
+        {
+          type: "group",
+          label: "Show columns",
+          items: [
+            {
+              type: "checkbox",
+              label: "Trail",
+              checked: true,
+              disabled: true,
+              onCheckedChange: none,
+            },
+            column("Region"),
+            column("Status"),
+          ],
+        },
+        {
+          type: "radio",
+          label: "Row density",
+          value: density,
+          options: [
+            { value: "comfortable", label: "Comfortable" },
+            { value: "compact", label: "Compact" },
+            { value: "tight", label: "Tight", disabled: true },
+          ],
+          onValueChange: (value) => {
+            onValueChange?.(value);
+            setDensity(value);
+          },
+        },
+        "separator",
+        { label: "Reset column widths", onSelect: none },
+      ]}
+    />
+  );
+}
+
+/** Each checkbox item's and radio option's name and whether it's checked. */
+function checkedStates(): string[] {
+  return [...document.querySelectorAll('[role="menuitemcheckbox"], [role="menuitemradio"]')].map(
+    (item) => `${item.textContent} ${item.getAttribute("aria-checked")}`,
+  );
+}
+
+describe("checkbox items", () => {
+  it("show whether they're on, and a click or Space changes one and leaves the menu open", async () => {
+    const onCheckedChange = vi.fn<(label: string, checked: boolean) => void>();
+    const screen = await render(<ViewMenu onCheckedChange={onCheckedChange} />);
+    await openWith("{Enter}", "Trail");
+    expect(checkedStates().slice(0, 3)).toEqual(["Trail true", "Region true", "Status false"]);
+
+    await screen.getByRole("menuitemcheckbox", { name: "Status" }).click();
+    expect(onCheckedChange.mock.calls).toEqual([["Status", true]]);
+    expect([isOpen(), focused()]).toEqual([true, "Status"]);
+    await expect
+      .element(screen.getByRole("menuitemcheckbox", { name: "Status" }))
+      .toHaveAttribute("aria-checked", "true");
+
+    await userEvent.keyboard("{ArrowUp}");
+    await userEvent.keyboard(" ");
+    expect(onCheckedChange.mock.calls).toEqual([
+      ["Status", true],
+      ["Region", false],
+    ]);
+    expect([isOpen(), focused()]).toEqual([true, "Region"]);
+    expect(checkedStates().slice(0, 3)).toEqual(["Trail true", "Region false", "Status true"]);
+  });
+
+  it("with Enter closes the menu, focuses the button, then changes it once", async () => {
+    const seen: string[] = [];
+    await render(
+      <ViewMenu
+        onCheckedChange={(label, checked) => {
+          seen.push(`${label} ${checked}: ${focused()}, ${isOpen() ? "open" : "closed"}`);
+        }}
+      />,
+    );
+    await openWith("{Enter}", "Trail");
+    await userEvent.keyboard("{ArrowDown}");
+    await userEvent.keyboard("{Enter}");
+    expect(seen).toEqual(["Region false: View▾, closed"]);
+    expect(isOpen()).toBe(false);
+  });
+
+  it("change nothing while Enter is held", async () => {
+    const onCheckedChange = vi.fn<(label: string, checked: boolean) => void>();
+    await render(<ViewMenu onCheckedChange={onCheckedChange} />);
+    await openWith("{Enter}", "Trail");
+    await userEvent.keyboard("{ArrowDown}");
+    const held = new KeyboardEvent("keydown", {
+      key: "Enter",
+      repeat: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    expect(document.activeElement?.dispatchEvent(held)).toBe(false);
+    expect(onCheckedChange).not.toHaveBeenCalled();
+    expect(isOpen()).toBe(true);
+  });
+});
+
+describe("radio items", () => {
+  it("check only the chosen option", async () => {
+    const screen = await render(<ViewMenu />);
+    await screen.getByRole("button", { name: "View" }).click();
+    expect(checkedStates().slice(3)).toEqual(["Comfortable true", "Compact false", "Tight false"]);
+  });
+
+  it.each([
+    ["a click", async () => page.getByRole("menuitemradio", { name: "Compact" }).click()],
+    ["Enter", async () => userEvent.keyboard("{ArrowDown}{Enter}")],
+    ["Space", async () => userEvent.keyboard("{ArrowDown} ")],
+  ])("by %s close the menu, focus the button, then report the choice once", async (_l, choose) => {
+    const seen: string[] = [];
+    await render(
+      <ViewMenu
+        onValueChange={(value) => {
+          seen.push(`${value}: ${focused()}, ${isOpen() ? "open" : "closed"}`);
+        }}
+      />,
+    );
+    await openWith("{Enter}", "Trail");
+    await userEvent.keyboard("{End}{ArrowUp}{ArrowUp}{ArrowUp}");
+    expect(focused()).toBe("Comfortable");
+    await choose();
+    expect(seen).toEqual(["compact: View▾, closed"]);
+    await page.getByRole("button", { name: "View" }).click();
+    expect(checkedStates().slice(3)).toEqual(["Comfortable false", "Compact true", "Tight false"]);
+  });
+
+  it("close the menu and report nothing when the chosen option is chosen again", async () => {
+    const onValueChange = vi.fn<(value: string) => void>();
+    const screen = await render(<ViewMenu onValueChange={onValueChange} />);
+    await screen.getByRole("button", { name: "View" }).click();
+    await screen.getByRole("menuitemradio", { name: "Comfortable" }).click();
+    expect(isOpen()).toBe(false);
+    expect(focused()).toBe("View▾");
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("check none when the value matches no option", async () => {
+    const screen = await render(
+      <Menu
+        label="View"
+        items={[
+          {
+            type: "radio",
+            label: "Row density",
+            value: "spacious",
+            options: [
+              { value: "comfortable", label: "Comfortable" },
+              { value: "compact", label: "Compact" },
+            ],
+            onValueChange: none,
+          },
+        ]}
+      />,
+    );
+    await screen.getByRole("button", { name: "View" }).click();
+    expect(checkedStates()).toEqual(["Comfortable false", "Compact false"]);
+  });
+});
+
+describe("groups", () => {
+  it("show a heading that names the group, and hold their items in order", async () => {
+    const screen = await render(<ViewMenu />);
+    await screen.getByRole("button", { name: "View" }).click();
+    const columns = screen.getByRole("group", { name: "Show columns" });
+    const density = screen.getByRole("group", { name: "Row density" });
+    await expect.element(columns).toBeVisible();
+    await expect.element(density).toBeVisible();
+    const headings = [columns, density].map((group) => {
+      const text = query(".tl-menu__heading", group.element());
+      return `${text.textContent} ${text.getBoundingClientRect().height > 0 ? "shown" : "hidden"}`;
+    });
+    expect(headings).toEqual(["Show columns shown", "Row density shown"]);
+    const names = (group: typeof columns): string[] =>
+      [...group.element().querySelectorAll("[role^='menuitem']")].map(
+        (item) => item.textContent ?? "",
+      );
+    expect(names(columns)).toEqual(["Trail", "Region", "Status"]);
+    expect(names(density)).toEqual(["Comfortable", "Compact", "Tight"]);
+    const rows = [...query('[role="menu"]').children].map((row) => row.role ?? row.textContent);
+    expect(rows).toEqual(["group", "group", "separator", "menuitem"]);
+  });
+
+  it("aren't drawn when empty, and a menu of only empty ones is disabled", async () => {
+    const empty: MenuProps["items"] = [
+      { type: "group", label: "Show columns", items: [] },
+      "separator",
+      { type: "radio", label: "Row density", value: "", options: [], onValueChange: none },
+    ];
+    const screen = await render(
+      <>
+        <Menu label="Empty" items={empty} />
+        <Menu label="Some" items={[...empty, "separator", { label: "Reset", onSelect: none }]} />
+      </>,
+    );
+    expect(screen.getByRole("button", { name: "Empty" }).element().matches(":disabled")).toBe(true);
+    await screen.getByRole("button", { name: "Some" }).click();
+    const menu = screen.getByRole("menu", { name: "Some" }).element();
+    expect([...menu.children].map((row) => row.textContent || row.role)).toEqual(["Reset"]);
+  });
+
+  it("are skipped by typed letters, which find items and options only", async () => {
+    await render(<ViewMenu />);
+    await openWith("{Enter}", "Trail");
+    // "Show columns" and "Row density" are headings: S finds Status, R finds Region then Reset.
+    expect(await press(["s"])).toEqual(["Status"]);
+    await userEvent.keyboard("{Escape}");
+    await openWith("{Enter}", "Trail");
+    expect(await press(["r", "r"])).toEqual(["Region", "Reset column widths"]);
+  });
+});
+
+it("moves across every kind of item, disabled ones included, and wraps", async () => {
+  await render(<ViewMenu />);
+  await openWith("{Enter}", "Trail");
+  const down = Array.from({ length: 7 }, () => "{ArrowDown}");
+  expect(await press([...down, "{ArrowUp}", "{End}", "{Home}"])).toEqual([
+    "Region",
+    "Status",
+    "Comfortable",
+    "Compact",
+    "Tight",
+    "Reset column widths",
+    "Trail",
+    "Reset column widths",
+    "Reset column widths",
+    "Trail",
+  ]);
+});
+
+it("does nothing for a disabled checkbox item or radio option", async () => {
+  const onCheckedChange = vi.fn<(label: string, checked: boolean) => void>();
+  const onValueChange = vi.fn<(value: string) => void>();
+  const screen = await render(
+    <ViewMenu onCheckedChange={onCheckedChange} onValueChange={onValueChange} />,
+  );
+  await openWith("{Enter}", "Trail");
+  await userEvent.keyboard(" ");
+  await userEvent.keyboard("{Enter}");
+  await screen.getByRole("menuitemcheckbox", { name: "Trail" }).click({ force: true });
+  await screen.getByRole("menuitemradio", { name: "Tight" }).click({ force: true });
+  query('[role="menuitemradio"][aria-disabled="true"]').focus();
+  await userEvent.keyboard("{Enter}");
+  await userEvent.keyboard(" ");
+  expect(onCheckedChange).not.toHaveBeenCalled();
+  expect(onValueChange).not.toHaveBeenCalled();
+  expect(isOpen()).toBe(true);
+  expect(
+    [...document.querySelectorAll('[aria-disabled="true"] > *')].map(
+      (part) => getComputedStyle(part).opacity,
+    ),
+  ).toEqual(["0.5", "0.5", "0.5", "0.5"]);
+  expect(checkedStates()).toContain("Trail true");
+});
+
+describe.each(combinations)("checkbox and radio items in %s in %s mode", (palette, theme) => {
+  it("keep the box, the check marks and the headings readable in every state", async () => {
+    root.dataset.palette = palette;
+    root.dataset.theme = theme;
+    const screen = await render(<ViewMenu />);
+    await screen.getByRole("button", { name: "View" }).click();
+    const states: ForcedState[][] = [
+      [],
+      ["hover"],
+      ["hover", "active"],
+      ["focus", "focus-visible"],
+    ];
+    const parts = [
+      { name: "Region", role: "menuitemcheckbox", what: "checked box" },
+      { name: "Status", role: "menuitemcheckbox", what: "empty box" },
+      { name: "Comfortable", role: "menuitemradio", what: "check mark" },
+    ] as const;
+    const checksOf = parts.flatMap(({ name, role, what }) =>
+      states.map((forced) => ({ name, role, what, forced })),
+    );
+    const low = await sequentially(checksOf, async ({ name, role, what, forced }) => {
+      const item = screen.getByRole(role, { name }).element();
+      const mark = query(role === "menuitemradio" ? ".tl-menu__mark" : ".tl-menu__box", item);
+      return whileForced(item, forced, () => {
+        const style = getComputedStyle(mark);
+        const row = paintedBackground(item);
+        const edge = contrast(paint(style.borderTopColor), row);
+        // The box shows by its edge or its fill; a checked box's mark also needs 3:1 on the fill.
+        const ratios =
+          what === "check mark"
+            ? [contrast(paint(style.color), row)]
+            : what === "checked box"
+              ? [
+                  Math.max(edge, contrast(paint(style.backgroundColor), row)),
+                  contrast(paint(style.color), paint(style.backgroundColor)),
+                ]
+              : [edge];
+        return { what: `${what} ${forced.join("+") || "rest"}`, ratio: Math.min(...ratios) };
+      });
+    });
+    expect(low.filter(({ ratio }) => ratio < 3)).toEqual([]);
+    const headings = [...document.querySelectorAll(".tl-menu__heading")].map((heading) =>
+      textContrast(heading),
+    );
+    expect(headings).toHaveLength(2);
+    expect(Math.min(...headings)).toBeGreaterThanOrEqual(4.5);
   });
 });

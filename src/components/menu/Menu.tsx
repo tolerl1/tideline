@@ -11,9 +11,12 @@ import {
 } from "react";
 import { Button } from "../button/Button.js";
 import { withClass } from "../class-name.js";
+import { Icon } from "../icon/Icon.js";
 
 /** One action in a menu. */
 export interface MenuItem {
+  /** Leave it out: an entry with no `type` is an action. */
+  type?: "action";
   /** What the action does, such as "Rename". Typing its first letters moves to it. */
   label: string;
   /** Called once when it's chosen, after the menu closes and focus is back on the button. */
@@ -25,6 +28,60 @@ export interface MenuItem {
   /** Shows the action but stops it being chosen. */
   disabled?: boolean;
 }
+
+/** A setting that's on or off, such as whether a column shows. Choosing it leaves the menu open. */
+export interface MenuCheckboxItem {
+  type: "checkbox";
+  /** What it turns on, such as "Region". Typing its first letters moves to it. */
+  label: string;
+  /** Whether it's on now. */
+  checked: boolean;
+  /**
+   * Called with the new value when it's chosen. A click or Space leaves the menu open; Enter closes
+   * it first, and gives focus back to the button.
+   */
+  onCheckedChange: (checked: boolean) => void;
+  /** Shows the setting but stops it being changed. */
+  disabled?: boolean;
+}
+
+/** A heading over related actions and checkbox items, such as "Show columns". */
+export interface MenuGroup {
+  type: "group";
+  /** The heading, which also names the group for screen readers. */
+  label: string;
+  /** The group's entries, in order. A group with none isn't drawn. */
+  items: (MenuItem | MenuCheckboxItem)[];
+}
+
+/** One choice in a `MenuRadioGroup`. */
+export interface MenuRadioOption {
+  /** What `onValueChange` gets. */
+  value: string;
+  /** The choice's text, such as "Compact". Typing its first letters moves to it. */
+  label: string;
+  /** Shows the choice but stops it being chosen. */
+  disabled?: boolean;
+}
+
+/** A heading over choices of which exactly one is on, such as "Row density". */
+export interface MenuRadioGroup {
+  type: "radio";
+  /** The heading, which also names the choices for screen readers. */
+  label: string;
+  /** The chosen option's value. If no option has it, none is shown as chosen. */
+  value: string;
+  /** The choices, in order. A set with none isn't drawn. */
+  options: MenuRadioOption[];
+  /**
+   * Called with another option's value when it's chosen, after the menu closes and focus is back on
+   * the button. Choosing the current option only closes the menu.
+   */
+  onValueChange: (value: string) => void;
+}
+
+/** One entry in a menu's `items`. */
+export type MenuEntry = MenuItem | MenuCheckboxItem | MenuGroup | MenuRadioGroup | "separator";
 
 /** What `renderTrigger` gets. Spread all of it onto one `Button` or `<button>`. */
 export interface MenuTriggerProps {
@@ -41,8 +98,12 @@ export interface MenuTriggerProps {
 export interface MenuProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
   /** The button's text, and the menu's name for screen readers, such as "File actions". */
   label: string;
-  /** The actions, in order. `"separator"` draws a line between two of them. */
-  items: (MenuItem | "separator")[];
+  /**
+   * The entries, in order: actions, checkbox items, groups and radio sets. `"separator"` draws a line
+   * between two of them.
+   */
+  // Spelled out, not `MenuEntry[]`, so the props table shows what an entry can be.
+  items: (MenuItem | MenuCheckboxItem | MenuGroup | MenuRadioGroup | "separator")[];
   /**
    * Draws your own button instead, such as an icon-only one. Spread the props it gets onto the
    * button, and name the button if it has no text.
@@ -55,25 +116,43 @@ export interface MenuProps extends Omit<ComponentPropsWithRef<"div">, "children"
 /** How long typed letters count as one word, in milliseconds. */
 const TYPING_PAUSE = 500;
 
+/** A drawn entry: a single item, a group or radio set that has items, or a line between them. */
+type Row =
+  | { key: string; item: MenuItem | MenuCheckboxItem }
+  | { key: string; item: MenuGroup | MenuRadioGroup }
+  | { key: string; item: "separator" };
+
+/** Whether an entry holds nothing to choose, so it isn't drawn. */
+function isEmpty(entry: Exclude<MenuEntry, "separator">): boolean {
+  return (
+    (entry.type === "group" && entry.items.length === 0) ||
+    (entry.type === "radio" && entry.options.length === 0)
+  );
+}
+
 /**
- * The rows to draw: each action with a key that follows it when others come and go, and the
- * separators that stand between two actions.
+ * The rows to draw: each entry with a key that follows it when others come and go, and the
+ * separators that stand between two entries. Empty groups and radio sets are left out.
  *
- * @param items - The caller's items.
+ * @param items - The caller's entries.
  * @returns The rows, in order.
  */
-function rowsOf(items: MenuProps["items"]): { key: string; item: MenuItem | "separator" }[] {
+function rowsOf(items: MenuEntry[]): Row[] {
   const seen = new Map<string, number>();
-  const rows: { key: string; item: MenuItem | "separator" }[] = [];
+  const rows: Row[] = [];
   let separate = false;
   for (const item of items) {
     if (item === "separator") {
       separate = rows.length > 0;
       continue;
     }
-    const count = seen.get(item.label) ?? 0;
-    seen.set(item.label, count + 1);
-    const key = `${count}-${item.label}`;
+    if (isEmpty(item)) {
+      continue;
+    }
+    const name = `${item.type ?? "action"}-${item.label}`;
+    const count = seen.get(name) ?? 0;
+    seen.set(name, count + 1);
+    const key = `${count}-${name}`;
     if (separate) {
       rows.push({ key: `before-${key}`, item: "separator" });
       separate = false;
@@ -82,6 +161,9 @@ function rowsOf(items: MenuProps["items"]): { key: string; item: MenuItem | "sep
   }
   return rows;
 }
+
+/** Every item that can take focus, in order: actions, checkbox items and radio options. */
+const ITEM_ROLES = '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]';
 
 /**
  * Which item typed letters move to. One letter, or the same one again, looks from the next item
@@ -127,7 +209,7 @@ export function Menu({
   const off = disabled || rows.length === 0;
 
   const itemsIn = (): HTMLElement[] => [
-    ...(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []),
+    ...(menuRef.current?.querySelectorAll<HTMLElement>(ITEM_ROLES) ?? []),
   ];
 
   const close = (): void => {
@@ -189,7 +271,7 @@ export function Menu({
         const letters =
           (event.timeStamp - at > TYPING_PAUSE ? "" : text) + event.key.toLocaleLowerCase();
         typed.current = { text: letters, at: event.timeStamp };
-        const labels = rows.flatMap(({ item }) => (item === "separator" ? [] : [item.label]));
+        const labels = all.map((item) => item.querySelector(".tl-menu__label")?.textContent ?? "");
         return matchOf(labels, letters, from);
       }
     }
@@ -215,6 +297,101 @@ export function Menu({
       event.preventDefault();
       all[target]?.focus();
     }
+  };
+
+  /** An action or a checkbox item. */
+  const itemOf = (item: MenuItem | MenuCheckboxItem, key: string): ReactNode => {
+    const blocked = item.disabled === true ? true : undefined;
+    if (item.type !== "checkbox") {
+      return (
+        <button
+          key={key}
+          type="button"
+          role="menuitem"
+          className="tl-menu__item"
+          data-tone={item.tone}
+          aria-disabled={blocked}
+          tabIndex={-1}
+          onClick={() => {
+            if (blocked !== true) {
+              close();
+              item.onSelect();
+            }
+          }}
+        >
+          {item.icon === undefined ? null : (
+            <span className="tl-menu__icon" aria-hidden="true">
+              {item.icon}
+            </span>
+          )}
+          <span className="tl-menu__label">{item.label}</span>
+        </button>
+      );
+    }
+    return (
+      <button
+        key={key}
+        type="button"
+        role="menuitemcheckbox"
+        aria-checked={item.checked}
+        className="tl-menu__item"
+        aria-disabled={blocked}
+        tabIndex={-1}
+        onKeyDown={(event) => {
+          // Enter changes it and closes the menu (D-266); its click, which stays open, never fires.
+          if (event.key !== "Enter" || event.ctrlKey || event.altKey || event.metaKey) {
+            return;
+          }
+          event.preventDefault();
+          if (blocked !== true && !event.repeat) {
+            close();
+            item.onCheckedChange(!item.checked);
+          }
+        }}
+        onClick={(event) => {
+          if (blocked !== true) {
+            // Some browsers don't focus a clicked button; keep the keyboard's place on it.
+            event.currentTarget.focus();
+            item.onCheckedChange(!item.checked);
+          }
+        }}
+      >
+        <span className="tl-menu__box" aria-hidden="true">
+          {item.checked ? <Icon name="check" /> : null}
+        </span>
+        <span className="tl-menu__label">{item.label}</span>
+      </button>
+    );
+  };
+
+  /** One choice in a radio set. */
+  const optionOf = (set: MenuRadioGroup, option: MenuRadioOption, key: string): ReactNode => {
+    const chosen = option.value === set.value;
+    const blocked = option.disabled === true ? true : undefined;
+    return (
+      <button
+        key={key}
+        type="button"
+        role="menuitemradio"
+        aria-checked={chosen}
+        className="tl-menu__item"
+        aria-disabled={blocked}
+        tabIndex={-1}
+        onClick={() => {
+          if (blocked !== true) {
+            close();
+            if (!chosen) {
+              set.onValueChange(option.value);
+            }
+          }
+        }}
+      >
+        <span className="tl-menu__label">{option.label}</span>
+        <span className="tl-menu__mark" aria-hidden="true">
+          {chosen ? <Icon name="check" /> : null}
+        </span>
+      </button>
+    );
   };
 
   const triggerProps: MenuTriggerProps = {
@@ -247,34 +424,27 @@ export function Menu({
         onToggle={onToggle}
         onKeyDown={onMenuKeyDown}
       >
-        {rows.map(({ key, item }) =>
-          item === "separator" ? (
-            <div key={key} role="separator" className="tl-menu__separator" />
-          ) : (
-            <button
-              key={key}
-              type="button"
-              role="menuitem"
-              className="tl-menu__item"
-              data-tone={item.tone}
-              aria-disabled={item.disabled === true ? true : undefined}
-              tabIndex={-1}
-              onClick={() => {
-                if (item.disabled !== true) {
-                  close();
-                  item.onSelect();
-                }
-              }}
-            >
-              {item.icon === undefined ? null : (
-                <span className="tl-menu__icon" aria-hidden="true">
-                  {item.icon}
-                </span>
-              )}
-              <span className="tl-menu__label">{item.label}</span>
-            </button>
-          ),
-        )}
+        {rows.map(({ key, item }, index) => {
+          if (item === "separator") {
+            return <div key={key} role="separator" className="tl-menu__separator" />;
+          }
+          if (item.type === "group" || item.type === "radio") {
+            const headingId = `${id}-heading-${index}`;
+            return (
+              <div key={key} role="group" aria-labelledby={headingId} className="tl-menu__group">
+                <div id={headingId} className="tl-menu__heading" aria-hidden="true">
+                  {item.label}
+                </div>
+                {item.type === "group"
+                  ? item.items.map((entry, at) => itemOf(entry, `${at}-${entry.label}`))
+                  : item.options.map((option, at) =>
+                      optionOf(item, option, `${at}-${option.value}`),
+                    )}
+              </div>
+            );
+          }
+          return itemOf(item, key);
+        })}
       </div>
     </div>
   );

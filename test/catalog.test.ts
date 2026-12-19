@@ -181,8 +181,17 @@ describe.each([
   [
     "menu",
     "MenuStories",
-    ["Playground", "AllStates", "OwnButton", "ManyActions"],
-    ['["card", "background"]', "disabled: true", "<Menu", "renderTrigger=", 'tone: "danger"'],
+    ["Playground", "AllStates", "OwnButton", "ManyActions", "ViewSettings"],
+    [
+      '["card", "background"]',
+      "disabled: true",
+      "<Menu",
+      "renderTrigger=",
+      'tone: "danger"',
+      'type: "checkbox"',
+      'type: "radio"',
+      'type: "group"',
+    ],
   ],
   [
     "tooltip",

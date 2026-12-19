@@ -157,6 +157,64 @@
   overflow-wrap: anywhere;
 }
 
+/* A checkbox item's box, drawn like `Checkbox` (D-269). */
+.tl-menu__box {
+  box-sizing: border-box;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-sm);
+}
+
+.tl-menu__item[aria-checked="true"] > .tl-menu__box {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+/* On a hovered or pressed row, the fill and the --input edge can fall below 3:1: draw the edge darker. */
+@media (hover: hover) {
+  .tl-menu__item:hover:not([aria-disabled="true"], :focus-visible) > .tl-menu__box {
+    border-color: var(--foreground);
+  }
+}
+
+.tl-menu__item:active:not([aria-disabled="true"]) > .tl-menu__box {
+  border-color: var(--foreground);
+}
+
+.tl-menu__box > svg {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  stroke-width: 2.5;
+}
+
+/* A chosen radio option's check mark, at the end of the row. */
+.tl-menu__mark {
+  display: inline-flex;
+  flex-shrink: 0;
+  inline-size: 1rem;
+  margin-inline-start: auto;
+  color: var(--accent-text);
+}
+
+.tl-menu__mark > svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+/* A group's or a radio set's heading: hidden from screen readers, which hear it as the group's name. */
+.tl-menu__heading {
+  padding: 0.5rem 0.625rem 0.25rem;
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  overflow-wrap: anywhere;
+}
+
 /* A border, not a fill, so it stays in high-contrast mode. */
 .tl-menu__separator {
   margin: 0.25rem 0.625rem;
@@ -201,12 +259,52 @@
   .tl-menu__item[aria-disabled="true"] > * {
     opacity: 1;
   }
+
+  /* The fill is gone, so a checked box takes the system's highlight to differ from an empty one. */
+  .tl-menu__item[aria-checked="true"] > .tl-menu__box {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  .tl-menu__item[aria-disabled="true"][aria-checked="true"] > .tl-menu__box {
+    border-color: GrayText;
+    background-color: GrayText;
+    color: Canvas;
+  }
+  /* On a highlighted row, the box and the check mark take the row's text color. */
+  .tl-menu__item:active:not([aria-disabled="true"]) > .tl-menu__box {
+    border-color: HighlightText;
+  }
+
+  .tl-menu__item[aria-checked="true"]:active:not([aria-disabled="true"]) > .tl-menu__box {
+    background-color: HighlightText;
+    color: Highlight;
+  }
+
+  .tl-menu__item:active:not([aria-disabled="true"]) > .tl-menu__mark {
+    color: HighlightText;
+  }
 }
 
 @media (forced-colors: active) and (hover: hover) {
   .tl-menu__item:hover:not([aria-disabled="true"], :focus-visible) {
     forced-color-adjust: none;
     background-color: Highlight;
+    color: HighlightText;
+  }
+  .tl-menu__item:hover:not([aria-disabled="true"], :focus-visible) > .tl-menu__box {
+    border-color: HighlightText;
+  }
+
+  .tl-menu__item[aria-checked="true"]:hover:not([aria-disabled="true"], :focus-visible)
+    > .tl-menu__box {
+    background-color: HighlightText;
+    color: Highlight;
+  }
+
+  .tl-menu__item:hover:not([aria-disabled="true"], :focus-visible) > .tl-menu__mark {
     color: HighlightText;
   }
 }

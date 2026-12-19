@@ -56,7 +56,16 @@ export type { ListProps } from "./components/list/List.js";
 export { ListRow } from "./components/list/ListRow.js";
 export type { ListRowProps, ListRowTone } from "./components/list/ListRow.js";
 export { Menu } from "./components/menu/Menu.js";
-export type { MenuItem, MenuProps, MenuTriggerProps } from "./components/menu/Menu.js";
+export type {
+  MenuCheckboxItem,
+  MenuEntry,
+  MenuGroup,
+  MenuItem,
+  MenuProps,
+  MenuRadioGroup,
+  MenuRadioOption,
+  MenuTriggerProps,
+} from "./components/menu/Menu.js";
 export { Meter } from "./components/meter/Meter.js";
 export type { MeterProps } from "./components/meter/Meter.js";
 export { BottomNav } from "./components/nav/BottomNav.js";

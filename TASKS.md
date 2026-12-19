@@ -10,9 +10,9 @@ here.
 Each PR ticks its own entries. An entry that moves to a later PR keeps its text and moves under that
 PR's heading (D-263).
 
-#### F13: Pieces the table needs (split into more than one PR if big)
+#### F13: Pieces the table needs (F13a to F13d, D-265)
 
-- [ ] Menu checkbox items and radio items, with arrow keys, Escape and focus return (D-229, D-254) —
+- [x] Menu checkbox items and radio items (F13a), with arrow keys, Escape and focus return (D-229, D-254) —
       `src/components/menu/Menu.tsx`, `menu.css`, `Menu.browser.test.tsx`,
       `stories/components/menu.stories.tsx`, `docs/guidelines/menu.md`
 - [ ] Sheet side placement: a drawer from the edge, which takes focus, keeps it and returns it
@@ -26,12 +26,17 @@ PR's heading (D-263).
       `popover.css`, `Popover.browser.test.tsx`), `src/index.ts`, `src/components.css`,
       `stories/components/popover.stories.tsx` and `.mdx`, `docs/guidelines/popover.md`,
       `stories/support/guideline-links.ts`, `README.md`
-- [ ] Icons: search, filter, sort direction and columns (D-260) — `src/components/icon/Icon.tsx`,
+- [x] Icons: filter, arrow-up, arrow-down, sort and width; `search` was already in the set, and the
+      View button uses `settings` (D-260, D-268) (F13a) — `src/components/icon/Icon.tsx`,
       `Icon.browser.test.tsx`, `docs/guidelines/icon.md`
-- [ ] Each new control's tap areas, hover and pressed looks, high-contrast mode, reduced motion and
-      contrast (D-254) — `src/components/touch.browser.test.tsx`,
+- [x] Menu's checkbox and radio items: tap areas, hover and pressed looks, high-contrast mode and
+      contrast (D-254) (F13a)
+- [ ] Each other new control's tap areas, hover and pressed looks, high-contrast mode, reduced motion
+      and contrast (D-254) — `src/components/touch.browser.test.tsx`,
       `src/components/forced-colors.browser.test.tsx`, `test/hover.test.ts`
-- [ ] Add the new Menu items, side Sheet and Popover to the guide to choosing a control (D-213) —
+- [x] Add the new Menu items to the guide to choosing a control (D-213) —
+      `docs/guidelines/choosing.md` (F13a)
+- [ ] Add the side Sheet and Popover to the guide to choosing a control (D-213) —
       `docs/guidelines/choosing.md`
 
 #### F14: DataTable, wide layout
@@ -63,6 +68,9 @@ Region, Difficulty, Status, Last report, Distance in miles).
 - [ ] `onRowOpen` (off by default) and `rowHref` (D-228)
 - [ ] View menu: columns (checkbox items), density (radio items), Reset column widths; Compact keeps
       44px tap areas (D-229, D-258)
+- [ ] The View menu is taller than a menu's usual limit (just under half the screen), so on an 800px
+      screen Reset column widths scrolls out of sight: let it fit, or move Reset to the top —
+      `src/components/data-table/`, `src/components/menu/menu.css`
 - [ ] Footer: pager with Rows per page (10, 20, 50; default 10) and "Previous · 1–10 of 60 · Next",
       or endless scroll (50 at a time); both counts are props (D-230)
 - [ ] Select-all covers only rows you can see, never unloaded rows or other pages (D-231)
@@ -78,6 +86,9 @@ Region, Difficulty, Status, Last report, Distance in miles).
 - [ ] Footer hidden in every state (D-248)
 - [ ] Loading, No data and Error clear the selection; No results keeps it (D-249)
 - [ ] All state wording from the app (D-250)
+- [ ] State icons: the mockup shows an icon above each state's message, but EmptyState has no icon
+      prop. Add one, or drop the icons (D-270) — `src/components/empty-state/EmptyState.tsx`,
+      `docs/guidelines/empty-state.md`
 - [ ] Focusable rows: Space selects, Enter opens with `onRowOpen` or `rowHref`; a live region
       announces the selection count and state changes (D-254)
 - [ ] View, row-action and filter menus and popovers: arrow keys, Escape, focus returned to their
@@ -129,6 +140,10 @@ DataTable's page (`stories/components/data-table.stories.tsx`), and a link from
       right-click menus, swipe actions) out of every PR (D-253)
 
 ## Later
+
+- [ ] Make the high-contrast menu test fail when a box or check mark is missing, instead of reading the
+      row, and check the radio check mark's color at rest too —
+      `src/components/forced-colors.browser.test.tsx`
 
 - [ ] Cover the "✗ Fail" path on Storybook's contrast page with a known failing pair —
       `stories/tokens/token-pages.browser.test.tsx`

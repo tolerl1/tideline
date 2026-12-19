@@ -199,7 +199,9 @@ describe("the menu props table", () => {
     const props = propsOf("components/menu/Menu.tsx");
     expect(Object.keys(props)).toEqual(["label", "items", "renderTrigger", "disabled"]);
     expect(Object.values(props).filter((prop) => prop.description === "")).toEqual([]);
-    expect(props["items"]?.type).toBe('(MenuItem | "separator")[]');
+    expect(props["items"]?.type).toBe(
+      '(MenuItem | MenuCheckboxItem | MenuGroup | MenuRadioGroup | "separator")[]',
+    );
   });
 });
 

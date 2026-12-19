@@ -485,3 +485,17 @@ the agent for the owner to review.
   end in `--accent-text`. (agent's call)
 - D-270 The mockup's table states show an icon above the message, but EmptyState has no icon prop. F14
   decides whether to add one or drop the icons. (user)
+- D-271 Sheet takes `placement`: `"auto"` (default) or `"end"`. No `"start"` yet. (user)
+- D-272 An end sheet always shows a × named by `closeLabel` ("Close"); other sheets have none.
+  (user)
+- D-273 Below 601px an end sheet fills the screen, rather than turning into a bottom sheet, so a
+  details or edit drawer keeps its pinned title, × and actions. (user asked for one; agent's call)
+- D-274 The drawer is modal, with a backdrop: it keeps focus, as D-254 asks, so the page behind
+  can't be used while it's open. (agent's call)
+- D-275 It's 380px wide (at most 90% of the screen), full height, flush to the edge with square
+  corners, and slides in over 200ms. (agent's call)
+- D-276 Its title row and actions stay put and only the content scrolls. (agent's call)
+- D-277 Focus goes to the first control in the content or actions, else to the panel itself, never
+  first to the ×: an edit form starts on its first field, and Escape closes a details drawer at
+  once. (user)
+- D-278 `PickerSheet` doesn't take `placement` or `closeLabel`. (agent's call)

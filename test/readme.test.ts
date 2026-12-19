@@ -75,6 +75,19 @@ describe("README.md", () => {
     expect(readme).not.toMatch(/status: early|v0\.1\.0/i);
   });
 
+  it("describes releases started by hand", () => {
+    const text = readme.replaceAll(/\s+/g, " ");
+    for (const phrase of [
+      "A merge doesn't publish anything by itself: its title decides what goes in the next release.",
+      "The owner starts a release from Actions → Release → Run workflow on `main`.",
+      "one version for every merge since the last one",
+      "Tick Dry run to see the next version and its changelog without publishing.",
+    ]) {
+      expect(text).toContain(phrase);
+    }
+    expect(text).not.toMatch(/when a pull request merges, its title decides whether/i);
+  });
+
   it("links to Storybook by name", () => {
     expect(readme).toMatch(/^\*\*Storybook:\*\* https:\/\/tolerl1\.github\.io\/tideline\/ \w/m);
     expect(readme.split("https://tolerl1.github.io/tideline/")).toHaveLength(2);

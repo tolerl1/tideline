@@ -113,8 +113,8 @@ are records of what was built then, and stay as they are.
 
 ## Tasks
 
-- [ ] T1: Records — this doc, `DECISIONS.md`, `TASKS.md`; `docs/features/data-table-states.md` in its
+- [x] T1: Records — this doc, `DECISIONS.md`, `TASKS.md`; `docs/features/data-table-states.md` in its
       own commit
-- [ ] T2: Trigger, input, ref check, summary and dry run (AC-1 to AC-7) —
+- [x] T2: Trigger, input, ref check, summary and dry run (AC-1 to AC-7) —
       `.github/workflows/release.yml`, `scripts/release-plan.mjs`, `test/release.test.ts`
-- [ ] T3: Docs (AC-8) — `README.md`, `AGENTS.md`, `test/readme.test.ts`
+- [x] T3: Docs (AC-8) — `README.md`, `AGENTS.md`, `test/readme.test.ts`

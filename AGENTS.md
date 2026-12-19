@@ -98,10 +98,12 @@ React components and usage guidelines that apps install and build on.
   (package build, Storybook build, Storybook check). They share no files; both use
   `.github/actions/setup`, which caches pnpm and the Playwright browsers. Renaming a job breaks the
   required check, and no other workflow may have a check named `build` (a test checks this).
-- The PR title decides the release: squash merges keep only the title. `fix` and `perf` release a
-  patch, `feat` a minor version, and `!` a major one (D-157, D-158).
-- The Release workflow (`.github/workflows/release.yml`) runs on every push to `main`. npm trusts that
-  filename: don't rename it. Only its publish job can write, and it installs nothing.
+- The PR title decides what goes in the next release: squash merges keep only the title. `fix` and
+  `perf` ask for a patch, `feat` a minor version, and `!` a major one (D-157, D-158).
+- The Release workflow (`.github/workflows/release.yml`) runs only when the owner starts it on `main`
+  (Run workflow, with a Dry run checkbox), never on a push (D-322 to D-325). It releases every merge
+  since the last tag. npm trusts that filename: don't rename it. Only its publish job can write, and
+  it installs nothing.
 - The Pages deploy (`.github/workflows/pages.yml`) runs only on pushes to `main` that touch Storybook files; keep its
   `paths` list in step when Storybook reads new folders (a test checks the list).
 - No macOS runners.

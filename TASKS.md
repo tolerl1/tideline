@@ -68,6 +68,9 @@ Region, Difficulty, Status, Last report, Distance in miles).
 - [ ] `onRowOpen` (off by default) and `rowHref` (D-228)
 - [ ] View menu: columns (checkbox items), density (radio items), Reset column widths; Compact keeps
       44px tap areas (D-229, D-258)
+- [ ] The View menu is taller than a menu's usual limit (just under half the screen), so on an 800px
+      screen Reset column widths scrolls out of sight: let it fit, or move Reset to the top —
+      `src/components/data-table/`, `src/components/menu/menu.css`
 - [ ] Footer: pager with Rows per page (10, 20, 50; default 10) and "Previous · 1–10 of 60 · Next",
       or endless scroll (50 at a time); both counts are props (D-230)
 - [ ] Select-all covers only rows you can see, never unloaded rows or other pages (D-231)

@@ -1,6 +1,6 @@
 # Menu checkbox and radio items, and the table's icons
 
-Status: building
+Status: in review
 
 ## Goal
 

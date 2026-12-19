@@ -141,6 +141,10 @@ DataTable's page (`stories/components/data-table.stories.tsx`), and a link from
 
 ## Later
 
+- [ ] Make the high-contrast menu test fail when a box or check mark is missing, instead of reading the
+      row, and check the radio check mark's color at rest too —
+      `src/components/forced-colors.browser.test.tsx`
+
 - [ ] Cover the "✗ Fail" path on Storybook's contrast page with a known failing pair —
       `stories/tokens/token-pages.browser.test.tsx`
 - [ ] Give the theme tests' "nothing changed" checks a positive control instead of a fixed

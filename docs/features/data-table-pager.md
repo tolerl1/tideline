@@ -1,6 +1,6 @@
 # DataTable, wide layout: the pager, and a steady Storybook page (F14b2)
 
-Status: building
+Status: in review
 
 ## Goal
 
@@ -23,6 +23,8 @@ follows in F14b3 (D-326). `DataTable` stays unexported until F15 (D-300).
   - **A new catalog check** opens the DataTable docs page with the browser slowed 8× and checks that it
     follows the toolbar's palette and mode, with a 15-second wait per look. It's skipped in WebKit,
     which can't be slowed: the reason goes in `test/emulate.ts`'s list.
+  - **Proof:** on `main`'s page, slowed 8×, it fails 3 runs out of 3 without the fix and passes 3
+    out of 3 with it.
   - On the finished page, with the Pager story in, it passes 3 runs in a row.
 
   Test: `docs-pages.check.ts` › the data table page on a slow machine › follows the toolbar's

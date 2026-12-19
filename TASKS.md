@@ -215,3 +215,6 @@ DataTable's page (`stories/components/data-table.stories.tsx`), and a link from
 - [ ] Make "release only from main" a hard limit (D-324): a `release` environment whose deployment
       branches are only `main`, named on the publish job and in npm's trusted-publisher settings
       (owner-only steps in GitHub and npm) — `.github/workflows/release.yml`, `AGENTS.md`
+- [ ] Reword "main has moved on" now that nothing runs on a push (D-322): "start a new run to release
+      its newer commit", not "the newer commit's run covers this one", and assert the full text —
+      `scripts/release-plan.mjs`, `scripts/release-publish.mjs`, `test/release.test.ts`

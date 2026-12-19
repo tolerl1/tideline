@@ -190,7 +190,16 @@ describe.each([
   [
     "data-table",
     "DataTableStories",
-    ["Playground", "Sorting", "OpenAndActions", "States", "Narrow", "Surfaces", "RightToLeft"],
+    [
+      "Playground",
+      "Sorting",
+      "OpenAndActions",
+      "States",
+      "Narrow",
+      "Surfaces",
+      "RightToLeft",
+      "Pager",
+    ],
     [
       '(["card", "background"] as const)',
       "onSortChange=",
@@ -203,6 +212,10 @@ describe.each([
       "empty={{",
       "retryLabel:",
       "onRetry=",
+      'footer="pager"',
+      "total={",
+      "onPageChange=",
+      "onPageSizeChange=",
     ],
   ],
   [

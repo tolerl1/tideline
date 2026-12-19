@@ -5,8 +5,8 @@ import * as DataTableStories from "./data-table.stories.tsx";
 <Meta of={DataTableStories} />
 
 **In progress.** `DataTable` isn't in the package yet: it ships once it has its phone layout. This page
-shows the wide layout's first parts: the table, and its loading, No data and error states. The pager or
-endless scroll, search, filters, selection and the View menu come next.
+shows the wide layout's first parts: the table, its loading, No data and error states, and its pager.
+Endless scroll, search, filters, selection and the View menu come next.
 
 <Canvas of={DataTableStories.Sorting} />
 
@@ -15,6 +15,8 @@ endless scroll, search, filters, selection and the View menu come next.
 <ArgTypes of={DataTableStories} />
 
 <Canvas of={DataTableStories.OpenAndActions} />
+
+<Canvas of={DataTableStories.Pager} />
 
 <Canvas of={DataTableStories.States} />
 

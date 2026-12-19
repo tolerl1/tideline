@@ -374,13 +374,27 @@ describe("the data table guideline", () => {
       "**`rowKeysHint`**",
       "There's no right-click menu",
       "One shows at a time",
-      "Every word is yours: the table has none of its own.",
+      "Every word in these states is yours: the table has none of its own.",
       "The faded rows are paused",
       "Focus stays where it was, the arrow keys still move between rows",
       "**`loadingLabel`**",
       "the Try again button, which calls **`onRetry`**",
       "either way the table shows placeholder rows, not old ones",
       "focus moves to the table itself or its rows",
+    ]) {
+      expect(text).toContain(phrase);
+    }
+  });
+
+  it("explains the pager: the server pages, the total, the last page and the words", () => {
+    for (const phrase of [
+      '**`footer="pager"`**',
+      "the table never slices `rows`",
+      "**`total`** is how many rows match on the server",
+      "A new size goes back to page 1",
+      "the table asks for the last page",
+      "**`footerText`** replaces any of the pager's words",
+      "With placeholder rows, No data or an error, it hides.",
     ]) {
       expect(text).toContain(phrase);
     }

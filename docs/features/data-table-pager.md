@@ -167,7 +167,7 @@ and sit inside the table's semantics.
       `test/catalog/docs-pages.check.ts`, `test/emulate.ts`
 - [x] T3: Pager, paging, focus, wording and states (AC-2 to AC-8) — `src/components/data-table/`
 - [x] T4: Looks and tap targets (AC-9) — the same files
-- [ ] T5: Story and guideline (AC-10) — `stories/components/data-table.stories.tsx`,
+- [x] T5: Story and guideline (AC-10) — `stories/components/data-table.stories.tsx`,
       `docs/guidelines/data-table.md`, `test/catalog.test.ts`, `test/guidelines.test.ts`
 
 Expected size: about 800 changed lines, half of them tests.

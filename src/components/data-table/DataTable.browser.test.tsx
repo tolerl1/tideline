@@ -9,7 +9,7 @@ import { cdp, commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
-import { isChromium, setTouch } from "../../../test/emulate.js";
+import { hasTouch, isChromium, isIphone, setTouch } from "../../../test/emulate.js";
 import {
   paint,
   parkPointer,
@@ -558,20 +558,26 @@ describe("row actions", () => {
       .toBeInTheDocument();
   });
 
-  it("shows only on the hovered or focused row, or with its menu open, where it can hover", async () => {
-    const screen = await render(<Trails rowActions={[{ label: "Rename", onSelect: () => {} }]} />);
-    expect(actionsShown()).toEqual(["0", "0", "0"]);
-    await screen.getByRole("cell", { name: "Foothills" }).hover();
-    expect(actionsShown()).toEqual(["1", "0", "0"]);
-    rowNamed("Otter Bend").focus();
-    await parkPointer();
-    expect(actionsShown()).toEqual(["0", "0", "1"]);
-    await userEvent.keyboard("{Tab}{Enter}");
-    await expect.poll(focused).toBe("Rename");
-    expect(actionsShown()).toEqual(["0", "0", "1"]);
-  });
+  // An iPhone can't hover: there it's always visible, as the next test checks.
+  it.skipIf(isIphone)(
+    "shows only on the hovered or focused row, or with its menu open, where it can hover",
+    async () => {
+      const screen = await render(
+        <Trails rowActions={[{ label: "Rename", onSelect: () => {} }]} />,
+      );
+      expect(actionsShown()).toEqual(["0", "0", "0"]);
+      await screen.getByRole("cell", { name: "Foothills" }).hover();
+      expect(actionsShown()).toEqual(["1", "0", "0"]);
+      rowNamed("Otter Bend").focus();
+      await parkPointer();
+      expect(actionsShown()).toEqual(["0", "0", "1"]);
+      await userEvent.keyboard("{Tab}{Enter}");
+      await expect.poll(focused).toBe("Rename");
+      expect(actionsShown()).toEqual(["0", "0", "1"]);
+    },
+  );
 
-  it.skipIf(!isChromium)("is always visible on a touch screen", async () => {
+  it.skipIf(!hasTouch)("is always visible on a touch screen", async () => {
     await setTouch(true);
     await render(<Trails rowActions={[{ label: "Rename", onSelect: () => {} }]} />);
     const shown = [...document.querySelectorAll(".tl-data-table__actions .tl-button")].map(
@@ -709,7 +715,7 @@ describe("long text", () => {
     await expect.poll(tipShown).toBe(null);
   });
 
-  it.skipIf(!isChromium)(
+  it.skipIf(!hasTouch)(
     "shows on a tap in a row that doesn't open, not in one that does",
     async () => {
       await setTouch(true);
@@ -736,7 +742,7 @@ describe("tap targets", () => {
     expect([sort.height, more.height, more.width]).toEqual([44, 44, 44]);
   });
 
-  it.skipIf(!isChromium)("makes them 44px tall on a touch screen at any width", async () => {
+  it.skipIf(!hasTouch)("makes them 44px tall on a touch screen at any width", async () => {
     await setTouch(true);
     await render(<Trails rowActions={[{ label: "Rename", onSelect: () => {} }]} />);
     const sort = query(".tl-data-table__sort").getBoundingClientRect();
@@ -795,7 +801,8 @@ describe("the look", () => {
     expect(ring).toEqual(["solid", "2px", "-2px", resolveToken("ring")]);
   });
 
-  it("fills a hovered row, and presses only a row that opens", async () => {
+  // An iPhone can't hover; touch.browser.test.tsx checks the pressed rows there.
+  it.skipIf(isIphone)("fills a hovered row, and presses only a row that opens", async () => {
     const screen = await render(<Trails />);
     const fill = (): string => getComputedStyle(rowsOf()[0]!).backgroundColor;
     const clear = "rgba(0, 0, 0, 0)";
@@ -819,7 +826,8 @@ describe("the look", () => {
     );
   });
 
-  it("gives headings a ghost button's hover and pressed fills", async () => {
+  // An iPhone can't hover; touch.browser.test.tsx checks the pressed headings there.
+  it.skipIf(isIphone)("gives headings a ghost button's hover and pressed fills", async () => {
     await render(<Trails />);
     const sort = query(".tl-data-table__sort");
     const fill = (): string => getComputedStyle(sort).backgroundColor;

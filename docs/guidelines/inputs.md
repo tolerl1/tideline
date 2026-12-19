@@ -56,6 +56,8 @@ A control without a Field needs an `aria-label`, such as a search box in a toolb
 <Input type="search" aria-label="Search trips" placeholder="Search" />
 ```
 
+A search field can also show a search icon and a filter button inside: see [Input](input.md).
+
 ## Required fields
 
 Mark the fields that must be filled in with `required`. It puts a `--danger` asterisk after the label,

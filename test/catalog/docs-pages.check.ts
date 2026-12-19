@@ -460,7 +460,7 @@ describe("the sidebar", () => {
     const components = [...index.matchAll(/^export \{ (\w+) \} from "\.\/components\//gm)].map(
       ([, name]) => name,
     );
-    const onParent = ["ChoiceChipGroup", "ListRow", "Loading", "StatRow"];
+    const onParent = ["ChoiceChipGroup", "InputButton", "ListRow", "Loading", "StatRow"];
     const pages = folders()
       .filter(([folder]) => folder !== "Guidelines" && folder !== "Tokens")
       .flatMap(([, names]) => names);

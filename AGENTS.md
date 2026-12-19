@@ -25,7 +25,7 @@ React components and usage guidelines that apps install and build on.
 - Each exported component has its own Storybook page, named as its export, in a folder: Actions, Forms,
   Data display, Feedback, Overlays or Navigation (D-180). A part used only inside another component
   stays on that one's page. `Loading` is on Skeleton's page and `ChoiceChipGroup` is on ChoiceChip's,
-  since people use them together (D-204, D-212).
+  since people use them together (D-204, D-212); `InputButton` is on Input's.
   Advice that several components share goes in one guideline under Guidelines, linked from theirs.
   Which control to use is only in `docs/guidelines/choosing.md` (D-213): add each new control there.
 - Guidelines link to each other by file name (`[Tabs](tabs.md)`). Add each new one to

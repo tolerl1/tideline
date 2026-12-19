@@ -1,6 +1,6 @@
 # Sheet's side placement
 
-Status: in review
+Status: done
 
 ## Goal
 

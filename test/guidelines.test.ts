@@ -92,6 +92,13 @@ describe("the sheet and toast guidelines", () => {
     expect(guide).toContain("A toast is an ink bar: a `--foreground` fill with `--card` text");
   });
 
+  it("explain Input's icon and button, and who writes the button's name", () => {
+    const input = read("input");
+    expect(input).toContain("**`icon`** is decorative");
+    expect(input).toContain("**`label` is the button's whole name**");
+    expect(input).toContain("the field stays as tall as any other");
+  });
+
   it("explain who closes a sheet and how the picker applies a choice", () => {
     const sheet = read("sheet");
     expect(sheet).toContain("**The app owns `open`.**");

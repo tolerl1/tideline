@@ -92,8 +92,17 @@ describe.each([
   [
     "input",
     "InputStories",
-    ["Playground", "States"],
-    ["<BothSurfaces>", "error=", "disabled", "placeholder=", "aria-label="],
+    ["Playground", "States", "Search"],
+    [
+      "<BothSurfaces>",
+      "error=",
+      "disabled",
+      "placeholder=",
+      "aria-label=",
+      'icon="search"',
+      "<InputButton",
+      "count={",
+    ],
   ],
   [
     "textarea",
@@ -263,6 +272,7 @@ describe("parts that stay on their parent's page", () => {
     ["stat", "<ArgTypes of={StatRow} />"],
     ["skeleton", "<ArgTypes of={Loading} />"],
     ["choice-chip", "<ArgTypes of={ChoiceChipGroup} />"],
+    ["input", "<ArgTypes of={InputButton} />"],
   ])("the %s page shows both props tables", (name, table) => {
     const page = readFileSync(join(root, "stories", "components", `${name}.mdx`), "utf8");
     expect(page).toContain(table);
@@ -271,6 +281,7 @@ describe("parts that stay on their parent's page", () => {
   it.each([
     ["skeleton", "<Canvas of={SkeletonStories.WhileLoading} />"],
     ["choice-chip", "<Canvas of={ChoiceChipStories.Group} />"],
+    ["input", "<Canvas of={InputStories.Search} />"],
   ])("the %s page shows the other part's example", (name, example) => {
     const page = readFileSync(join(root, "stories", "components", `${name}.mdx`), "utf8");
     expect(page).toContain(example);

@@ -49,6 +49,8 @@ export { FieldSet } from "./components/field/FieldSet.js";
 export type { FieldSetProps, LegendSize } from "./components/field/FieldSet.js";
 export { Input } from "./components/field/Input.js";
 export type { InputProps } from "./components/field/Input.js";
+export { InputButton } from "./components/field/InputButton.js";
+export type { InputButtonProps } from "./components/field/InputButton.js";
 export { Icon } from "./components/icon/Icon.js";
 export type { IconName, IconProps } from "./components/icon/Icon.js";
 export { List } from "./components/list/List.js";

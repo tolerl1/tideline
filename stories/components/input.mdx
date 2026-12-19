@@ -1,5 +1,6 @@
 import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
 import guide from "../../docs/guidelines/input.md?raw";
+import { InputButton } from "../../src/index.js";
 import * as InputStories from "./input.stories.tsx";
 
 <Meta of={InputStories} />
@@ -9,5 +10,16 @@ import * as InputStories from "./input.stories.tsx";
 ## Input props
 
 <ArgTypes of={InputStories} />
+
+## An icon and a button inside
+
+`icon` puts a decorative icon at the field's start. `end` holds an `InputButton` at its end, such as a
+search field's filter button, with a badge that counts.
+
+<Canvas of={InputStories.Search} />
+
+## InputButton props
+
+<ArgTypes of={InputButton} />
 
 <Markdown>{guide}</Markdown>

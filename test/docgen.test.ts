@@ -76,6 +76,22 @@ describe("the field components' props tables", () => {
   });
 });
 
+describe("Input's icon and button props tables", () => {
+  it.each([
+    ["components/field/Input.tsx", ["icon", "end"]],
+    ["components/field/InputButton.tsx", ["icon", "label", "count"]],
+  ])("%s lists its props with descriptions", (file, names) => {
+    const props = propsOf(file);
+    for (const name of names) {
+      expect(props[name]?.description).toBeTruthy();
+    }
+  });
+
+  it("shows InputButton's type default", () => {
+    expect(propsOf("components/field/InputButton.tsx")["type"]?.default).toBe('"button"');
+  });
+});
+
 describe("the chips' props tables", () => {
   it.each([
     ["components/chips/PickerChip.tsx", ["children", "expanded", "aria-haspopup"]],

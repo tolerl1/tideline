@@ -86,7 +86,7 @@ props, and the guideline.
 | `FieldSeparator`                | Draw a line between parts of a form, with optional text                        | [FieldSeparator](docs/guidelines/field-separator.md)     |
 | `FieldSet`                      | Group related fields or checkboxes under a legend                              | [FieldSet](docs/guidelines/field-set.md)                 |
 | `Icon`                          | Show a common action or place, such as search or settings                      | [Icon](docs/guidelines/icon.md)                          |
-| `Input`                         | Collect one line of text                                                       | [Input](docs/guidelines/input.md)                        |
+| `Input`, `InputButton`          | Collect one line of text, with an icon or a button inside, such as a search    | [Input](docs/guidelines/input.md)                        |
 | `List`, `ListRow`               | Show a short set of items, such as files or tasks                              | [List](docs/guidelines/list.md)                          |
 | `Loading`, `Skeleton`           | Hold the layout while content loads, and tell screen readers                   | [Skeleton](docs/guidelines/skeleton.md)                  |
 | `Menu`                          | Open a short list of actions from a button                                     | [Menu](docs/guidelines/menu.md)                          |

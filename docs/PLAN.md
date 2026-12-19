@@ -117,11 +117,21 @@ baseline, not a spec (D-082).
       dividers, with guidelines, and a RadioGroup legend that can be hidden
 - [x] F11: Settings rows — a Checkbox at the end of its row, like Switch, and a horizontal Field for
       Select and Input that stacks in a narrow container
+- [x] F12: Record the data table — the mockup, its decisions, the PR order and a task list, docs only
+- [ ] F13: Pieces the data table needs — Menu checkbox and radio items, a side Sheet (a drawer), a
+      button inside the end of an Input, a Popover for filters, and the icons the table uses; split
+      into more than one PR if big
+- [ ] F14: DataTable, wide layout — sort, filters, resize, row actions, selection, View menu, pager or
+      endless scroll, and its states, with a Storybook page under Data display and a guideline
+- [ ] F15: DataTable, phone layout — stacked rows, grouping, filter chips and sheet, details sheet,
+      select mode, and the switch below 600px
+- [ ] F16: Data table patterns — delete with a confirmation and Undo, and bulk edit, as stories and a
+      guideline linked from DataTable's
 
 ## Not doing
 
 - App-specific tokens or aliases (apps define their own).
-- Data tables, charts, date pickers, and icons beyond the small set of common UI ones (D-126).
+- Charts, date pickers, and icons beyond the small set of common UI ones (D-126).
 - Visual regression testing.
 
 ## Owner-only steps

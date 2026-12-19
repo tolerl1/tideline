@@ -8,6 +8,7 @@ import { join } from "node:path";
 import type { Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PALETTES, THEMES } from "../../src/tokens/palettes.js";
+import { chosenEngine } from "../engines.js";
 import { GUIDELINE_PAGES, storybookHref } from "../../stories/support/guideline-links.js";
 import {
   docsPages,
@@ -20,7 +21,28 @@ import {
 
 declare global {
   /** Storybook's link between its toolbar and the page. */
-  var __STORYBOOK_ADDONS_CHANNEL__: { emit: (event: string, value: unknown) => void };
+  var __STORYBOOK_ADDONS_CHANNEL__: {
+    emit: (event: string, value: unknown) => void;
+    once: (event: string, listener: () => void) => void;
+  };
+}
+
+/**
+ * Sends a toolbar change, as Storybook's toolbar does, and waits until the docs page is drawn again.
+ * Storybook redraws each story first, then rebuilds the whole page; a change that arrives while it
+ * rebuilds makes it reload the page and lose the change (D-327).
+ *
+ * @param page - The docs page.
+ * @param look - The palette and mode to show.
+ */
+async function changeLook(page: Page, look: Look): Promise<void> {
+  await page.evaluate(async (globals) => {
+    const rebuilt = new Promise<void>((resolve) => {
+      __STORYBOOK_ADDONS_CHANNEL__.once("docsRendered", resolve);
+    });
+    __STORYBOOK_ADDONS_CHANNEL__.emit("updateGlobals", { globals });
+    await rebuilt;
+  }, look);
 }
 
 const PHONE = 390;
@@ -136,11 +158,8 @@ describe.each(docsPages())("%s", (id) => {
       for (const look of LOOKS) {
         // oxlint-disable-next-line no-await-in-loop -- one look at a time, on one page
         await storiesFinished(page);
-        // The event Storybook's toolbar sends to the page.
         // oxlint-disable-next-line no-await-in-loop -- one look at a time, on one page
-        await page.evaluate((globals) => {
-          __STORYBOOK_ADDONS_CHANNEL__.emit("updateGlobals", { globals });
-        }, look);
+        await changeLook(page, look);
         // oxlint-disable-next-line no-await-in-loop -- as above
         await expect.poll(async () => notShowing(page, look), SLOW).toEqual([]);
       }
@@ -329,9 +348,7 @@ describe("guideline tables", () => {
         // oxlint-disable-next-line no-await-in-loop -- one look at a time, on one page
         await storiesFinished(page);
         // oxlint-disable-next-line no-await-in-loop -- as above
-        await page.evaluate((globals) => {
-          __STORYBOOK_ADDONS_CHANNEL__.emit("updateGlobals", { globals });
-        }, look);
+        await changeLook(page, look);
         // oxlint-disable-next-line no-await-in-loop -- as above
         await expect.poll(async () => notShowing(page, look), SLOW).toEqual([]);
         // oxlint-disable-next-line no-await-in-loop -- as above
@@ -510,4 +527,26 @@ describe("links between guidelines", () => {
       await page.close();
     }
   });
+});
+
+// Slowed down as a busy CI machine is, the DataTable page once reloaded itself after a toolbar change
+// and lost it (D-327). Only Chromium can be slowed, through its DevTools; WebKit can't.
+describe.skipIf(chosenEngine() !== "chromium")("the data table page on a slow machine", () => {
+  it("follows the toolbar's palette and mode", async () => {
+    const start: Look = { palette: "puget-sound", theme: "dark" };
+    const slow = { timeout: 15_000 };
+    await onPage("data-display-datatable--docs", PHONE, start, async (page) => {
+      const devtools = await page.context().newCDPSession(page);
+      await devtools.send("Emulation.setCPUThrottlingRate", { rate: 8 });
+      await expect.poll(async () => notShowing(page, start), slow).toEqual([]);
+      for (const look of LOOKS) {
+        // oxlint-disable-next-line no-await-in-loop -- one look at a time, on one page
+        await storiesFinished(page);
+        // oxlint-disable-next-line no-await-in-loop -- as above
+        await changeLook(page, look);
+        // oxlint-disable-next-line no-await-in-loop -- as above
+        await expect.poll(async () => notShowing(page, look), slow).toEqual([]);
+      }
+    });
+  }, 120_000);
 });

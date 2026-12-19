@@ -161,9 +161,9 @@ and sit inside the table's semantics.
 
 ## Tasks
 
-- [ ] T1: Records — this doc, `DECISIONS.md`, `docs/PLAN.md`, `TASKS.md`,
+- [x] T1: Records — this doc, `DECISIONS.md`, `docs/PLAN.md`, `TASKS.md`,
       `docs/features/release-on-demand.md`
-- [ ] T2: The flaky check: wait for the rebuild, and the slow-machine check (AC-1) —
+- [x] T2: The flaky check: wait for the rebuild, and the slow-machine check (AC-1) —
       `test/catalog/docs-pages.check.ts`, `test/emulate.ts`
 - [ ] T3: Pager, paging, focus, wording and states (AC-2 to AC-8) — `src/components/data-table/`
 - [ ] T4: Looks and tap targets (AC-9) — the same files

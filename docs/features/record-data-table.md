@@ -26,8 +26,8 @@ own entries. Docs only: no component, token or story changes.
 - AC-5: `docs/PLAN.md` lists F12 (ticked) to F16. Test: none; checked in review.
 - AC-6: `TASKS.md` has an entry for every decision and accessibility requirement, grouped under F13
   to F16, each naming its files. Test: none; checked in review.
-- AC-7: No finance wording and no product name enters the repo: a search of the diff with a word list
-  kept outside the repo finds nothing. Test: a `grep` run, reported in the PR.
+- AC-7: Nothing that D-061 rules out, and no product name, enters the repo: a search of the diff
+  with a word list kept outside the repo finds nothing. Test: a `grep` run, reported in the PR.
 
 ## Approach
 

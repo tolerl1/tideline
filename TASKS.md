@@ -142,6 +142,9 @@ DataTable's page (`stories/components/data-table.stories.tsx`), and a link from
 
 ## Later
 
+- [ ] Reword the comment on an end sheet's focus move: it runs only when focus is on the × (or there's
+      no header) — `src/components/sheet/Sheet.tsx`
+
 - [ ] Make the high-contrast menu test fail when a box or check mark is missing, instead of reading the
       row, and check the radio check mark's color at rest too —
       `src/components/forced-colors.browser.test.tsx`

@@ -114,9 +114,22 @@
   }
 
   /* A fill to follow a wide row across; not under the focus ring, which needs the plain surface. */
-  .tl-data-table__row:hover:not(:focus-visible) > .tl-data-table__cell {
+  .tl-data-table__row:hover:not(:focus-visible) {
     background-color: var(--muted);
   }
+}
+
+/* Fills fade, but a press shows at once, so a quick tap shows, as on Button. */
+.tl-data-table__sort,
+.tl-data-table__row {
+  transition:
+    background-color 150ms,
+    color 150ms;
+}
+
+.tl-data-table__sort:active,
+.tl-data-table__row:active {
+  transition-duration: 0s;
 }
 
 .tl-data-table__sort:active {
@@ -129,13 +142,18 @@
   outline-offset: -2px;
 }
 
+/* --ring is too faint on the pressed fill. */
+.tl-data-table__sort:focus-visible:active {
+  outline-color: var(--foreground);
+}
+
 /* Rows that open are controls: a pressed look in place of the phone's own tap flash (D-145). */
 .tl-data-table__row[data-opens] {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
-.tl-data-table__row[data-opens]:active > .tl-data-table__cell {
+.tl-data-table__row[data-opens]:active {
   background-color: var(--pressed);
 }
 
@@ -146,6 +164,11 @@
 .tl-data-table__row:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: -2px;
+}
+
+/* --ring is too faint on the pressed fill, as on Menu's items. */
+.tl-data-table__row[data-opens]:focus-visible:active {
+  outline-color: var(--foreground);
 }
 
 .tl-data-table__link {
@@ -211,6 +234,13 @@
   overflow-wrap: anywhere;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .tl-data-table__sort,
+  .tl-data-table__row {
+    transition: none;
+  }
+}
+
 /* Phones and touch screens: comfortable tap targets (D-042). */
 @media (max-width: 760px), (pointer: coarse) {
   .tl-data-table__sort {
@@ -220,7 +250,7 @@
 
 /* High-contrast mode removes fills: hover and press take the system's selection colors. */
 @media (forced-colors: active) {
-  .tl-data-table__row[data-opens]:active > .tl-data-table__cell,
+  .tl-data-table__row[data-opens]:active,
   .tl-data-table__sort:active {
     forced-color-adjust: none;
     background-color: Highlight;
@@ -229,7 +259,7 @@
 }
 
 @media (forced-colors: active) and (hover: hover) {
-  .tl-data-table__row:hover:not(:focus-visible) > .tl-data-table__cell,
+  .tl-data-table__row:hover:not(:focus-visible),
   .tl-data-table__sort:hover {
     forced-color-adjust: none;
     background-color: Highlight;

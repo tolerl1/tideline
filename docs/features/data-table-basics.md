@@ -207,7 +207,7 @@ between one PR and splitting off the Storybook page and guideline (T6) as a foll
       (`DataTable.tsx`, `data-table.css`, `DataTable.browser.test.tsx`)
 - [x] T3: Row focus, roles and key hint, opening and row actions (AC-4 to AC-6, AC-10) — the same files
 - [x] T4: Long text tooltip (AC-3) — the same files
-- [ ] T5: Looks, touch, high contrast, motion and contrast (AC-8) — the same files,
+- [x] T5: Looks, touch, high contrast, motion and contrast (AC-8) — the same files,
       `src/components/touch.browser.test.tsx`, `src/components/forced-colors.browser.test.tsx`,
       `test/hover.test.ts`, `test/token-names.ts`, `docs/guidelines/color.md`
 - [ ] T6: Storybook page and guideline (AC-9) — `stories/components/data-table.stories.tsx` and `.mdx`,

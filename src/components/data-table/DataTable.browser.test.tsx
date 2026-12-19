@@ -714,8 +714,7 @@ describe("the look", () => {
 
   it("fills a hovered row, and presses only a row that opens", async () => {
     const screen = await render(<Trails />);
-    const cell = rowsOf()[0]!.cells[0]!;
-    const fill = (): string => getComputedStyle(cell).backgroundColor;
+    const fill = (): string => getComputedStyle(rowsOf()[0]!).backgroundColor;
     const clear = "rgba(0, 0, 0, 0)";
     expect(fill()).toBe(clear);
     expect(await whileForced(rowsOf()[0]!, ["hover"], () => paint(fill()))).toEqual(

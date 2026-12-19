@@ -2,6 +2,8 @@
 // system replaces the page's colors.
 import "../tokens.css";
 import "../components.css";
+// Not in the bundle until the phone layout is in (D-300).
+import "./data-table/data-table.css";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -12,6 +14,7 @@ import { GROUPS, TABS } from "../../test/nav-fixtures.js";
 import { Alert } from "./alert/Alert.js";
 import { Button } from "./button/Button.js";
 import { ChoiceChip } from "./chips/ChoiceChip.js";
+import { DataTable } from "./data-table/DataTable.js";
 import { PickerChip } from "./chips/PickerChip.js";
 import { SegmentedControl } from "./chips/SegmentedControl.js";
 import { Field } from "./field/Field.js";
@@ -78,6 +81,11 @@ function rowOf(item: Element): string {
   return getComputedStyle(item).backgroundColor === "rgba(0, 0, 0, 0)"
     ? systemColor("Canvas")
     : colorsOf(item).fill;
+}
+
+/** The data table's full-text tooltip, when it shows. */
+function tableTip(): Element {
+  return document.querySelector(".tl-data-table__tip:popover-open") ?? document.body;
 }
 
 // Safari has no high-contrast mode, so there is nothing to check in WebKit.
@@ -461,6 +469,67 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
     const style = getComputedStyle(screen.getByRole("dialog").element());
     expect([style.borderTopStyle, style.borderTopWidth]).toEqual(["solid", "1px"]);
     expect(paint(style.borderTopColor).join()).not.toBe(systemColor("Canvas"));
+  });
+
+  it("a data table keeps its edges and ring, and marks hovered and pressed rows and headings", async () => {
+    const rows = [
+      { id: "cedar", trail: "Cedar Hollow Loop by the Old Mill and the North Fork Falls" },
+    ];
+    // Narrow, so the long name is cut off.
+    await render(
+      <div style={{ inlineSize: 200 }}>
+        <DataTable
+          label="Trails"
+          columns={[{ key: "trail", label: "Trail" }]}
+          rows={rows}
+          rowKey={(row) => row.id}
+          onRowOpen={() => {}}
+        />
+      </div>,
+    );
+    const canvas = systemColor("Canvas");
+    const line = (element: Element, side: "Top" | "Bottom"): string[] => {
+      const style = getComputedStyle(element);
+      return [
+        style.getPropertyValue(`border-${side.toLowerCase()}-style`),
+        paint(style.getPropertyValue(`border-${side.toLowerCase()}-color`)).join() === canvas
+          ? "hidden"
+          : "shown",
+      ];
+    };
+    const box = document.querySelector(".tl-data-table__scroll") ?? document.body;
+    const heading = document.querySelector("th") ?? document.body;
+    expect([line(box, "Top"), line(heading, "Bottom")]).toEqual([
+      ["solid", "shown"],
+      ["solid", "shown"],
+    ]);
+    const row = document.querySelector<HTMLElement>("tbody tr") ?? document.body;
+    // Past the sort button to the row, which shows its cut-off text.
+    await userEvent.tab();
+    await userEvent.tab();
+    expect(document.activeElement).toBe(row);
+    await expect.poll(() => tableTip().textContent).toBe(rows[0]?.trail);
+    expect(line(tableTip(), "Top")).toEqual(["solid", "shown"]);
+    expect(colorsOf(tableTip())).toEqual({ fill: canvas, text: systemColor("CanvasText") });
+    // A focused row shows its ring in place of the hover fill.
+    row.blur();
+    const sort = control("Trail");
+    const highlight = systemColor("Highlight");
+    const fills = await sequentially(
+      [
+        [row, ["hover"]],
+        [row, ["hover", "active"]],
+        [sort, ["hover"]],
+        [sort, ["hover", "active"]],
+      ] as const,
+      async ([element, states]) => whileForced(element, states, () => colorsOf(element).fill),
+    );
+    expect(fills).toEqual([highlight, highlight, highlight, highlight]);
+    const ring = await whileForced(row, ["focus", "focus-visible"], () => {
+      const style = getComputedStyle(row);
+      return [style.outlineStyle, paint(style.outlineColor).join() === canvas ? "hidden" : "shown"];
+    });
+    expect(ring).toEqual(["solid", "shown"]);
   });
 
   it("a tooltip has an edge and readable text", async () => {

@@ -514,3 +514,19 @@ the agent for the owner to review.
   end button. (agent's call)
 - D-286 `Input disabled` disables its `InputButton` too; with filters on (`count` above 0) the button's
   icon is `--accent-text`. (agent's call)
+- D-287 On a click outside, focus goes to what was clicked. It goes back to the button only when the
+  click lands on something that can't take focus, as Menu does. (user)
+- D-288 Tab past the panel's last control closes it and moves on. Shift+Tab back to the button keeps
+  it open. (user)
+- D-289 Children can be a function that gets `close`, which closes the panel and gives focus back to
+  the button. There's no controlled `open` prop. (user)
+- D-290 Popover is a native `popover="auto"` panel with Menu's anchor positioning and fallbacks, but
+  its own code, not a hook shared with Menu. (agent's call)
+- D-291 The panel is a non-modal `role="dialog"` named by `label`, and its button has
+  `aria-haspopup="dialog"`, as the mockup's filter button does. Focus starts on the first control (the
+  chosen radio button in a radio group), else on the panel. (agent's call)
+- D-292 Look: Menu's surface, border and shadow, 0.75rem padding, at least 13rem and at most 20rem
+  wide, at most just under half the window tall, then it scrolls (D-117). It stays attached on phones
+  (D-115). (agent's call)
+- D-293 Storybook lists Popover under Overlays. `choosing.md` points to it under "When it isn't one of
+  these", since it holds controls but isn't one. (agent's call)

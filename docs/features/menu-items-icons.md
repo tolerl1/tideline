@@ -72,7 +72,7 @@ owner turned down as a second, bigger way to write menus.
 - [x] T1: Icons — `src/components/icon/Icon.tsx`, `Icon.browser.test.tsx`, `docs/guidelines/icon.md`
 - [x] T2: Checkbox items, groups and radio sets, with tests — `src/components/menu/Menu.tsx`,
       `menu.css`, `Menu.browser.test.tsx`, `src/index.ts` (types)
-- [ ] T3: Touch, hover and high-contrast coverage — `src/components/touch.browser.test.tsx`,
+- [x] T3: Touch, hover and high-contrast coverage — `src/components/touch.browser.test.tsx`,
       `src/components/forced-colors.browser.test.tsx`, `test/hover.test.ts` if needed
 - [ ] T4: Docs and stories — `docs/guidelines/menu.md`, `docs/guidelines/choosing.md`,
       `stories/components/menu.stories.tsx`, `test/catalog.test.ts` if it lists stories

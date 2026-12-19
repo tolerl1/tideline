@@ -273,12 +273,38 @@
     background-color: GrayText;
     color: Canvas;
   }
+  /* On a highlighted row, the box and the check mark take the row's text color. */
+  .tl-menu__item:active:not([aria-disabled="true"]) > .tl-menu__box {
+    border-color: HighlightText;
+  }
+
+  .tl-menu__item[aria-checked="true"]:active:not([aria-disabled="true"]) > .tl-menu__box {
+    background-color: HighlightText;
+    color: Highlight;
+  }
+
+  .tl-menu__item:active:not([aria-disabled="true"]) > .tl-menu__mark {
+    color: HighlightText;
+  }
 }
 
 @media (forced-colors: active) and (hover: hover) {
   .tl-menu__item:hover:not([aria-disabled="true"], :focus-visible) {
     forced-color-adjust: none;
     background-color: Highlight;
+    color: HighlightText;
+  }
+  .tl-menu__item:hover:not([aria-disabled="true"], :focus-visible) > .tl-menu__box {
+    border-color: HighlightText;
+  }
+
+  .tl-menu__item[aria-checked="true"]:hover:not([aria-disabled="true"], :focus-visible)
+    > .tl-menu__box {
+    background-color: HighlightText;
+    color: Highlight;
+  }
+
+  .tl-menu__item:hover:not([aria-disabled="true"], :focus-visible) > .tl-menu__mark {
     color: HighlightText;
   }
 }

@@ -7,7 +7,7 @@ import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { isChromium, setTouch } from "../../test/emulate.js";
 import { colorsOf, setForcedColors, systemColor } from "../../test/forced-colors.js";
-import { paint, sequentially, whileForced } from "../../test/states.js";
+import { paint, sequentially, whileForced, type ForcedState } from "../../test/states.js";
 import { GROUPS, TABS } from "../../test/nav-fixtures.js";
 import { Alert } from "./alert/Alert.js";
 import { Button } from "./button/Button.js";
@@ -346,6 +346,57 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
     const copy = screen.getByRole("menuitem", { name: "Copy" }).element();
     expect(colorsOf(copy).text).toBe(systemColor("GrayText"));
     expect(getComputedStyle(copy.firstElementChild ?? copy).opacity).toBe("1");
+  });
+
+  it("a menu's checked and empty boxes differ, and its check marks show on any row", async () => {
+    const screen = await render(
+      <Menu
+        label="View"
+        items={[
+          { type: "checkbox", label: "Region", checked: true, onCheckedChange: () => {} },
+          { type: "checkbox", label: "Status", checked: false, onCheckedChange: () => {} },
+          {
+            type: "radio",
+            label: "Row density",
+            value: "compact",
+            options: [
+              { value: "comfortable", label: "Comfortable" },
+              { value: "compact", label: "Compact" },
+            ],
+            onValueChange: () => {},
+          },
+        ]}
+      />,
+    );
+    await screen.getByRole("button", { name: "View" }).click();
+    const region = screen.getByRole("menuitemcheckbox", { name: "Region" }).element();
+    const status = screen.getByRole("menuitemcheckbox", { name: "Status" }).element();
+    const compact = screen.getByRole("menuitemradio", { name: "Compact" }).element();
+    const partOf = (item: Element, selector: string): Element =>
+      item.querySelector(selector) ?? item;
+    const boxOf = (item: Element): string =>
+      JSON.stringify(colorsOf(partOf(item, ".tl-menu__box")));
+    expect(boxOf(region)).not.toBe(boxOf(status));
+    // A row's own fill, or the menu's Canvas behind it.
+    const rowOf = (item: Element): string =>
+      getComputedStyle(item).backgroundColor === "rgba(0, 0, 0, 0)"
+        ? systemColor("Canvas")
+        : colorsOf(item).fill;
+    const states: ForcedState[][] = [[], ["hover"], ["hover", "active"]];
+    const looks = await sequentially(states, async (forced) => ({
+      // A checked box stands out from its row, and its mark from the box.
+      box: await whileForced(region, forced, () => {
+        const box = getComputedStyle(partOf(region, ".tl-menu__box"));
+        const fill = paint(box.backgroundColor).join();
+        return fill !== rowOf(region) && paint(box.color).join() !== fill;
+      }),
+      mark: await whileForced(compact, forced, () => {
+        const mark = getComputedStyle(partOf(compact, ".tl-menu__mark"));
+        // At rest the system colors the mark itself; on a highlighted row it must take the row's text.
+        return mark.forcedColorAdjust === "auto" || paint(mark.color).join() !== rowOf(compact);
+      }),
+    }));
+    expect(looks).toEqual(states.map(() => ({ box: true, mark: true })));
   });
 
   it("a tooltip has an edge and readable text", async () => {

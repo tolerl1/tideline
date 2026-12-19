@@ -778,21 +778,39 @@ describe("long text", () => {
   );
 });
 
+/** A table with ⋯ buttons and the pager. */
+function Tappable(): React.ReactNode {
+  return (
+    <Trails
+      rowActions={[{ label: "Rename", onSelect: () => {} }]}
+      footer="pager"
+      total={60}
+      defaultPage={2}
+    />
+  );
+}
+
+/** A heading's height, a ⋯ button's height and width, and the pager's three buttons' heights. */
+function tapHeights(): number[] {
+  const sort = query(".tl-data-table__sort").getBoundingClientRect();
+  const more = query(".tl-data-table__actions .tl-button").getBoundingClientRect();
+  const pager = [...document.querySelectorAll(".tl-data-table__footer .tl-button")].map(
+    (button) => button.getBoundingClientRect().height,
+  );
+  return [sort.height, more.height, more.width, ...pager];
+}
+
 describe("tap targets", () => {
-  it("makes headings and ⋯ buttons 44px tall at 760px and narrower", async () => {
+  it("makes headings, ⋯ and pager buttons 44px tall at 760px and narrower", async () => {
     await page.viewport(760, 800);
-    await render(<Trails rowActions={[{ label: "Rename", onSelect: () => {} }]} />);
-    const sort = query(".tl-data-table__sort").getBoundingClientRect();
-    const more = query(".tl-data-table__actions .tl-button").getBoundingClientRect();
-    expect([sort.height, more.height, more.width]).toEqual([44, 44, 44]);
+    await render(<Tappable />);
+    expect(tapHeights()).toEqual([44, 44, 44, 44, 44, 44]);
   });
 
   it.skipIf(!hasTouch)("makes them 44px tall on a touch screen at any width", async () => {
     await setTouch(true);
-    await render(<Trails rowActions={[{ label: "Rename", onSelect: () => {} }]} />);
-    const sort = query(".tl-data-table__sort").getBoundingClientRect();
-    const more = query(".tl-data-table__actions .tl-button").getBoundingClientRect();
-    expect([sort.height, more.height, more.width]).toEqual([44, 44, 44]);
+    await render(<Tappable />);
+    expect(tapHeights()).toEqual([44, 44, 44, 44, 44, 44]);
   });
 });
 
@@ -1285,7 +1303,12 @@ describe.each(combinations)("%s in %s mode", (palette, theme) => {
       root.dataset.theme = theme;
       await render(
         <div style={{ background: `var(--${surface})`, padding: 16 }}>
-          <Trails onRowOpen={() => {}} defaultSort={{ key: "trail", direction: "ascending" }} />
+          <Trails
+            onRowOpen={() => {}}
+            defaultSort={{ key: "trail", direction: "ascending" }}
+            footer="pager"
+            total={60}
+          />
         </div>,
       );
       const behind = resolveToken(surface);
@@ -1311,6 +1334,301 @@ describe.each(combinations)("%s in %s mode", (palette, theme) => {
       const edge = paint(getComputedStyle(query(".tl-data-table__scroll")).borderTopColor);
       expect(contrast(edge, behind)).toBeGreaterThanOrEqual(3);
       expect(contrast(resolveToken("ring"), behind)).toBeGreaterThanOrEqual(3);
+      // The pager's words, and its line's edge.
+      expect(textContrast(query(".tl-data-table__range"))).toBeGreaterThanOrEqual(4.5);
+      expect(textContrast(query(".tl-data-table__page-size > span"))).toBeGreaterThanOrEqual(4.5);
+      const footerEdge = paint(getComputedStyle(query(".tl-data-table__footer")).borderLeftColor);
+      expect(contrast(footerEdge, behind)).toBeGreaterThanOrEqual(3);
     },
   );
+});
+
+/** The pager, or null. */
+const footerOf = (): HTMLElement | null => document.querySelector(".tl-data-table__footer");
+const rangeText = (): string => query(".tl-data-table__range").textContent;
+/** Finds a button or fails the test. */
+function buttonAt(selector: string): HTMLButtonElement {
+  const element = query(selector);
+  if (!(element instanceof HTMLButtonElement)) {
+    throw new TypeError(`${selector} isn't a button`);
+  }
+  return element;
+}
+const button = (name: string): HTMLButtonElement =>
+  buttonAt(`.tl-data-table__footer [aria-label="${name}"]`);
+const sizeButton = (): HTMLButtonElement => buttonAt(".tl-data-table__page-size .tl-button");
+const footerShows = (): boolean => footerOf() !== null;
+/** Whether each chevron is flipped. */
+const chevronsFlipped = (): boolean[] =>
+  [...document.querySelectorAll(".tl-data-table__chevron")].map(
+    (icon) => getComputedStyle(icon).transform !== "none",
+  );
+
+/** Presses a pager button with the keyboard, which focuses it in every engine. */
+async function press(name: string): Promise<void> {
+  button(name).focus();
+  await userEvent.keyboard("{Enter}");
+}
+
+/** The Rows per page choices, and whether each is chosen, from its open menu. */
+async function sizeChoices(): Promise<string[]> {
+  await userEvent.click(sizeButton());
+  const items = [...document.querySelectorAll('[role="menuitemradio"]')];
+  const seen = items.map((item) => `${item.textContent} ${item.getAttribute("aria-checked")}`);
+  await userEvent.keyboard("{Escape}");
+  return seen;
+}
+
+describe("the pager", () => {
+  it("has no footer unless asked", async () => {
+    await render(<Trails total={60} />);
+    expect(footerOf()).toBeNull();
+    expect(rowsOf()).toHaveLength(3);
+  });
+
+  it("shows rows per page, the range and Previous and Next", async () => {
+    await render(<Trails footer="pager" total={60} />);
+    const footer = footerOf()!;
+    expect([footer.getAttribute("role"), footer.getAttribute("aria-label")]).toEqual([
+      "group",
+      "Pages",
+    ]);
+    expect(footer.closest("table")).toBeNull();
+    expect(query(".tl-data-table__page-size > span").textContent).toBe("Rows per page");
+    expect([sizeButton().textContent, sizeButton().getAttribute("aria-label")]).toEqual([
+      "10",
+      "Rows per page, 10",
+    ]);
+    expect([button("Previous page").textContent, button("Next page").textContent]).toEqual([
+      "Previous",
+      "Next",
+    ]);
+    expect(rangeText()).toBe("1–10 of 60");
+    expect([button("Previous page").disabled, button("Next page").disabled]).toEqual([true, false]);
+    expect(await sizeChoices()).toEqual(["10 true", "20 false", "50 false"]);
+    // After the rows in the Tab order.
+    const order = [rowsOf()[0]!, sizeButton(), button("Next page")];
+    expect(
+      order.every(
+        (element, at) =>
+          at === 0 ||
+          Boolean(
+            order[at - 1]!.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING,
+          ),
+      ),
+    ).toBe(true);
+  });
+
+  it("shows a size that isn't offered", async () => {
+    await render(<Trails footer="pager" total={60} pageSize={25} pageSizes={[10, 20]} />);
+    expect(sizeButton().textContent).toBe("25");
+    expect(rangeText()).toBe("1–25 of 60");
+    expect(await sizeChoices()).toEqual(["10 false", "20 false"]);
+  });
+
+  it("pages forward and back, and goes back to page 1 for a new size", async () => {
+    const onPageChange = vi.fn<(page: number) => void>();
+    const onPageSizeChange = vi.fn<(size: number) => void>();
+    await render(
+      <Trails
+        footer="pager"
+        total={60}
+        onPageChange={onPageChange}
+        onPageSizeChange={onPageSizeChange}
+      />,
+    );
+    await press("Next page");
+    expect(rangeText()).toBe("11–20 of 60");
+    await press("Next page");
+    await press("Previous page");
+    expect(rangeText()).toBe("11–20 of 60");
+    expect(onPageChange.mock.calls.flat()).toEqual([2, 3, 2]);
+    // The rows are the app's: the table never slices them.
+    expect(rowsOf()).toHaveLength(3);
+    await userEvent.click(sizeButton());
+    await userEvent.click(document.querySelectorAll('[role="menuitemradio"]')[1]!);
+    expect(onPageSizeChange.mock.calls.flat()).toEqual([20]);
+    expect(onPageChange.mock.lastCall).toEqual([1]);
+    expect([sizeButton().textContent, rangeText()]).toEqual(["20", "1–20 of 60"]);
+  });
+
+  it("kept by the app, it changes nothing itself", async () => {
+    const onPageChange = vi.fn<(page: number) => void>();
+    const onPageSizeChange = vi.fn<(size: number) => void>();
+    await render(
+      <Trails
+        footer="pager"
+        total={60}
+        page={2}
+        pageSize={10}
+        onPageChange={onPageChange}
+        onPageSizeChange={onPageSizeChange}
+      />,
+    );
+    await press("Next page");
+    await userEvent.click(sizeButton());
+    await userEvent.click(document.querySelectorAll('[role="menuitemradio"]')[2]!);
+    expect(onPageChange.mock.calls.flat()).toEqual([3, 1]);
+    expect(onPageSizeChange.mock.calls.flat()).toEqual([50]);
+    expect([sizeButton().textContent, rangeText()]).toEqual(["10", "11–20 of 60"]);
+  });
+
+  it("turns off Previous on the first page and Next on the last", async () => {
+    const screen = await render(<Trails footer="pager" total={55} page={6} />);
+    expect(rangeText()).toBe("51–55 of 55");
+    expect([button("Previous page").disabled, button("Next page").disabled]).toEqual([false, true]);
+    await screen.rerender(<Trails footer="pager" total={60} page={6} />);
+    expect(rangeText()).toBe("51–60 of 60");
+    expect(button("Next page").disabled).toBe(true);
+    await screen.rerender(<Trails footer="pager" total={0} page={1} />);
+    expect(rangeText()).toBe("0–0 of 0");
+    expect([button("Previous page").disabled, button("Next page").disabled]).toEqual([true, true]);
+    // Without a total, it counts the rows it's given.
+    await screen.rerender(<Trails footer="pager" page={1} />);
+    expect(rangeText()).toBe("1–3 of 3");
+  });
+
+  it("goes to the last page when the total shrinks", async () => {
+    const onPageChange = vi.fn<(page: number) => void>();
+    const screen = await render(
+      <Trails footer="pager" total={60} page={7} loading onPageChange={onPageChange} />,
+    );
+    // Not while loading: the total may be old.
+    expect(onPageChange).not.toHaveBeenCalled();
+    // The filtered list is shorter, and page 7 came back empty: No data, with no pager to go back.
+    await screen.rerender(
+      <Trails footer="pager" total={30} page={7} rows={[]} onPageChange={onPageChange} />,
+    );
+    await vi.waitFor(() => expect(onPageChange.mock.calls.flat()).toEqual([3]));
+    await screen.rerender(
+      <Trails footer="pager" total={30} page={7} rows={TRAILS} onPageChange={onPageChange} />,
+    );
+    expect(onPageChange.mock.calls.flat()).toEqual([3]);
+    expect([rangeText(), button("Next page").disabled]).toEqual(["21–30 of 30", true]);
+    // Kept by the table, it moves there itself.
+    await screen.unmount();
+    const kept = vi.fn<(page: number) => void>();
+    await render(<Trails footer="pager" total={30} defaultPage={7} onPageChange={kept} />);
+    await vi.waitFor(() => expect(kept.mock.calls.flat()).toEqual([3]));
+    expect(rangeText()).toBe("21–30 of 30");
+    await press("Previous page");
+    expect(rangeText()).toBe("11–20 of 30");
+  });
+
+  it("moves focus to the other button at either end", async () => {
+    await render(<Trails footer="pager" total={30} />);
+    await press("Next page");
+    await press("Next page");
+    expect(rangeText()).toBe("21–30 of 30");
+    expect(document.activeElement).toBe(button("Previous page"));
+    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard("{Enter}");
+    expect(rangeText()).toBe("1–10 of 30");
+    expect(document.activeElement).toBe(button("Next page"));
+  });
+
+  it("moves focus to Rows per page when there's one page", async () => {
+    const screen = await render(<Trails footer="pager" total={20} page={1} />);
+    button("Next page").focus();
+    await screen.rerender(<Trails footer="pager" total={10} page={1} />);
+    expect(button("Next page").disabled).toBe(true);
+    expect(document.activeElement).toBe(sizeButton());
+  });
+
+  it("takes its words from footerText", async () => {
+    await render(
+      <Trails
+        footer="pager"
+        total={60}
+        defaultPage={2}
+        footerText={{
+          pages: "Seiten",
+          rowsPerPage: "Zeilen pro Seite",
+          previous: "Zurück",
+          next: "Weiter",
+          previousPage: "Vorherige Seite",
+          nextPage: "Nächste Seite",
+          range: (from, to, total) => `${from} bis ${to} von ${total}`,
+        }}
+      />,
+    );
+    expect(footerOf()!.getAttribute("aria-label")).toBe("Seiten");
+    expect(query(".tl-data-table__page-size > span").textContent).toBe("Zeilen pro Seite");
+    expect(sizeButton().getAttribute("aria-label")).toBe("Zeilen pro Seite, 10");
+    expect([button("Vorherige Seite").textContent, button("Nächste Seite").textContent]).toEqual([
+      "Zurück",
+      "Weiter",
+    ]);
+    expect(rangeText()).toBe("11 bis 20 von 60");
+  });
+
+  it("hides in every state but a later load", async () => {
+    const onPageChange = vi.fn<(page: number) => void>();
+    const screen = await render(
+      <Trails footer="pager" total={60} loading rows={[]} onPageChange={onPageChange} />,
+    );
+    const seen = [footerShows()];
+    await screen.rerender(<Trails footer="pager" total={60} error={FAILED} />);
+    seen.push(footerShows());
+    await screen.rerender(<Trails footer="pager" total={60} rows={[]} />);
+    seen.push(footerShows());
+    await screen.rerender(<Trails footer="pager" total={60} loading onPageChange={onPageChange} />);
+    seen.push(footerShows());
+    expect(seen).toEqual([false, false, false, true]);
+    expect(query(".tl-data-table").hasAttribute("data-footer")).toBe(true);
+    await press("Next page");
+    expect(onPageChange.mock.calls.flat()).toEqual([2]);
+  });
+
+  it("points its chevrons the other way in right-to-left text", async () => {
+    const screen = await render(<Trails footer="pager" total={60} />);
+    expect(chevronsFlipped()).toEqual([false, false]);
+    await screen.unmount();
+    await render(
+      <div dir="rtl">
+        <Trails footer="pager" total={60} />
+      </div>,
+    );
+    expect(chevronsFlipped()).toEqual([true, true]);
+  });
+
+  it("wraps in a narrow container", async () => {
+    await page.viewport(360, 800);
+    await render(
+      <div style={{ inlineSize: 320 }}>
+        <Trails footer="pager" total={60} />
+      </div>,
+    );
+    const footer = footerOf()!.getBoundingClientRect();
+    const size = query(".tl-data-table__page-size").getBoundingClientRect();
+    const paging = query(".tl-data-table__paging").getBoundingClientRect();
+    expect(paging.top).toBeGreaterThanOrEqual(size.bottom);
+    expect(
+      [size, paging].every((part) => part.left >= footer.left && part.right <= footer.right),
+    ).toBe(true);
+    expect(footerOf()!.scrollWidth).toBeLessThanOrEqual(footerOf()!.clientWidth);
+  });
+});
+
+/** The live region's text, and how it's read out. */
+async function region(): Promise<[string | undefined, unknown, unknown]> {
+  const nodes = await axTree();
+  const at = nodes.findIndex(
+    (each) => each.properties?.some((prop) => prop.name === "live") === true,
+  );
+  const prop = (name: string): unknown =>
+    nodes[at]?.properties?.find((each) => each.name === name)?.value.value;
+  // Its text is the static text inside it, the next node in order.
+  const text = nodes.slice(at + 1).find((each) => each.role?.value === "StaticText");
+  return [text?.name?.value, prop("live"), prop("atomic")];
+}
+
+// Reading the accessibility tree needs Chromium's DevTools.
+describe.skipIf(!isChromium)("the pager in the accessibility tree", () => {
+  it("puts the range in a polite live region that changes with the page", async () => {
+    await render(<Trails footer="pager" total={60} />);
+    expect(await region()).toEqual(["1–10 of 60", "polite", true]);
+    await press("Next page");
+    expect(await region()).toEqual(["11–20 of 60", "polite", true]);
+  });
 });

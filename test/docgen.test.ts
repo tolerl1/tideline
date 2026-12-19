@@ -8,6 +8,14 @@ import { describe, expect, it } from "vitest";
 const src = join(import.meta.dirname, "..", "src");
 
 /** The props react-docgen finds in a component file. */
+/** How a props table spells a type: its source text, or a single literal's value. */
+function typeOf(type: { name: string; raw?: string; value?: unknown }): string {
+  if (type.raw !== undefined) {
+    return type.raw;
+  }
+  return type.name === "literal" && typeof type.value === "string" ? type.value : type.name;
+}
+
 function propsOf(
   file: string,
 ): Record<string, { description: string; default?: string; type?: string; required?: true }> {
@@ -18,7 +26,7 @@ function propsOf(
       {
         description: prop.description ?? "",
         ...(prop.defaultValue ? { default: String(prop.defaultValue.value) } : {}),
-        ...(prop.tsType ? { type: "raw" in prop.tsType ? prop.tsType.raw : prop.tsType.name } : {}),
+        ...(prop.tsType ? { type: typeOf(prop.tsType) } : {}),
         ...(prop.required ? { required: true as const } : {}),
       },
     ]),
@@ -247,6 +255,16 @@ describe("the data table props table", () => {
       "empty",
       "error",
       "onRetry",
+      "footer",
+      "total",
+      "page",
+      "defaultPage",
+      "onPageChange",
+      "pageSize",
+      "defaultPageSize",
+      "pageSizes",
+      "onPageSizeChange",
+      "footerText",
     ]);
     expect(Object.values(props).filter((prop) => prop.description === "")).toEqual([]);
     expect(props["columns"]?.type).toBe("DataTableColumn<Row>[]");
@@ -257,6 +275,10 @@ describe("the data table props table", () => {
     }
     expect(props["error"]?.default).toBeUndefined();
     expect(props["rowKeysHint"]?.default).toBe('"Up and Down move between rows."');
+    // The pager's English words are defaults the app can replace (D-318).
+    expect(props["footer"]?.type).toBe('"pager"');
+    expect(props["defaultPage"]?.default).toBe("1");
+    expect(props["footerText"]?.type).toBe("Partial<DataTableFooterText>");
   });
 });
 

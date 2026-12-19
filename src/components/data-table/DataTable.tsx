@@ -17,6 +17,9 @@ import { Icon } from "../icon/Icon.js";
 import { Menu } from "../menu/Menu.js";
 import { Skeleton } from "../skeleton/Skeleton.js";
 import { Tooltip } from "../tooltip/Tooltip.js";
+import { FOOTER_TEXT, Pager, type DataTableFooterText } from "./Pager.js";
+
+export type { DataTableFooterText } from "./Pager.js";
 
 /** What a column holds. It sets the default sort direction, and the filter a column gets. */
 export type DataTableColumnType = "text" | "date" | "number" | "options";
@@ -131,7 +134,36 @@ export interface DataTableProps<Row> extends Omit<ComponentPropsWithRef<"div">, 
   error?: DataTableError | null;
   /** Called by the error state's Try again button. Load the rows again. */
   onRetry?: () => void;
+  /** `pager` adds Rows per page, Previous and Next below the rows. Leave it out to show every row. */
+  footer?: "pager";
+  /**
+   * The matching rows on the server, for the pager's "1–10 of 60". Pass it: without it, the pager
+   * counts the rows it's given.
+   */
+  total?: number;
+  /** The page shown, from 1. Pass it with `onPageChange` to keep the page yourself. */
+  page?: number;
+  /** The first page shown when the table keeps the page itself. */
+  defaultPage?: number;
+  /**
+   * Called with the page to show. Load that page's rows: the table never slices `rows` itself. Past
+   * the last page, such as after the total shrinks, it asks for the last.
+   */
+  onPageChange?: (page: number) => void;
+  /** The rows on a page. Pass it with `onPageSizeChange` to keep the size yourself. */
+  pageSize?: number;
+  /** The first page size when the table keeps it itself. The first of `pageSizes` unless set. */
+  defaultPageSize?: number;
+  /** The sizes Rows per page offers. */
+  pageSizes?: number[];
+  /** Called with a new page size; `onPageChange(1)` follows. */
+  onPageSizeChange?: (size: number) => void;
+  /** Replaces any of the pager's words, such as `{ next: "Later" }`. */
+  footerText?: Partial<DataTableFooterText>;
 }
+
+/** The sizes Rows per page offers unless the app passes its own (D-230). */
+const PAGE_SIZES = [10, 20, 50];
 
 /** A column without a width is never narrower than this, in px (D-304). */
 const MIN_WIDTH = 120;
@@ -385,6 +417,16 @@ export function DataTable<Row>({
   empty,
   error,
   onRetry,
+  footer,
+  total,
+  page,
+  defaultPage = 1,
+  onPageChange,
+  pageSize,
+  defaultPageSize,
+  pageSizes = PAGE_SIZES,
+  onPageSizeChange,
+  footerText,
   className,
   ...rest
 }: DataTableProps<Row>): ReactNode {
@@ -412,6 +454,44 @@ export function DataTable<Row>({
         ? "empty"
         : "rows";
   const paused = view === "paused";
+
+  const [ownPage, setOwnPage] = useState(defaultPage);
+  const [ownSize, setOwnSize] = useState(defaultPageSize ?? pageSizes[0] ?? 10);
+  const size = pageSize ?? ownSize;
+  const count = total ?? rows.length;
+  const lastPage = Math.max(1, Math.ceil(count / size));
+  const wanted = page ?? ownPage;
+  const shownPage = Math.min(Math.max(1, wanted), lastPage);
+  const paging = footer === "pager";
+  const goTo = (next: number): void => {
+    if (page === undefined) {
+      setOwnPage(next);
+    }
+    onPageChange?.(next);
+  };
+  const resize = (next: number): void => {
+    if (pageSize === undefined) {
+      setOwnSize(next);
+    }
+    onPageSizeChange?.(next);
+    goTo(1);
+  };
+  /** The last page asked for after the total shrank, so it's asked for once (D-329). */
+  const askedFor = useRef<number | null>(null);
+  useEffect(() => {
+    if (!paging || loading || wanted <= lastPage) {
+      askedFor.current = null;
+      return;
+    }
+    if (askedFor.current === lastPage) {
+      return;
+    }
+    askedFor.current = lastPage;
+    if (page === undefined) {
+      setOwnPage(lastPage);
+    }
+    onPageChange?.(lastPage);
+  }, [paging, loading, wanted, lastPage, page, onPageChange]);
   const showsRows = view === "rows" || paused;
 
   const shown = sort === undefined ? ownSort : sort;
@@ -680,7 +760,11 @@ export function DataTable<Row>({
   };
 
   return (
-    <div {...rest} className={withClass("tl-data-table", className)}>
+    <div
+      {...rest}
+      className={withClass("tl-data-table", className)}
+      data-footer={paging && showsRows ? "" : undefined}
+    >
       <div ref={scrollRef} className="tl-data-table__scroll">
         <table
           ref={tableRef}
@@ -814,6 +898,18 @@ export function DataTable<Row>({
           </tbody>
         </table>
       </div>
+      {/* Below the box, so it doesn't scroll sideways with the columns; hidden in every state (D-248). */}
+      {paging && showsRows ? (
+        <Pager
+          page={shownPage}
+          size={size}
+          sizes={pageSizes}
+          total={count}
+          text={{ ...FOOTER_TEXT, ...footerText }}
+          onPage={goTo}
+          onSize={resize}
+        />
+      ) : null}
       {/* Along the top of the box, outside it so it doesn't scroll sideways with the columns. */}
       {paused ? <div className="tl-data-table__progress" aria-hidden="true" /> : null}
       <span id={hintId} className="tl-visually-hidden">

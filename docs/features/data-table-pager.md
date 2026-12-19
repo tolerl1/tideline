@@ -165,8 +165,8 @@ and sit inside the table's semantics.
       `docs/features/release-on-demand.md`
 - [x] T2: The flaky check: wait for the rebuild, and the slow-machine check (AC-1) —
       `test/catalog/docs-pages.check.ts`, `test/emulate.ts`
-- [ ] T3: Pager, paging, focus, wording and states (AC-2 to AC-8) — `src/components/data-table/`
-- [ ] T4: Looks and tap targets (AC-9) — the same files
+- [x] T3: Pager, paging, focus, wording and states (AC-2 to AC-8) — `src/components/data-table/`
+- [x] T4: Looks and tap targets (AC-9) — the same files
 - [ ] T5: Story and guideline (AC-10) — `stories/components/data-table.stories.tsx`,
       `docs/guidelines/data-table.md`, `test/catalog.test.ts`, `test/guidelines.test.ts`
 

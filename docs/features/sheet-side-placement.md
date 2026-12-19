@@ -85,7 +85,7 @@ repeat all of Sheet's focus, Escape and backdrop handling (D-255 asks for a plac
 
 ## Tasks
 
-- [ ] T1: `placement` and `closeLabel`, the end layout, the ×, focus, with tests —
+- [x] T1: `placement` and `closeLabel`, the end layout, the ×, focus, with tests —
       `src/components/sheet/Sheet.tsx`, `sheet.css`, `Sheet.browser.test.tsx`, `PickerSheet.tsx`,
       `PickerSheet.browser.test.tsx`
 - [ ] T2: Touch, hover and high-contrast coverage — `src/components/touch.browser.test.tsx`,

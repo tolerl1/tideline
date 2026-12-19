@@ -100,6 +100,109 @@
   }
 }
 
+/*
+ * The end placement: a drawer at the end edge, the full height of the screen (D-271 to D-276). On
+ * phones it fills the screen, clear of the notch and home bar; its title row and actions stay put
+ * while only the content scrolls.
+ */
+.tl-sheet[data-placement="end"] {
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100dvh;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+}
+
+.tl-sheet[data-placement="end"][open] {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Focus starts on the panel itself when it has no control of its own (D-277): no ring for that. */
+.tl-sheet[data-placement="end"]:focus {
+  outline: none;
+}
+
+@media (min-width: 601px) {
+  .tl-sheet[data-placement="end"] {
+    inset-inline: auto 0;
+    inline-size: min(23.75rem, 90vw);
+    padding: 1rem;
+    border-inline-start: 1px solid var(--border);
+  }
+}
+
+.tl-sheet__header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tl-sheet__header > .tl-sheet__title {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* The ×'s icon lines up with the panel's padding, not its own. */
+.tl-sheet__header .tl-tooltip {
+  flex: none;
+  margin-inline-end: -0.5rem;
+}
+
+.tl-sheet[data-placement="end"] > .tl-sheet__description {
+  flex: none;
+}
+
+.tl-sheet[data-placement="end"] > .tl-sheet__body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+}
+
+.tl-sheet[data-placement="end"] > .tl-sheet__actions {
+  flex: none;
+  margin-block-start: auto;
+  padding-block-start: 0.75rem;
+}
+
+@keyframes tl-sheet-slide {
+  from {
+    translate: 100% 0;
+  }
+}
+
+@keyframes tl-sheet-slide-rtl {
+  from {
+    translate: -100% 0;
+  }
+}
+
+.tl-sheet[data-placement="end"][open] {
+  animation: tl-sheet-slide 200ms ease-out;
+}
+
+.tl-sheet[data-placement="end"][open]:dir(rtl) {
+  animation-name: tl-sheet-slide-rtl;
+}
+
+.tl-sheet[data-placement="end"][open]::backdrop {
+  animation-duration: 200ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-sheet[data-placement="end"][open],
+  .tl-sheet[data-placement="end"][open]::backdrop {
+    animation: none;
+  }
+}
+
 /* PickerSheet: a little narrower, with more room around the chips. */
 .tl-sheet--picker {
   padding: 1.25rem;

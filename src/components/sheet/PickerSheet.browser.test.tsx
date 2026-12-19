@@ -7,7 +7,7 @@ import { render } from "vitest-browser-react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PickerChip } from "../chips/PickerChip.js";
 import type { ChipOption } from "../chips/options.js";
-import { PickerSheet } from "./PickerSheet.js";
+import { PickerSheet, type PickerSheetProps } from "./PickerSheet.js";
 
 const FOLDERS: ChipOption[] = [
   { value: "inbox", label: "Inbox" },
@@ -68,6 +68,22 @@ async function settled(dialog: Element): Promise<void> {
 }
 
 describe("PickerSheet", () => {
+  it("takes no placement or close label: it stays at the foot or in the centre (D-278)", () => {
+    const props: PickerSheetProps = {
+      open: false,
+      onClose: () => {},
+      title: "Move to folder",
+      legend: "Folder",
+      options: FOLDERS,
+      onApply: () => {},
+    };
+    // @ts-expect-error -- a picker has no side placement
+    const end: PickerSheetProps = { ...props, placement: "end" };
+    // @ts-expect-error -- nor the end placement's close button
+    const named: PickerSheetProps = { ...props, closeLabel: "Close" };
+    expect([end, named].map((each) => each.title)).toEqual(["Move to folder", "Move to folder"]);
+  });
+
   it("holds a chip group, then extra content, then Cancel and Apply", async () => {
     const screen = await render(<FolderPicker initial="inbox" />);
     await userEvent.click(screen.getByRole("button", { name: "Inbox" }));

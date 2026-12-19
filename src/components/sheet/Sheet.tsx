@@ -9,8 +9,11 @@ import {
   type ReactNode,
   type SyntheticEvent,
 } from "react";
+import { Button } from "../button/Button.js";
 import { withClass } from "../class-name.js";
+import { Icon } from "../icon/Icon.js";
 import { setRef } from "../set-ref.js";
+import { Tooltip } from "../tooltip/Tooltip.js";
 
 /** Props for `Sheet`. Every native `<dialog>` prop is accepted too, except `open`. */
 export interface SheetProps extends Omit<
@@ -29,7 +32,19 @@ export interface SheetProps extends Omit<
   actions?: ReactNode;
   /** The sheet's content. */
   children?: ReactNode;
+  /**
+   * Where the sheet sits. `"auto"` (the default): along the foot of the screen on phones, centred
+   * on wider screens. `"end"`: a drawer at the end edge (right in left-to-right text), the full
+   * height of the screen, with a × to close it; on phones it fills the screen.
+   */
+  placement?: "auto" | "end";
+  /** The name of an end sheet's × button, and its tooltip. */
+  closeLabel?: string;
 }
+
+/** Controls that can take focus, for choosing where focus starts in an end sheet. */
+const FOCUSABLE =
+  'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
 /** Whether a pointer event landed outside the panel's box, on the backdrop. */
 function onBackdrop(dialog: HTMLDialogElement, event: { clientX: number; clientY: number }) {
@@ -57,6 +72,8 @@ export function Sheet({
   title,
   description,
   actions,
+  placement = "auto",
+  closeLabel = "Close",
   className,
   children,
   ref,
@@ -86,12 +103,27 @@ export function Sheet({
     }
     if (open && !element.open) {
       element.showModal();
+      if (element.dataset["placement"] === "end") {
+        // The browser focuses the first control, which is the ×. Start on the first control in
+        // the content or actions instead, such as a form's first field, or on the panel itself,
+        // so the ×'s tooltip doesn't open and the first Escape closes the sheet (D-277).
+        const first = element.querySelector<HTMLElement>(
+          `:is(.tl-sheet__body, .tl-sheet__actions) :is(${FOCUSABLE})`,
+        );
+        (first ?? element).focus();
+      }
     } else if (!open && element.open) {
       element.close();
     }
   }, [open]);
 
   const hasDescription = description !== undefined && description !== null && description !== false;
+  const end = placement === "end";
+  const heading = (
+    <h2 className="tl-sheet__title" id={titleId}>
+      {title}
+    </h2>
+  );
 
   return (
     <dialog
@@ -100,6 +132,8 @@ export function Sheet({
       {...rest}
       ref={setDialog}
       className={withClass("tl-sheet", className)}
+      data-placement={end ? "end" : undefined}
+      tabIndex={end ? -1 : rest.tabIndex}
       onCancel={(event: SyntheticEvent<HTMLDialogElement>) => {
         // Escape. Keep the dialog open until the app says so. A browser may refuse to keep it
         // open (repeated Escape with no click in between); then the close handler reports it.
@@ -133,9 +167,24 @@ export function Sheet({
         }
       }}
     >
-      <h2 className="tl-sheet__title" id={titleId}>
-        {title}
-      </h2>
+      {end ? (
+        <div className="tl-sheet__header">
+          {heading}
+          <Tooltip text={closeLabel}>
+            <Button
+              variant="ghost"
+              iconOnly
+              aria-label={closeLabel}
+              className="tl-sheet__close"
+              onClick={onClose}
+            >
+              <Icon name="close" />
+            </Button>
+          </Tooltip>
+        </div>
+      ) : (
+        heading
+      )}
       {hasDescription ? (
         <p className="tl-sheet__description" id={descriptionId}>
           {description}

@@ -6,7 +6,7 @@ import { withClass } from "../class-name.js";
 import { Sheet, type SheetProps } from "./Sheet.js";
 
 /** Props for `PickerSheet`. Every `Sheet` prop is accepted too, except `actions`. */
-export interface PickerSheetProps extends Omit<SheetProps, "actions"> {
+export interface PickerSheetProps extends Omit<SheetProps, "actions" | "placement" | "closeLabel"> {
   /** What the chips choose, such as "Folder". Read by screen readers, not shown. */
   legend: ReactNode;
   /** The choices, in order. */

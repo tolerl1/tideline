@@ -93,7 +93,9 @@ filters (F14c), selection (F14d) and the View menu, resizing and saved settings 
   - In high-contrast mode, a hovered or pressed row and the focus ring stay visible.
   - Transitions stop under reduced motion.
   - Contrast, at rest, hovered and pressed, on `--card` and `--background`, in both palettes and both
-    modes: cell text is 4.5:1; heading text, icons, the ring and the table's lines are 3:1. New pairs
+    modes: cell text is 4.5:1; heading text, icons, the ring, the table's outer edge and the line under
+    the headings are 3:1 (`--input`). The lines between rows are decoration in `--border`, as in List
+    and the mockup (D-308). New pairs
     go in `test/token-names.ts` and `color.md`.
 
   Test: _filled in later_
@@ -124,7 +126,7 @@ filters (F14c), selection (F14d) and the View menu, resizing and saved settings 
 
   Test: _filled in later_
 
-- AC-11: `DECISIONS.md` records D-295 to D-307. `docs/PLAN.md` lists F14a to F14e in place of F14, with
+- AC-11: `DECISIONS.md` records D-295 to D-308. `docs/PLAN.md` lists F14a to F14e in place of F14, with
   F14a ticked. `TASKS.md` moves F14's entries under F14a to F14e headings, keeping their text (D-263),
   and ticks F14a's. `docs/features/popover.md` is marked `done`. Test: review (text only).
 
@@ -188,6 +190,8 @@ between one PR and splitting off the Storybook page and guideline (T6) as a foll
   a link (`renderLink` for routers), and opening the row clicks it; with `onRowOpen` too, that wins. On
   a touch screen, a tap on a cut-off cell in a row that doesn't open shows its full text; a row that
   opens leaves that to what it opens. (agent's call)
+- D-308 The table's outer edge and the line under its headings are `--input`, at 3:1; the lines
+  between rows are `--border`, decoration as in List. (user)
 - D-306 The ⋯ button is named "Actions for" plus the row's first column text, unless
   `rowActionsLabel(row)` is given. A Tooltip repeats the name. (agent's call)
 - D-307 The table is a plain `table` with focusable rows, not a `grid`, so screen readers keep their

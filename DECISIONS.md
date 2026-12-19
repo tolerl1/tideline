@@ -569,3 +569,5 @@ the agent for the owner to review.
   hidden hint, "Up and Down move between rows.", heard when Tab lands on the rows and dropped after
   the first arrow key until focus comes back. Checked in the accessibility tree. (user asked for it;
   agent's call: the approach)
+- D-308 The table's outer edge and the line under its headings are `--input`, at 3:1; the lines
+  between rows are `--border`, decoration as in List. (user)

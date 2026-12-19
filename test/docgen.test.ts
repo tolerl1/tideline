@@ -130,7 +130,10 @@ describe("the checkbox, radio group and switch props tables", () => {
 describe("the alert, empty state and skeleton props tables", () => {
   it.each([
     ["components/alert/Alert.tsx", ["tone", "title", "actions", "toneLabel", "children"]],
-    ["components/empty-state/EmptyState.tsx", ["title", "headingLevel", "actions", "children"]],
+    [
+      "components/empty-state/EmptyState.tsx",
+      ["title", "headingLevel", "icon", "actions", "children"],
+    ],
     ["components/skeleton/Skeleton.tsx", ["shape", "lines", "width", "height"]],
     ["components/skeleton/Loading.tsx", ["loading", "label", "placeholder", "children"]],
   ])("%s lists its props with descriptions", (file, names) => {

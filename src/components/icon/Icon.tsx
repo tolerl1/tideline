@@ -63,6 +63,8 @@ const SHAPES = {
   trash: (
     <path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.7 11.6a1.5 1.5 0 0 0 1.5 1.4h6.6a1.5 1.5 0 0 0 1.5-1.4L17.5 7M10 11v5M14 11v5" />
   ),
+  list: <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />,
+  alert: <path d="M12 4 3 19.5h18zM12 10v4.5M12 17h.01" />,
 } satisfies Record<string, ReactNode>;
 
 /** The name of an icon in the set. */

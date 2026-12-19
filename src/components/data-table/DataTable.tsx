@@ -792,8 +792,9 @@ export function DataTable<Row>({
                             <Button
                               {...props}
                               // Paused, it opens nothing: no click, Enter, Space, Up or Down (D-311).
+                              // Other keys, such as Tab, still work.
                               popoverTarget={paused ? undefined : popoverTarget}
-                              onKeyDown={paused ? (event) => event.preventDefault() : onKeyDown}
+                              onKeyDown={paused ? undefined : onKeyDown}
                               aria-disabled={paused ? true : undefined}
                               tabIndex={tab}
                               variant="ghost"

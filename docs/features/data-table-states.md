@@ -131,8 +131,9 @@ Paused rows aren't `inert`, since that would drop focus to the page. Instead, wh
 capture-phase click handler on the body cancels clicks (links, row opening), Enter on a row does
 nothing, and a capture-phase keydown handler stops the keys that open a ⋯ menu (Menu opens on Up and
 Down itself, not only on a click). Arrow keys between rows still work. A ⋯ menu open when loading
-starts is closed by calling `hidePopover()` on its open list; Menu's own toggle handling puts focus back on its button. Screen readers learn of the pause from the
-table's `aria-busy` and the ⋯ buttons' `aria-disabled`.
+starts is closed by calling `hidePopover()` on its open list; Menu's own toggle handling puts focus
+back on its button. Screen readers learn of the pause from the table's `aria-busy` and the ⋯
+buttons' `aria-disabled`.
 
 The state cell's content is `position: sticky` at the start edge and as wide as the scroll box (the
 box gets `container-type: inline-size` and an explicit `inline-size: 100%`, so `100cqi` is its

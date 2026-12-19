@@ -1021,6 +1021,32 @@ describe("states", () => {
     expect(document.querySelector(".tl-data-table__progress")).toBeNull();
   });
 
+  // An iPhone can't hover.
+  it.skipIf(isIphone)("gives paused rows no hover or pressed look", async () => {
+    const screen = await render(<Trails onRowOpen={() => {}} />);
+    const row = rowNamed("Lantern Ridge");
+    const clear = getComputedStyle(row).backgroundColor;
+    await screen.getByRole("cell", { name: "North Ridge" }).hover();
+    expect(getComputedStyle(row).backgroundColor).not.toBe(clear);
+    await screen.rerender(<Trails loading onRowOpen={() => {}} />);
+    expect(getComputedStyle(row).backgroundColor).toBe(clear);
+    const pressed = await whileForced(
+      row,
+      ["hover", "active"],
+      () => getComputedStyle(row).backgroundColor,
+    );
+    expect(pressed).toBe(clear);
+    await parkPointer();
+  });
+
+  it.skipIf(!hasTouch)("still shows a cut-off cell's full text on a tap while paused", async () => {
+    await setTouch(true);
+    await render(<Trails loading rows={LONG} columns={NARROW} onRowOpen={() => {}} />);
+    const box = query(".tl-data-table__text").getBoundingClientRect();
+    await commands.touch(box.left + 10, box.top + 5, 50);
+    await expect.poll(tipShown).toBe(LONG[0]!.trail);
+  });
+
   it("pauses the row link while loading", async () => {
     const followed: string[] = [];
     const link = (props: { href: string }): React.ReactNode => (
@@ -1064,8 +1090,15 @@ describe("states", () => {
     // Playwright waits for a button with aria-disabled to be enabled: press it anyway.
     await button.click({ force: true });
     expect(document.querySelectorAll(".tl-menu__list:popover-open")).toHaveLength(0);
+    // No trap: Tab and Shift+Tab still leave it.
+    button.element().focus();
+    await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+    expect(focused()).toBe("row Cedar Hollow");
+    await userEvent.keyboard("{Tab}{Tab}");
+    expect(focused()).toBe("page");
     await screen.rerender(<Trails rowActions={[{ label: "Rename", onSelect: () => {} }]} />);
     await expect.element(button).not.toHaveAttribute("aria-disabled");
+    button.element().focus();
     await userEvent.keyboard("{ArrowDown}");
     await expect.poll(focused).toBe("Rename");
   });

@@ -188,6 +188,20 @@ describe.each([
     ['["card", "background"]', "disabled: true", "<Tabs", "<Badge>", "<Textarea"],
   ],
   [
+    "data-table",
+    "DataTableStories",
+    ["Playground", "Sorting", "OpenAndActions", "Narrow", "Surfaces", "RightToLeft"],
+    [
+      '(["card", "background"] as const)',
+      "onSortChange=",
+      "rowHref=",
+      "renderLink=",
+      "rowActions=",
+      'tone: "danger"',
+      'dir="rtl"',
+    ],
+  ],
+  [
     "popover",
     "PopoverStories",
     ["Playground", "ColumnFilters", "NearTheEdge", "RightToLeft"],
@@ -276,6 +290,19 @@ describe.each([
     for (const part of parts) {
       expect(source).toContain(part);
     }
+  });
+});
+
+describe("the data table's page before it ships", () => {
+  it("says it's in progress and isn't in the package yet (D-300)", () => {
+    const page = readFileSync(join(root, "stories", "components", "data-table.mdx"), "utf8");
+    expect(page).toContain("**In progress.** `DataTable` isn't in the package yet");
+    const index = readFileSync(join(root, "src", "index.ts"), "utf8");
+    const bundle = readFileSync(join(root, "src", "components.css"), "utf8");
+    const readme = readFileSync(join(root, "README.md"), "utf8");
+    expect(index).not.toContain("data-table");
+    expect(bundle).not.toContain("data-table");
+    expect(readme).not.toContain("DataTable");
   });
 });
 

@@ -221,6 +221,30 @@ describe("the menu props table", () => {
   });
 });
 
+describe("the data table props table", () => {
+  it("lists every prop with a description, and the columns' type", () => {
+    const props = propsOf("components/data-table/DataTable.tsx");
+    expect(Object.keys(props)).toEqual([
+      "label",
+      "columns",
+      "rows",
+      "rowKey",
+      "sort",
+      "defaultSort",
+      "onSortChange",
+      "onRowOpen",
+      "rowHref",
+      "renderLink",
+      "rowActions",
+      "rowActionsLabel",
+      "rowKeysHint",
+    ]);
+    expect(Object.values(props).filter((prop) => prop.description === "")).toEqual([]);
+    expect(props["columns"]?.type).toBe("DataTableColumn<Row>[]");
+    expect(props["rowKeysHint"]?.default).toBe('"Up and Down move between rows."');
+  });
+});
+
 describe("the popover props table", () => {
   it("lists every prop with a description, and the panel's content", () => {
     const props = propsOf("components/popover/Popover.tsx");

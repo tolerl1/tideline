@@ -1,0 +1,268 @@
+/*
+ * DataTable: a table of records people can sort, scan and open. Colors are tokens only. The wide
+ * layout shows at every width until the phone layout arrives (D-301).
+ */
+
+.tl-data-table {
+  position: relative;
+  min-inline-size: 0;
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+/* The edge is a UI boundary, at 3:1 (D-308); the table scrolls sideways inside it, never the page. */
+.tl-data-table__scroll {
+  /* Positioned, so the hidden "Actions" heading text is clipped with the rest. */
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+}
+
+.tl-data-table__table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.tl-data-table__heading,
+.tl-data-table__cell {
+  box-sizing: border-box;
+  block-size: 2.75rem;
+  padding: 0 0.625rem;
+  overflow: hidden;
+  text-align: start;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.tl-data-table__heading {
+  border-block-end: 1px solid var(--input);
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+/* Between rows: decoration, as in List (D-308). */
+.tl-data-table__row:not(:last-child) > .tl-data-table__cell {
+  border-block-end: 1px solid var(--border);
+}
+
+.tl-data-table__heading[data-type="number"],
+.tl-data-table__cell[data-type="number"] {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-data-table__heading[data-type="actions"],
+.tl-data-table__cell[data-type="actions"] {
+  padding: 0 0.25rem;
+  text-align: center;
+}
+
+/* Long text stops at the cell's edge with "…"; the full text shows in the tooltip (D-299). */
+.tl-data-table__text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A heading is a ghost button that sorts by its column. */
+.tl-data-table__sort {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-inline-size: calc(100% + 0.75rem);
+  min-block-size: 2rem;
+  margin-inline: -0.375rem;
+  padding: 0.25rem 0.375rem;
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tl-data-table__heading[data-type="number"] > .tl-data-table__sort {
+  flex-direction: row-reverse;
+}
+
+.tl-data-table__label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tl-data-table__sort-icon {
+  flex-shrink: 0;
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+}
+
+.tl-data-table__heading[aria-sort] {
+  color: var(--foreground);
+}
+
+@media (hover: hover) {
+  .tl-data-table__sort:hover {
+    background-color: var(--muted);
+    color: var(--foreground);
+  }
+
+  /* A fill to follow a wide row across; not under the focus ring, which needs the plain surface. */
+  .tl-data-table__row:hover:not(:focus-visible) {
+    background-color: var(--muted);
+  }
+}
+
+/* Fills fade, but a press shows at once, so a quick tap shows, as on Button. */
+.tl-data-table__sort,
+.tl-data-table__row {
+  transition:
+    background-color 150ms,
+    color 150ms;
+}
+
+.tl-data-table__sort:active,
+.tl-data-table__row:active {
+  transition-duration: 0s;
+}
+
+.tl-data-table__sort:active {
+  background-color: var(--pressed);
+  color: var(--foreground);
+}
+
+.tl-data-table__sort:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+/* --ring is too faint on the pressed fill. */
+.tl-data-table__sort:focus-visible:active {
+  outline-color: var(--foreground);
+}
+
+/* Rows that open are controls: a pressed look in place of the phone's own tap flash (D-145). */
+.tl-data-table__row[data-opens] {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tl-data-table__row[data-opens]:active {
+  background-color: var(--pressed);
+}
+
+.tl-data-table__row:focus {
+  outline: none;
+}
+
+.tl-data-table__row:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+/* --ring is too faint on the pressed fill, as on Menu's items. */
+.tl-data-table__row[data-opens]:focus-visible:active {
+  outline-color: var(--foreground);
+}
+
+.tl-data-table__link {
+  color: inherit;
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .tl-data-table__link:hover {
+    text-decoration: underline;
+  }
+}
+
+.tl-data-table__link:active {
+  text-decoration: underline;
+}
+
+.tl-data-table__link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+  border-radius: var(--radius-sm);
+}
+
+/* The ⋯ button shows on the row under the pointer or with focus, where the device can hover (D-226). */
+@media (hover: hover) {
+  .tl-data-table__actions .tl-button:not([aria-expanded="true"]) {
+    opacity: 0;
+  }
+
+  .tl-data-table__row:is(:hover, :focus-within) .tl-data-table__actions .tl-button {
+    opacity: 1;
+  }
+}
+
+/* A press on the row shows its ⋯ button too. */
+.tl-data-table__row:active .tl-data-table__actions .tl-button {
+  opacity: 1;
+}
+
+/* The full text of a cut-off cell, with Tooltip's look; placed by script, so it needs no anchor. */
+.tl-data-table__tip {
+  box-sizing: border-box;
+  position: fixed;
+  inset: auto;
+  inline-size: max-content;
+  max-inline-size: min(20rem, 100vw - 1rem);
+  block-size: fit-content;
+  margin: 0;
+  padding: 0.25rem 0.5rem;
+  overflow: visible;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background-color: var(--foreground);
+  color: var(--card);
+  box-shadow: var(--shadow-md);
+  font-family: inherit;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-data-table__sort,
+  .tl-data-table__row {
+    transition: none;
+  }
+}
+
+/* Phones and touch screens: comfortable tap targets (D-042). */
+@media (max-width: 760px), (pointer: coarse) {
+  .tl-data-table__sort {
+    min-block-size: 2.75rem;
+  }
+}
+
+/* High-contrast mode removes fills: hover and press take the system's selection colors. */
+@media (forced-colors: active) {
+  .tl-data-table__row[data-opens]:active,
+  .tl-data-table__sort:active {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}
+
+@media (forced-colors: active) and (hover: hover) {
+  .tl-data-table__row:hover:not(:focus-visible),
+  .tl-data-table__sort:hover {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}

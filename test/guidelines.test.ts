@@ -344,6 +344,31 @@ describe("the tooltip guideline", () => {
   });
 });
 
+describe("the data table guideline", () => {
+  const text = read("data-table").replaceAll(/\s+/g, " ");
+
+  it("says when to use a table or a list, and is linked from List", () => {
+    for (const phrase of ["| `DataTable` ", "| [`List`](list.md) "]) {
+      expect(read("data-table")).toContain(phrase);
+    }
+    expect(read("list")).toContain("](data-table.md)");
+  });
+
+  it("explains the server's sort, the keys, the table's role and the hint", () => {
+    for (const phrase of [
+      "The table never reorders rows itself",
+      "**Up and Down** move between rows",
+      "It's a plain table whose rows can take focus, not a grid",
+      "Up and Down move between rows.\" It's read when people Tab to the rows",
+      "**`rowKeysHint`**",
+      "There's no right-click menu",
+      "One shows at a time",
+    ]) {
+      expect(text).toContain(phrase);
+    }
+  });
+});
+
 describe("the popover guideline", () => {
   const text = read("popover").replaceAll(/\s+/g, " ");
 

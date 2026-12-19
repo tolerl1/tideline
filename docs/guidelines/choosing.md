@@ -36,6 +36,8 @@ page shows how to use it.
 - **A list of actions, not a value:** [`Menu`](menu.md).
 - **A few controls in a small panel under a button,** such as a column's filter: put them in a
   [`Popover`](popover.md).
+- **Many records to sort, compare and open,** such as reports or files: a
+  [`DataTable`](data-table.md).
 - **Information, not a control:** [`Badge`](badge.md). If people can press it, it isn't a badge.
 
 For the advice that several controls share, such as labels, errors and states, see

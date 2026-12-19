@@ -2,6 +2,8 @@
 // stay on after a tap, and a press always shows clearly, by touch and by mouse.
 import "../tokens.css";
 import "../components.css";
+// Not in the bundle until the phone layout is in (D-300).
+import "./data-table/data-table.css";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -18,6 +20,7 @@ import {
 import { PALETTES, THEMES } from "../tokens/palettes.js";
 import { Button, type ButtonVariant } from "./button/Button.js";
 import { ChoiceChip } from "./chips/ChoiceChip.js";
+import { DataTable } from "./data-table/DataTable.js";
 import { PickerChip } from "./chips/PickerChip.js";
 import { SegmentedControl } from "./chips/SegmentedControl.js";
 import { Input } from "./field/Input.js";
@@ -50,11 +53,14 @@ noMotion.textContent =
   "*, *::before, *::after { transition: none !important; animation: none !important; }";
 document.head.append(noMotion);
 
-/** The button, link or row with exactly this text. */
+/** The button, link or label with exactly this text, or else the table row. */
 function control(text: string): HTMLElement {
-  const found = [...document.querySelectorAll<HTMLElement>("button, a, label")].find(
-    (element) => element.textContent.trim() === text,
-  );
+  const withText = (selector: string): HTMLElement | undefined =>
+    [...document.querySelectorAll<HTMLElement>(selector)].find(
+      (element) => element.textContent.trim() === text,
+    );
+  // A heading row has its sort button's text.
+  const found = withText("button, a, label") ?? withText("tbody tr");
   if (found === undefined) {
     throw new Error(`no control "${text}"`);
   }
@@ -214,6 +220,20 @@ const SCENES: Record<string, Scene> = {
     open: () => control("More").click(),
     controls: ["Files", "Home"],
     surfaces: ["card"],
+  },
+  "data table": {
+    width: 1280,
+    draw: () => (
+      <DataTable
+        label="Trails"
+        columns={[{ key: "trail", label: "Trail" }]}
+        rows={[{ id: "cedar", trail: "Cedar Hollow" }]}
+        rowKey={(row) => row.id}
+        onRowOpen={none}
+      />
+    ),
+    controls: ["Trail", "Cedar Hollow"],
+    surfaces: BOTH,
   },
   toast: {
     width: 1280,
@@ -466,6 +486,8 @@ describe.each(combinations)("pressed in %s, %s", (palette, theme) => {
     ...(isChromium ? [["menu", "Copy"] as const] : []),
     ["tabs and rows", "Notes"] as const,
     ["bottom bar", "Files"] as const,
+    ["data table", "Cedar Hollow"] as const,
+    ["data table", "Trail"] as const,
   ])("a focus ring drawn inside stays at 3:1: %s", async (name, text) => {
     await show(name, "card");
     const element = control(text);
@@ -479,12 +501,24 @@ describe.each(combinations)("pressed in %s, %s", (palette, theme) => {
 it("a press shows at once, then fades out, without any fade under reduced motion", async () => {
   noMotion.disabled = true;
   try {
-    const fades = ["primary", "Week▾", "Open", "Grid", "Notes", "Off", "Quiet", "Small", "Undo"];
+    const fades = [
+      "primary",
+      "Week▾",
+      "Open",
+      "Grid",
+      "Notes",
+      "Off",
+      "Quiet",
+      "Small",
+      "Undo",
+      "Trail",
+      "Cedar Hollow",
+    ];
     const duration = (text: string): string =>
       [...new Set(getComputedStyle(faceOf(control(text))).transitionDuration.split(", "))].join();
     await render(
       <>
-        {["buttons", "chips", "tabs and rows", "toast"].map((name) => (
+        {["buttons", "chips", "tabs and rows", "toast", "data table"].map((name) => (
           <div key={name}>{SCENES[name]?.draw()}</div>
         ))}
       </>,

@@ -436,7 +436,7 @@ describe("the sidebar", () => {
           "Textarea",
         ],
       ],
-      ["Data display", ["Badge", "Card", "Icon", "List", "Meter", "StatTile"]],
+      ["Data display", ["Badge", "Card", "DataTable", "Icon", "List", "Meter", "StatTile"]],
       ["Feedback", ["Alert", "EmptyState", "Skeleton", "Toast", "Tooltip"]],
       ["Overlays", ["PickerSheet", "Popover", "Sheet"]],
       ["Navigation", ["BottomNav", "Sidebar", "Tabs"]],
@@ -461,9 +461,12 @@ describe("the sidebar", () => {
       ([, name]) => name,
     );
     const onParent = ["ChoiceChipGroup", "InputButton", "ListRow", "Loading", "StatRow"];
+    // Has its page, marked in progress, before it's exported with its phone layout (D-300).
+    const notYetExported = new Set(["DataTable"]);
     const pages = folders()
       .filter(([folder]) => folder !== "Guidelines" && folder !== "Tokens")
-      .flatMap(([, names]) => names);
+      .flatMap(([, names]) => names)
+      .filter((name) => !notYetExported.has(name));
     expect(pages).toHaveLength(components.length - onParent.length);
     expect(new Set([...pages, ...onParent])).toEqual(new Set(components));
   });

@@ -51,51 +51,72 @@ Files: `src/components/data-table/` (`DataTable.tsx`, `data-table.css`,
 order changes, and the component table in `README.md`. Sample content: made-up trail reports (Trail,
 Region, Difficulty, Status, Last report, Distance in miles).
 
-- [ ] One component; its layout follows its container's width, with 600px as the switch (D-218)
+Each part ticks its own entries; the last two entries in F14e are checked again across the whole
+table there, after each part has covered its own pieces (D-295).
+
+##### F14a: the table, sort, long text, opening rows and the row ⋯ menu
+
+- [x] No built-in actions: row actions, selection actions and row opening come from the app (D-221)
+- [x] Sort on every column, default directions (dates newest first, others A→Z), `aria-sort`
+      (D-222, D-254)
+- [x] "…" with the full value on hover and keyboard focus (D-225)
+- [x] Row ⋯ menu from `rowActions` on the hovered or focused row, always visible without hover; no
+      right-click menu (D-226, D-257)
+- [x] `onRowOpen` (off by default) and `rowHref` (D-228)
+
+##### F14b: states and footer
+
+- [ ] From F14a's review: the row link's focus ring may be clipped by the cell's `overflow: hidden`
+      (outline offset 1px outside a box that clips); draw it inside and test that it shows
+- [ ] From F14a's review: the ⋯ button's default name is "Actions for " with nothing after it when the
+      first column draws with `cell` and the row has no plain value under its key; fall back to the
+      cell's text, and test it
+- [ ] Footer: pager with Rows per page (10, 20, 50; default 10) and "Previous · 1–10 of 60 · Next",
+      or endless scroll (50 at a time); both counts are props (D-230)
+- [ ] First load: skeleton rows, no progress bar (D-243)
+- [ ] Later loads: rows dim and a thin bar slides along the top; still and full width under reduced
+      motion (D-244)
+- [ ] No data: EmptyState with the app's wording and an optional action (D-245)
+- [ ] Error: a message and Try again, which calls `onRetry` (D-247)
+- [ ] Footer hidden in every state (D-248)
+- [ ] All state wording from the app (D-250)
+- [ ] State icons: the mockup shows an icon above each state's message, but EmptyState has no icon
+      prop. Add one, or drop the icons (D-270) — `src/components/empty-state/EmptyState.tsx`,
+      `docs/guidelines/empty-state.md`
+
+##### F14c: search and column filters
+
 - [ ] Server-driven: callbacks for sort, filters, search and page; rows and total count from props;
       sort, filters, search and page can be passed in (D-219)
-- [ ] Column widths, hidden columns and density saved per person under an app's key; View → Reset
-      column widths (D-220)
-- [ ] No built-in actions: row actions, selection actions and row opening come from the app (D-221)
 - [ ] A column's filter button stays enabled while the table reloads (search, filter, sort), so an
       open filter panel stays open while its results load (D-294)
-- [ ] Sort on every column, default directions (dates newest first, others A→Z), `aria-sort`
-      (D-222, D-254)
 - [ ] A filter button per column: text contains, date presets, number range with unit, checklist
       with counts and a search box over 6 items; accent color and summary when on; named with its
       summary (D-223, D-254, D-259, D-262)
-- [ ] Column resize by drag and arrow keys; pinned checkbox column (D-224)
-- [ ] "…" with the full value on hover and keyboard focus (D-225)
-- [ ] Row ⋯ menu from `rowActions` on the hovered or focused row, always visible without hover; no
-      right-click menu (D-226, D-257)
+- [ ] No results: EmptyState with Clear filters, which clears search and filters (D-246)
+
+##### F14d: selection
+
 - [ ] Selection bar beside search ("N selected", `selectionActions`, Clear), full width when it
       wraps, View at the right (D-227)
-- [ ] `onRowOpen` (off by default) and `rowHref` (D-228)
+- [ ] Select-all covers only rows you can see, never unloaded rows or other pages (D-231)
+- [ ] Pager page change clears the selection; endless scroll keeps it as rows load (D-232)
+- [ ] "N selected" wording, never "All N selected" (D-233)
+- [ ] Controlled selection: `selected`, `onSelectionChange` (D-234)
+- [ ] Loading, No data and Error clear the selection; No results keeps it (D-249)
+- [ ] Focusable rows: Space selects, Enter opens with `onRowOpen` or `rowHref`; a live region
+      announces the selection count and state changes (D-254)
+
+##### F14e: View menu, resizing and saved settings
+
+- [ ] Column widths, hidden columns and density saved per person under an app's key; View → Reset
+      column widths (D-220)
+- [ ] Column resize by drag and arrow keys; pinned checkbox column (D-224)
 - [ ] View menu: columns (checkbox items), density (radio items), Reset column widths; Compact keeps
       44px tap areas (D-229, D-258)
 - [ ] The View menu is taller than a menu's usual limit (just under half the screen), so on an 800px
       screen Reset column widths scrolls out of sight: let it fit, or move Reset to the top —
       `src/components/data-table/`, `src/components/menu/menu.css`
-- [ ] Footer: pager with Rows per page (10, 20, 50; default 10) and "Previous · 1–10 of 60 · Next",
-      or endless scroll (50 at a time); both counts are props (D-230)
-- [ ] Select-all covers only rows you can see, never unloaded rows or other pages (D-231)
-- [ ] Pager page change clears the selection; endless scroll keeps it as rows load (D-232)
-- [ ] "N selected" wording, never "All N selected" (D-233)
-- [ ] Controlled selection: `selected`, `onSelectionChange` (D-234)
-- [ ] First load: skeleton rows, no progress bar (D-243)
-- [ ] Later loads: rows dim and a thin bar slides along the top; still and full width under reduced
-      motion (D-244)
-- [ ] No data: EmptyState with the app's wording and an optional action (D-245)
-- [ ] No results: EmptyState with Clear filters, which clears search and filters (D-246)
-- [ ] Error: a message and Try again, which calls `onRetry` (D-247)
-- [ ] Footer hidden in every state (D-248)
-- [ ] Loading, No data and Error clear the selection; No results keeps it (D-249)
-- [ ] All state wording from the app (D-250)
-- [ ] State icons: the mockup shows an icon above each state's message, but EmptyState has no icon
-      prop. Add one, or drop the icons (D-270) — `src/components/empty-state/EmptyState.tsx`,
-      `docs/guidelines/empty-state.md`
-- [ ] Focusable rows: Space selects, Enter opens with `onRowOpen` or `rowHref`; a live region
-      announces the selection count and state changes (D-254)
 - [ ] View, row-action and filter menus and popovers: arrow keys, Escape, focus returned to their
       button (D-254)
 - [ ] 44px tap targets at 760px and narrower, hover only in `@media (hover: hover)` with a pressed
@@ -108,6 +129,11 @@ Region, Difficulty, Status, Last report, Distance in miles).
 
 Files: as F14, plus the phone parts in `src/components/data-table/`.
 
+- [ ] One component; its layout follows its container's width, with 600px as the switch (D-218)
+- [ ] Export `DataTable` and its types from `src/index.ts`, bundle `data-table.css` in
+      `components.css`, add it to the README's component table, and drop the Storybook page's "In
+      progress" note, the guideline's "isn't in the package yet" line and the checks' exceptions
+      (D-300)
 - [ ] The phone layout and behavior below 600px of container width (D-218)
 - [ ] Stacked rows: primary line, secondary line (date · region), trailing value, optional `icon`
       (D-235)

@@ -14,17 +14,19 @@ follows in F14b3 (D-326). `DataTable` stays unexported until F15 (D-300).
 - AC-1: The flaky check (D-327):
   - **What fails:** with the browser slowed 8×, the DataTable docs page reloads itself after a
     toolbar change, losing the change. It fails 6 runs out of 6 locally on `main`.
-  - **The cause:** only the States story's SegmentedControl. Without it, the page passes. Starting the
-    story on No data still fails, so it isn't the loading state, and the page already waits for its
-    stories to finish drawing. Nothing in tideline or `.storybook/` navigates.
-  - **The fix:** the States story shows its four states (first load, later load, No data, Error) as
-    four still tables with captions, with no switch.
+  - **The cause:** after a toolbar change, Storybook redraws each story, then rebuilds the whole docs
+    page. The check waited only for the stories, so it could send the next change during the
+    rebuild, and Storybook reloads a page whose stories it removes mid-draw. The DataTable page is the
+    slowest to draw, so it lost the race first.
+  - **The fix:** each toolbar change in the docs-page checks waits for the page's rebuild
+    (`docsRendered`) before the next. The States story keeps its switch.
   - **A new catalog check** opens the DataTable docs page with the browser slowed 8× and checks that it
     follows the toolbar's palette and mode, with a 15-second wait per look. It's skipped in WebKit,
     which can't be slowed: the reason goes in `test/emulate.ts`'s list.
   - On the finished page, with the Pager story in, it passes 3 runs in a row.
 
-  Test: `docs-pages.check.ts` › the data table page follows the toolbar on a slow machine
+  Test: `docs-pages.check.ts` › the data table page on a slow machine › follows the toolbar's
+  palette and mode
 
 - AC-2: With no `footer`, the table shows the rows it's given and no footer, as today. Test:
   `DataTable.browser.test.tsx` › the pager › has no footer unless asked
@@ -127,8 +129,9 @@ tested.
 A disabled button that had focus drops it to the page. A layout effect sees that and moves focus as
 AC-5 says.
 
-The States story loses its switch, which replaces the "make the page finish drawing first" guess in
-`TASKS.md`. Four still tables also show every state at once.
+The flaky check is fixed in the check, not the page: each toolbar change waits for Storybook's
+rebuild of the docs page before the next. This replaces the "make the page finish drawing first"
+guess in `TASKS.md`.
 
 Alternative: the footer as a `<tfoot>` row. It lost because it would scroll sideways with the columns
 and sit inside the table's semantics.
@@ -143,9 +146,9 @@ and sit inside the table's semantics.
 
 - D-326 F14b2 is the pager and the flaky check's fix; endless scroll is F14b3, so D-310 and D-319
   now belong to F14b3. Amends D-309. (user)
-- D-327 The States story shows its four states as still tables, without the SegmentedControl that made
-  a slowed page reload. A catalog check runs the DataTable page with the browser slowed 8×.
-  Replaces the "finish drawing first" guess. (agent's call)
+- D-327 Each toolbar change in the docs-page checks waits for Storybook's rebuild of the page, and a
+  catalog check runs the DataTable page with the browser slowed 8×. Replaces the "finish drawing
+  first" guess; the States story keeps its switch. (user, amending the approved AC-1)
 - D-328 With no `footer`, the table shows all its rows and no footer. (agent's call)
 - D-329 The pager's `page` and `pageSize` are controlled or kept, and a new size goes back to page
   1. `total` is the number of matching rows on the server. Past the last page, the table asks for
@@ -160,9 +163,8 @@ and sit inside the table's semantics.
 
 - [ ] T1: Records — this doc, `DECISIONS.md`, `docs/PLAN.md`, `TASKS.md`,
       `docs/features/release-on-demand.md`
-- [ ] T2: The flaky check: still States story and the slow-machine check (AC-1) —
-      `stories/components/data-table.stories.tsx`, `test/catalog/docs-pages.check.ts`,
-      `test/emulate.ts`
+- [ ] T2: The flaky check: wait for the rebuild, and the slow-machine check (AC-1) —
+      `test/catalog/docs-pages.check.ts`, `test/emulate.ts`
 - [ ] T3: Pager, paging, focus, wording and states (AC-2 to AC-8) — `src/components/data-table/`
 - [ ] T4: Looks and tap targets (AC-9) — the same files
 - [ ] T5: Story and guideline (AC-10) — `stories/components/data-table.stories.tsx`,

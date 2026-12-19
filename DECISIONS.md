@@ -611,9 +611,9 @@ the agent for the owner to review.
   release succeeds. (agent's call)
 - D-326 F14b2 is the pager and the flaky check's fix; endless scroll is F14b3, so D-310 and D-319
   now belong to F14b3. Amends D-309. (user)
-- D-327 The States story shows its four states as still tables, without the SegmentedControl that made
-  a slowed page reload. A catalog check runs the DataTable page with the browser slowed 8×.
-  Replaces the "finish drawing first" guess. (agent's call)
+- D-327 Each toolbar change in the docs-page checks waits for Storybook's rebuild of the page, and a
+  catalog check runs the DataTable page with the browser slowed 8×. Replaces the "finish drawing
+  first" guess; the States story keeps its switch. (user, amending the approved AC-1)
 - D-328 With no `footer`, the table shows all its rows and no footer. (agent's call)
 - D-329 The pager's `page` and `pageSize` are controlled or kept, and a new size goes back to page
   1. `total` is the number of matching rows on the server. Past the last page, the table asks for

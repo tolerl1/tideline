@@ -83,11 +83,10 @@ table there, after each part has covered its own pieces (D-295).
 
 ##### F14b2: the pager
 
-- [x] Storybook's DataTable page could fail its mode check on CI (PR #41's `build`): slowed 8×, the
-      page reloaded itself after a toolbar change and lost it. The States story's SegmentedControl
-      caused it, not unfinished drawing: the story now shows its states as still tables, and a
-      catalog check runs the page slowed 8× — `stories/components/data-table.stories.tsx`,
-      `test/catalog/docs-pages.check.ts`
+- [x] Storybook's DataTable page could fail its mode check on CI (PR #41's `build`): after a toolbar
+      change Storybook redraws the stories, then rebuilds the whole docs page, and a change sent
+      during the rebuild makes it reload. Each change now waits for the rebuild, and a catalog
+      check runs the page slowed 8× (D-327) — `test/catalog/docs-pages.check.ts`
 - [x] Pager: Rows per page (10, 20, 50; default 10) and "Previous · 1–10 of 60 · Next", with the
       page and size from the app or kept by the table (D-230, D-329)
 - [x] Footer hidden in every state (D-248)

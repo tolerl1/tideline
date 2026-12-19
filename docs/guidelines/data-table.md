@@ -1,7 +1,7 @@
 # DataTable
 
 A data table shows many records in rows and columns, so people can sort, scan, compare and open them,
-such as reports, tasks or files. The app's server sorts and pages the rows: the table shows what it's
+such as reports, tasks or files. It isn't in the package yet: it ships once it has its phone layout. The app's server sorts and pages the rows: the table shows what it's
 given, in that order, and tells the app when people ask for another order.
 
 ```tsx

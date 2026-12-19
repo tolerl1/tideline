@@ -66,6 +66,11 @@ table there, after each part has covered its own pieces (D-295).
 
 ##### F14b: states and footer
 
+- [ ] From F14a's review: the row link's focus ring may be clipped by the cell's `overflow: hidden`
+      (outline offset 1px outside a box that clips); draw it inside and test that it shows
+- [ ] From F14a's review: the ⋯ button's default name is "Actions for " with nothing after it when the
+      first column draws with `cell` and the row has no plain value under its key; fall back to the
+      cell's text, and test it
 - [ ] Footer: pager with Rows per page (10, 20, 50; default 10) and "Previous · 1–10 of 60 · Next",
       or endless scroll (50 at a time); both counts are props (D-230)
 - [ ] First load: skeleton rows, no progress bar (D-243)
@@ -127,7 +132,8 @@ Files: as F14, plus the phone parts in `src/components/data-table/`.
 - [ ] One component; its layout follows its container's width, with 600px as the switch (D-218)
 - [ ] Export `DataTable` and its types from `src/index.ts`, bundle `data-table.css` in
       `components.css`, add it to the README's component table, and drop the Storybook page's "In
-      progress" note and the check's exception (D-300)
+      progress" note, the guideline's "isn't in the package yet" line and the checks' exceptions
+      (D-300)
 - [ ] The phone layout and behavior below 600px of container width (D-218)
 - [ ] Stacked rows: primary line, secondary line (date · region), trailing value, optional `icon`
       (D-235)

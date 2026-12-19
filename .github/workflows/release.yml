@@ -1,14 +1,19 @@
-# Publishes a new version to npm when a merge to main warrants one (see cliff.toml).
-# npm trusts this repository and this file's name, release.yml: renaming it stops publishing.
+# Publishes a new version to npm when the owner starts it from Actions → Release → Run workflow on
+# main, and the merges since the last tag warrant one (see cliff.toml). Dry run only shows what would
+# ship. npm trusts this repository and this file's name, release.yml: renaming it stops publishing.
 name: Release
 
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: show the next version and its changelog, and publish nothing"
+        type: boolean
+        default: false
 
 permissions: read-all
 
-# One release at a time. A newer push waits rather than cancelling a release halfway.
+# One release at a time. A newer run waits rather than cancelling a release halfway.
 concurrency:
   group: release
   cancel-in-progress: false
@@ -28,6 +33,8 @@ jobs:
       - uses: ./.github/actions/git-cliff
       - id: plan
         run: node scripts/release-plan.mjs
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
       # Nothing is cached here, so a cache written elsewhere can't reach a release.
       - if: steps.plan.outputs.version != ''
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1

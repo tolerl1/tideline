@@ -24,10 +24,26 @@ const [planJob = "", publishJob = ""] = workflow
   .split(/\n(?= {2}publish:\n)/);
 
 describe("the Release workflow", () => {
-  it("runs only on pushes to main, one at a time, and is never cancelled halfway", () => {
-    expect(workflow).toMatch(/^on:\n {2}push:\n {4}branches: \[main\]\n\n/m);
+  it("runs only when started by hand, one at a time, and is never cancelled halfway", () => {
+    const on = workflow.slice(workflow.indexOf("\non:\n"), workflow.indexOf("\npermissions:"));
+    expect(on).toMatch(/^on:\n {2}workflow_dispatch:\n/m);
+    expect(on).not.toMatch(/^ {2}(push|pull_request|schedule|workflow_run|release):/m);
+    expect(workflow).toMatch(/^# Publishes a new version to npm when the owner starts it/m);
     expect(workflow).toMatch(
       /^concurrency:\n {2}group: release\n {2}cancel-in-progress: false\n\n/m,
+    );
+  });
+
+  it("has a dry-run checkbox, off by default, passed to the plan script through its environment", () => {
+    expect(workflow).toMatch(
+      /^ {4}inputs:\n {6}dry_run:\n {8}description: .+\n {8}type: boolean\n {8}default: false\n/m,
+    );
+    expect(planJob).toMatch(
+      /^ {8}run: node scripts\/release-plan\.mjs\n {8}env:\n {10}DRY_RUN: \$\{\{ inputs\.dry_run \}\}$/m,
+    );
+    // Never pasted into a command line.
+    expect([...workflow.matchAll(/run: (.+)/g)].map(([, line]) => line).join("\n")).not.toContain(
+      "inputs.",
     );
   });
 
@@ -135,6 +151,8 @@ function sandbox({ tag = true } = {}) {
       }
       const output = join(dir, "output");
       writeFileSync(output, "");
+      const summary = join(dir, "summary");
+      writeFileSync(summary, "");
       const { status, stdout, stderr } = spawnSync("node", [join(root, "scripts", script)], {
         cwd,
         encoding: "utf8",
@@ -142,6 +160,8 @@ function sandbox({ tag = true } = {}) {
           ...process.env,
           PATH: `${bin}${delimiter}${process.env["PATH"]}`,
           GITHUB_OUTPUT: output,
+          GITHUB_STEP_SUMMARY: summary,
+          GITHUB_REF: "refs/heads/main",
           ...env,
         },
       });
@@ -150,15 +170,30 @@ function sandbox({ tag = true } = {}) {
         stdout,
         stderr,
         output: readFileSync(output, "utf8"),
+        summary: readFileSync(summary, "utf8"),
         calls: readFileSync(log, "utf8").trim().split("\n").filter(Boolean),
       };
     },
   };
 }
 
-/** Runs the plan script on a commit, with git-cliff answering `next`. */
-const runPlan = (repo: ReturnType<typeof sandbox>, sha: string, next = "v0.1.1") =>
-  repo.run("release-plan.mjs", { GITHUB_SHA: sha }, { "git-cliff": `echo ${next}` });
+/** The changelog the git-cliff stand-in writes. */
+const NOTES = "### Fixed\n\n- A";
+
+/** Runs the plan script on a commit, with git-cliff answering `next` and writing NOTES. */
+const runPlan = (
+  repo: ReturnType<typeof sandbox>,
+  sha: string,
+  next = "v0.1.1",
+  env: Record<string, string> = {},
+) =>
+  repo.run(
+    "release-plan.mjs",
+    { GITHUB_SHA: sha, ...env },
+    {
+      "git-cliff": `if [ "$1" = --bumped-version ]; then echo ${next}; else printf '${NOTES.replaceAll("\n", "\\n")}\\n'; fi`,
+    },
+  );
 
 describe("release-plan.mjs", () => {
   it("gives the next version without its v", () => {
@@ -166,16 +201,29 @@ describe("release-plan.mjs", () => {
     expect(runPlan(repo, repo.first)).toMatchObject({ status: 0, output: "version=0.1.1\n" });
   });
 
-  it("gives none when nothing warrants a release", () => {
+  it("writes the version and its changelog to the summary", () => {
+    const repo = sandbox();
+    const result = runPlan(repo, repo.first);
+    expect(result.summary).toBe(`Next version: 0.1.1\n\n${NOTES}\n`);
+    // The same command and range the publish script writes the release notes with.
+    expect(result.calls).toEqual([
+      "git-cliff --bumped-version",
+      `git-cliff --tag v0.1.1 --strip all v0.1.0..${repo.first}`,
+    ]);
+  });
+
+  it("gives none when nothing warrants a release, and says why in the summary", () => {
     const repo = sandbox();
     const result = runPlan(repo, repo.first, "v0.1.0");
     expect(result).toMatchObject({ status: 0, output: "version=\n" });
-    expect(result.stdout).toContain("nothing since v0.1.0 warrants a release");
+    expect(result.summary).toBe("No release: nothing since v0.1.0 warrants a release.\n");
   });
 
   it("gives none before the first version tag, without asking git-cliff", () => {
     const repo = sandbox({ tag: false });
-    expect(runPlan(repo, repo.first)).toMatchObject({ status: 0, output: "version=\n", calls: [] });
+    const result = runPlan(repo, repo.first);
+    expect(result).toMatchObject({ status: 0, output: "version=\n", calls: [] });
+    expect(result.summary).toContain("No release: there's no version tag yet");
   });
 
   it("gives none when main has moved on", () => {
@@ -183,7 +231,44 @@ describe("release-plan.mjs", () => {
     repo.commit("fix: newer");
     const result = runPlan(repo, repo.first);
     expect(result).toMatchObject({ status: 0, output: "version=\n", calls: [] });
-    expect(result.stdout).toContain("main has moved on");
+    expect(result.summary).toContain("No release: main has moved on");
+  });
+
+  it.each([
+    ["a branch", "refs/heads/feature", "refs/heads/feature"],
+    ["a tag", "refs/tags/v0.1.0", "refs/tags/v0.1.0"],
+    ["unset", "", "an unknown ref"],
+  ])("refuses to run anywhere but main: %s", (_, ref, named) => {
+    const repo = sandbox();
+    const result = runPlan(repo, repo.first, "v0.1.1", { GITHUB_REF: ref });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain(`Start a release from main, not ${named}.`);
+    expect(result).toMatchObject({ output: "", summary: "", calls: [] });
+  });
+
+  it("a dry run shows the version and changelog but gives no version", () => {
+    const repo = sandbox();
+    const result = runPlan(repo, repo.first, "v0.1.1", { DRY_RUN: "true" });
+    expect(result).toMatchObject({ status: 0, output: "version=\n" });
+    expect(result.summary).toBe(
+      `Dry run: nothing was published.\n\nNext version: 0.1.1\n\n${NOTES}\n`,
+    );
+  });
+
+  it("a dry run with nothing to release says so", () => {
+    const repo = sandbox();
+    const result = runPlan(repo, repo.first, "v0.1.0", { DRY_RUN: "true" });
+    expect(result).toMatchObject({ status: 0, output: "version=\n" });
+    expect(result.summary).toBe(
+      "Dry run: nothing was published.\n\nNo release: nothing since v0.1.0 warrants a release.\n",
+    );
+  });
+
+  it("prints to the log only when there's no summary page", () => {
+    const repo = sandbox();
+    const result = runPlan(repo, repo.first, "v0.1.1", { GITHUB_STEP_SUMMARY: "" });
+    expect(result).toMatchObject({ status: 0, output: "version=0.1.1\n", summary: "" });
+    expect(result.stdout).toContain("Next version: 0.1.1");
   });
 
   it("fails on a version it can't read", () => {

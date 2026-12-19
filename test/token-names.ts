@@ -76,4 +76,6 @@ export const CONTRAST_PAIRS: ReadonlyArray<readonly [string, string, number]> = 
   ...["background", "card"].map((bg) => ["input", bg, 3] as const),
   // A meter's ink fill on its track (D-067). The over-limit --warning fill only meets --card.
   ["foreground", "border", 3],
+  // The data table's loading bar on the surfaces it can sit on (D-244).
+  ...["background", "card"].map((bg) => ["accent", bg, 3] as const),
 ];

@@ -7,7 +7,7 @@ import {
   type DataTableColumn,
   type DataTableSort,
 } from "../../src/components/data-table/DataTable.js";
-import { Badge, Icon } from "../../src/index.js";
+import { Badge, Button, Icon, SegmentedControl } from "../../src/index.js";
 
 /** One trail's latest report. Made up. */
 interface Report {
@@ -279,4 +279,62 @@ export const RightToLeft = meta.story({
       />
     </div>
   ),
+});
+
+/** The States story's choices. */
+const SHOWN = ["first", "later", "empty", "error"] as const;
+/** Which state the States story shows. */
+type Shown = (typeof SHOWN)[number];
+const isShown = (value: string): value is Shown => SHOWN.some((shown) => shown === value);
+
+/**
+ * Loading, No data and the error. A first load shows placeholder rows; a later load fades the rows
+ * and pauses them, with a bar along the top. The words are the app's own.
+ */
+export const States = meta.story({
+  render: () => {
+    const [shown, setShown] = useState<Shown>("first");
+    return (
+      <div
+        style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--space-3)" }}
+      >
+        <SegmentedControl
+          legend="State"
+          value={shown}
+          onChange={(value) => isShown(value) && setShown(value)}
+          options={[
+            { value: "first", label: "First load" },
+            { value: "later", label: "Later load" },
+            { value: "empty", label: "No data" },
+            { value: "error", label: "Error" },
+          ]}
+        />
+        <DataTable
+          label="Trail reports"
+          columns={COLUMNS}
+          rows={shown === "later" ? REPORTS : []}
+          rowKey={(row) => row.id}
+          loading={shown === "first" || shown === "later"}
+          loadingLabel="Loading trail reports"
+          empty={{
+            title: "No trail reports yet",
+            text: "Reports people file show up here.",
+            action: <Button variant="outline">File a report</Button>,
+          }}
+          error={
+            shown === "error"
+              ? {
+                  title: "Couldn't load trail reports",
+                  text: "Check your connection and try again.",
+                  retryLabel: "Try again",
+                }
+              : null
+          }
+          onRetry={() => setShown("first")}
+          onRowOpen={() => {}}
+          rowActions={ACTIONS}
+        />
+      </div>
+    );
+  },
 });

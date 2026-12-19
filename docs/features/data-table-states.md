@@ -184,17 +184,17 @@ changed.
 
 ## Tasks
 
-- [ ] T1: Records — `DECISIONS.md`, `docs/PLAN.md`, `TASKS.md`, `docs/features/data-table-basics.md`,
+- [x] T1: Records — `DECISIONS.md`, `docs/PLAN.md`, `TASKS.md`, `docs/features/data-table-basics.md`,
       this doc
-- [ ] T2: EmptyState icon and the `list` and `alert` icons (AC-9) — `src/components/empty-state/`,
+- [x] T2: EmptyState icon and the `list` and `alert` icons (AC-9) — `src/components/empty-state/`,
       `src/components/icon/Icon.tsx`, `test/docgen.test.ts`
-- [ ] T3: States, paused rows, screen readers and focus (AC-1 to AC-8) —
+- [x] T3: States, paused rows, screen readers and focus (AC-1 to AC-8) —
       `src/components/data-table/` (`DataTable.tsx`, `data-table.css`, `DataTable.browser.test.tsx`)
-- [ ] T4: F14a follow-ups (AC-10) — the same files
-- [ ] T5: High contrast, reduced motion and contrast (AC-11) —
+- [x] T4: F14a follow-ups (AC-10) — the same files
+- [x] T5: High contrast, reduced motion and contrast (AC-11) —
       `src/components/forced-colors.browser.test.tsx`, `test/token-names.ts`,
       `docs/guidelines/color.md`
-- [ ] T6: Stories and guidelines (AC-12) — `stories/components/data-table.stories.tsx`,
+- [x] T6: Stories and guidelines (AC-12) — `stories/components/data-table.stories.tsx`,
       `stories/components/empty-state.stories.tsx`, `docs/guidelines/data-table.md`,
       `docs/guidelines/empty-state.md`, `test/catalog.test.ts`, `test/guidelines.test.ts`
 

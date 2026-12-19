@@ -164,8 +164,8 @@ describe.each([
   [
     "empty-state",
     "EmptyStateStories",
-    ["Playground", "Variants"],
-    ["headingLevel={", "actions={", "<Card"],
+    ["Playground", "Variants", "WithIcon"],
+    ["headingLevel={", "actions={", "<Card", '<Icon name="list" />'],
   ],
   [
     "skeleton",
@@ -190,7 +190,7 @@ describe.each([
   [
     "data-table",
     "DataTableStories",
-    ["Playground", "Sorting", "OpenAndActions", "Narrow", "Surfaces", "RightToLeft"],
+    ["Playground", "Sorting", "OpenAndActions", "States", "Narrow", "Surfaces", "RightToLeft"],
     [
       '(["card", "background"] as const)',
       "onSortChange=",
@@ -199,6 +199,10 @@ describe.each([
       "rowActions=",
       'tone: "danger"',
       'dir="rtl"',
+      "loading={",
+      "empty={{",
+      "retryLabel:",
+      "onRetry=",
     ],
   ],
   [

@@ -23,6 +23,11 @@ const columns: DataTableColumn<Report>[] = [
   onSortChange={fetchSorted}
   rowHref={(row) => `/trails/${row.id}`}
   rowActions={[{ label: "Rename", onSelect: rename }]}
+  loading={isLoading}
+  loadingLabel="Loading trail reports"
+  empty={{ title: "No trail reports yet", text: "Reports people file show up here." }}
+  error={failed ? { title: "Couldn't load trail reports", retryLabel: "Try again" } : null}
+  onRetry={reload}
 />;
 ```
 
@@ -102,9 +107,36 @@ Text too long for its column ends in "…". Its full text shows in a tooltip whe
 on it, when a row gets keyboard focus (for its first cut-off cell in view), or when people tap it in a row that
 doesn't open. One shows at a time. Screen readers already read the full text, so they skip the tooltip.
 
+## Loading, no data and errors
+
+The table shows what's happening in place of its rows, under its headings. Every word is yours: the
+table has none of its own.
+
+- **`loading`** says rows are on their way.
+  - With no rows yet, the table shows placeholder rows. Screen readers skip them and hear
+    **`loadingLabel`** instead, such as "Loading trail reports".
+  - With rows already there (after a sort or a new page), they fade and a thin bar slides along the
+    top. The faded rows are paused: they don't open, and their links and ⋯ buttons do nothing until
+    the new rows arrive. Focus stays where it was, the arrow keys still move between rows, and the
+    headings still sort. Screen readers hear `loadingLabel`, the table is marked busy, and each ⋯ button
+    says it's unavailable.
+- **`empty`** is what the table says when there are no rows at all: a `title`, an optional `text` and
+  an optional `action`, such as a button that adds the first one. It's required, because every table
+  can be empty.
+- **`error`** is set when the rows couldn't load: a `title`, an optional `text`, and `retryLabel` for
+  the Try again button, which calls **`onRetry`**. Without `onRetry` there's no button. It takes the
+  place of any rows. While you load again, keep `error` set until the new rows arrive, or clear the
+  rows: either way the table shows placeholder rows, not old ones.
+
+Screen readers hear the No data and error titles when they show. If what had focus goes away, such as
+Try again once it's pressed, focus moves to the table itself or its rows, not back to the top of the
+page.
+
 ## Rules
 
 1. **The server sorts.** Pass the rows in the order asked for; the table only marks the heading.
 2. **One line per cell.** Long text is cut off, not wrapped, so rows stay the same height.
 3. **Name the table.** `label` is what screen readers call it, such as "Trail reports".
 4. **Keep the ⋯ menu short.** A row's few actions go there; actions on many rows come with selection.
+5. **Say what's loading, and what's missing.** "Loading trail reports" and "No trail reports yet", not
+   "Loading" and "No data".

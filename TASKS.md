@@ -145,6 +145,12 @@ DataTable's page (`stories/components/data-table.stories.tsx`), and a link from
 
 ## Later
 
+- [ ] InputButton's "no transition under reduced motion" test can't fail while the button has no
+      transition: give the fill a short one with a reduced-motion rule, or drop the test —
+      `src/components/field/field.css`, `InputButton.browser.test.tsx`
+- [ ] `Input end={true}` adds the end padding with nothing in it: treat `true` as empty —
+      `src/components/field/Input.tsx`
+
 - [ ] Reword the comment on an end sheet's focus move: it runs only when focus is on the × (or there's
       no header) — `src/components/sheet/Sheet.tsx`
 

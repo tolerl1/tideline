@@ -112,3 +112,77 @@ export const OwnButton = meta.story({
 export const ManyActions = meta.story({
   render: () => <Menu label="Copy to" items={WEEKS} />,
 });
+
+const COLUMNS = ["Trail", "Region", "Difficulty", "Status", "Last report", "Distance"];
+
+/** A View menu for a table of trail reports: columns to show, a row density, and a reset. */
+function ViewMenu(): React.ReactNode {
+  const [hidden, setHidden] = useState<string[]>(["Difficulty"]);
+  const [density, setDensity] = useState("comfortable");
+  const [widths, setWidths] = useState("as dragged");
+  return (
+    <>
+      <Menu
+        label="View"
+        renderTrigger={(props) => (
+          <Button {...props} variant="outline" iconStart={<Icon name="settings" />}>
+            View
+          </Button>
+        )}
+        items={[
+          {
+            type: "group",
+            label: "Show columns",
+            items: COLUMNS.map((column) => ({
+              type: "checkbox",
+              label: column,
+              checked: !hidden.includes(column),
+              // The first column names each row, so it always shows.
+              disabled: column === "Trail",
+              onCheckedChange: (checked: boolean) =>
+                setHidden((now) =>
+                  checked ? now.filter((name) => name !== column) : [...now, column],
+                ),
+            })),
+          },
+          {
+            type: "radio",
+            label: "Row density",
+            value: density,
+            options: [
+              { value: "comfortable", label: "Comfortable" },
+              { value: "compact", label: "Compact" },
+            ],
+            onValueChange: setDensity,
+          },
+          "separator",
+          {
+            label: "Reset column widths",
+            icon: <Icon name="width" />,
+            onSelect: () => setWidths("reset"),
+          },
+        ]}
+      />
+      <div>
+        Columns: {COLUMNS.filter((column) => !hidden.includes(column)).join(", ")} · Density:{" "}
+        {density} · Widths: {widths}
+      </div>
+    </>
+  );
+}
+
+/**
+ * Checkbox items show and hide columns and stay open; radio items pick a density and close. On a card
+ * and on the page background.
+ */
+export const ViewSettings = meta.story({
+  render: () => (
+    <div style={{ display: "grid", gap: "var(--space-4)" }}>
+      {["card", "background"].map((background) => (
+        <div key={background} style={surface(background)}>
+          <ViewMenu />
+        </div>
+      ))}
+    </div>
+  ),
+});

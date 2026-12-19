@@ -1,7 +1,8 @@
 # Menu
 
 A menu is a button that opens a short list of actions, for when there are more than fit as buttons,
-such as Rename, Copy and Delete on one file.
+such as Rename, Copy and Delete on one file. It can also hold settings that change a view at once,
+such as which columns a table shows and how tall its rows are.
 
 ```tsx
 import { Menu } from "@tolerl1/tideline";
@@ -21,12 +22,13 @@ import "@tolerl1/tideline/components.css";
 
 ## A menu, a picker, a select or buttons
 
-| Use                            | When                                                                           |
-| ------------------------------ | ------------------------------------------------------------------------------ |
-| `Menu`                         | Three or more actions on one thing, where each does something different.       |
-| `PickerChip` and `PickerSheet` | Choosing a value for a filter, such as "This week". The chip shows the choice. |
-| `Select`                       | Choosing a value in a form.                                                    |
-| `Button`                       | One or two actions, or the main one. Keep those in view, not in a menu.        |
+| Use                                 | When                                                                           |
+| ----------------------------------- | ------------------------------------------------------------------------------ |
+| `Menu`                              | Three or more actions on one thing, where each does something different.       |
+| `Menu` with checkbox or radio items | Settings that change a view at once, such as columns shown and row density.    |
+| `PickerChip` and `PickerSheet`      | Choosing a value for a filter, such as "This week". The chip shows the choice. |
+| `Select`                            | Choosing a value in a form.                                                    |
+| `Button`                            | One or two actions, or the main one. Keep those in view, not in a menu.        |
 
 ## Items
 
@@ -40,6 +42,57 @@ import "@tolerl1/tideline/components.css";
 - **The whole menu** can be off too: `disabled` on `Menu` disables its button.
 - **Separators** at either end, or two in a row, aren't drawn. A menu with no actions has a disabled
   button.
+
+## Checkbox and radio items
+
+A View menu can show and hide columns and pick a density. Its settings apply the moment they're chosen,
+with no Save button.
+
+```tsx
+<Menu
+  label="View"
+  items={[
+    {
+      type: "group",
+      label: "Show columns",
+      items: [
+        {
+          type: "checkbox",
+          label: "Trail",
+          checked: true,
+          disabled: true,
+          onCheckedChange: () => {},
+        },
+        { type: "checkbox", label: "Region", checked: shown.region, onCheckedChange: showRegion },
+      ],
+    },
+    {
+      type: "radio",
+      label: "Row density",
+      value: density,
+      options: [
+        { value: "comfortable", label: "Comfortable" },
+        { value: "compact", label: "Compact" },
+      ],
+      onValueChange: setDensity,
+    },
+    "separator",
+    { label: "Reset column widths", icon: <Icon name="width" />, onSelect: resetWidths },
+  ]}
+/>
+```
+
+- **`type: "checkbox"`** turns one setting on or off and shows a box, filled when it's on. A click or
+  Space leaves the menu open, so people can change several in a row; Enter changes it and closes the
+  menu. `onCheckedChange` gets the new value: keep `checked` in your state.
+- **`type: "radio"`** picks one of its `options` and shows a check mark after the chosen one. Choosing
+  closes the menu, then `onValueChange` gets the new value, after focus is back on the button. Choosing
+  the current option only closes the menu. If `value` matches no option, none is checked.
+- **`type: "group"`** puts a heading over actions and checkbox items. A radio set has its own heading,
+  its `label`. Screen readers hear the heading as the group's name; typed letters skip it.
+- **`disabled`** works on a checkbox item and on each option: it shows its state but can't be changed,
+  such as a column that must always show.
+- **Empty groups** and radio sets with no options aren't drawn.
 
 ## Your own button
 
@@ -89,6 +142,9 @@ On iPhones and iPads before iOS 18.3, a tap outside an open menu doesn't close i
 
 - **Hover:** a `--muted` fill. Hover doesn't show on touch screens.
 - **Pressed:** a `--pressed` fill, or a `--danger` edge on a danger item.
+- **Checked:** a checkbox item's box has an `--input` edge, and an `--accent` fill with a check when it's
+  on. A chosen radio option has an `--accent-text` check mark. On a hovered or pressed row the box's edge
+  turns `--foreground`, so it stays at 3:1.
 - **Focus:** a 2px `--ring` outline, drawn inside the item, for keyboard use only.
 
 ## Rules
@@ -96,5 +152,6 @@ On iPhones and iPads before iOS 18.3, a tap outside an open menu doesn't close i
 1. **Start labels with a verb,** such as "Rename". Keep them short; long ones wrap.
 2. **Keep it to about seven actions.** More are hard to scan.
 3. **Don't hide the main action in a menu.** People may never open it.
-4. **Don't use a menu to choose a value or to navigate.** It doesn't show what's chosen; use a picker, a
-   select or the navigation.
+4. **Don't use a menu to choose a value in a form or to navigate.** Its button doesn't show what's
+   chosen; use a picker, a select or the navigation. Settings that change a view at once, such as columns
+   and density, are the exception: use checkbox and radio items.

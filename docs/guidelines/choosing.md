@@ -16,6 +16,7 @@ page shows how to use it.
 | [`ChoiceChipGroup`](choice-chip.md)        | One of several or many options, short or long, picked once, usually in a sheet or panel where big targets help.   |
 | [`PickerChip`](picker-chip.md)             | A filter in a toolbar that shows its current value, such as "This week ▾". Pressing it opens the choices.         |
 | [`PickerSheet`](picker-sheet.md)           | One option from a handful, in a sheet with Apply and Cancel. A `PickerChip` usually opens it.                     |
+| [`Menu`](menu.md)                          | Settings that change a view at once, tucked in a menu: checkbox items for columns shown, radio items for density. |
 
 ## Close calls
 
@@ -25,6 +26,9 @@ page shows how to use it.
 - **`ChoiceChipGroup` or `PickerSheet`:** a `PickerSheet` has the group built in. Use the group by itself
   in a panel, or in a sheet that asks for more than one thing.
 - **`PickerChip` and `PickerSheet`** go together: the chip shows the value, and the sheet changes it.
+- **`SegmentedControl` or a `Menu`'s radio items:** keep a view setting in sight with a
+  `SegmentedControl` when people change it often. Put it in a View menu with related settings when space
+  is tight or it's rarely changed.
 
 ## When it isn't one of these
 

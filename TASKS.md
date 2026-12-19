@@ -12,7 +12,7 @@ PR's heading (D-263).
 
 #### F13: Pieces the table needs (F13a to F13d, D-265)
 
-- [ ] Menu checkbox items and radio items, with arrow keys, Escape and focus return (D-229, D-254) —
+- [x] Menu checkbox items and radio items (F13a), with arrow keys, Escape and focus return (D-229, D-254) —
       `src/components/menu/Menu.tsx`, `menu.css`, `Menu.browser.test.tsx`,
       `stories/components/menu.stories.tsx`, `docs/guidelines/menu.md`
 - [ ] Sheet side placement: a drawer from the edge, which takes focus, keeps it and returns it
@@ -26,12 +26,17 @@ PR's heading (D-263).
       `popover.css`, `Popover.browser.test.tsx`), `src/index.ts`, `src/components.css`,
       `stories/components/popover.stories.tsx` and `.mdx`, `docs/guidelines/popover.md`,
       `stories/support/guideline-links.ts`, `README.md`
-- [ ] Icons: search, filter, sort direction and columns (D-260) — `src/components/icon/Icon.tsx`,
+- [x] Icons: filter, arrow-up, arrow-down, sort and width; `search` was already in the set, and the
+      View button uses `settings` (D-260, D-268) (F13a) — `src/components/icon/Icon.tsx`,
       `Icon.browser.test.tsx`, `docs/guidelines/icon.md`
-- [ ] Each new control's tap areas, hover and pressed looks, high-contrast mode, reduced motion and
-      contrast (D-254) — `src/components/touch.browser.test.tsx`,
+- [x] Menu's checkbox and radio items: tap areas, hover and pressed looks, high-contrast mode and
+      contrast (D-254) (F13a)
+- [ ] Each other new control's tap areas, hover and pressed looks, high-contrast mode, reduced motion
+      and contrast (D-254) — `src/components/touch.browser.test.tsx`,
       `src/components/forced-colors.browser.test.tsx`, `test/hover.test.ts`
-- [ ] Add the new Menu items, side Sheet and Popover to the guide to choosing a control (D-213) —
+- [x] Add the new Menu items to the guide to choosing a control (D-213) —
+      `docs/guidelines/choosing.md` (F13a)
+- [ ] Add the side Sheet and Popover to the guide to choosing a control (D-213) —
       `docs/guidelines/choosing.md`
 
 #### F14: DataTable, wide layout

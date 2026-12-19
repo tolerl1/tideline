@@ -198,6 +198,7 @@ describe("the choosing guideline", () => {
       "ChoiceChipGroup choice-chip.md",
       "PickerChip picker-chip.md",
       "PickerSheet picker-sheet.md",
+      "Menu menu.md",
     ]);
     expect(text.match(/^\| -+/gm)).toHaveLength(1);
   });

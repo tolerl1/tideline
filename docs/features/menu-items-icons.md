@@ -74,7 +74,7 @@ owner turned down as a second, bigger way to write menus.
       `menu.css`, `Menu.browser.test.tsx`, `src/index.ts` (types)
 - [x] T3: Touch, hover and high-contrast coverage — `src/components/touch.browser.test.tsx`,
       `src/components/forced-colors.browser.test.tsx`, `test/hover.test.ts` if needed
-- [ ] T4: Docs and stories — `docs/guidelines/menu.md`, `docs/guidelines/choosing.md`,
+- [x] T4: Docs and stories — `docs/guidelines/menu.md`, `docs/guidelines/choosing.md`,
       `stories/components/menu.stories.tsx`, `test/catalog.test.ts` if it lists stories
-- [ ] T5: Bookkeeping — `TASKS.md` (tick F13a entries), `docs/PLAN.md` (F13 as F13a to F13d, F13a
+- [x] T5: Bookkeeping — `TASKS.md` (tick F13a entries), `docs/PLAN.md` (F13 as F13a to F13d, F13a
       ticked), `docs/features/record-data-table.md` (done)

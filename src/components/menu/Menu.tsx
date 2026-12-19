@@ -102,7 +102,8 @@ export interface MenuProps extends Omit<ComponentPropsWithRef<"div">, "children"
    * The entries, in order: actions, checkbox items, groups and radio sets. `"separator"` draws a line
    * between two of them.
    */
-  items: MenuEntry[];
+  // Spelled out, not `MenuEntry[]`, so the props table shows what an entry can be.
+  items: (MenuItem | MenuCheckboxItem | MenuGroup | MenuRadioGroup | "separator")[];
   /**
    * Draws your own button instead, such as an icon-only one. Spread the props it gets onto the
    * button, and name the button if it has no text.
@@ -435,9 +436,9 @@ export function Menu({
                   {item.label}
                 </div>
                 {item.type === "group"
-                  ? item.items.map((entry, index) => itemOf(entry, `${index}-${entry.label}`))
-                  : item.options.map((option, index) =>
-                      optionOf(item, option, `${index}-${option.value}`),
+                  ? item.items.map((entry, at) => itemOf(entry, `${at}-${entry.label}`))
+                  : item.options.map((option, at) =>
+                      optionOf(item, option, `${at}-${option.value}`),
                     )}
               </div>
             );

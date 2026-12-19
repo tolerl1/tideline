@@ -60,6 +60,23 @@ function control(text: string): HTMLElement {
   return found;
 }
 
+/** A part of a menu item, such as its box, or the item itself. */
+function partOf(item: Element, selector: string): Element {
+  return item.querySelector(selector) ?? item;
+}
+
+/** A menu checkbox item's box colors. */
+function boxOf(item: Element): string {
+  return JSON.stringify(colorsOf(partOf(item, ".tl-menu__box")));
+}
+
+/** A menu row's own fill, or the menu's Canvas behind it. */
+function rowOf(item: Element): string {
+  return getComputedStyle(item).backgroundColor === "rgba(0, 0, 0, 0)"
+    ? systemColor("Canvas")
+    : colorsOf(item).fill;
+}
+
 // Safari has no high-contrast mode, so there is nothing to check in WebKit.
 describe.skipIf(!isChromium)("in high-contrast mode", () => {
   it("chosen chips and options use the system's selection colors, unlike the others", async () => {
@@ -372,16 +389,7 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
     const region = screen.getByRole("menuitemcheckbox", { name: "Region" }).element();
     const status = screen.getByRole("menuitemcheckbox", { name: "Status" }).element();
     const compact = screen.getByRole("menuitemradio", { name: "Compact" }).element();
-    const partOf = (item: Element, selector: string): Element =>
-      item.querySelector(selector) ?? item;
-    const boxOf = (item: Element): string =>
-      JSON.stringify(colorsOf(partOf(item, ".tl-menu__box")));
     expect(boxOf(region)).not.toBe(boxOf(status));
-    // A row's own fill, or the menu's Canvas behind it.
-    const rowOf = (item: Element): string =>
-      getComputedStyle(item).backgroundColor === "rgba(0, 0, 0, 0)"
-        ? systemColor("Canvas")
-        : colorsOf(item).fill;
     const states: ForcedState[][] = [[], ["hover"], ["hover", "active"]];
     const looks = await sequentially(states, async (forced) => ({
       // A checked box stands out from its row, and its mark from the box.

@@ -210,6 +210,6 @@ between one PR and splitting off the Storybook page and guideline (T6) as a foll
 - [x] T5: Looks, touch, high contrast, motion and contrast (AC-8) — the same files,
       `src/components/touch.browser.test.tsx`, `src/components/forced-colors.browser.test.tsx`,
       `test/hover.test.ts`, `test/token-names.ts`, `docs/guidelines/color.md`
-- [ ] T6: Storybook page and guideline (AC-9) — `stories/components/data-table.stories.tsx` and `.mdx`,
+- [x] T6: Storybook page and guideline (AC-9) — `stories/components/data-table.stories.tsx` and `.mdx`,
       `docs/guidelines/data-table.md`, `stories/support/guideline-links.ts`, `test/catalog.test.ts`,
       `test/catalog/docs-pages.check.ts`, `test/docgen.test.ts`, `test/guidelines.test.ts`

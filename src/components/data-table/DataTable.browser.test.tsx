@@ -583,6 +583,18 @@ describe("long text", () => {
     expect(placed.bottom).toBeLessThanOrEqual(box.top);
   });
 
+  it("lines up with the text's start edge, the right one in right-to-left text", async () => {
+    await render(
+      <div dir="rtl" style={{ inlineSize: 700 }}>
+        <Trails rows={LONG} columns={NARROW} />
+      </div>,
+    );
+    const text = query(".tl-data-table__text");
+    await hoverText(text);
+    await expect.poll(tipShown).toBe(LONG[0]!.trail);
+    expect(tip().getBoundingClientRect().right).toBeCloseTo(text.getBoundingClientRect().right, 0);
+  });
+
   it("shows one at a time, and none for a cell that fits", async () => {
     const both = [{ ...LONG[0]!, region: "The Foothills above the Cedar Hollow trailhead" }];
     const columns = [NARROW[0]!, { ...COLUMNS[1]!, width: 140 }, ...COLUMNS.slice(2)];
@@ -624,6 +636,25 @@ describe("long text", () => {
     await screen.getByRole("cell", { name: "North Ridge" }).click();
     await screen.getByRole("cell", { name: "Foothills" }).click();
     expect(tipShown()).toBe(null);
+  });
+
+  it("on keyboard focus, skips cut-off cells scrolled out of the table's box", async () => {
+    const both = [{ ...LONG[0]!, region: "The Foothills above the Cedar Hollow trailhead" }];
+    const columns = [NARROW[0]!, { ...COLUMNS[1]!, width: 140 }, ...COLUMNS.slice(2)];
+    // The window's resize event comes a frame later, and hides any tooltip: wait it out.
+    const resized = new Promise<void>((done) => {
+      window.addEventListener("resize", () => done(), { once: true });
+    });
+    await page.viewport(400, 800);
+    await render(between({ rows: both, columns }));
+    await resized;
+    // Tabbing past the last heading scrolls the box to its end, past the Trail column.
+    query("button").focus();
+    await userEvent.keyboard("{Tab}".repeat(5));
+    expect(focused()).toBe(`row ${both[0]!.trail}`);
+    const trail = query(".tl-data-table__text").getBoundingClientRect();
+    expect(trail.left).toBeLessThan(query(".tl-data-table__scroll").getBoundingClientRect().left);
+    await expect.poll(tipShown).toBe(both[0]!.region);
   });
 
   it("hides when the table's box scrolls or the window resizes", async () => {

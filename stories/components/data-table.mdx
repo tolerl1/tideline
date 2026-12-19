@@ -1,0 +1,25 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/data-table.md?raw";
+import * as DataTableStories from "./data-table.stories.tsx";
+
+<Meta of={DataTableStories} />
+
+**In progress.** `DataTable` isn't in the package yet: it ships once it has its phone layout. This page
+shows the wide layout's first part. Loading, empty and error states, search, filters, selection and
+the View menu come next.
+
+<Canvas of={DataTableStories.Sorting} />
+
+## DataTable props
+
+<ArgTypes of={DataTableStories} />
+
+<Canvas of={DataTableStories.OpenAndActions} />
+
+<Canvas of={DataTableStories.Narrow} />
+
+<Canvas of={DataTableStories.Surfaces} />
+
+<Canvas of={DataTableStories.RightToLeft} />
+
+<Markdown>{guide}</Markdown>

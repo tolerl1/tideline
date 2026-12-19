@@ -1,0 +1,110 @@
+# DataTable
+
+A data table shows many records in rows and columns, so people can sort, scan, compare and open them,
+such as reports, tasks or files. The app's server sorts and pages the rows: the table shows what it's
+given, in that order, and tells the app when people ask for another order.
+
+```tsx
+import { DataTable, type DataTableColumn } from "@tolerl1/tideline";
+
+const columns: DataTableColumn<Report>[] = [
+  { key: "trail", label: "Trail", width: 240 },
+  { key: "region", label: "Region", type: "options" },
+  { key: "report", label: "Last report", type: "date", cell: (row) => formatDate(row.report) },
+  { key: "distance", label: "Distance", type: "number", unit: "mi" },
+];
+
+<DataTable
+  label="Trail reports"
+  columns={columns}
+  rows={reports}
+  rowKey={(row) => row.id}
+  sort={sort}
+  onSortChange={fetchSorted}
+  rowHref={(row) => `/trails/${row.id}`}
+  rowActions={[{ label: "Rename", onSelect: rename }]}
+/>;
+```
+
+## A data table or a list
+
+| Use               | When                                                                        |
+| ----------------- | --------------------------------------------------------------------------- |
+| `DataTable`       | Many records with the same fields, which people sort, compare or look up.   |
+| [`List`](list.md) | A handful of items in a card, each with a title and a value, and a link on. |
+
+## Columns
+
+- **`key`** names the column, and `sort` uses it. Without `cell`, the row's value under the key shows
+  as text.
+- **`label`** is the heading's text. Keep it to a word or two.
+- **`type`** sets which way a column sorts first: `date` starts newest first, and `text`, `number` and
+  `options` (a fixed set of values, such as a status) start low to high. Number columns line up at the
+  end edge, so their digits line up.
+- **`unit`** is a number column's unit, such as "mi". Show it in the cells too, through `cell`.
+- **`width`** is a column's width in px. Columns without one share the rest, and are never narrower
+  than 120px. Give the first column, which names the row, room for its usual text.
+- **`cell`** draws a cell, such as a formatted date or a `Badge`. Keep each cell to one line.
+
+When the columns don't fit, the table scrolls sideways in its own box, and the page doesn't. In a grid
+or flex layout, let the table's column shrink: `grid-template-columns: minmax(0, 1fr)`, or
+`min-inline-size: 0` on a flex item. Otherwise the column grows to the table's full width.
+
+## Sorting
+
+Pressing a heading asks for that column's order, and pressing it again reverses it. The table calls
+`onSortChange` with `{ key, direction }`; fetch the rows in that order and pass them in. The table never
+reorders rows itself, so what people see always matches what the server sent.
+
+- **`sort`** is the order shown, when the app keeps it, such as in the page's address. `null` is
+  unsorted.
+- **`defaultSort`** is the order to start from when the app doesn't keep it.
+
+The sorted heading shows an arrow for its direction, and screen readers hear it.
+
+## Rows
+
+- **`rowKey`** gives each row a key that stays the same across sorts and reloads, such as its ID. The
+  keyboard uses it to keep its place. Keys must be different for every row.
+- **`onRowOpen`** opens a row: with Enter, or a click anywhere in the row but its link or buttons.
+- **`rowHref`** makes the first column a link to the row's own page, and opening the row follows it.
+  People can still open it in a new tab. Use **`renderLink`** to draw the link with your router, and
+  spread all the props it gets onto the link.
+- With both, `onRowOpen` opens the row, and the link still works by itself.
+
+A row doesn't open on a click with Ctrl, ⌘, Shift or Alt held, or at the end of selecting its text,
+so people can copy a value.
+
+## The keyboard
+
+The rows take one Tab stop, so people can get past a long table quickly:
+
+- **Tab** reaches the rows at the one used last, or the first.
+- **Up and Down** move between rows, and **Home** and **End** go to the first and last.
+- **Enter** opens the row.
+- **Tab** again reaches that row's link and ⋯ button, then leaves the table.
+
+It's a plain table whose rows can take focus, not a grid: a grid would ask people to move cell by cell,
+and screen readers would read it less like a table. Screen readers learn the keys from a short hint on
+the row that has the Tab stop: "Up and Down move between rows." It's read when people Tab to the rows,
+and dropped after the first arrow key. Change its words with **`rowKeysHint`**.
+
+## Row actions
+
+**`rowActions`** gives each row a ⋯ button that opens a [`Menu`](menu.md) of its actions, such as
+Rename or Delete. Its name is "Actions for" and the row's first column, or **`rowActionsLabel`**. Where
+people use a mouse, the button shows on the row under the pointer or with focus; on touch screens it
+always shows. There's no right-click menu: the ⋯ button is the one place for a row's actions.
+
+## Long text
+
+Text too long for its column ends in "…". Its full text shows in a tooltip when people rest the pointer
+on it, when a row gets keyboard focus (for its first cut-off cell in view), or when people tap it in a row that
+doesn't open. One shows at a time. Screen readers already read the full text, so they skip the tooltip.
+
+## Rules
+
+1. **The server sorts.** Pass the rows in the order asked for; the table only marks the heading.
+2. **One line per cell.** Long text is cut off, not wrapped, so rows stay the same height.
+3. **Name the table.** `label` is what screen readers call it, such as "Trail reports".
+4. **Keep the ⋯ menu short.** A row's few actions go there; actions on many rows come with selection.

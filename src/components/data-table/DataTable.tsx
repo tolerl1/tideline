@@ -128,7 +128,8 @@ function valueOf(row: unknown, key: string): string {
 }
 
 /**
- * Places the tooltip above its cell, or below where it doesn't fit, inside the window.
+ * Places the tooltip above its cell, or below where it doesn't fit, inside the window. It lines up
+ * with the text's start edge: the right one in right-to-left text.
  *
  * @param cell - The cut-off cell's text.
  * @param tip - The tooltip.
@@ -137,7 +138,8 @@ function placeOver(cell: Element, tip: HTMLElement): void {
   const box = cell.getBoundingClientRect();
   const { offsetWidth: width, offsetHeight: height } = tip;
   const { clientWidth, clientHeight } = document.documentElement;
-  const left = Math.max(EDGE, Math.min(box.left, clientWidth - EDGE - width));
+  const start = getComputedStyle(cell).direction === "rtl" ? box.right - width : box.left;
+  const left = Math.max(EDGE, Math.min(start, clientWidth - EDGE - width));
   const above = box.top - GAP - height;
   const top = above >= EDGE ? above : Math.min(box.bottom + GAP, clientHeight - EDGE - height);
   tip.style.left = `${left}px`;
@@ -186,6 +188,13 @@ function runTip(body: HTMLElement, tip: HTMLElement, opens: boolean): () => void
     if (isOpen()) {
       tip.hidePopover();
     }
+  };
+  /** Whether a cell's text starts inside the table's box, which can scroll sideways. */
+  const inView = (text: Element): boolean => {
+    const box = (body.closest(".tl-data-table__scroll") ?? body).getBoundingClientRect();
+    const at = text.getBoundingClientRect();
+    const start = getComputedStyle(text).direction === "rtl" ? at.right : at.left;
+    return start >= box.left - 1 && start <= box.right + 1;
   };
   /** The cut-off text an event is on, if any. */
   const cutAt = (target: EventTarget | null): Element | null => {
@@ -252,7 +261,9 @@ function runTip(body: HTMLElement, tip: HTMLElement, opens: boolean): () => void
     }
     // A click or tap focuses the row too, after a tap has shown its cell: leave that be.
     const first = row.matches(":focus-visible")
-      ? [...row.querySelectorAll(".tl-data-table__text")].find(isCut)
+      ? [...row.querySelectorAll(".tl-data-table__text")].find(
+          (text) => isCut(text) && inView(text),
+        )
       : undefined;
     if (first !== undefined) {
       show(first, "focus");

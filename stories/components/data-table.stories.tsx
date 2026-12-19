@@ -1,0 +1,267 @@
+import { useState } from "react";
+import preview from "../../.storybook/preview.js";
+// Not exported or bundled until the phone layout is in (D-300): import the part directly.
+import "../../src/components/data-table/data-table.css";
+import {
+  DataTable,
+  type DataTableColumn,
+  type DataTableSort,
+} from "../../src/components/data-table/DataTable.js";
+import { Badge, Icon } from "../../src/index.js";
+
+/** One trail's latest report. Made up. */
+interface Report {
+  id: string;
+  trail: string;
+  region: string;
+  difficulty: string;
+  status: string;
+  report: string;
+  distance: number;
+}
+
+const REPORTS: Report[] = [
+  {
+    id: "r1",
+    trail: "Cedar Hollow Loop",
+    region: "Foothills",
+    difficulty: "Easy",
+    status: "Open",
+    report: "2026-12-14",
+    distance: 4.2,
+  },
+  {
+    id: "r2",
+    trail: "Lantern Ridge",
+    region: "North Ridge",
+    difficulty: "Hard",
+    status: "Muddy",
+    report: "2026-12-11",
+    distance: 7.8,
+  },
+  {
+    id: "r3",
+    trail: "Otter Bend",
+    region: "River Valley",
+    difficulty: "Easy",
+    status: "Closed",
+    report: "2026-12-02",
+    distance: 2.5,
+  },
+  {
+    id: "r4",
+    trail: "Old Mill and North Fork Falls by the Upper Meadow Spur",
+    region: "Foothills",
+    difficulty: "Moderate",
+    status: "Open",
+    report: "2026-12-09",
+    distance: 11.4,
+  },
+  {
+    id: "r5",
+    trail: "Heron Marsh Boardwalk",
+    region: "Lowlands",
+    difficulty: "Easy",
+    status: "Icy",
+    report: "2026-12-16",
+    distance: 1.6,
+  },
+];
+
+const DATE = new Intl.DateTimeFormat("en", { month: "short", day: "numeric" });
+
+const COLUMNS: DataTableColumn<Report>[] = [
+  { key: "trail", label: "Trail", width: 240 },
+  { key: "region", label: "Region", type: "options" },
+  { key: "difficulty", label: "Difficulty", type: "options" },
+  { key: "status", label: "Status", type: "options", cell: (row) => <Badge>{row.status}</Badge> },
+  {
+    key: "report",
+    label: "Last report",
+    type: "date",
+    cell: (row) => DATE.format(new Date(`${row.report}T12:00`)),
+  },
+  {
+    key: "distance",
+    label: "Distance",
+    type: "number",
+    unit: "mi",
+    width: 120,
+    cell: (row) => `${row.distance.toFixed(1)} mi`,
+  },
+];
+
+const ACTIONS = [
+  { label: "Rename", icon: <Icon name="edit" />, onSelect: () => {} },
+  { label: "Copy link", icon: <Icon name="copy" />, onSelect: () => {} },
+  { label: "Delete", icon: <Icon name="trash" />, tone: "danger" as const, onSelect: () => {} },
+];
+
+/**
+ * Sorts the sample rows, as an app's server would. The table itself never reorders rows.
+ *
+ * @param sort - The order to put them in.
+ * @returns The rows in that order.
+ */
+function sortedReports(sort: DataTableSort | null): Report[] {
+  if (sort === null) {
+    return REPORTS;
+  }
+  const flip = sort.direction === "ascending" ? 1 : -1;
+  const valueOf = (row: Report): string | number => {
+    const value: unknown = Reflect.get(row, sort.key);
+    return typeof value === "number" ? value : String(value);
+  };
+  return REPORTS.toSorted((a, b) => {
+    const [x, y] = [valueOf(a), valueOf(b)];
+    const order =
+      typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y));
+    return order * flip;
+  });
+}
+
+const meta = preview.meta({
+  title: "Data display/DataTable",
+  component: DataTable<Report>,
+  parameters: { layout: "padded" },
+  args: {
+    label: "Trail reports",
+    columns: COLUMNS,
+    rows: REPORTS,
+    rowKey: (row: Report) => row.id,
+  },
+  argTypes: {
+    columns: { control: false },
+    rows: { control: false },
+    rowKey: { control: false },
+    renderLink: { control: false },
+  },
+});
+
+/** Try the table's props from the Controls panel. Sorting here only marks the heading. */
+export const Playground = meta.story({});
+
+/** Sorted on the "server": press a heading. Dates start newest first, the rest low to high. */
+export const Sorting = meta.story({
+  render: () => {
+    const [sort, setSort] = useState<DataTableSort | null>({
+      key: "report",
+      direction: "descending",
+    });
+    return (
+      <DataTable
+        label="Trail reports"
+        columns={COLUMNS}
+        rows={sortedReports(sort)}
+        rowKey={(row) => row.id}
+        sort={sort}
+        onSortChange={setSort}
+      />
+    );
+  },
+});
+
+/**
+ * Rows that open: each trail is a link to its page, and Enter or a click anywhere else in the row
+ * follows it. Each row's ⋯ menu holds its actions.
+ */
+export const OpenAndActions = meta.story({
+  name: "Open and actions",
+  render: () => {
+    const [opened, setOpened] = useState("Nothing opened yet.");
+    return (
+      <div
+        style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--space-3)" }}
+      >
+        <DataTable
+          label="Trail reports"
+          columns={COLUMNS}
+          rows={REPORTS}
+          rowKey={(row) => row.id}
+          rowHref={(row) => `#trail-${row.id}`}
+          renderLink={(props) => (
+            <a
+              {...props}
+              onClick={(event) => {
+                // A story can't leave its page: say where the link goes.
+                event.preventDefault();
+                setOpened(`Opened ${props.href}`);
+              }}
+            />
+          )}
+          rowActions={ACTIONS}
+        />
+        <p role="status" style={{ margin: 0, color: "var(--muted-foreground)" }}>
+          {opened}
+        </p>
+      </div>
+    );
+  },
+});
+
+/** A narrow space: the table scrolls sideways in its own box, and long text ends in "…". */
+export const Narrow = meta.story({
+  render: () => (
+    <div style={{ maxInlineSize: "22rem" }}>
+      <DataTable
+        label="Trail reports"
+        columns={COLUMNS}
+        rows={REPORTS}
+        rowKey={(row) => row.id}
+        rowActions={ACTIONS}
+      />
+    </div>
+  ),
+});
+
+/** On both surfaces it can sit on. */
+export const Surfaces = meta.story({
+  render: () => (
+    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--space-4)" }}>
+      {(["card", "background"] as const).map((surface) => (
+        <div
+          key={surface}
+          style={{
+            padding: "var(--space-4)",
+            borderRadius: "var(--radius-xl)",
+            border: "1px solid var(--border)",
+            background: `var(--${surface})`,
+            color: "var(--foreground)",
+          }}
+        >
+          <DataTable
+            label={`Trail reports on ${surface}`}
+            columns={COLUMNS}
+            rows={REPORTS.slice(0, 3)}
+            rowKey={(row) => row.id}
+            onRowOpen={() => {}}
+            rowActions={ACTIONS}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+});
+
+/** Right-to-left text's own wording would come with its numbers' units, so this shows plain numbers. */
+const RTL_COLUMNS: DataTableColumn<Report>[] = [
+  ...COLUMNS.slice(0, -1),
+  { key: "distance", label: "Distance", type: "number", width: 120 },
+];
+
+/** In right-to-left text, columns run from the right, and numbers line up on the left. */
+export const RightToLeft = meta.story({
+  name: "Right to left",
+  render: () => (
+    <div dir="rtl">
+      <DataTable
+        label="Trail reports"
+        columns={RTL_COLUMNS}
+        rows={REPORTS}
+        rowKey={(row) => row.id}
+        rowActions={ACTIONS}
+        defaultSort={{ key: "distance", direction: "ascending" }}
+      />
+    </div>
+  ),
+});

@@ -17,6 +17,7 @@ export const GUIDELINE_PAGES: Readonly<Record<string, string>> = {
   "field-group.md": "Forms/FieldGroup",
   "field-separator.md": "Forms/FieldSeparator",
   "field-set.md": "Forms/FieldSet",
+  "data-table.md": "Data display/DataTable",
   "field.md": "Forms/Field",
   "icon.md": "Data display/Icon",
   "input.md": "Forms/Input",

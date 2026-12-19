@@ -56,6 +56,8 @@ Region, Difficulty, Status, Last report, Distance in miles).
 - [ ] Column widths, hidden columns and density saved per person under an app's key; View → Reset
       column widths (D-220)
 - [ ] No built-in actions: row actions, selection actions and row opening come from the app (D-221)
+- [ ] A column's filter button stays enabled while the table reloads (search, filter, sort), so an
+      open filter panel stays open while its results load (D-294)
 - [ ] Sort on every column, default directions (dates newest first, others A→Z), `aria-sort`
       (D-222, D-254)
 - [ ] A filter button per column: text contains, date presets, number range with unit, checklist

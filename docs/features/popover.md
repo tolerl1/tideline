@@ -57,10 +57,11 @@ gives focus back, and stays on screen near the window's edges and in right-to-le
   explains when to use a Popover, a Menu or a Sheet, focus and closing, and what older browsers do. It
   is linked from `menu.md` and `sheet.md`, listed in `guideline-links.ts`, in the README's component
   table, and in `choosing.md` under "When it isn't one of these". Test: _filled in later_
-- AC-10: If `disabled` turns true while the panel is open, it closes and focus goes to the button.
+- AC-10: If `disabled` turns true while the panel is open, it closes, as Menu does. A disabled button
+  can't take focus, so focus falls back to the page (D-294).
   If the focused control inside goes away (for example a checklist item filtered out by its search),
   focus moves to the panel, which stays open. Test: _filled in later_
-- AC-11: `DECISIONS.md` records D-287 to D-293. `TASKS.md` ticks the Popover entries and F13's
+- AC-11: `DECISIONS.md` records D-287 to D-294. `TASKS.md` ticks the Popover entries and F13's
   "each other new control" and `choosing.md` entries. `docs/PLAN.md` ticks F13d. Test: review (text
   only).
 
@@ -106,6 +107,9 @@ untangling it would mean refactoring Menu in this PR for a few lines of reuse.
   (D-115). (agent's call)
 - D-293 Storybook lists Popover under Overlays. `choosing.md` points to it under "When it isn't one of
   these", since it holds controls but isn't one. (agent's call)
+- D-294 Disabling an open Popover closes it, and focus falls back to the page, since a disabled
+  button can't take focus. F14 must not disable a column's filter button while the table reloads,
+  so an open filter panel stays open while its results load. (user)
 
 ## Tasks
 

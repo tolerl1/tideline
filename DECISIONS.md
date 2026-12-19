@@ -530,3 +530,6 @@ the agent for the owner to review.
   (D-115). (agent's call)
 - D-293 Storybook lists Popover under Overlays. `choosing.md` points to it under "When it isn't one of
   these", since it holds controls but isn't one. (agent's call)
+- D-294 Disabling an open Popover closes it, and focus falls back to the page, since a disabled
+  button can't take focus. F14 must not disable a column's filter button while the table reloads,
+  so an open filter panel stays open while its results load. (user)

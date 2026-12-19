@@ -1,6 +1,6 @@
 # Popover: a small panel under a button
 
-Status: in review
+Status: done
 
 ## Goal
 

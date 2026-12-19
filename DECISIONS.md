@@ -533,3 +533,39 @@ the agent for the owner to review.
 - D-294 Disabling an open Popover closes it, and focus falls back to the page, since a disabled
   button can't take focus. F14 must not disable a column's filter button while the table reloads,
   so an open filter panel stays open while its results load. (user)
+- D-295 F14 is five PRs: F14a the table, sort, long text, opening rows and the row ⋯ menu; F14b states
+  and footer; F14c search and column filters; F14d selection, with its bar beside search (D-227); F14e
+  View menu, resizing and saved settings. (user)
+- D-296 EmptyState gets an optional decorative `icon`, and the icon set gains `list` and `alert`, for
+  the table's No data and Error states (F14b). Settles D-270. (user)
+- D-297 The View menu's order is density, then Reset column widths, then the column list last, so only
+  the column checkboxes scroll (F14e). Amends D-229's order. (user)
+- D-298 Rows are one Tab stop: Tab enters at the row used last; Up, Down, Home and End move between
+  rows; Tab then reaches only that row's controls. (user)
+- D-299 Full text shows in one tooltip at a time: the hovered cut-off cell, or the keyboard-focused
+  row's first cut-off cell. Screen readers already get the full text, so the tooltip is hidden from
+  them. (user)
+- D-300 `DataTable` isn't exported, bundled in `components.css` or in the README until F15. Its
+  Storybook page says it's in progress. (user: not exported; agent's call: the CSS and README)
+- D-301 Until F15, the wide layout shows at every width and scrolls sideways when its columns don't
+  fit. (agent's call)
+- D-302 A column is `{ key, label, type, unit, width, cell }`. `type` is `text` (default), `date`,
+  `number` or `options`: it sets the default sort direction and, in F14c, the filter. Number columns
+  align to the end. (agent's call)
+- D-303 Sort is controlled (`sort`, `onSortChange`) or starts from `defaultSort`. The table always shows
+  `rows` in the order given (D-219). (agent's call)
+- D-304 `rowKey(row)` is required and gives each row a stable key. The keyboard's place follows it
+  across sorts and reloads, and F14d's selection will use it. A column without a `width` is at least
+  120px wide, so a narrow container scrolls sideways rather than squeezing columns. (agent's call)
+- D-305 Every row gets a hover fill, to follow a wide row across; only rows that open have a pressed
+  look. A row opens on Enter, or on a click anywhere but a control. With `rowHref`, the first column is
+  a link (`renderLink` for routers), and opening the row clicks it; with `onRowOpen` too, that wins. On
+  a touch screen, a tap on a cut-off cell in a row that doesn't open shows its full text; a row that
+  opens leaves that to what it opens. (agent's call)
+- D-306 The ⋯ button is named "Actions for" plus the row's first column text, unless
+  `rowActionsLabel(row)` is given. A Tooltip repeats the name. (agent's call)
+- D-307 The table is a plain `table` with focusable rows, not a `grid`, so screen readers keep their
+  own table keys and nothing promises arrow keys between cells. The Tab-stop row is described by a
+  hidden hint, "Up and Down move between rows.", heard when Tab lands on the rows and dropped after
+  the first arrow key until focus comes back. Checked in the accessibility tree. (user asked for it;
+  agent's call: the approach)

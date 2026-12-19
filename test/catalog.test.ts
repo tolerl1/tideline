@@ -299,8 +299,10 @@ describe("the data table's page before it ships", () => {
     expect(page).toContain("**In progress.** `DataTable` isn't in the package yet");
     const index = readFileSync(join(root, "src", "index.ts"), "utf8");
     const bundle = readFileSync(join(root, "src", "components.css"), "utf8");
+    const readme = readFileSync(join(root, "README.md"), "utf8");
     expect(index).not.toContain("data-table");
     expect(bundle).not.toContain("data-table");
+    expect(readme).not.toContain("DataTable");
   });
 });
 

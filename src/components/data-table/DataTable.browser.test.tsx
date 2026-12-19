@@ -319,6 +319,13 @@ describe("the keyboard", () => {
     expect(rowsOf().map((row) => row.tabIndex)).toEqual([-1, -1, 0]);
   });
 
+  it("makes the row of a clicked control the Tab stop", async () => {
+    const screen = await render(between({ rowActions: [{ label: "Rename", onSelect: () => {} }] }));
+    await screen.getByRole("button", { name: "Actions for Lantern Ridge" }).click();
+    await userEvent.keyboard("{Escape}");
+    expect(rowsOf().map((row) => row.tabIndex)).toEqual([-1, 0, -1]);
+  });
+
   it("keeps its place across new rows, and starts again at the first when that row goes", async () => {
     const screen = await render(between());
     rowNamed("Lantern Ridge").focus();
@@ -410,6 +417,12 @@ describe.skipIf(!isChromium)("the accessibility tree", () => {
     expect(focused()).toBe("row Cedar Hollow");
     expect(await described()).toEqual(["Up and Down move between rows."]);
   });
+
+  it("takes the hint's words from rowKeysHint", async () => {
+    await render(<Trails rowKeysHint="Use the arrow keys for other rows." />);
+    rowsOf()[0]!.focus();
+    expect(await described()).toEqual(["Use the arrow keys for other rows."]);
+  });
 });
 
 describe("opening rows", () => {
@@ -499,8 +512,10 @@ describe("opening rows", () => {
     );
     await screen.getByRole("cell", { name: "Foothills" }).click();
     await screen.getByRole("link", { name: "Otter Bend" }).click();
+    rowNamed("Lantern Ridge").focus();
+    await userEvent.keyboard("{Tab}{Enter}");
     expect(onRowOpen.mock.calls.map(([row]) => row.id)).toEqual(["t1"]);
-    expect(followed).toEqual(["#trail-t3"]);
+    expect(followed).toEqual(["#trail-t3", "#trail-t2"]);
   });
 });
 
@@ -521,6 +536,12 @@ describe("row actions", () => {
     await screen.getByRole("menuitem", { name: "Delete" }).click();
     expect(onSelect.mock.calls.map(([row]) => row.id)).toEqual(["t3"]);
     expect(focused()).toBe("Actions for Otter Bend");
+    // Its tooltip has its name, and shows for keyboard focus.
+    rowNamed("Lantern Ridge").focus();
+    await userEvent.keyboard("{Tab}");
+    await expect
+      .poll(() => document.querySelector(".tl-tooltip__text:popover-open")?.textContent)
+      .toBe("Actions for Lantern Ridge");
     rowNamed("Cedar Hollow").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true }));
     expect(document.querySelectorAll('[role="menu"]:popover-open')).toHaveLength(0);
   });
@@ -657,6 +678,19 @@ describe("long text", () => {
     await expect.poll(tipShown).toBe(both[0]!.region);
   });
 
+  it("hides when the page scrolls", async () => {
+    await render(
+      <div style={{ blockSize: 2000 }}>
+        <Trails rows={LONG} columns={NARROW} />
+      </div>,
+    );
+    await hoverText(query(".tl-data-table__text"));
+    await expect.poll(tipShown).toBe(LONG[0]!.trail);
+    window.scrollBy(0, 10);
+    await expect.poll(tipShown).toBe(null);
+    window.scrollTo(0, 0);
+  });
+
   it("hides when the table's box scrolls or the window resizes", async () => {
     await page.viewport(400, 800);
     await render(<Trails rows={LONG} columns={NARROW} />);
@@ -691,6 +725,24 @@ describe("long text", () => {
       expect(tipShown()).toBe(null);
     },
   );
+});
+
+describe("tap targets", () => {
+  it("makes headings and ⋯ buttons 44px tall at 760px and narrower", async () => {
+    await page.viewport(760, 800);
+    await render(<Trails rowActions={[{ label: "Rename", onSelect: () => {} }]} />);
+    const sort = query(".tl-data-table__sort").getBoundingClientRect();
+    const more = query(".tl-data-table__actions .tl-button").getBoundingClientRect();
+    expect([sort.height, more.height, more.width]).toEqual([44, 44, 44]);
+  });
+
+  it.skipIf(!isChromium)("makes them 44px tall on a touch screen at any width", async () => {
+    await setTouch(true);
+    await render(<Trails rowActions={[{ label: "Rename", onSelect: () => {} }]} />);
+    const sort = query(".tl-data-table__sort").getBoundingClientRect();
+    const more = query(".tl-data-table__actions .tl-button").getBoundingClientRect();
+    expect([sort.height, more.height, more.width]).toEqual([44, 44, 44]);
+  });
 });
 
 describe("widths", () => {

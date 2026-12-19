@@ -15,7 +15,7 @@ filters (F14c), selection (F14d) and the View menu, resizing and saved settings 
 - AC-1: Given `label`, `columns`, `rows` and `rowKey`, the table is a `<table>` named by `label`, with
   one heading cell per column and one row per item in the order given. Each cell shows `cell(row)`, or
   the item's value as text. Number columns, heading included, are aligned to the end edge; others to
-  the start. Test: _filled in later_
+  the start. Test: `DataTable.browser.test.tsx` › what it shows (both tests)
 - AC-2: Every heading is a button. Pressing an unsorted heading sorts by it in its default direction:
   date columns newest first, others A→Z. Pressing it again reverses the order. The table calls
   `onSortChange` with `{ key, direction }` and never reorders `rows` itself. The sorted heading cell has
@@ -23,7 +23,7 @@ filters (F14c), selection (F14d) and the View menu, resizing and saved settings 
   unsorted headings show the plain sort icon. With `sort` passed in, it shows that. Without it, it
   starts from `defaultSort` (or unsorted) and keeps its own. Number and option columns start low to
   high (A→Z). A `sort` or `defaultSort` naming no column shows every heading unsorted. With `sort` and
-  no `onSortChange`, pressing a heading changes nothing. Test: _filled in later_
+  no `onSortChange`, pressing a heading changes nothing. Test: `DataTable.browser.test.tsx` › sorting (all four)
 - AC-3: Text too long for its cell ends in "…" and stays on one line.
   - With a mouse, hovering a cut-off cell shows its full text in a tooltip with Tooltip's look and
     timing. Only one shows at a time.
@@ -36,7 +36,7 @@ filters (F14c), selection (F14d) and the View menu, resizing and saved settings 
     or without anchor positioning. Cells that fit get none.
   - Screen readers get the full text from the cell, and the tooltip is hidden from them.
 
-  Test: _filled in later_
+  Test: `DataTable.browser.test.tsx` › long text (all eight); `forced-colors.browser.test.tsx` › a data table keeps its edges…. The tooltip is always placed by script, never by anchor positioning, so one path covers browsers with and without it
 
 - AC-4: The rows are one Tab stop.
   - Tab enters at the row used last (the first row at first), and Up, Down, Home and End move between
@@ -53,7 +53,7 @@ filters (F14c), selection (F14d) and the View menu, resizing and saved settings 
     nothing, and an open menu keeps its own arrow keys.
   - Two rows with the same key are the app's mistake; the guideline says so.
 
-  Test: _filled in later_
+  Test: `DataTable.browser.test.tsx` › the keyboard (all six); the look › … a ring on the focused row
 
 - AC-5: Opening rows:
   - With `onRowOpen`, Enter on a focused row, or a click on the row anywhere but a control, calls
@@ -68,7 +68,7 @@ filters (F14c), selection (F14d) and the View menu, resizing and saved settings 
     the row.
   - With neither, rows don't open and have no pressed look.
 
-  Test: _filled in later_
+  Test: `DataTable.browser.test.tsx` › opening rows (all five)
 
 - AC-6: With `rowActions`, each row ends with a ⋯ button that opens a `Menu` of those actions.
   - Each action's `onSelect` gets the row.
@@ -78,12 +78,12 @@ filters (F14c), selection (F14d) and the View menu, resizing and saved settings 
     while its menu is open. On a device that can't hover, it's always visible (D-257).
   - There's no right-click menu.
 
-  Test: _filled in later_
+  Test: `DataTable.browser.test.tsx` › row actions (all four)
 
 - AC-7: Columns can set `width` in px. The others share what's left, each at least 120px (D-304). Long
   text is cut off rather than widening the table. When the columns don't fit, even with no widths set,
   the table scrolls sideways inside its own box and the page doesn't. Until F15, this wide layout shows
-  at every width (D-301). Test: _filled in later_
+  at every width (D-301). Test: `DataTable.browser.test.tsx` › widths (both)
 - AC-8: Hover, pressed and focus:
   - Rows get a `--muted` fill on hover, only under `@media (hover: hover)`.
   - Rows that open get a `--pressed` look on `:active` and turn off the phone's tap flash. Other rows
@@ -98,7 +98,7 @@ filters (F14c), selection (F14d) and the View menu, resizing and saved settings 
     and the mockup (D-308). New pairs
     go in `test/token-names.ts` and `color.md`.
 
-  Test: _filled in later_
+  Test: `DataTable.browser.test.tsx` › the look, tap targets, and the contrast block for each palette and mode; `touch.browser.test.tsx` › data table scenes, fades and rings; `forced-colors.browser.test.tsx` › a data table keeps its edges…; `test/hover.test.ts`. No new color pairs: row hover is `--secondary`, already listed
 
 - AC-9: Storybook and docs:
   - Storybook has "Data display/DataTable", with an "In progress" note saying the table isn't exported
@@ -110,7 +110,7 @@ filters (F14c), selection (F14d) and the View menu, resizing and saved settings 
   - `DataTable` isn't in `src/index.ts`, `components.css` or the README. The Storybook check that
     pages match exports names it as the one page not yet exported.
 
-  Test: _filled in later_
+  Test: `test/catalog.test.ts` › the data-table docs page, the data table's page before it ships; `test/docgen.test.ts` › the data table props table; `test/guidelines.test.ts` › the data table guideline; `docs-pages.check.ts` › the sidebar (with the not-yet-exported exception) and the page's phone-width check
 
 - AC-10: Roles, and how screen readers learn the row keys (D-307):
   - It's a plain table, not a grid: the accessibility tree has a `table` named by `label`, with
@@ -124,7 +124,7 @@ filters (F14c), selection (F14d) and the View menu, resizing and saved settings 
   - A test checks this in Chromium's accessibility tree: the roles and name, the hint as the Tab-stop
     row's description on entry, and no description after an arrow key.
 
-  Test: _filled in later_
+  Test: `DataTable.browser.test.tsx` › the accessibility tree (all three)
 
 - AC-11: `DECISIONS.md` records D-295 to D-308. `docs/PLAN.md` lists F14a to F14e in place of F14, with
   F14a ticked. `TASKS.md` moves F14's entries under F14a to F14e headings, keeping their text (D-263),

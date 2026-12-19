@@ -56,13 +56,13 @@ table there, after each part has covered its own pieces (D-295).
 
 ##### F14a: the table, sort, long text, opening rows and the row ⋯ menu
 
-- [ ] No built-in actions: row actions, selection actions and row opening come from the app (D-221)
-- [ ] Sort on every column, default directions (dates newest first, others A→Z), `aria-sort`
+- [x] No built-in actions: row actions, selection actions and row opening come from the app (D-221)
+- [x] Sort on every column, default directions (dates newest first, others A→Z), `aria-sort`
       (D-222, D-254)
-- [ ] "…" with the full value on hover and keyboard focus (D-225)
-- [ ] Row ⋯ menu from `rowActions` on the hovered or focused row, always visible without hover; no
+- [x] "…" with the full value on hover and keyboard focus (D-225)
+- [x] Row ⋯ menu from `rowActions` on the hovered or focused row, always visible without hover; no
       right-click menu (D-226, D-257)
-- [ ] `onRowOpen` (off by default) and `rowHref` (D-228)
+- [x] `onRowOpen` (off by default) and `rowHref` (D-228)
 
 ##### F14b: states and footer
 

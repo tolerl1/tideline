@@ -600,3 +600,12 @@ the agent for the owner to review.
   (agent's call)
 - D-321 (F14b2) The page props (`page`, `onPageChange`) come with the pager; F14c's server-driven entry
   keeps the search and filter parts. (agent's call)
+- D-322 Releases run only when the owner starts the Release workflow by hand, not on every push to
+  `main`. A merge's title still decides what goes in the next release. The file stays `release.yml`
+  for npm's trusted publisher. Amends D-154's "release on push to `main`". (user)
+- D-323 The Run workflow form has a Dry run checkbox, off by default, that shows the next version and
+  changelog without publishing. (user)
+- D-324 A run started anywhere but `main` fails with a reason. That stops mistakes; write access stays
+  the real boundary, with no main-only environment for now. (user)
+- D-325 Every run writes what it did, or why it didn't, to its summary page, and a run with nothing to
+  release succeeds. (agent's call)

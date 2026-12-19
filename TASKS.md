@@ -212,3 +212,6 @@ DataTable's page (`stories/components/data-table.stories.tsx`), and a link from
       `src/components/chips/chips.browser.test.tsx`
 - [ ] Stop with an error, not quietly, if the publish script can't read the tip of `main`, and test
       its message when a command can't start — `scripts/release-publish.mjs`, `test/release.test.ts`
+- [ ] Make "release only from main" a hard limit (D-324): a `release` environment whose deployment
+      branches are only `main`, named on the publish job and in npm's trusted-publisher settings
+      (owner-only steps in GitHub and npm) — `.github/workflows/release.yml`, `AGENTS.md`

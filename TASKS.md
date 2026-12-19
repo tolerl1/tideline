@@ -15,7 +15,7 @@ PR's heading (D-263).
 - [x] Menu checkbox items and radio items (F13a), with arrow keys, Escape and focus return (D-229, D-254) —
       `src/components/menu/Menu.tsx`, `menu.css`, `Menu.browser.test.tsx`,
       `stories/components/menu.stories.tsx`, `docs/guidelines/menu.md`
-- [ ] Sheet side placement: a drawer from the edge, which takes focus, keeps it and returns it
+- [x] Sheet side placement: a drawer from the edge, which takes focus, keeps it and returns it
       (D-228, D-254) — `src/components/sheet/Sheet.tsx`, `sheet.css`, `Sheet.browser.test.tsx`,
       `stories/components/sheet.stories.tsx`, `docs/guidelines/sheet.md`
 - [ ] Input end button: a button inside the end of the field, with an optional count badge (D-237) —
@@ -36,7 +36,8 @@ PR's heading (D-263).
       `src/components/forced-colors.browser.test.tsx`, `test/hover.test.ts`
 - [x] Add the new Menu items to the guide to choosing a control (D-213) —
       `docs/guidelines/choosing.md` (F13a)
-- [ ] Add the side Sheet and Popover to the guide to choosing a control (D-213) —
+- [ ] Add Popover to the guide to choosing a control, if it counts as a control (D-213); the side
+      Sheet isn't a control, so `choosing.md` doesn't list it (F13b) —
       `docs/guidelines/choosing.md`
 
 #### F14: DataTable, wide layout

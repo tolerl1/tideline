@@ -100,3 +100,98 @@ export const LongContent = meta.story({
     />
   ),
 });
+
+/** One trail's report, as a table row would hold it. */
+const TRAIL = [
+  ["Region", "Olympics"],
+  ["Difficulty", "Moderate"],
+  ["Status", "Snow"],
+  ["Last report", "Dec 18"],
+  ["Distance", "4.2 mi"],
+];
+
+/**
+ * A drawer at the end edge with one trail's details and its actions. The × closes it; on a phone it
+ * fills the screen.
+ */
+export const Drawer = meta.story({
+  render: () => (
+    <Opener
+      label="Open trail"
+      sheet={(open, close) => (
+        <Sheet
+          open={open}
+          onClose={close}
+          placement="end"
+          title="Cedar Hollow Trail"
+          closeLabel="Close details"
+          actions={
+            <>
+              <Button variant="outline" size="lg" onClick={close}>
+                Edit
+              </Button>
+              <Button variant="danger" size="lg" onClick={close}>
+                Delete
+              </Button>
+            </>
+          }
+        >
+          <dl
+            style={{
+              display: "grid",
+              gridTemplateColumns: "auto 1fr",
+              gap: "var(--space-2) var(--space-4)",
+              margin: 0,
+            }}
+          >
+            {TRAIL.map(([name, value]) => (
+              <div key={name} style={{ display: "contents" }}>
+                <dt style={{ color: "var(--muted-foreground)" }}>{name}</dt>
+                <dd style={{ margin: 0 }}>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </Sheet>
+      )}
+    />
+  ),
+});
+
+/** An edit form in a drawer: focus starts on its first field, and Cancel and Save stay in view. */
+export const EditDrawer = meta.story({
+  render: () => (
+    <Opener
+      label="Edit trail"
+      sheet={(open, close) => (
+        <Sheet
+          open={open}
+          onClose={close}
+          placement="end"
+          title="Edit Cedar Hollow Trail"
+          actions={
+            <>
+              <Button variant="outline" size="lg" onClick={close}>
+                Cancel
+              </Button>
+              <Button variant="accent" size="lg" onClick={close}>
+                Save
+              </Button>
+            </>
+          }
+        >
+          <div style={{ display: "grid", gap: "var(--space-4)" }}>
+            <Field label="Region">
+              <Input defaultValue="Olympics" />
+            </Field>
+            <Field label="Difficulty">
+              <Input defaultValue="Moderate" />
+            </Field>
+            <Field label="Status">
+              <Input defaultValue="Snow" />
+            </Field>
+          </div>
+        </Sheet>
+      )}
+    />
+  ),
+});

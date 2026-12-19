@@ -91,7 +91,7 @@ repeat all of Sheet's focus, Escape and backdrop handling (D-255 asks for a plac
       `PickerSheet.browser.test.tsx`
 - [x] T2: Touch, hover and high-contrast coverage — `src/components/touch.browser.test.tsx`,
       `src/components/forced-colors.browser.test.tsx`
-- [ ] T3: Docs and stories — `docs/guidelines/sheet.md`, `stories/components/sheet.stories.tsx`,
+- [x] T3: Docs and stories — `docs/guidelines/sheet.md`, `stories/components/sheet.stories.tsx`,
       `test/catalog.test.ts`
-- [ ] T4: Bookkeeping — `TASKS.md` (tick the side Sheet entries), `docs/PLAN.md` (tick F13b),
+- [x] T4: Bookkeeping — `TASKS.md` (tick the side Sheet entries), `docs/PLAN.md` (tick F13b),
       `DECISIONS.md`, `docs/features/menu-items-icons.md` (done)

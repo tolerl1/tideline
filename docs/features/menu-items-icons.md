@@ -70,7 +70,7 @@ owner turned down as a second, bigger way to write menus.
 ## Tasks
 
 - [x] T1: Icons — `src/components/icon/Icon.tsx`, `Icon.browser.test.tsx`, `docs/guidelines/icon.md`
-- [ ] T2: Checkbox items, groups and radio sets, with tests — `src/components/menu/Menu.tsx`,
+- [x] T2: Checkbox items, groups and radio sets, with tests — `src/components/menu/Menu.tsx`,
       `menu.css`, `Menu.browser.test.tsx`, `src/index.ts` (types)
 - [ ] T3: Touch, hover and high-contrast coverage — `src/components/touch.browser.test.tsx`,
       `src/components/forced-colors.browser.test.tsx`, `test/hover.test.ts` if needed

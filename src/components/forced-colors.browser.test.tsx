@@ -23,6 +23,7 @@ import { Select } from "./field/Select.js";
 import { List } from "./list/List.js";
 import { ListRow } from "./list/ListRow.js";
 import { Menu } from "./menu/Menu.js";
+import { Popover } from "./popover/Popover.js";
 import { Meter } from "./meter/Meter.js";
 import { BottomNav } from "./nav/BottomNav.js";
 import { Sidebar } from "./nav/Sidebar.js";
@@ -452,6 +453,14 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
     const style = getComputedStyle(screen.getByRole("dialog").element());
     expect([style.borderLeftStyle, style.borderLeftWidth]).toEqual(["solid", "1px"]);
     expect(paint(style.borderLeftColor).join()).not.toBe(systemColor("Canvas"));
+  });
+
+  it("a popover keeps its edge", async () => {
+    const screen = await render(<Popover label="Filter Region">Cedar Hollow Trail</Popover>);
+    await screen.getByRole("button", { name: "Filter Region" }).click();
+    const style = getComputedStyle(screen.getByRole("dialog").element());
+    expect([style.borderTopStyle, style.borderTopWidth]).toEqual(["solid", "1px"]);
+    expect(paint(style.borderTopColor).join()).not.toBe(systemColor("Canvas"));
   });
 
   it("a tooltip has an edge and readable text", async () => {

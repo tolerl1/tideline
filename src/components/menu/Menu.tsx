@@ -234,8 +234,12 @@ export function Menu({
         .at(openAtEnd.current ? -1 : 0)
         ?.focus();
       openAtEnd.current = false;
-    } else if (document.activeElement === document.body) {
-      // Some browsers don't focus a clicked button, so they can't give focus back to it.
+    } else if (
+      document.activeElement === document.body ||
+      event.currentTarget.contains(document.activeElement)
+    ) {
+      // Some browsers don't focus a clicked button, so they can't give focus back to it. Inside
+      // another popover, Escape can leave focus on the hidden item.
       triggerRef.current?.focus();
     }
   };

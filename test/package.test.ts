@@ -134,6 +134,9 @@ describe("the packed package", () => {
         "dist/components/menu/menu.css",
         "dist/components/menu/Menu.js",
         "dist/components/menu/Menu.d.ts",
+        "dist/components/popover/popover.css",
+        "dist/components/popover/Popover.js",
+        "dist/components/popover/Popover.d.ts",
         "dist/components/tooltip/tooltip.css",
         "dist/components/tooltip/Tooltip.js",
         "dist/components/tooltip/Tooltip.d.ts",
@@ -189,6 +192,7 @@ describe("the package entry", () => {
     "Toast",
     "Tabs",
     "Menu",
+    "Popover",
     "Tooltip",
     "StatTile",
     "StatRow",
@@ -218,6 +222,7 @@ describe("the package entry", () => {
     expect(css).toContain('@import "./components/nav/nav.css";');
     expect(css).toContain('@import "./components/tabs/tabs.css";');
     expect(css).toContain('@import "./components/menu/menu.css";');
+    expect(css).toContain('@import "./components/popover/popover.css";');
     expect(css).toContain('@import "./components/stat/stat.css";');
     expect(css).toContain('@import "./components/tooltip/tooltip.css";');
   });

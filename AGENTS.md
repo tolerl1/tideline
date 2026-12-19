@@ -76,6 +76,8 @@ React components and usage guidelines that apps install and build on.
 - The package must stay registry-agnostic: standard `exports` and `files`, no registry config.
   Apps install it from npm, not from `github:tolerl1/tideline`.
 - `dist/` is generated: never edit or commit it.
+- `docs/mockups/` holds reference mockups: never build, ship or copy their code, and leave them as
+  given (D-256). The decisions in `DECISIONS.md` are the spec.
 
 ## Tests
 
@@ -164,5 +166,5 @@ React components and usage guidelines that apps install and build on.
 
 ## Not doing
 
-- App-specific tokens, data tables, charts, date
-  pickers, icons beyond the small common set (D-126), visual regression testing.
+- App-specific tokens, charts, date pickers, icons beyond the small common set (D-126), visual
+  regression testing.

@@ -1,6 +1,6 @@
 # Storybook opens in dark mode
 
-Status: in review
+Status: done
 
 ## Goal
 

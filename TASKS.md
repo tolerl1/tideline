@@ -5,6 +5,129 @@ here.
 
 ## Now
 
+### Data table (D-218 to D-263; mockup: `docs/mockups/data-table.html`)
+
+Each PR ticks its own entries. An entry that moves to a later PR keeps its text and moves under that
+PR's heading (D-263).
+
+#### F13: Pieces the table needs (split into more than one PR if big)
+
+- [ ] Menu checkbox items and radio items, with arrow keys, Escape and focus return (D-229, D-254) —
+      `src/components/menu/Menu.tsx`, `menu.css`, `Menu.browser.test.tsx`,
+      `stories/components/menu.stories.tsx`, `docs/guidelines/menu.md`
+- [ ] Sheet side placement: a drawer from the edge, which takes focus, keeps it and returns it
+      (D-228, D-254) — `src/components/sheet/Sheet.tsx`, `sheet.css`, `Sheet.browser.test.tsx`,
+      `stories/components/sheet.stories.tsx`, `docs/guidelines/sheet.md`
+- [ ] Input end button: a button inside the end of the field, with an optional count badge (D-237) —
+      `src/components/field/Input.tsx`, `field.css`, `Field.browser.test.tsx`,
+      `stories/components/input.stories.tsx`, `docs/guidelines/input.md`
+- [ ] Popover: a non-modal panel anchored to a button, which takes focus, closes on Escape or a click
+      outside and returns focus (D-223, D-254, D-262) — `src/components/popover/` (`Popover.tsx`,
+      `popover.css`, `Popover.browser.test.tsx`), `src/index.ts`, `src/components.css`,
+      `stories/components/popover.stories.tsx` and `.mdx`, `docs/guidelines/popover.md`,
+      `stories/support/guideline-links.ts`, `README.md`
+- [ ] Icons: search, filter, sort direction and columns (D-260) — `src/components/icon/Icon.tsx`,
+      `Icon.browser.test.tsx`, `docs/guidelines/icon.md`
+- [ ] Each new control's tap areas, hover and pressed looks, high-contrast mode, reduced motion and
+      contrast (D-254) — `src/components/touch.browser.test.tsx`,
+      `src/components/forced-colors.browser.test.tsx`, `test/hover.test.ts`
+- [ ] Add the new Menu items, side Sheet and Popover to the guide to choosing a control (D-213) —
+      `docs/guidelines/choosing.md`
+
+#### F14: DataTable, wide layout
+
+Files: `src/components/data-table/` (`DataTable.tsx`, `data-table.css`,
+`DataTable.browser.test.tsx`), `src/index.ts`, `src/components.css`,
+`stories/components/data-table.stories.tsx` and `data-table.mdx` (Data display),
+`docs/guidelines/data-table.md`, `stories/support/guideline-links.ts`, `.storybook/main.ts` if the
+order changes, and the component table in `README.md`. Sample content: made-up trail reports (Trail,
+Region, Difficulty, Status, Last report, Distance in miles).
+
+- [ ] One component; its layout follows its container's width, with 600px as the switch (D-218)
+- [ ] Server-driven: callbacks for sort, filters, search and page; rows and total count from props;
+      sort, filters, search and page can be passed in (D-219)
+- [ ] Column widths, hidden columns and density saved per person under an app's key; View → Reset
+      column widths (D-220)
+- [ ] No built-in actions: row actions, selection actions and row opening come from the app (D-221)
+- [ ] Sort on every column, default directions (dates newest first, others A→Z), `aria-sort`
+      (D-222, D-254)
+- [ ] A filter button per column: text contains, date presets, number range with unit, checklist
+      with counts and a search box over 6 items; accent color and summary when on; named with its
+      summary (D-223, D-254, D-259, D-262)
+- [ ] Column resize by drag and arrow keys; pinned checkbox column (D-224)
+- [ ] "…" with the full value on hover and keyboard focus (D-225)
+- [ ] Row ⋯ menu from `rowActions` on the hovered or focused row, always visible without hover; no
+      right-click menu (D-226, D-257)
+- [ ] Selection bar beside search ("N selected", `selectionActions`, Clear), full width when it
+      wraps, View at the right (D-227)
+- [ ] `onRowOpen` (off by default) and `rowHref` (D-228)
+- [ ] View menu: columns (checkbox items), density (radio items), Reset column widths; Compact keeps
+      44px tap areas (D-229, D-258)
+- [ ] Footer: pager with Rows per page (10, 20, 50; default 10) and "Previous · 1–10 of 60 · Next",
+      or endless scroll (50 at a time); both counts are props (D-230)
+- [ ] Select-all covers only rows you can see, never unloaded rows or other pages (D-231)
+- [ ] Pager page change clears the selection; endless scroll keeps it as rows load (D-232)
+- [ ] "N selected" wording, never "All N selected" (D-233)
+- [ ] Controlled selection: `selected`, `onSelectionChange` (D-234)
+- [ ] First load: skeleton rows, no progress bar (D-243)
+- [ ] Later loads: rows dim and a thin bar slides along the top; still and full width under reduced
+      motion (D-244)
+- [ ] No data: EmptyState with the app's wording and an optional action (D-245)
+- [ ] No results: EmptyState with Clear filters, which clears search and filters (D-246)
+- [ ] Error: a message and Try again, which calls `onRetry` (D-247)
+- [ ] Footer hidden in every state (D-248)
+- [ ] Loading, No data and Error clear the selection; No results keeps it (D-249)
+- [ ] All state wording from the app (D-250)
+- [ ] Focusable rows: Space selects, Enter opens with `onRowOpen` or `rowHref`; a live region
+      announces the selection count and state changes (D-254)
+- [ ] View, row-action and filter menus and popovers: arrow keys, Escape, focus returned to their
+      button (D-254)
+- [ ] 44px tap targets at 760px and narrower, hover only in `@media (hover: hover)` with a pressed
+      look, high-contrast mode, reduced motion, contrast on `--card` and `--background` in both
+      palettes and modes (D-254) — also `src/components/touch.browser.test.tsx`,
+      `src/components/forced-colors.browser.test.tsx`, `test/hover.test.ts`, and
+      `test/token-names.ts` with `docs/guidelines/color.md` for new contrast pairs
+
+#### F15: DataTable, phone layout
+
+Files: as F14, plus the phone parts in `src/components/data-table/`.
+
+- [ ] The phone layout and behavior below 600px of container width (D-218)
+- [ ] Stacked rows: primary line, secondary line (date · region), trailing value, optional `icon`
+      (D-235)
+- [ ] `groupBy` date or status with headings; date grouping keeps date order (D-236)
+- [ ] Search field with a filter button and a badge counting filters; active filters as chips whose ✕
+      removes them (D-237)
+- [ ] Filter sheet: Sort first, then each filter, search in long lists, Clear all, Apply; changes wait
+      for Apply, then the loading look runs; closing without Apply drops them (D-238)
+- [ ] Tapping a row opens a details sheet with its fields and row actions (D-239)
+- [ ] Select mode: Select button or long press (500ms, cancelled past 8px), square checkboxes, a bar
+      in place of search (visible-rows checkbox, "Select all" or "N selected", Actions ▾, ✕ ends and
+      clears), Actions as a ⋯ named "Actions" when the count crowds it, and a tap outside the menu
+      only closes it (D-240)
+- [ ] Search and filter first, then select: the bar covers search and filters (D-241)
+- [ ] Footer: pager row, capsule or endless scroll (the default) (D-242)
+- [ ] Selection rules on phones (D-231 to D-234)
+- [ ] Phone states (D-243 to D-250)
+- [ ] Actions menu, filter sheet and details sheet: arrow keys, Escape, focus taken, kept and returned
+      (D-254)
+- [ ] Phone rows and bar: tap targets, pressed looks, high-contrast mode, reduced motion, contrast
+      (D-254)
+
+#### F16: Patterns
+
+Files: `docs/guidelines/table-patterns.md`, `stories/support/guideline-links.ts`, stories on
+DataTable's page (`stories/components/data-table.stories.tsx`), and a link from
+`docs/guidelines/data-table.md`.
+
+- [ ] Delete: a confirmation ("Delete 2 trails?", Cancel focused), then a Toast with Undo; side by
+      side on wide screens, Delete above Cancel on phones; the confirmation takes focus, keeps it and
+      returns it (D-251, D-254, D-261)
+- [ ] Bulk edit: one form titled "Edit" whatever the count, "Mixed" where rows differ, only changed
+      fields saved, a "Save" button; the selection clears after saving (D-252, D-234)
+- [ ] Keep D-253's list (cell editing, wide grouping, arrow keys between cells, totals row,
+      right-click menus, swipe actions) out of every PR (D-253)
+
 ## Later
 
 - [ ] Cover the "✗ Fail" path on Storybook's contrast page with a known failing pair —

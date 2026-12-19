@@ -363,3 +363,110 @@ the agent for the owner to review.
   part of D-187. (user)
 - D-217 Storybook opens in dark mode, and an unknown mode falls back to dark. Apps that install tideline
   still default to light. (user)
+- D-218 `DataTable` is one component. Below a container width of 600px it switches to the stacked
+  phone layout and behavior; there's no separate phone component. (user)
+- D-219 The server does the work: the table never sorts, filters, searches or pages rows itself. It
+  reports each change through callbacks and shows the rows and total count it's given. Sort, filters,
+  search and page can also be passed in, so an app can keep them in the address and Back works. (user)
+- D-220 Column widths, hidden columns and density are saved per person, under a key the app passes.
+  View → Reset column widths clears the widths. (user)
+- D-221 The table has no built-in actions: row actions, selection actions and what opening a row does
+  all come from the app. (user)
+- D-222 Every column sorts. Clicking a heading sorts by it, and clicking it again reverses the order. A
+  new column starts in its default direction: newest first for dates, A→Z otherwise. (user)
+- D-223 Every column has a filter button beside its heading. Types: text contains; date presets (Any
+  time, Last 7 days, Last 14 days, This month); number range (min and max, with the column's unit); a
+  checklist with counts, plus a search box when the list has more than 6 items. A filtered column's
+  button turns to the accent color and shows a short summary or count. (user)
+- D-224 Every column resizes by dragging or with the arrow keys. The checkbox column stays pinned when
+  the table scrolls sideways. (user)
+- D-225 Text that doesn't fit ends in "…"; the full value shows on hover and on keyboard focus. (user)
+- D-226 Row actions (`rowActions`: label, icon, tone, `onSelect(row)`) are in a "⋯" menu on the row
+  under the pointer or the row with keyboard focus. No right-click menu. (user)
+- D-227 When rows are selected, a bar appears beside search: "N selected", the app's
+  `selectionActions`, then Clear. If the bar wraps, it spans the full width, and View stays at the
+  right. (user)
+- D-228 `onRowOpen(row)` is optional and off by default; the app decides what opening a row does, such
+  as a panel, a drawer or another page. `rowHref(row)` makes the first column a real link. (user)
+- D-229 The View menu has show and hide columns (checkbox items), density Comfortable or Compact (radio
+  items), and Reset column widths. (user)
+- D-230 The footer is a pager or endless scroll. Pager: Rows per page on the left, with a menu offering
+  10, 20 or 50 (default 10); "Previous · 1–10 of 60 · Next" on the right. Endless scroll loads more
+  rows near the end, 50 at a time by default. Both counts are props. (user)
+- D-231 Select-all covers only the rows you can see: the current page, or the rows loaded so far. It
+  never selects rows that haven't loaded or are on another page. (user)
+- D-232 With the pager, changing pages clears the selection. With endless scroll, the selection stays
+  as more rows load, so 30 selected plus 10 more is 40. (user)
+- D-233 The count always reads "N selected", never "All N selected". (user)
+- D-234 Selection can be controlled (`selected`, `onSelectionChange`), so an app can clear it after an
+  action. After a bulk edit is saved, the selection clears. (user)
+- D-235 Phone rows are stacked: a primary line, a secondary line (date · region), a trailing value and
+  an optional icon (`icon` prop). (user)
+- D-236 `groupBy` is `date` or `status` and adds headings. Grouping by date always keeps date order.
+  (user)
+- D-237 On phones the search field has a filter button inside it, with a badge showing how many
+  filters are on. Active filters show as chips below the search field; tapping a chip's ✕ removes that
+  filter. (user)
+- D-238 The filter sheet has Sort first, then each filter, search in long lists, Clear all and an Apply
+  button. Changes wait for Apply. Apply closes the sheet, then the loading look runs (D-244) and the
+  results appear. Closing without Apply throws the changes away. (user)
+- D-239 Tapping a phone row opens a details sheet with the row's fields and its row actions. (user)
+- D-240 Selecting works like this (select mode). Starting: a Select button beside search, or a long
+  press on a row (500ms; moving more than 8px cancels it). Square checkboxes appear on every row. The
+  bar replaces the search row: a checkbox for the rows you can see, "Select all" or "N selected",
+  Actions ▾ (a menu of the app's `selectionActions`), and ✕, which ends selecting and clears the
+  selection. If the count crowds the bar, Actions becomes a ⋯ button, still named "Actions". Tapping
+  outside the open Actions menu only closes it; it never changes the selection. (user)
+- D-241 On phones you search and filter first, then select: the bar covers search and filters while
+  selecting. (user)
+- D-242 The phone footer is a pager row, a capsule or endless scroll; endless scroll is the default.
+  (user)
+- D-243 First load shows skeleton rows, with no progress bar. (user)
+- D-244 Later loads (search, filter, sort, page) dim the current rows, and a thin bar slides along the
+  top of the table. With reduced motion the bar is still and full width. (user)
+- D-245 No data shows an EmptyState with the app's wording and an optional action. (user)
+- D-246 No results shows an EmptyState with Clear filters, which clears search and filters. (user)
+- D-247 Error shows a message and Try again, which calls `onRetry`. (user)
+- D-248 The footer is hidden in every state. (user)
+- D-249 Loading, No data and Error clear the selection; No results keeps it. (user)
+- D-250 The app supplies all state wording. (user)
+- D-251 Delete is a pattern the table doesn't own, documented in a guideline and stories: a
+  confirmation first ("Delete 2 trails?", with Cancel focused), then a Toast with Undo. Wide screens
+  put Cancel and Delete side by side; phones stack Delete above Cancel. (user)
+- D-252 Bulk edit is a pattern the table doesn't own, documented in a guideline and stories: one form
+  titled "Edit", whatever the count. Fields where the rows differ show "Mixed". Only the fields you
+  change are saved. The button says "Save". (user)
+- D-253 Not doing for now: editing values in cells, grouping on wide screens, arrow-key movement
+  between cells, a totals row, right-click menus and swipe actions. (user)
+- D-254 The table's accessibility: rows are focusable; Space selects a row, and Enter opens it (with
+  `onRowOpen` or `rowHref`). The selection count and state changes are announced in a live region.
+  Menus support arrow keys and Escape, and focus returns to the button that opened them. Sheets,
+  drawers and the confirmation take focus, keep it while open, and return it when closed. Sortable
+  headings expose `aria-sort`; filter buttons are named with their summary. tideline's usual rules
+  apply: 44px tap targets at 760px and narrower, hover only in `@media (hover: hover)` with a pressed
+  look, high-contrast mode, reduced motion, and contrast on `--card` and `--background` in both
+  palettes and both modes. (user)
+- D-255 The table is built in five PRs. F12 records it (docs only). F13 adds the pieces it needs (Menu
+  checkbox and radio items, a side Sheet, a button inside the end of an Input), split if big, and
+  reuses Toast's action and Sheet's centered confirmation. F14 is the wide layout (D-218 to D-234,
+  D-243 to D-250), with its Storybook page under Data display and a guideline. F15 is the phone layout
+  (D-235 to D-242) and the switch below 600px. F16 is the delete and bulk edit patterns, as stories and
+  a guideline linked from DataTable's. Each follows `AGENTS.md`. (user)
+- D-256 `docs/mockups/data-table.html` is the owner's mockup, kept as given apart from its Distance
+  hint ("In miles") and one icon, and the formatter skips `docs/mockups/`. It's a reference: never
+  built, shipped or copied from. (agent's call)
+- D-257 On devices that can't hover (`hover: none`), a row's ⋯ button is always visible, since nothing
+  may work only on hover. Improves on D-226 (D-082). (agent's call)
+- D-258 Compact density makes rows shorter and text smaller, but its buttons and checkboxes keep 44px
+  tap areas at 760px and narrower and on `pointer: coarse` (D-042). (agent's call)
+- D-259 The app supplies each checklist filter's choices and counts, since the server filters (D-219).
+  (agent's call)
+- D-260 The icon set gains the few icons the table needs (search, filter, sort direction, columns) in
+  F13, within D-126. (agent's call)
+- D-261 F16's patterns use the existing Sheet as the centered confirmation and Toast's action as Undo;
+  no new component. (agent's call)
+- D-262 A wide-layout filter opens in a popover anchored to its button: a small non-modal panel that
+  holds a text box, number fields or a searchable checklist, takes focus, closes on Escape or a click
+  outside, and returns focus. F13 builds it, since Menu holds only items. (agent's call)
+- D-263 Each later PR ticks its `TASKS.md` entries; an entry that moves to a later PR keeps its text
+  and moves under that PR's heading. (agent's call)

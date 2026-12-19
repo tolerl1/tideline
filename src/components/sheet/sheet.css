@@ -198,6 +198,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tl-sheet[data-placement="end"][open],
+  .tl-sheet[data-placement="end"][open]:dir(rtl),
   .tl-sheet[data-placement="end"][open]::backdrop {
     animation: none;
   }

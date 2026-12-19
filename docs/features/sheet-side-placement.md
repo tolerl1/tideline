@@ -89,7 +89,7 @@ repeat all of Sheet's focus, Escape and backdrop handling (D-255 asks for a plac
 - [x] T1: `placement` and `closeLabel`, the end layout, the ×, focus, with tests —
       `src/components/sheet/Sheet.tsx`, `sheet.css`, `Sheet.browser.test.tsx`, `PickerSheet.tsx`,
       `PickerSheet.browser.test.tsx`
-- [x] T2: Touch, hover and high-contrast coverage — `src/components/touch.browser.test.tsx`,
+- [x] T2: Tap area and high-contrast coverage — `src/components/sheet/Sheet.browser.test.tsx`,
       `src/components/forced-colors.browser.test.tsx`
 - [x] T3: Docs and stories — `docs/guidelines/sheet.md`, `stories/components/sheet.stories.tsx`,
       `test/catalog.test.ts`

@@ -107,10 +107,22 @@ export function Sheet({
         // The browser focuses the first control, which is the ×. Start on the first control in
         // the content or actions instead, such as a form's first field, or on the panel itself,
         // so the ×'s tooltip doesn't open and the first Escape closes the sheet (D-277).
-        const first = element.querySelector<HTMLElement>(
-          `:is(.tl-sheet__body, .tl-sheet__actions) :is(${FOCUSABLE})`,
-        );
-        (first ?? element).focus();
+        // A field the app focused itself, with `autoFocus`, keeps focus.
+        if (
+          element.querySelector(".tl-sheet__header")?.contains(document.activeElement) !== false
+        ) {
+          const candidates = element.querySelectorAll<HTMLElement>(
+            `:is(.tl-sheet__body, .tl-sheet__actions) :is(${FOCUSABLE})`,
+          );
+          // Hidden fields and controls that aren't shown can't take focus: try the next.
+          const first = [...candidates].find((candidate) => {
+            candidate.focus();
+            return document.activeElement === candidate;
+          });
+          if (first === undefined) {
+            element.focus();
+          }
+        }
       }
     } else if (!open && element.open) {
       element.close();

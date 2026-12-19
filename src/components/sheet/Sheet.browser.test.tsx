@@ -457,6 +457,8 @@ describe("the end placement", () => {
     const title = screen.getByRole("heading").element().getBoundingClientRect();
     expect(close.right).toBeLessThanOrEqual(title.left);
     expect(getComputedStyle(dialog).animationName).toBe("tl-sheet-slide-rtl");
+    await setMedia({ "prefers-reduced-motion": "reduce" });
+    expect(getComputedStyle(dialog).animationName).toBe("none");
   });
 
   it.skipIf(!isChromium)(
@@ -580,6 +582,30 @@ describe("focus in the end placement", () => {
       );
     },
   );
+
+  it("skips hidden controls, and keeps a field marked autofocus", async () => {
+    const screen = await render(
+      <>
+        <Sheet open onClose={() => {}} placement="end" title="Hidden first">
+          <input type="hidden" name="id" value="7" />
+          <input aria-label="Not shown" style={{ display: "none" }} />
+          <input aria-label="Region" />
+        </Sheet>
+      </>,
+    );
+    await expect.element(screen.getByRole("dialog")).toBeVisible();
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Region" }).element());
+    await screen.unmount();
+    const own = await render(
+      <Sheet open onClose={() => {}} placement="end" title="Own focus">
+        <input aria-label="Region" />
+        {/* The HTML attribute, which the browser honours on opening; React's autoFocus isn't one. */}
+        <input aria-label="Status" ref={(input) => input?.setAttribute("autofocus", "")} />
+      </Sheet>,
+    );
+    await expect.element(own.getByRole("dialog")).toBeVisible();
+    expect(document.activeElement).toBe(own.getByRole("textbox", { name: "Status" }).element());
+  });
 
   it("starts on the first action when the content has no control", async () => {
     const screen = await render(<Drawer />);

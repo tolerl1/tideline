@@ -18,6 +18,7 @@ import { Field } from "./field/Field.js";
 import { FieldSeparator } from "./field/FieldSeparator.js";
 import { FieldSet } from "./field/FieldSet.js";
 import { Input } from "./field/Input.js";
+import { InputButton } from "./field/InputButton.js";
 import { Select } from "./field/Select.js";
 import { List } from "./list/List.js";
 import { ListRow } from "./list/ListRow.js";
@@ -406,6 +407,40 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
       }),
     }));
     expect(looks).toEqual(states.map(() => ({ box: true, mark: true })));
+  });
+
+  it("an input's button shows its press and its count", async () => {
+    const screen = await render(
+      <Input
+        aria-label="Search trails"
+        end={<InputButton icon="filter" label="Filter and sort, 2 filters on" count={2} />}
+      />,
+    );
+    const button = screen.getByRole("button").element();
+    const badge = button.querySelector(".tl-input-button__count");
+    if (badge === null) {
+      throw new Error("no badge");
+    }
+    const rest = colorsOf(button, "::before").fill;
+    const pressed = await whileForced(button, ["active"], () => ({
+      shape: colorsOf(button, "::before").fill,
+      icon: colorsOf(button).text,
+    }));
+    const hovered = await whileForced(button, ["hover"], () => {
+      const style = getComputedStyle(button, "::before");
+      return `${style.outlineStyle} ${style.outlineWidth}`;
+    });
+    expect({
+      pressed: pressed.shape !== rest && pressed.shape === systemColor("Highlight"),
+      icon: pressed.icon === systemColor("HighlightText"),
+      hovered: hovered === "solid 1px",
+      badge: colorsOf(badge),
+    }).toEqual({
+      pressed: true,
+      icon: true,
+      hovered: true,
+      badge: { fill: systemColor("Highlight"), text: systemColor("HighlightText") },
+    });
   });
 
   it("a drawer keeps its edge", async () => {

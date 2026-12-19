@@ -431,6 +431,8 @@ describe("edge cases", () => {
     );
     await expect.poll(isOpen).toBe(false);
     await expect.element(trigger()).toHaveAttribute("aria-expanded", "false");
+    // A disabled button can't take focus, so it falls back to the page (D-294).
+    await expect.poll(focused).toBe("page");
   });
 
   it("moves focus to the panel, which stays open, when the focused control goes away", async () => {

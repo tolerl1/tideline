@@ -1,5 +1,5 @@
 import preview from "../../.storybook/preview.js";
-import { Button, Card, EmptyState } from "../../src/index.js";
+import { Button, Card, EmptyState, Icon } from "../../src/index.js";
 
 const meta = preview.meta({
   title: "Feedback/EmptyState",
@@ -42,4 +42,10 @@ export const Variants = meta.story({
       </EmptyState>
     </div>
   ),
+});
+
+/** With a decorative icon above the title, such as a data table's No data. */
+export const WithIcon = meta.story({
+  name: "With an icon",
+  args: { icon: <Icon name="list" /> },
 });

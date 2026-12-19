@@ -295,6 +295,17 @@ describe("the alert, empty state and skeleton guidelines", () => {
     }
   });
 
+  it("describe the empty state's icon, and when to use it", () => {
+    const empty = read("empty-state").replaceAll(/\s+/g, " ");
+    for (const phrase of [
+      "**`icon`** is optional: a decorative [`Icon`](icon.md) above the title",
+      "Screen readers skip it, so the title must say it all.",
+      "A `DataTable` shows its own error in place of its rows.",
+    ]) {
+      expect(empty).toContain(phrase);
+    }
+  });
+
   it("explain the alert's own tint in the color guideline", () => {
     expect(guide).toContain("An alert has its own tint:");
   });
@@ -363,6 +374,13 @@ describe("the data table guideline", () => {
       "**`rowKeysHint`**",
       "There's no right-click menu",
       "One shows at a time",
+      "Every word is yours: the table has none of its own.",
+      "The faded rows are paused",
+      "Focus stays where it was, the arrow keys still move between rows",
+      "**`loadingLabel`**",
+      "the Try again button, which calls **`onRetry`**",
+      "either way the table shows placeholder rows, not old ones",
+      "focus moves to the table itself or its rows",
     ]) {
       expect(text).toContain(phrase);
     }

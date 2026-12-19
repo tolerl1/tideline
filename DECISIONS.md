@@ -571,3 +571,32 @@ the agent for the owner to review.
   agent's call: the approach)
 - D-308 The table's outer edge and the line under its headings are `--input`, at 3:1; the lines
   between rows are `--border`, decoration as in List. (user)
+- D-309 F14b is two PRs: F14b the loading, No data and Error states with F14a's follow-ups; F14b2 the
+  pager or endless scroll. Amends D-295. (user)
+- D-310 Endless scroll scrolls the table's own box, at a height the app can change, with the heading
+  row stuck at its top; the page around it stays put (F14b2). (user)
+- D-311 During a later load the rows fade and pause: focus stays, arrow keys move between rows, but
+  rows don't open and their ⋯ menus and links don't work until the load ends. Like disabled controls,
+  faded rows are exempt from the contrast rules. (user)
+- D-312 The states come from `loading`, `loadingLabel` (required), `empty` (`{ title, text?, action? }`,
+  required), `error` (`{ title, text?, retryLabel }`) and `onRetry`. Loading wins: placeholders with no
+  rows or with `error` still set (a retry), faded rows otherwise; then error, which drops any rows;
+  then No data with no rows. (agent's call)
+- D-313 A first load shows six placeholder rows, a `Skeleton` bar per cell. (agent's call)
+- D-314 The table is `aria-busy` while loading. A hidden status line outside it says `loadingLabel`, or
+  No data's title, after 100ms, as `Loading` does; a hidden alert line says the error's title. Paused
+  ⋯ buttons are `aria-disabled`. (agent's call)
+- D-315 The table centers its state, with an icon above: `list` for No data, `alert` in `--danger` for
+  Error. EmptyState stays start-aligned elsewhere. (agent's call)
+- D-316 When the focused element in the body goes away with a state change, focus moves to the Tab-stop
+  row, or the `<table>` itself if there are no rows. (agent's call)
+- D-317 The row link's ring is drawn inside it. The ⋯ name falls back to the first cell's rendered
+  text. (agent's call)
+- D-318 (F14b2) The pager's and end note's wording has English defaults the app can replace, like
+  `rowKeysHint`. (agent's call)
+- D-319 (F14b2) Endless scroll asks for more with `onLoadMore({ offset, limit })`, 50 at a time by
+  default, and waits for new rows before asking again. (agent's call)
+- D-320 (F14b2) When Previous or Next turns off while focused, focus moves to the other button.
+  (agent's call)
+- D-321 (F14b2) The page props (`page`, `onPageChange`) come with the pager; F14c's server-driven entry
+  keeps the search and filter parts. (agent's call)

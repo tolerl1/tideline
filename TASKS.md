@@ -64,25 +64,28 @@ table there, after each part has covered its own pieces (D-295).
       right-click menu (D-226, D-257)
 - [x] `onRowOpen` (off by default) and `rowHref` (D-228)
 
-##### F14b: states and footer
+##### F14b: states
 
-- [ ] From F14a's review: the row link's focus ring may be clipped by the cell's `overflow: hidden`
+- [x] From F14a's review: the row link's focus ring may be clipped by the cell's `overflow: hidden`
       (outline offset 1px outside a box that clips); draw it inside and test that it shows
-- [ ] From F14a's review: the ⋯ button's default name is "Actions for " with nothing after it when the
+- [x] From F14a's review: the ⋯ button's default name is "Actions for " with nothing after it when the
       first column draws with `cell` and the row has no plain value under its key; fall back to the
       cell's text, and test it
-- [ ] Footer: pager with Rows per page (10, 20, 50; default 10) and "Previous · 1–10 of 60 · Next",
-      or endless scroll (50 at a time); both counts are props (D-230)
-- [ ] First load: skeleton rows, no progress bar (D-243)
-- [ ] Later loads: rows dim and a thin bar slides along the top; still and full width under reduced
+- [x] First load: skeleton rows, no progress bar (D-243)
+- [x] Later loads: rows dim and a thin bar slides along the top; still and full width under reduced
       motion (D-244)
-- [ ] No data: EmptyState with the app's wording and an optional action (D-245)
-- [ ] Error: a message and Try again, which calls `onRetry` (D-247)
-- [ ] Footer hidden in every state (D-248)
-- [ ] All state wording from the app (D-250)
-- [ ] State icons: the mockup shows an icon above each state's message, but EmptyState has no icon
+- [x] No data: EmptyState with the app's wording and an optional action (D-245)
+- [x] Error: a message and Try again, which calls `onRetry` (D-247)
+- [x] All state wording from the app (D-250)
+- [x] State icons: the mockup shows an icon above each state's message, but EmptyState has no icon
       prop. Add one, or drop the icons (D-270) — `src/components/empty-state/EmptyState.tsx`,
       `docs/guidelines/empty-state.md`
+
+##### F14b2: the pager or endless scroll
+
+- [ ] Footer: pager with Rows per page (10, 20, 50; default 10) and "Previous · 1–10 of 60 · Next",
+      or endless scroll (50 at a time); both counts are props (D-230)
+- [ ] Footer hidden in every state (D-248)
 
 ##### F14c: search and column filters
 

@@ -7,7 +7,7 @@ import {
   type DataTableColumn,
   type DataTableSort,
 } from "../../src/components/data-table/DataTable.js";
-import { Badge, Icon } from "../../src/index.js";
+import { Badge, Button, Icon, SegmentedControl } from "../../src/index.js";
 
 /** One trail's latest report. Made up. */
 interface Report {
@@ -67,6 +67,15 @@ const REPORTS: Report[] = [
     distance: 1.6,
   },
 ];
+
+/** What the table says while loading and when there are no rows: the app's own words (D-250). */
+const WORDING = {
+  loadingLabel: "Loading trail reports",
+  empty: {
+    title: "No trail reports yet",
+    text: "Reports people file show up here.",
+  },
+};
 
 const DATE = new Intl.DateTimeFormat("en", { month: "short", day: "numeric" });
 
@@ -129,6 +138,7 @@ const meta = preview.meta({
     columns: COLUMNS,
     rows: REPORTS,
     rowKey: (row: Report) => row.id,
+    ...WORDING,
   },
   argTypes: {
     columns: { control: false },
@@ -154,6 +164,7 @@ export const Sorting = meta.story({
         columns={COLUMNS}
         rows={sortedReports(sort)}
         rowKey={(row) => row.id}
+        {...WORDING}
         sort={sort}
         onSortChange={setSort}
       />
@@ -178,6 +189,7 @@ export const OpenAndActions = meta.story({
           columns={COLUMNS}
           rows={REPORTS}
           rowKey={(row) => row.id}
+          {...WORDING}
           rowHref={(row) => `#trail-${row.id}`}
           renderLink={(props) => (
             <a
@@ -208,6 +220,7 @@ export const Narrow = meta.story({
         columns={COLUMNS}
         rows={REPORTS}
         rowKey={(row) => row.id}
+        {...WORDING}
         rowActions={ACTIONS}
       />
     </div>
@@ -234,6 +247,7 @@ export const Surfaces = meta.story({
             columns={COLUMNS}
             rows={REPORTS.slice(0, 3)}
             rowKey={(row) => row.id}
+            {...WORDING}
             onRowOpen={() => {}}
             rowActions={ACTIONS}
           />
@@ -259,9 +273,68 @@ export const RightToLeft = meta.story({
         columns={RTL_COLUMNS}
         rows={REPORTS}
         rowKey={(row) => row.id}
+        {...WORDING}
         rowActions={ACTIONS}
         defaultSort={{ key: "distance", direction: "ascending" }}
       />
     </div>
   ),
+});
+
+/** The States story's choices. */
+const SHOWN = ["first", "later", "empty", "error"] as const;
+/** Which state the States story shows. */
+type Shown = (typeof SHOWN)[number];
+const isShown = (value: string): value is Shown => SHOWN.some((shown) => shown === value);
+
+/**
+ * Loading, No data and the error. A first load shows placeholder rows; a later load fades the rows
+ * and pauses them, with a bar along the top. The words are the app's own.
+ */
+export const States = meta.story({
+  render: () => {
+    const [shown, setShown] = useState<Shown>("first");
+    return (
+      <div
+        style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--space-3)" }}
+      >
+        <SegmentedControl
+          legend="State"
+          value={shown}
+          onChange={(value) => isShown(value) && setShown(value)}
+          options={[
+            { value: "first", label: "First load" },
+            { value: "later", label: "Later load" },
+            { value: "empty", label: "No data" },
+            { value: "error", label: "Error" },
+          ]}
+        />
+        <DataTable
+          label="Trail reports"
+          columns={COLUMNS}
+          rows={shown === "later" ? REPORTS : []}
+          rowKey={(row) => row.id}
+          loading={shown === "first" || shown === "later"}
+          loadingLabel="Loading trail reports"
+          empty={{
+            title: "No trail reports yet",
+            text: "Reports people file show up here.",
+            action: <Button variant="outline">File a report</Button>,
+          }}
+          error={
+            shown === "error"
+              ? {
+                  title: "Couldn't load trail reports",
+                  text: "Check your connection and try again.",
+                  retryLabel: "Try again",
+                }
+              : null
+          }
+          onRetry={() => setShown("first")}
+          onRowOpen={() => {}}
+          rowActions={ACTIONS}
+        />
+      </div>
+    );
+  },
 });

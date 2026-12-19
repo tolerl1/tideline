@@ -123,7 +123,8 @@ baseline, not a spec (D-082).
 - [x] F13c: A button inside the end of an Input, for the phone table's filter button
 - [x] F13d: Popover — a small panel under a button, for the data table's column filters
 - [x] F14a: DataTable, wide layout: the table, sort, long text, opening rows and the row ⋯ menu
-- [ ] F14b: DataTable, wide layout: loading, empty and error states, and the pager or endless scroll
+- [x] F14b: DataTable, wide layout: loading, empty and error states
+- [ ] F14b2: DataTable, wide layout: the pager or endless scroll
 - [ ] F14c: DataTable, wide layout: search and a filter per column
 - [ ] F14d: DataTable, wide layout: selection, with its bar beside search
 - [ ] F14e: DataTable, wide layout: View menu, column resizing, the pinned checkbox column and saved

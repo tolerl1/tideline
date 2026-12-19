@@ -1,6 +1,6 @@
 # DataTable, wide layout: the table itself (F14a)
 
-Status: in review
+Status: done
 
 ## Goal
 

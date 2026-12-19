@@ -204,3 +204,5 @@ UI parts such as the focus ring and input borders need 3:1. A new palette must p
 | `--input`              | `--background`    | 3:1     |
 | `--input`              | `--card`          | 3:1     |
 | `--foreground`         | `--border`        | 3:1     |
+| `--accent`             | `--background`    | 3:1     |
+| `--accent`             | `--card`          | 3:1     |

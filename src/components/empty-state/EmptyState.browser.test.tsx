@@ -8,6 +8,7 @@ import { resolveToken } from "../../../test/color.js";
 import { paint, textContrast } from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import { Button } from "../button/Button.js";
+import { Icon } from "../icon/Icon.js";
 import { EmptyState } from "./EmptyState.js";
 
 const root = document.documentElement;
@@ -46,6 +47,30 @@ describe("EmptyState", () => {
     const heading = screen.getByRole("heading", { level: 3, name: "No messages yet" });
     await expect.element(heading).toBeVisible();
     expect(getComputedStyle(heading.element()).fontSize).toBe("14px");
+  });
+
+  it("shows an icon above the title, 32px in the muted color, hidden from screen readers", async () => {
+    const screen = await render(
+      <EmptyState title="No messages yet" icon={<Icon name="list" />}>
+        Messages you send show here.
+      </EmptyState>,
+    );
+    const wrap = document.querySelector(".tl-empty-state__icon");
+    const svg = wrap?.querySelector("svg");
+    if (wrap === null || svg === null || svg === undefined) {
+      throw new Error("no icon");
+    }
+    expect(wrap.getAttribute("aria-hidden")).toBe("true");
+    const box = svg.getBoundingClientRect();
+    expect([box.width, box.height]).toEqual([32, 32]);
+    expect(paint(getComputedStyle(wrap).color)).toEqual(resolveToken("muted-foreground"));
+    const title = screen.getByText("No messages yet").element().getBoundingClientRect();
+    expect(title.top).toBeGreaterThanOrEqual(box.bottom);
+    expect(box.left).toBe(title.left);
+    // The name and text are the same as without it.
+    await expect.element(screen.getByText("No messages yet")).toBeVisible();
+    await screen.rerender(<EmptyState title="No messages yet" icon={null} />);
+    expect(document.querySelector(".tl-empty-state__icon")).toBeNull();
   });
 
   it("wraps long text at 320px", async () => {

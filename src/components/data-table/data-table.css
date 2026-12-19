@@ -114,7 +114,7 @@
   }
 
   /* A fill to follow a wide row across; not under the focus ring, which needs the plain surface. */
-  .tl-data-table__row:hover:not(:focus-visible) {
+  .tl-data-table__row:hover:not(:focus-visible, [data-paused] > *) {
     background-color: var(--muted);
   }
 }
@@ -188,8 +188,9 @@
 }
 
 .tl-data-table__link:focus-visible {
+  /* Inside the link: the cell's text clips anything outside it (D-317). */
   outline: 2px solid var(--ring);
-  outline-offset: 1px;
+  outline-offset: -2px;
   border-radius: var(--radius-sm);
 }
 
@@ -234,10 +235,132 @@
   overflow-wrap: anywhere;
 }
 
+/* The table itself takes focus only when what had it went with a state change (D-316). */
+.tl-data-table__table:focus {
+  outline: none;
+}
+
+.tl-data-table__table:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+/* A first load: placeholder bars, number columns at the end edge (D-313). */
+.tl-data-table__placeholder > .tl-data-table__cell {
+  border-block-end: 1px solid var(--border);
+}
+
+.tl-data-table__placeholder:last-child > .tl-data-table__cell {
+  border-block-end: 0;
+}
+
+.tl-data-table__cell[data-type="number"] > .tl-data-table__bar-text {
+  margin-inline-start: auto;
+}
+
+/*
+ * No data and the error: one cell across every column, its message as wide as the part of the box
+ * you can see and stuck to its start edge, so it stays in view when the columns are wider (D-315).
+ */
+.tl-data-table__state-cell {
+  padding: 0;
+}
+
+.tl-data-table__state {
+  box-sizing: border-box;
+  position: sticky;
+  inset-inline-start: 0;
+  display: flex;
+  justify-content: center;
+  inline-size: var(--tl-data-table-box, 100%);
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  white-space: normal;
+}
+
+.tl-data-table__state > .tl-empty-state {
+  max-inline-size: 24rem;
+}
+
+.tl-data-table__state .tl-empty-state__icon > svg {
+  margin-inline: auto;
+}
+
+.tl-data-table__state .tl-empty-state__actions {
+  justify-content: center;
+}
+
+.tl-data-table__state[data-state="error"] .tl-empty-state__icon {
+  color: var(--danger);
+}
+
+/* A later load: the rows fade and pause until the new ones arrive (D-311). */
+.tl-data-table__body {
+  transition: opacity 150ms;
+}
+
+.tl-data-table__body[data-paused] {
+  opacity: 0.45;
+}
+
+/* A thin bar slides along the top of the box while a later load runs (D-244). */
+.tl-data-table__progress {
+  position: absolute;
+  inset-block-start: 1px;
+  inset-inline: 1px;
+  block-size: 2px;
+  overflow: hidden;
+  border-start-start-radius: var(--radius-lg);
+  border-start-end-radius: var(--radius-lg);
+  pointer-events: none;
+}
+
+.tl-data-table__progress::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 40%;
+  background-color: var(--accent);
+  content: "";
+  animation: tl-data-table-slide 0.9s linear infinite;
+}
+
+.tl-data-table__progress:dir(rtl)::after {
+  animation-name: tl-data-table-slide-rtl;
+}
+
+@keyframes tl-data-table-slide {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@keyframes tl-data-table-slide-rtl {
+  from {
+    transform: translateX(100%);
+  }
+
+  to {
+    transform: translateX(-250%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tl-data-table__sort,
-  .tl-data-table__row {
+  .tl-data-table__row,
+  .tl-data-table__body {
     transition: none;
+  }
+
+  /* Still and full width, in either direction. */
+  .tl-data-table__progress::after,
+  .tl-data-table__progress:dir(rtl)::after {
+    inline-size: 100%;
+    animation: none;
   }
 }
 
@@ -250,6 +373,11 @@
 
 /* High-contrast mode removes fills: hover and press take the system's selection colors. */
 @media (forced-colors: active) {
+  .tl-data-table__progress::after {
+    forced-color-adjust: none;
+    background-color: Highlight;
+  }
+
   .tl-data-table__row[data-opens]:active,
   .tl-data-table__sort:active {
     forced-color-adjust: none;
@@ -259,7 +387,7 @@
 }
 
 @media (forced-colors: active) and (hover: hover) {
-  .tl-data-table__row:hover:not(:focus-visible),
+  .tl-data-table__row:hover:not(:focus-visible, [data-paused] > *),
   .tl-data-table__sort:hover {
     forced-color-adjust: none;
     background-color: Highlight;

@@ -10,7 +10,7 @@ const src = join(import.meta.dirname, "..", "src");
 /** The props react-docgen finds in a component file. */
 function propsOf(
   file: string,
-): Record<string, { description: string; default?: string; type?: string }> {
+): Record<string, { description: string; default?: string; type?: string; required?: true }> {
   const [doc] = parse(readFileSync(join(src, file), "utf8"), { filename: file });
   return Object.fromEntries(
     Object.entries(doc?.props ?? {}).map(([name, prop]) => [
@@ -19,6 +19,7 @@ function propsOf(
         description: prop.description ?? "",
         ...(prop.defaultValue ? { default: String(prop.defaultValue.value) } : {}),
         ...(prop.tsType ? { type: "raw" in prop.tsType ? prop.tsType.raw : prop.tsType.name } : {}),
+        ...(prop.required ? { required: true as const } : {}),
       },
     ]),
   );
@@ -130,7 +131,10 @@ describe("the checkbox, radio group and switch props tables", () => {
 describe("the alert, empty state and skeleton props tables", () => {
   it.each([
     ["components/alert/Alert.tsx", ["tone", "title", "actions", "toneLabel", "children"]],
-    ["components/empty-state/EmptyState.tsx", ["title", "headingLevel", "actions", "children"]],
+    [
+      "components/empty-state/EmptyState.tsx",
+      ["title", "headingLevel", "icon", "actions", "children"],
+    ],
     ["components/skeleton/Skeleton.tsx", ["shape", "lines", "width", "height"]],
     ["components/skeleton/Loading.tsx", ["loading", "label", "placeholder", "children"]],
   ])("%s lists its props with descriptions", (file, names) => {
@@ -238,9 +242,20 @@ describe("the data table props table", () => {
       "rowActions",
       "rowActionsLabel",
       "rowKeysHint",
+      "loading",
+      "loadingLabel",
+      "empty",
+      "error",
+      "onRetry",
     ]);
     expect(Object.values(props).filter((prop) => prop.description === "")).toEqual([]);
     expect(props["columns"]?.type).toBe("DataTableColumn<Row>[]");
+    // The app writes every state's words (D-250): none is built in, and these two are required.
+    for (const name of ["loadingLabel", "empty"]) {
+      expect(props[name]?.required).toBe(true);
+      expect(props[name]?.default).toBeUndefined();
+    }
+    expect(props["error"]?.default).toBeUndefined();
     expect(props["rowKeysHint"]?.default).toBe('"Up and Down move between rows."');
   });
 });

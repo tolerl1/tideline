@@ -89,6 +89,34 @@ function tableTip(): Element {
 }
 
 // Safari has no high-contrast mode, so there is nothing to check in WebKit.
+/** A one-column data table, loading, empty or failed. */
+function stateTable(props: {
+  loading?: boolean;
+  rows?: { id: string; trail: string }[];
+  failed?: boolean;
+}): React.ReactNode {
+  return (
+    <DataTable
+      label="Trails"
+      columns={[{ key: "trail", label: "Trail" }]}
+      rows={props.rows ?? [{ id: "cedar", trail: "Cedar Hollow" }]}
+      rowKey={(row) => row.id}
+      loading={props.loading ?? false}
+      loadingLabel="Loading trails"
+      empty={{ title: "No trails yet" }}
+      error={
+        props.failed === true ? { title: "Couldn't load trails", retryLabel: "Try again" } : null
+      }
+    />
+  );
+}
+
+/** The state icon's painted color. */
+function iconColor(): string {
+  const icon = document.querySelector(".tl-empty-state__icon svg") ?? document.body;
+  return paint(getComputedStyle(icon).color).join();
+}
+
 describe.skipIf(!isChromium)("in high-contrast mode", () => {
   it("chosen chips and options use the system's selection colors, unlike the others", async () => {
     const screen = await render(
@@ -483,6 +511,8 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
           columns={[{ key: "trail", label: "Trail" }]}
           rows={rows}
           rowKey={(row) => row.id}
+          loadingLabel="Loading trails"
+          empty={{ title: "No trails yet" }}
           onRowOpen={() => {}}
         />
       </div>,
@@ -530,6 +560,23 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
       return [style.outlineStyle, paint(style.outlineColor).join() === canvas ? "hidden" : "shown"];
     });
     expect(ring).toEqual(["solid", "shown"]);
+  });
+
+  it("a data table's loading bar, placeholders and state icons show", async () => {
+    const screen = await render(stateTable({ loading: true }));
+    const bar = document.querySelector(".tl-data-table__progress") ?? document.body;
+    expect(colorsOf(bar, "::after").fill).toBe(systemColor("Highlight"));
+    await screen.rerender(stateTable({ loading: true, rows: [] }));
+    const line = document.querySelector(".tl-skeleton__line") ?? document.body;
+    const outline = getComputedStyle(line, "::before");
+    expect([outline.outlineStyle, paint(outline.outlineColor).join()]).toEqual([
+      "solid",
+      systemColor("CanvasText"),
+    ]);
+    await screen.rerender(stateTable({ rows: [] }));
+    expect(iconColor()).toBe(systemColor("CanvasText"));
+    await screen.rerender(stateTable({ failed: true }));
+    expect(iconColor()).toBe(systemColor("CanvasText"));
   });
 
   it("a tooltip has an edge and readable text", async () => {

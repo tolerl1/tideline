@@ -31,6 +31,8 @@ const NAMES = [
   "edit",
   "copy",
   "trash",
+  "list",
+  "alert",
 ] as const;
 
 async function draw(icon: React.ReactNode): Promise<SVGSVGElement> {

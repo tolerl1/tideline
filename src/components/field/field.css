@@ -261,8 +261,8 @@
   }
 
   .tl-input-button__count {
-    inset-block-start: 0.125rem;
-    inset-inline-end: 0.125rem;
+    inset-block-start: 0.25rem;
+    inset-inline-end: 0.25rem;
   }
 }
 

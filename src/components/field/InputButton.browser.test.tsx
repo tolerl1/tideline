@@ -198,7 +198,7 @@ describe.each(["ltr", "rtl"] as const)("in %s text", (dir) => {
     expect({
       top: box.top - tap.top,
       end: dir === "ltr" ? tap.right - box.right : box.left - tap.left,
-    }).toEqual(isIphone ? { top: 2, end: 2 } : { top: 0, end: 0 });
+    }).toEqual(isIphone ? { top: 4, end: 4 } : { top: 0, end: 0 });
   });
 });
 

@@ -470,3 +470,18 @@ the agent for the owner to review.
   outside, and returns focus. F13 builds it, since Menu holds only items. (agent's call)
 - D-263 Each later PR ticks its `TASKS.md` entries; an entry that moves to a later PR keeps its text
   and moves under that PR's heading. (agent's call)
+- D-264 Menu's checkbox items, groups and radio sets are typed entries in `items`: `{ type:
+  "checkbox" }`, `{ type: "group" }` and `{ type: "radio" }`. Action items don't change. (user)
+- D-265 F13 is four PRs: icons with Menu's checkbox and radio items (F13a), Sheet's side placement
+  (F13b), the Input end button (F13c), then Popover (F13d). (user)
+- D-266 A checkbox item stays open on a click or Space, so several can be changed in a row; Enter
+  changes it and closes the menu, as the ARIA menu pattern says. A radio option closes the menu.
+  (agent's call)
+- D-267 `onCheckedChange` runs at once while the menu stays open. After Enter, and for
+  `onValueChange`, it runs after the menu closes and focus is back, like `onSelect`. (agent's call)
+- D-268 The new icons are `filter`, `arrow-up`, `arrow-down`, `sort` and `width`. The View button uses
+  `settings`, as the mockup's does, so there's no columns icon. Amends D-260. (agent's call)
+- D-269 A checkbox item's box looks like `Checkbox`; a chosen radio option shows a check mark at the
+  end in `--accent-text`. (agent's call)
+- D-270 The mockup's table states show an icon above the message, but EmptyState has no icon prop. F14
+  decides whether to add one or drop the icons. (user)

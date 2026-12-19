@@ -10,7 +10,7 @@ here.
 Each PR ticks its own entries. An entry that moves to a later PR keeps its text and moves under that
 PR's heading (D-263).
 
-#### F13: Pieces the table needs (split into more than one PR if big)
+#### F13: Pieces the table needs (F13a to F13d, D-265)
 
 - [ ] Menu checkbox items and radio items, with arrow keys, Escape and focus return (D-229, D-254) —
       `src/components/menu/Menu.tsx`, `menu.css`, `Menu.browser.test.tsx`,
@@ -78,6 +78,9 @@ Region, Difficulty, Status, Last report, Distance in miles).
 - [ ] Footer hidden in every state (D-248)
 - [ ] Loading, No data and Error clear the selection; No results keeps it (D-249)
 - [ ] All state wording from the app (D-250)
+- [ ] State icons: the mockup shows an icon above each state's message, but EmptyState has no icon
+      prop. Add one, or drop the icons (D-270) — `src/components/empty-state/EmptyState.tsx`,
+      `docs/guidelines/empty-state.md`
 - [ ] Focusable rows: Space selects, Enter opens with `onRowOpen` or `rowHref`; a live region
       announces the selection count and state changes (D-254)
 - [ ] View, row-action and filter menus and popovers: arrow keys, Escape, focus returned to their

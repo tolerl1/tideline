@@ -5,9 +5,17 @@ import { useState } from "react";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { resolveToken } from "../../../test/color.js";
-import { setMedia } from "../../../test/emulate.js";
-import { paint, SLOW, textContrast } from "../../../test/states.js";
+import { contrast, resolveToken } from "../../../test/color.js";
+import { isChromium, setMedia, setSafeArea, tapScreens } from "../../../test/emulate.js";
+import {
+  paint,
+  paintedBackground,
+  sequentially,
+  SLOW,
+  textContrast,
+  whileForced,
+  type ForcedState,
+} from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import { Button } from "../button/Button.js";
 import { Sheet } from "./Sheet.js";
@@ -29,10 +37,12 @@ function Page({
   onClose = () => {},
   initiallyOpen = false,
   tall = false,
+  placement = "auto",
 }: {
   onClose?: () => void;
   initiallyOpen?: boolean;
   tall?: boolean;
+  placement?: "auto" | "end";
 }): React.ReactNode {
   const [open, setOpen] = useState(initiallyOpen);
   return (
@@ -47,6 +57,7 @@ function Page({
         }}
         title="Rename file"
         description="The new name shows everywhere the file is shared."
+        placement={placement}
         actions={
           <>
             <Button variant="outline" onClick={() => setOpen(false)}>
@@ -212,8 +223,23 @@ describe("Sheet", () => {
     });
   });
 
-  it("moves focus inside when it opens, and back to the trigger when it closes", async () => {
+  it("fades and rises in over 150ms, and doesn't animate under reduced motion", async () => {
     const screen = await render(<Page />);
+    const dialog = await openSheet(screen);
+    expect([
+      getComputedStyle(dialog).animationName,
+      getComputedStyle(dialog).animationDuration,
+    ]).toEqual(["tl-sheet-rise", "0.15s"]);
+    expect(getComputedStyle(dialog, "::backdrop").animationName).toBe("tl-sheet-fade");
+    await setMedia({ "prefers-reduced-motion": "reduce" });
+    expect(getComputedStyle(dialog).animationName).toBe("none");
+    expect(getComputedStyle(dialog, "::backdrop").animationName).toBe("none");
+  });
+});
+
+describe.each(["auto", "end"] as const)("a sheet placed %s", (placement) => {
+  it("moves focus inside when it opens, and back to the trigger when it closes", async () => {
+    const screen = await render(<Page placement={placement} />);
     const dialog = await openSheet(screen);
     expect(dialog.contains(document.activeElement)).toBe(true);
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
@@ -226,7 +252,7 @@ describe("Sheet", () => {
 
   it("calls onClose once on Escape", async () => {
     const onClose = vi.fn<() => void>();
-    const screen = await render(<Page onClose={onClose} />);
+    const screen = await render(<Page onClose={onClose} placement={placement} />);
     const dialog = await openSheet(screen);
     await userEvent.keyboard("{Escape}");
     await vi.waitFor(() => expect(dialog.open).toBe(false), SLOW);
@@ -238,16 +264,16 @@ describe("Sheet", () => {
 
   it("calls onClose once on a click on the backdrop", async () => {
     const onClose = vi.fn<() => void>();
-    const screen = await render(<Page onClose={onClose} />);
+    const screen = await render(<Page onClose={onClose} placement={placement} />);
     const dialog = await openSheet(screen);
-    await userEvent.click(screen.getByRole("dialog"), { position: { x: -20, y: -20 } });
+    await userEvent.click(screen.getByRole("dialog"), { position: { x: -20, y: 20 } });
     await vi.waitFor(() => expect(dialog.open).toBe(false), SLOW);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it("stays open on a click on its padding or content, or a drag out to the backdrop", async () => {
     const onClose = vi.fn<() => void>();
-    const screen = await render(<Page onClose={onClose} />);
+    const screen = await render(<Page onClose={onClose} placement={placement} />);
     const dialog = await openSheet(screen);
     await userEvent.click(screen.getByRole("dialog"), { position: { x: 4, y: 4 } });
     await userEvent.click(screen.getByText("Names can be up to 80 characters."));
@@ -258,7 +284,7 @@ describe("Sheet", () => {
   });
 
   it("stops the page behind from scrolling while it's open", async () => {
-    const screen = await render(<Page />);
+    const screen = await render(<Page placement={placement} />);
     expect(getComputedStyle(root).overflow).not.toBe("hidden");
     await openSheet(screen);
     expect(getComputedStyle(root).overflow).toBe("hidden");
@@ -267,7 +293,7 @@ describe("Sheet", () => {
   });
 
   it("keeps Tab, Shift+Tab and clicks away from the page behind", async () => {
-    const screen = await render(<Page />);
+    const screen = await render(<Page placement={placement} />);
     const dialog = await openSheet(screen);
     const behind = screen.getByRole("button", { name: "Behind", includeHidden: true }).element();
     const reached: Array<Element | null> = [];
@@ -285,18 +311,324 @@ describe("Sheet", () => {
     const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
     expect(hit === behind || behind.contains(hit)).toBe(false);
   });
+});
 
-  it("fades and rises in over 150ms, and doesn't animate under reduced motion", async () => {
-    const screen = await render(<Page />);
-    const dialog = await openSheet(screen);
+/** A drawer for one trail's details, with its row actions, or with a form, or with nothing to press. */
+function Drawer({
+  content = "details",
+  closeLabel,
+  onClose = () => {},
+  tall = false,
+}: {
+  content?: "details" | "form" | "text";
+  closeLabel?: string;
+  onClose?: () => void;
+  tall?: boolean;
+}): React.ReactNode {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open trail</Button>
+      <Sheet
+        open={open}
+        onClose={() => {
+          onClose();
+          setOpen(false);
+        }}
+        placement="end"
+        title="Cedar Hollow Trail"
+        {...(closeLabel === undefined ? {} : { closeLabel })}
+        actions={
+          content === "text" ? undefined : content === "form" ? (
+            <>
+              <Button variant="outline">Cancel</Button>
+              <Button variant="accent">Save</Button>
+            </>
+          ) : (
+            <>
+              <Button variant="outline">Edit</Button>
+              <Button variant="outline">Delete</Button>
+            </>
+          )
+        }
+      >
+        {content === "form" ? (
+          <label>
+            Region <input defaultValue="Olympics" />
+          </label>
+        ) : (
+          <p style={{ margin: 0, blockSize: tall ? "2000px" : undefined }}>Open · 4.2 mi</p>
+        )}
+      </Sheet>
+    </>
+  );
+}
+
+/** Opens the drawer with a click, or Enter on its button, and returns its settled dialog. */
+async function openDrawer(
+  screen: Awaited<ReturnType<typeof render>>,
+  how: "click" | "Enter" = "click",
+): Promise<HTMLDialogElement> {
+  const button = screen.getByRole("button", { name: "Open trail" });
+  if (how === "click") {
+    await userEvent.click(button);
+  } else {
+    const element = button.element();
+    if (!(element instanceof HTMLElement)) {
+      throw new Error("not an HTML element");
+    }
+    element.focus();
+    await userEvent.keyboard("{Enter}");
+  }
+  const dialog = screen.getByRole("dialog", { name: "Cedar Hollow Trail" });
+  await expect.element(dialog).toBeVisible();
+  const element = dialog.element();
+  if (!(element instanceof HTMLDialogElement)) {
+    throw new Error("not a <dialog>");
+  }
+  await Promise.all(element.getAnimations({ subtree: true }).map((run) => run.finished));
+  return element;
+}
+
+/** Whether an element is wholly on the screen, top to bottom. */
+function inView(element: Element): boolean {
+  const box = element.getBoundingClientRect();
+  return box.top >= 0 && box.bottom <= window.innerHeight;
+}
+
+/** Where a drawer sits, and its edges. */
+function placeOf(dialog: HTMLDialogElement): Record<string, number | string> {
+  const box = dialog.getBoundingClientRect();
+  const style = getComputedStyle(dialog);
+  return {
+    left: Math.round(box.left),
+    right: Math.round(window.innerWidth - box.right),
+    top: Math.round(box.top),
+    height: Math.round(box.height),
+    width: Math.round(box.width),
+    radius: style.borderTopLeftRadius,
+    borderLeft: style.borderLeftWidth,
+    borderRight: style.borderRightWidth,
+    borderTop: style.borderTopWidth,
+  };
+}
+
+describe("the end placement", () => {
+  afterEach(async () => {
+    await setSafeArea({});
+  });
+
+  it("is a full-height drawer, 380px wide, flush with the right edge from 601px", async () => {
+    for (const width of [1280, 601]) {
+      // oxlint-disable-next-line no-await-in-loop -- one screen size at a time
+      await page.viewport(width, 800);
+      // oxlint-disable-next-line no-await-in-loop -- one screen size at a time
+      const screen = await render(<Drawer />);
+      // oxlint-disable-next-line no-await-in-loop -- one screen size at a time
+      const dialog = await openDrawer(screen);
+      expect(placeOf(dialog)).toEqual({
+        left: Math.round(width - Math.min(380, width * 0.9)),
+        right: 0,
+        top: 0,
+        height: 800,
+        width: Math.round(Math.min(380, width * 0.9)),
+        radius: "0px",
+        borderLeft: "1px",
+        borderRight: "0px",
+        borderTop: "0px",
+      });
+      expect(paint(getComputedStyle(dialog).borderLeftColor).join()).toBe(
+        resolveToken("border").join(),
+      );
+      // oxlint-disable-next-line no-await-in-loop -- one screen size at a time
+      await screen.unmount();
+    }
+  });
+
+  it("is flush with the left edge in right-to-left text, with the × at the title's left, sliding from the left", async () => {
+    const screen = await render(
+      <div dir="rtl">
+        <Drawer />
+      </div>,
+    );
+    const dialog = await openDrawer(screen);
+    expect(placeOf(dialog)).toMatchObject({ left: 0, borderLeft: "0px", borderRight: "1px" });
+    const close = screen.getByRole("button", { name: "Close" }).element().getBoundingClientRect();
+    const title = screen.getByRole("heading").element().getBoundingClientRect();
+    expect(close.right).toBeLessThanOrEqual(title.left);
+    expect(getComputedStyle(dialog).animationName).toBe("tl-sheet-slide-rtl");
+    await setMedia({ "prefers-reduced-motion": "reduce" });
+    expect(getComputedStyle(dialog).animationName).toBe("none");
+  });
+
+  it.skipIf(!isChromium)(
+    "fills a phone's screen, with no edge, its content clear of the notch and home bar",
+    async () => {
+      await page.viewport(390, 800);
+      await setSafeArea({ top: 47, bottom: 34, left: 0, right: 0 });
+      const screen = await render(<Drawer />);
+      const dialog = await openDrawer(screen);
+      expect(placeOf(dialog)).toEqual({
+        left: 0,
+        right: 0,
+        top: 0,
+        height: 800,
+        width: 390,
+        radius: "0px",
+        borderLeft: "0px",
+        borderRight: "0px",
+        borderTop: "0px",
+      });
+      const style = getComputedStyle(dialog);
+      expect([style.paddingTop, style.paddingBottom, style.paddingLeft]).toEqual([
+        "47px",
+        "34px",
+        "16px",
+      ]);
+    },
+  );
+
+  it("fills the screen at 600px too", async () => {
+    await page.viewport(600, 800);
+    const screen = await render(<Drawer />);
+    const dialog = await openDrawer(screen);
+    expect(placeOf(dialog)).toMatchObject({ left: 0, right: 0, width: 600, borderLeft: "0px" });
+  });
+
+  it("scrolls only its content: the title row and the actions stay in view", async () => {
+    const screen = await render(<Drawer tall />);
+    const dialog = await openDrawer(screen);
+    const body = dialog.querySelector(".tl-sheet__body");
+    if (body === null) {
+      throw new Error("no body");
+    }
+    body.scrollTop = 500;
+    expect({
+      dialogScrolls: dialog.scrollHeight > dialog.clientHeight,
+      bodyScrolls: body.scrollHeight > body.clientHeight && body.scrollTop === 500,
+      title: inView(screen.getByRole("heading").element()),
+      close: inView(screen.getByRole("button", { name: "Close" }).element()),
+      edit: inView(screen.getByRole("button", { name: "Edit" }).element()),
+    }).toEqual({ dialogScrolls: false, bodyScrolls: true, title: true, close: true, edit: true });
+  });
+
+  it("slides in from its edge over 200ms, without motion under reduced motion", async () => {
+    const screen = await render(<Drawer />);
+    const dialog = await openDrawer(screen);
     expect([
       getComputedStyle(dialog).animationName,
       getComputedStyle(dialog).animationDuration,
-    ]).toEqual(["tl-sheet-rise", "0.15s"]);
-    expect(getComputedStyle(dialog, "::backdrop").animationName).toBe("tl-sheet-fade");
+      getComputedStyle(dialog, "::backdrop").animationName,
+      getComputedStyle(dialog, "::backdrop").animationDuration,
+    ]).toEqual(["tl-sheet-slide", "0.2s", "tl-sheet-fade", "0.2s"]);
     await setMedia({ "prefers-reduced-motion": "reduce" });
-    expect(getComputedStyle(dialog).animationName).toBe("none");
-    expect(getComputedStyle(dialog, "::backdrop").animationName).toBe("none");
+    expect([
+      getComputedStyle(dialog).animationName,
+      getComputedStyle(dialog, "::backdrop").animationName,
+    ]).toEqual(["none", "none"]);
+  });
+});
+
+describe("the close button", () => {
+  it("is named Close, with a tooltip, and calls onClose once", async () => {
+    const onClose = vi.fn<() => void>();
+    const screen = await render(<Drawer onClose={onClose} />);
+    const dialog = await openDrawer(screen);
+    const close = screen.getByRole("button", { name: "Close" });
+    expect(close.element().closest(".tl-tooltip")?.textContent).toContain("Close");
+    await userEvent.click(close);
+    await vi.waitFor(() => expect(dialog.open).toBe(false), SLOW);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("takes the name the app gives it", async () => {
+    const screen = await render(<Drawer closeLabel="Close details" />);
+    await openDrawer(screen);
+    await expect.element(screen.getByRole("button", { name: "Close details" })).toBeVisible();
+  });
+
+  it("isn't on a sheet placed automatically", async () => {
+    const screen = await render(<Page initiallyOpen />);
+    await expect.element(screen.getByRole("dialog")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Close" }).elements()).toEqual([]);
+  });
+});
+
+it.each(tapScreens(390, 800))(
+  "a drawer's × is a 44px tap area inside the drawer %s",
+  async (_l, setUp) => {
+    await setUp();
+    const screen = await render(<Drawer />);
+    const dialog = await openDrawer(screen);
+    const close = screen.getByRole("button", { name: "Close" }).element().getBoundingClientRect();
+    const panel = dialog.getBoundingClientRect();
+    const title = screen.getByRole("heading").element().getBoundingClientRect();
+    expect({
+      tap: Math.min(close.width, close.height) >= 44,
+      inside: close.right <= panel.right && close.top >= panel.top,
+      clearOfTitle: close.left >= title.right,
+    }).toEqual({ tap: true, inside: true, clearOfTitle: true });
+  },
+);
+
+describe("focus in the end placement", () => {
+  it.each(["click", "Enter"] as const)(
+    "starts on the form's first field, not the ×, opened by %s",
+    async (how) => {
+      const screen = await render(<Drawer content="form" />);
+      await openDrawer(screen, how);
+      expect(document.activeElement).toBe(
+        screen.getByRole("textbox", { name: "Region" }).element(),
+      );
+    },
+  );
+
+  it("skips hidden controls, and keeps a field marked autofocus", async () => {
+    const screen = await render(
+      <>
+        <Sheet open onClose={() => {}} placement="end" title="Hidden first">
+          <input type="hidden" name="id" value="7" />
+          <input aria-label="Not shown" style={{ display: "none" }} />
+          <input aria-label="Region" />
+        </Sheet>
+      </>,
+    );
+    await expect.element(screen.getByRole("dialog")).toBeVisible();
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Region" }).element());
+    await screen.unmount();
+    const own = await render(
+      <Sheet open onClose={() => {}} placement="end" title="Own focus">
+        <input aria-label="Region" />
+        {/* The HTML attribute, which the browser honours on opening; React's autoFocus isn't one. */}
+        <input aria-label="Status" ref={(input) => input?.setAttribute("autofocus", "")} />
+      </Sheet>,
+    );
+    await expect.element(own.getByRole("dialog")).toBeVisible();
+    expect(document.activeElement).toBe(own.getByRole("textbox", { name: "Status" }).element());
+  });
+
+  it("starts on the first action when the content has no control", async () => {
+    const screen = await render(<Drawer />);
+    await openDrawer(screen, "Enter");
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Edit" }).element());
+  });
+
+  it("starts on the panel when there's nothing else, so the first Escape closes it", async () => {
+    const onClose = vi.fn<() => void>();
+    const screen = await render(<Drawer content="text" onClose={onClose} />);
+    const dialog = await openDrawer(screen, "Enter");
+    expect(document.activeElement).toBe(dialog);
+    expect(document.querySelector(".tl-tooltip__text:popover-open")).toBeNull();
+    await userEvent.keyboard("{Escape}");
+    await vi.waitFor(() => expect(dialog.open).toBe(false), SLOW);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Open trail" }).element(),
+    );
+    // Tab still reaches the ×.
+    await openDrawer(screen, "Enter");
+    await userEvent.keyboard("{Tab}");
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Close" }).element());
   });
 });
 
@@ -334,5 +666,19 @@ describe.each(combinations)("%s in %s mode", (palette, theme) => {
     expect(paint(getComputedStyle(save).outlineColor).join()).toBe(
       resolveToken("ring", dialog).join(),
     );
+  });
+  it("keeps a drawer's title at 4.5:1 and its × at 3:1, at rest, hovered and pressed", async () => {
+    const screen = await render(<Drawer />);
+    await openDrawer(screen);
+    const close = screen.getByRole("button", { name: "Close" }).element();
+    const icon = close.querySelector("svg") ?? close;
+    const states: ForcedState[][] = [[], ["hover"], ["hover", "active"]];
+    const icons = await sequentially(states, async (forced) =>
+      whileForced(close, forced, () =>
+        contrast(paint(getComputedStyle(icon).color), paintedBackground(close)),
+      ),
+    );
+    expect(Math.min(...icons)).toBeGreaterThanOrEqual(3);
+    expect(textContrast(screen.getByRole("heading").element())).toBeGreaterThanOrEqual(4.5);
   });
 });

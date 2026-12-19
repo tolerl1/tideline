@@ -96,6 +96,9 @@ describe("the sheet and toast guidelines", () => {
     const sheet = read("sheet");
     expect(sheet).toContain("**The app owns `open`.**");
     expect(sheet).toContain("**Toasts wait for the sheet.**");
+    expect(sheet).toContain('`placement="end"` puts the sheet at the end edge');
+    expect(sheet).toContain('named "Close", or `closeLabel`');
+    expect(sheet).toContain("never on the ×");
     const picker = read("picker-sheet");
     expect(picker).toContain("**Pressing a chip only marks it.**");
     expect(picker).toContain("Open it from a [`PickerChip`](picker-chip.md)");

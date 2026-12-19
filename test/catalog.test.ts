@@ -211,7 +211,12 @@ describe.each([
       "<Loading",
     ],
   ],
-  ["sheet", "SheetStories", ["Playground", "Form", "LongContent"], ["<Sheet", "description="]],
+  [
+    "sheet",
+    "SheetStories",
+    ["Playground", "Form", "LongContent", "Drawer", "EditDrawer"],
+    ["<Sheet", "description=", 'placement="end"', "closeLabel="],
+  ],
   [
     "picker-sheet",
     "PickerSheetStories",

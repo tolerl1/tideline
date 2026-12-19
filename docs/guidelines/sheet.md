@@ -1,7 +1,8 @@
 # Sheet
 
 A sheet is a modal panel for a short task: a small form, a choice, a confirmation. On phones it
-floats along the foot of the screen; from 601px wide it's centred. While it's open the page
+floats along the foot of the screen; from 601px wide it's centred. With `placement="end"` it's a
+drawer at the side of the screen instead. While it's open the page
 behind is dimmed, can't be reached with the keyboard or the pointer, and doesn't scroll.
 
 ```tsx
@@ -34,12 +35,58 @@ To pick one option from a handful, use a [`PickerSheet`](picker-sheet.md).
 
 - **The app owns `open`.** Escape and a click on the dimmed backdrop call `onClose`; set `open`
   to false there. A click inside the panel, or a drag that starts inside and ends outside,
-  doesn't close it. There's no × button: Cancel, Escape and the backdrop are enough. (The
-  navigation's More sheet has a Close button, because it has no Cancel.)
+  doesn't close it. A centred or bottom sheet has no × button: Cancel, Escape and the backdrop are
+  enough. (The navigation's More sheet has a Close button, because it has no Cancel.) A drawer has
+  a × of its own.
 - **Focus** moves into the sheet when it opens and goes back to the button that opened it when
   it closes. Tab and Shift+Tab never reach the page behind it.
 - **`title`** is required: it names the dialog for screen readers. `description` is read as the
   dialog's description.
+
+## Drawer
+
+`placement="end"` puts the sheet at the end edge, where lines end: the right in English, the left in
+right-to-left text. Use it for a record's details or an edit form that people open from a list or a
+table, and that's too long for a centred sheet.
+
+```tsx
+<Sheet
+  open={open}
+  onClose={() => setOpen(false)}
+  placement="end"
+  title="Cedar Hollow Trail"
+  closeLabel="Close details"
+  actions={
+    <>
+      <Button variant="outline" size="lg" onClick={edit}>
+        Edit
+      </Button>
+      <Button variant="danger" size="lg" onClick={remove}>
+        Delete
+      </Button>
+    </>
+  }
+>
+  <TrailDetails trail={trail} />
+</Sheet>
+```
+
+- **Size:** from 601px wide it's the full height of the screen and 380px wide (at most 90% of the
+  screen), flush with the edge, with square corners and a `--border` line on its inner side. Below
+  601px it fills the screen, and its content stays clear of the notch and home bar.
+- **The ×** sits at the end of the title row, named "Close", or `closeLabel`, with a tooltip. It calls
+  `onClose`. On phones, where the drawer covers the backdrop, it's the only way to close it by tap.
+- **Scrolling:** the title row and the actions stay put; only the content between them scrolls.
+- **Focus** starts on the first control in the content or actions, such as an edit form's first field,
+  never on the ×. With nothing to press, it starts on the drawer itself, so Escape closes it at once;
+  Tab then reaches the ×. If the × has focus, the first Escape hides its tooltip, and the next closes
+  the drawer.
+- **Motion:** it slides in from its edge over 200ms, with no motion when the device asks for reduced
+  motion.
+- **It's modal.** Like every sheet, the page behind can't be used while it's open: close it before
+  opening another row.
+
+A [`PickerSheet`](picker-sheet.md) has no side placement.
 
 ## Buttons
 
@@ -56,7 +103,7 @@ without motion when the device asks for reduced motion.
 
 ## Rules
 
-1. **One task per sheet.** If it needs tabs or a second sheet, it's a page.
+1. **One task per sheet.** If it needs tabs or a second sheet, it's a page. A drawer holds one record.
 2. **Don't stack sheets.** Close one before opening another.
 3. **Keep it short.** A sheet that scrolls on a desktop screen is too long.
 4. **Toasts wait for the sheet.** A toast raised while a sheet is open sits behind it; show it

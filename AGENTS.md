@@ -130,7 +130,8 @@ React components and usage guidelines that apps install and build on.
 - Tap targets at least 44px at 760px and narrower and on `pointer: coarse` (D-042).
 - High-contrast mode (`forced-colors: active`) removes fills and shadows: a state or shape shown
   only by a fill needs a rule there, in system colors (D-089).
-- Transitions and animations stop under `prefers-reduced-motion: reduce`.
+- Transitions and animations stop under `prefers-reduced-motion: reduce`. A reduced-motion rule must
+  match every animated selector, `:dir(rtl)` variants included, or the more specific one wins.
 - Modal sheets sit in the top layer: anything fixed (such as a toast) stays behind them.
 - A space at the end of visually hidden text is dropped for screen readers unless it has
   `white-space: pre`; check the accessibility tree, not `textContent`.

@@ -12,22 +12,22 @@ area, and the text never runs under it.
 ## Acceptance criteria
 
 - AC-1: An `Input` with neither `icon` nor `end` renders the same bare `<input>` as today, with no
-  wrapper, so existing apps and every existing Input test are unchanged. Test: (filled in later)
+  wrapper, so existing apps and every existing Input test are unchanged. Test: `InputButton.browser.test.tsx` › a plain Input › is a bare <input>, with no wrapper; keeps its className, ref and props on the <input>
 - AC-2: With `end`, the button sits inside the field at its end edge (right in English, left in
   right-to-left text), centred top to bottom. The input's content box (where its text and the
   browser's own clear button for `type="search"` are drawn) ends before the button, so neither runs
   under it, at 1280px and at 390px. This runs in Chromium and in WebKit (`pnpm test:webkit`), which
-  draw the clear button differently; Firefox draws none. Test:
+  draw the clear button differently; Firefox draws none. Test: `InputButton.browser.test.tsx` › in ltr/rtl text › puts the button inside the field's end, centred, with the text stopping before it, at 1280px and 390px (Chromium and `pnpm test:webkit`)
 - AC-3: `InputButton` is named by its `label` (also shown as its tooltip), calls `onClick`, and takes
   every other `<button>` prop and a ref, such as `aria-haspopup="dialog"` and `aria-expanded`. Its
   `type` is `button` unless set, so it never submits a surrounding form. Tab goes from the input to the
-  button. Test:
+  button. Test: `InputButton.browser.test.tsx` › the button › is named by its label, shown as its tooltip, and passes its own props through; never submits a surrounding form, and takes a ref; comes right after the field when tabbing
 - AC-4: With `count` above 0, a badge on the button's top end corner (mirrored in right-to-left text)
   shows the number, "99+" above 99, and the button's icon turns `--accent-text`. Screen
   readers skip it: the app's `label` carries the count in words, such as "Filter and sort, 2 filters
-  on". With `count` 0 or unset, there's no badge and the icon stays muted. Test:
+  on". With `count` 0 or unset, there's no badge and the icon stays muted. Test: `InputButton.browser.test.tsx` › the badge › with count 2 / 150 / 0; in ltr/rtl text › puts the badge on the button's top end corner
 - AC-5: With `icon`, a decorative icon sits inside the field at its start; screen readers skip it, and
-  the text starts after it, in both directions. Test:
+  the text starts after it, in both directions. Test: `InputButton.browser.test.tsx` › in ltr/rtl text › puts the icon inside the field's start, with the text after it
 - AC-6: The button's tap area is 44×44px at 760px and narrower and on touch screens (D-042); on
   desktop it's a 36px square centred inside the field. Either way, a field with a button is exactly as
   tall as one without. Its hover look is only
@@ -35,16 +35,16 @@ area, and the text never runs under it.
   flash, with no transition under reduced motion. Its icon, muted or `--accent-text`, is at least 3:1
   against the field at rest, hovered and pressed, and its focus ring
   shows, in both palettes and both modes. The badge's number is at least 4.5:1 (`--on-accent` on
-  `--accent`). In high-contrast mode the hover and pressed shapes and the badge stay visible. Test:
+  `--accent`). In high-contrast mode the hover and pressed shapes and the badge stay visible. Test: `InputButton.browser.test.tsx` › size (36px on desktop, 44px at phone width and on a touch screen, field as tall as one without a button, no transition under reduced motion); hover and press; %s in %s mode › keeps the button's icon at 3:1, its ring at 3:1 and its count at 4.5:1; `forced-colors.browser.test.tsx` › an input's button shows its press and its count; `test/hover.test.ts`
 - AC-7: Inside a `Field`, the label, hint and error still belong to the input (`id`,
   `aria-describedby`), the field with its button fills the Field's width, and a horizontal Field lays
   out as before. A disabled input dims its icon and disables its `InputButton` too, which then has no
-  hover or pressed look. Test:
+  hover or pressed look. Test: `InputButton.browser.test.tsx` › in a Field › keeps the label, hint and error on the input, and fills the Field; sits in a horizontal Field's control column; dims the icon and disables the button while the input is disabled
 - AC-8: `DECISIONS.md` records D-279 to D-286, D-281 included, and `TASKS.md` lists D-281's clear
   button under F15. Test: review (text only).
 - AC-9: The Input guideline covers `icon`, `end` and `InputButton`; Input's Storybook page gets a
   search story with made-up trail content and shows InputButton's props table (it's a part, D-180);
-  both are exported from the package. Test:
+  both are exported from the package. Test: `test/docgen.test.ts` › Input's icon and button props tables; `test/catalog.test.ts` (input page, its stories and both props tables); `test/guidelines.test.ts` › explain Input's icon and button; `test/readme.test.ts`
 
 ## Approach
 
@@ -90,12 +90,12 @@ and corners on phones, where it grows to 44px.
 
 ## Tasks
 
-- [ ] T1: `Input` `icon` and `end`, `InputButton`, exports, tests — `src/components/field/Input.tsx`,
-      `InputButton.tsx`, `field.css`, `Field.browser.test.tsx`, `src/index.ts`, `test/docgen.test.ts`
-- [ ] T2: Touch, hover, high-contrast and contrast coverage — `src/components/touch.browser.test.tsx`,
-      `src/components/forced-colors.browser.test.tsx`, `test/hover.test.ts`
-- [ ] T3: Guideline and stories — `docs/guidelines/input.md`, `docs/guidelines/inputs.md`,
+- [x] T1: `Input` `icon` and `end`, `InputButton`, exports, tests — `src/components/field/Input.tsx`,
+      `InputButton.tsx`, `field.css`, `InputButton.browser.test.tsx`, `src/index.ts`, `README.md`, `test/readme.test.ts`, `test/docgen.test.ts`
+- [x] T2: Touch, hover, high-contrast and contrast coverage — `InputButton.browser.test.tsx` (the shared
+      touch test finds controls by their text, and this button has none), `src/components/forced-colors.browser.test.tsx`
+- [x] T3: Guideline and stories — `docs/guidelines/input.md`, `docs/guidelines/inputs.md`,
       `stories/components/input.stories.tsx`, `input.mdx`, `test/catalog.test.ts`,
       `test/guidelines.test.ts`
-- [ ] T4: Bookkeeping — `DECISIONS.md` (D-279 to D-286, in the first commit), `TASKS.md` (tick the Input end button entry; add D-281 under F15),
+- [x] T4: Bookkeeping — `DECISIONS.md` (D-279 to D-286, in the first commit), `TASKS.md` (tick the Input end button entry; add D-281 under F15),
       `docs/PLAN.md` (tick F13c), `docs/features/sheet-side-placement.md` (done)

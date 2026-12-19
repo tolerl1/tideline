@@ -18,9 +18,10 @@ PR's heading (D-263).
 - [x] Sheet side placement: a drawer from the edge, which takes focus, keeps it and returns it
       (D-228, D-254) — `src/components/sheet/Sheet.tsx`, `sheet.css`, `Sheet.browser.test.tsx`,
       `stories/components/sheet.stories.tsx`, `docs/guidelines/sheet.md`
-- [ ] Input end button: a button inside the end of the field, with an optional count badge (D-237) —
-      `src/components/field/Input.tsx`, `field.css`, `Field.browser.test.tsx`,
-      `stories/components/input.stories.tsx`, `docs/guidelines/input.md`
+- [x] Input end button: a button inside the end of the field, with an optional count badge (D-237),
+      and a start icon (D-279, D-280) (F13c) — `src/components/field/Input.tsx`, `InputButton.tsx`,
+      `field.css`, `InputButton.browser.test.tsx`, `stories/components/input.stories.tsx`,
+      `docs/guidelines/input.md`
 - [ ] Popover: a non-modal panel anchored to a button, which takes focus, closes on Escape or a click
       outside and returns focus (D-223, D-254, D-262) — `src/components/popover/` (`Popover.tsx`,
       `popover.css`, `Popover.browser.test.tsx`), `src/index.ts`, `src/components.css`,
@@ -108,8 +109,10 @@ Files: as F14, plus the phone parts in `src/components/data-table/`.
 - [ ] Stacked rows: primary line, secondary line (date · region), trailing value, optional `icon`
       (D-235)
 - [ ] `groupBy` date or status with headings; date grouping keeps date order (D-236)
-- [ ] Search field with a filter button and a badge counting filters; active filters as chips whose ✕
-      removes them (D-237)
+- [ ] Search field with a filter button and a badge counting filters (`Input` `icon` and `end` with
+      `InputButton`, D-279); active filters as chips whose ✕ removes them (D-237)
+- [ ] tideline's own 44px clear button in the search field, the same in every browser, in place of the
+      browser's own (D-281)
 - [ ] Filter sheet: Sort first, then each filter, search in long lists, Clear all, Apply; changes wait
       for Apply, then the loading look runs; closing without Apply drops them (D-238)
 - [ ] Tapping a row opens a details sheet with its fields and row actions (D-239)

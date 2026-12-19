@@ -26,6 +26,7 @@ import { Meter } from "./meter/Meter.js";
 import { BottomNav } from "./nav/BottomNav.js";
 import { Sidebar } from "./nav/Sidebar.js";
 import { Checkbox } from "./selection/Checkbox.js";
+import { Sheet } from "./sheet/Sheet.js";
 import { RadioGroup } from "./selection/RadioGroup.js";
 import { Switch } from "./selection/Switch.js";
 import { Skeleton } from "./skeleton/Skeleton.js";
@@ -405,6 +406,17 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
       }),
     }));
     expect(looks).toEqual(states.map(() => ({ box: true, mark: true })));
+  });
+
+  it("a drawer keeps its edge", async () => {
+    const screen = await render(
+      <Sheet open onClose={() => {}} placement="end" title="Cedar Hollow Trail">
+        Open · 4.2 mi
+      </Sheet>,
+    );
+    const style = getComputedStyle(screen.getByRole("dialog").element());
+    expect([style.borderLeftStyle, style.borderLeftWidth]).toEqual(["solid", "1px"]);
+    expect(paint(style.borderLeftColor).join()).not.toBe(systemColor("Canvas"));
   });
 
   it("a tooltip has an edge and readable text", async () => {

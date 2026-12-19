@@ -6,7 +6,7 @@ import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
-import { isChromium, setMedia, setSafeArea } from "../../../test/emulate.js";
+import { isChromium, setMedia, setSafeArea, tapScreens } from "../../../test/emulate.js";
 import {
   paint,
   paintedBackground,
@@ -551,6 +551,23 @@ describe("the close button", () => {
     expect(screen.getByRole("button", { name: "Close" }).elements()).toEqual([]);
   });
 });
+
+it.each(tapScreens(390, 800))(
+  "a drawer's × is a 44px tap area inside the drawer %s",
+  async (_l, setUp) => {
+    await setUp();
+    const screen = await render(<Drawer />);
+    const dialog = await openDrawer(screen);
+    const close = screen.getByRole("button", { name: "Close" }).element().getBoundingClientRect();
+    const panel = dialog.getBoundingClientRect();
+    const title = screen.getByRole("heading").element().getBoundingClientRect();
+    expect({
+      tap: Math.min(close.width, close.height) >= 44,
+      inside: close.right <= panel.right && close.top >= panel.top,
+      clearOfTitle: close.left >= title.right,
+    }).toEqual({ tap: true, inside: true, clearOfTitle: true });
+  },
+);
 
 describe("focus in the end placement", () => {
   it.each(["click", "Enter"] as const)(

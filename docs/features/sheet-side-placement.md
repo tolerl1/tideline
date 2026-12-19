@@ -40,8 +40,9 @@ F13b, the second of four F13 PRs.
 - AC-6: The × keeps a 44px tap area at 760px and narrower and on touch screens, has hover only in
   `@media (hover: hover)` and a pressed look (it's a ghost `Button`), and its icon and the title stay
   readable on `--card` in both palettes and both modes. In high-contrast mode the drawer keeps its
-  edge. Test: `touch.browser.test.tsx`; `Sheet.browser.test.tsx` › %s in %s mode;
-  `forced-colors.browser.test.tsx`.
+  edge. Test: `Sheet.browser.test.tsx` › a drawer's × is a 44px tap area inside the drawer; %s in
+  %s mode › keeps a drawer's title at 4.5:1 and its × at 3:1; `forced-colors.browser.test.tsx` › a
+  drawer keeps its edge. The ×'s hover and pressed looks are `Button`'s, tested there.
 - AC-7: The Sheet guideline explains the end placement, the ×, and when to use it; `choosing.md`
   doesn't change (a sheet isn't a control); Sheet's Storybook page has a drawer story with a made-up
   trail's details and row actions. Test: `test/catalog.test.ts`; `test/guidelines.test.ts`;
@@ -88,7 +89,7 @@ repeat all of Sheet's focus, Escape and backdrop handling (D-255 asks for a plac
 - [x] T1: `placement` and `closeLabel`, the end layout, the ×, focus, with tests —
       `src/components/sheet/Sheet.tsx`, `sheet.css`, `Sheet.browser.test.tsx`, `PickerSheet.tsx`,
       `PickerSheet.browser.test.tsx`
-- [ ] T2: Touch, hover and high-contrast coverage — `src/components/touch.browser.test.tsx`,
+- [x] T2: Touch, hover and high-contrast coverage — `src/components/touch.browser.test.tsx`,
       `src/components/forced-colors.browser.test.tsx`
 - [ ] T3: Docs and stories — `docs/guidelines/sheet.md`, `stories/components/sheet.stories.tsx`,
       `test/catalog.test.ts`

@@ -11,7 +11,7 @@ own entries. Docs only: no component, token or story changes.
 ## Acceptance criteria
 
 - AC-1: `docs/mockups/data-table.html` is the owner's mockup, with the Distance filter's hint changed
-  to "In miles" (3 places) and its "receipt" icon changed to a neutral list icon, and a comment at its
+  to "In miles" (3 places) and its No data icon changed to a list icon, and a comment at its
   top saying it's a reference that isn't built, shipped or copied from. `docs/mockups/README.md` says
   the same for the folder, and that its font and icon links aren't tideline dependencies. Test: none
   (a docs file); `pnpm check` passes with the file in place.
@@ -49,9 +49,9 @@ copy should stay as given.
 
 ## Tasks
 
-- [ ] T1: Mockup, its README, the formatter skip and the AGENTS.md line — `docs/mockups/`,
+- [x] T1: Mockup, its README, the formatter skip and the AGENTS.md line — `docs/mockups/`,
       `.oxfmtrc.json`, `AGENTS.md`
-- [ ] T2: Not doing lists, PLAN features F12–F16 — `AGENTS.md`, `docs/PLAN.md`
-- [ ] T3: Decisions — `DECISIONS.md`
-- [ ] T4: Task entries — `TASKS.md`
-- [ ] T5: Mark `storybook-dark-default.md` done — `docs/features/`
+- [x] T2: Not doing lists, PLAN features F12–F16 — `AGENTS.md`, `docs/PLAN.md`
+- [x] T3: Decisions — `DECISIONS.md`
+- [x] T4: Task entries — `TASKS.md`
+- [x] T5: Mark `storybook-dark-default.md` done — `docs/features/`

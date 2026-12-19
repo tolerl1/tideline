@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<!--
+  Reference mockup for DataTable (D-218 to D-263). It shows the look and behavior to build. It isn't
+  built, shipped or tested, and its code isn't copied: tideline builds the table with its own
+  components, tokens and tests. Its font and icon links are for this page only, not dependencies.
+  See docs/mockups/README.md.
+-->
+<html lang="en" data-p="oc" data-t="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data table</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+[data-p="oc"]{--background:#dde4ea;--foreground:#1c2328;--card:#fbfcfd;--secondary:#eaeff3;--muted-foreground:#56626c;--border:#b9c5cf;--input:#6b7b89;--accent:#2a5276;--accent-text:#2a5276;--positive:#2f6b4a;--warning:#9a6412;--danger:#b42318}
+[data-p="oc"][data-t="dark"]{--background:#0f1922;--foreground:#e3eaf0;--card:#16222d;--secondary:#1f2d3a;--muted-foreground:#93a4b3;--border:#31465a;--input:#62798d;--accent:#3f73a8;--accent-text:#759ac0;--positive:#6fae86;--warning:#e0ae4c;--danger:#f97066}
+[data-p="ps"]{--background:#e4e9ef;--foreground:#0f1c2b;--card:#ffffff;--secondary:#edf1f5;--muted-foreground:#556273;--border:#bcc8d5;--input:#697a8e;--accent:#1f4f7a;--accent-text:#1f4f7a;--positive:#2f6b4a;--warning:#9a6412;--danger:#b42318}
+[data-p="ps"][data-t="dark"]{--background:#0c141e;--foreground:#e5ecf3;--card:#14202e;--secondary:#1d2b3c;--muted-foreground:#91a2b5;--border:#2f4660;--input:#607995;--accent:#3b78b4;--accent-text:#6897c5;--positive:#6fae86;--warning:#e0ae4c;--danger:#f97066}
+html{--bg:var(--background);--text:var(--foreground);--muted:var(--muted-foreground);--line:color-mix(in oklab,var(--border) 55%,var(--card));--line2:var(--border);--line3:var(--input);--hover:color-mix(in oklab,var(--foreground) 7%,transparent);--band:var(--secondary);--warnbg:color-mix(in oklab,var(--warning) 14%,var(--card));--warn:var(--warning);--pos:var(--positive);--stripe:color-mix(in oklab,var(--secondary) 60%,var(--card));--accent-link:var(--accent-text)}
+[data-t="dark"]{color-scheme:dark}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0;margin-bottom:20px;display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line2)}
+.bar button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--line2);border-radius:999px;background:var(--card);color:var(--text)}
+.bar button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.bar2{height:2px;background:transparent;position:relative;overflow:hidden}.loading .bar2::after{content:"";position:absolute;inset:0;width:40%;background:var(--accent);animation:sl 0.8s linear infinite}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Geist Variable",-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1060px;margin:0 auto;padding:24px 20px 80px}
+h1{font-size:22px;font-weight:600;margin:0 0 4px}.lead{color:var(--muted);margin:0 0 8px}
+h2{font-size:18px;font-weight:600;margin:36px 0 2px}.desc{color:var(--muted);margin:0 0 12px}
+.props{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 14px;font-size:13px}
+.props div{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.props code{font:12px ui-monospace,monospace;color:var(--text)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{font:inherit;font-size:13px;border:none;background:transparent;color:var(--text);padding:5px 12px;cursor:pointer}
+.seg button.on{background:var(--text);color:var(--card)}
+.frame{background:var(--card);border:1px solid var(--line);border-radius:0.875rem;padding:18px;container-type:inline-size}
+.btn{font:inherit;font-size:13px;height:34px;padding:0 12px;border:1px solid var(--line2);background:var(--card);color:var(--text);border-radius:8px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--hover)}.btn[disabled]{opacity:.45;cursor:default}.btn.act{background:color-mix(in oklab,var(--accent) 10%,var(--card));border-color:color-mix(in oklab,var(--accent) 40%,var(--line2))}
+.ib{width:34px;padding:0;justify-content:center}
+.ghostb{font:inherit;font-size:13px;border:none;background:transparent;color:var(--muted);height:34px;padding:0 10px;border-radius:8px;cursor:pointer}.ghostb:hover{background:var(--hover);color:var(--text)}
+.tb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.frame:not(.forcephone)>.tb:has(.viewbtn){position:relative;padding-right:92px}.frame:not(.forcephone)>.tb .viewbtn{position:absolute;top:0;right:0}.sp{margin-left:auto}
+.s{position:relative;display:inline-flex}.s i{position:absolute;left:10px;top:9px;pointer-events:none;color:var(--muted)}
+.search{height:34px;border:1px solid var(--line2);border-radius:8px;padding:0 10px 0 32px;font:inherit;background:var(--card);color:var(--text);width:240px}
+.s.x .search{width:34px;padding-right:0;cursor:pointer;transition:width .2s}.s.x .search::placeholder{color:transparent}
+.s.x .search:focus,.s.x .search:not(:placeholder-shown){width:220px;cursor:text}.s.x .search:focus::placeholder{color:var(--muted)}
+.tbox{border:1px solid var(--line2);border-radius:10px;overflow:hidden;position:relative}
+.scrollbox{max-height:460px;overflow:auto}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+.tbox .body{overflow-x:auto}
+th,td{padding:0 10px;height:44px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid var(--line)}
+thead th{position:sticky;top:0;background:var(--card);z-index:1;font-weight:500;color:var(--muted);font-size:13px}
+th .h{display:inline-flex;align-items:center;gap:4px;border:none;background:transparent;font:inherit;color:inherit;padding:4px 6px;margin-left:-6px;border-radius:6px;cursor:pointer}
+th .h:hover{background:var(--hover);color:var(--text)}th .h.on{color:var(--text)}th .h i{font-size:14px;opacity:.55}th .h.on i{opacity:1}
+thead th{position:sticky}
+.rz{position:absolute;top:8px;bottom:8px;right:0;width:9px;cursor:col-resize;touch-action:none;z-index:2;display:flex;justify-content:center}
+.rz::after{content:"";width:2px;height:100%;border-radius:2px;background:var(--line2);opacity:0;transition:opacity .1s}
+thead tr:hover .rz::after{opacity:1}.rz:hover::after,.rz.dragging::after,.rz:focus-visible::after{opacity:1;background:var(--accent)}
+.rz:focus-visible{outline:none}
+td.act{padding:0 4px;text-align:center;text-overflow:clip}td.act .ghostb{width:36px;height:36px;padding:0;display:inline-grid;place-items:center;font-size:18px}
+.fbtn{display:inline-flex;align-items:center;gap:2px;height:26px;min-width:26px;padding:0 5px;margin-left:2px;border:none;border-radius:6px;background:transparent;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;vertical-align:middle}
+.fbtn:hover{background:var(--hover);color:var(--text)}.fbtn i{font-size:14px}
+.fbtn.on{background:color-mix(in oklab,var(--accent) 14%,transparent);color:var(--accent-link)}
+th.r .fbtn{margin-left:0;margin-right:2px}
+.wide tr>:first-child{position:sticky;left:0;z-index:1;background:var(--card)}
+.wide thead tr>:first-child{z-index:3}
+.wide tbody tr:hover>td{background-color:color-mix(in oklab,var(--foreground) 5%,var(--card))}
+.wide tbody tr.sel>td{background-color:color-mix(in oklab,var(--accent) 9%,var(--card))}
+.custom .wide tr>:first-child{box-shadow:inset -1px 0 var(--line)}
+.search:focus-visible,.search:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.selbar{display:flex;align-items:center;gap:6px;padding:3px 4px 3px 12px;border-radius:10px;background:color-mix(in oklab,var(--accent) 10%,var(--card));border:1px solid color-mix(in oklab,var(--accent) 30%,var(--line2));font-size:13px}
+.selbar .btn{height:30px}
+.selbar{white-space:nowrap}
+.slot.wrapped{flex:1 0 100%;margin-right:-100px}.slot.wrapped .selbar{width:100%}
+.floatwrap{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);z-index:5}
+.selbar.inhead{display:inline-flex;background:transparent;border:none;padding:0;color:var(--text);font-weight:400}
+.hov .act .ghostb{opacity:0}.hov tbody tr:hover .act .ghostb,.hov tbody tr:focus-within .act .ghostb,.hov .act .ghostb[aria-expanded="true"]{opacity:1}
+.wide tbody tr[tabindex]{cursor:default}.wide tbody tr[data-rid]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.wide tbody tr.open>td{background-color:color-mix(in oklab,var(--accent) 12%,var(--card))}
+#WB{position:relative;overflow:hidden}
+.panel{position:absolute;top:0;right:0;bottom:0;border-radius:0 10px 0 0;border-bottom:1px solid var(--line);width:320px;max-width:85%;background:var(--card);border-left:1px solid var(--line2);box-shadow:-8px 0 24px color-mix(in oklab,#000 12%,transparent);padding:18px;display:flex;flex-direction:column;gap:12px;z-index:6}
+.panel.outcard{position:static;width:340px;flex:none;border:1px solid var(--line);border-radius:0.875rem;box-shadow:none}
+.panel.drawer{position:fixed;top:0;right:0;bottom:0;width:380px;max-width:90vw;border-radius:0;z-index:60;box-shadow:-12px 0 32px color-mix(in oklab,#000 22%,transparent);animation:din .2s ease-out}
+@keyframes din{from{transform:translateX(100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.panel.drawer{animation:none}}
+.tbox{transition:margin-right .2s}
+@media (prefers-reduced-motion:reduce){.tbox{transition:none}}
+.editor{gap:14px}.ef{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}.ef .search{width:100%;padding-left:10px;color:var(--text);font-size:14px}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.btn.primary:hover{background:color-mix(in oklab,var(--accent) 88%,#000)}
+.rowlink{color:inherit;font-weight:500;text-decoration:none}.rowlink:hover{text-decoration:underline}
+.navtoast{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);background:var(--foreground);color:var(--card);padding:8px 14px;border-radius:999px;font-size:13px;z-index:7;white-space:nowrap}
+#WB .wide tbody tr[tabindex]{cursor:pointer}
+.compact .wide th,.compact .wide td{height:34px;font-size:13px}.compact .wide .badge{padding:0 7px;font-size:11px}.compact td.act .ghostb{width:30px;height:30px}
+.stcell{height:260px;text-align:center;vertical-align:middle}
+.stbox{display:flex;flex-direction:column;align-items:center;gap:6px;padding:40px 20px;text-align:center}
+.stbox>i{font-size:30px;color:var(--muted);margin-bottom:4px}.stbox.error>i{color:var(--danger)}
+.sttl{font-weight:600;font-size:15px;color:var(--text)}.stx{color:var(--muted);max-width:320px}.stbox .btn{margin-top:8px}
+.skb{display:block;height:12px;border-radius:6px;background:var(--line);margin:3px 0;max-width:100%}
+.skr td{height:44px}
+@media (prefers-reduced-motion:no-preference){.skb{animation:skp 1.2s ease-in-out infinite alternate}}@keyframes skp{from{opacity:1}to{opacity:.45}}
+.hasst .ft{visibility:hidden}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0!important}
+.cdlg{border:1px solid var(--line2);border-radius:16px;background:var(--card);color:var(--text);padding:20px;max-width:380px;width:calc(100% - 32px);box-shadow:0 20px 50px color-mix(in oklab,#000 30%,transparent)}
+.cdlg::backdrop{background:color-mix(in oklab,#000 40%,transparent)}
+.cdlg h3{margin:0 0 6px;font-size:17px}.cdlg p{margin:0 0 18px;color:var(--muted)}
+.cbtns{display:flex;justify-content:flex-end;gap:8px}.cdel{background:var(--danger)!important;color:#fff!important;border-color:var(--danger)!important}
+@media (forced-colors:active){.cdel{border:2px solid ButtonText!important}.skb{background:GrayText}}
+.narrowphone{display:none;height:680px;border:1px solid var(--line2);border-radius:14px;overflow:hidden}.isnarrow #WB{display:none!important}.isnarrow .narrowphone{display:block}
+.undotoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:80;display:flex;align-items:center;gap:14px;background:var(--foreground);color:var(--card);padding:10px 10px 10px 16px;border-radius:12px;font-size:14px;box-shadow:0 8px 24px color-mix(in oklab,#000 25%,transparent);animation:tin .2s ease-out}
+.undotoast .undo{font:inherit;font-weight:600;border:none;background:transparent;color:var(--card);padding:6px 10px;border-radius:8px;cursor:pointer;text-decoration:underline}
+.undotoast .undo:hover{background:color-mix(in oklab,var(--card) 15%,transparent)}
+@keyframes tin{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){.stcell{height:260px;text-align:center;vertical-align:middle}
+.stbox{display:flex;flex-direction:column;align-items:center;gap:6px;padding:40px 20px;text-align:center}
+.stbox>i{font-size:30px;color:var(--muted);margin-bottom:4px}.stbox.error>i{color:var(--danger)}
+.sttl{font-weight:600;font-size:15px;color:var(--text)}.stx{color:var(--muted);max-width:320px}.stbox .btn{margin-top:8px}
+.skb{display:block;height:12px;border-radius:6px;background:var(--line);margin:3px 0;max-width:100%}
+.skr td{height:44px}
+@media (prefers-reduced-motion:no-preference){.skb{animation:skp 1.2s ease-in-out infinite alternate}}@keyframes skp{from{opacity:1}to{opacity:.45}}
+.hasst .ft{visibility:hidden}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0!important}
+.cdlg{border:1px solid var(--line2);border-radius:16px;background:var(--card);color:var(--text);padding:20px;max-width:380px;width:calc(100% - 32px);box-shadow:0 20px 50px color-mix(in oklab,#000 30%,transparent)}
+.cdlg::backdrop{background:color-mix(in oklab,#000 40%,transparent)}
+.cdlg h3{margin:0 0 6px;font-size:17px}.cdlg p{margin:0 0 18px;color:var(--muted)}
+.cbtns{display:flex;justify-content:flex-end;gap:8px}.cdel{background:var(--danger)!important;color:#fff!important;border-color:var(--danger)!important}
+@media (forced-colors:active){.cdel{border:2px solid ButtonText!important}.skb{background:GrayText}}
+.narrowphone{display:none;height:680px;border:1px solid var(--line2);border-radius:14px;overflow:hidden}.isnarrow #WB{display:none!important}.isnarrow .narrowphone{display:block}
+.undotoast{animation:none}}
+.kv2{display:flex;justify-content:space-between;font-size:14px;padding:7px 0;border-bottom:1px solid var(--line)}.kv2 span:first-child{color:var(--muted)}
+.r{text-align:right}th.r .h{margin-left:0;margin-right:-6px}tbody tr:hover{background:var(--hover)}tr.sel{background:color-mix(in oklab,var(--accent) 8%,transparent)}
+.num{font-variant-numeric:tabular-nums}.pos{color:var(--pos)}.mut{color:var(--muted)}
+.badge{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--secondary);color:var(--muted)}.badge.w{background:var(--warnbg);color:var(--warn)}.badge.d{background:color-mix(in oklab,var(--danger) 13%,var(--card));color:var(--danger)}
+input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--accent);vertical-align:middle}
+.dot{width:6px;height:6px;border-radius:9px;background:var(--accent);display:inline-block}
+.foot{display:flex;align-items:center;gap:12px;padding:6px 10px;font-size:13px;border-top:1px solid var(--line);margin-top:-1px}
+.body{transition:opacity .15s}.loading .body{opacity:.45}
+.prog{height:2px;position:absolute;top:0;left:0;right:0;overflow:hidden;z-index:3}.loading .prog::after{content:"";position:absolute;inset:0;width:40%;background:var(--accent);animation:sl .8s linear infinite}
+@keyframes sl{from{transform:translateX(-100%)}to{transform:translateX(260%)}}.linkb,.sfoot button,.bulkhead span{white-space:nowrap}
+.ghost{width:44px;height:44px;border:none;background:transparent;color:var(--text);display:grid;place-items:center;font-size:20px;border-radius:999px;cursor:pointer}.ghost[disabled]{opacity:.35}
+.endnote{text-align:center;font-size:13px;color:var(--muted);padding:14px}
+.pop{position:absolute;z-index:20;background:var(--card);border:1px solid var(--input);border-radius:0.625rem;padding:4px;box-shadow:0 8px 24px color-mix(in oklab,#000 18%,transparent);padding:6px;min-width:210px}
+.pop label,.pop .mi{display:flex;align-items:center;gap:10px;padding:8px;border-radius:6px;cursor:pointer;font-size:14px;color:var(--text);border:none;background:none;width:100%;text-align:left;font-family:inherit}
+.pop label:hover,.pop .mi:hover{background:var(--hover)}.pop hr{border:none;border-top:1px solid var(--line);margin:4px 0}.pop .cnt{margin-left:auto;color:var(--muted);font-size:12px}
+.sheet{background:var(--card);width:100%;border-radius:18px 18px 0 0;padding:8px 10px 24px}
+.sheet label{min-height:44px}
+.phone{width:340px;height:680px;border:8px solid var(--foreground);border-radius:46px;background:var(--background);overflow:hidden;position:relative;display:flex;flex-direction:column;flex:none}
+.phone .top{padding:30px 14px 8px 18px;font-weight:600;font-size:22px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:80px}.phone .top .s.x .search:focus,.phone .top .s.x .search:not(:placeholder-shown){width:170px}.phone .top .search{font-size:14px;font-weight:400}
+.phone .frame{flex:1;min-height:0;display:flex;flex-direction:column;margin:0 10px 22px;padding:12px 0 0;border-radius:14px}
+.phone .tb{padding:0 12px;gap:6px}.phone .btn{padding:0 9px}.phone .tb .ghostb{padding:0 6px}
+.phone .tbox{flex:1;min-height:0;display:flex;flex-direction:column;border:none;border-top:1px solid var(--line);border-radius:0}
+.phone .body{flex:1;min-height:0;overflow:auto}
+.phonerow{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.notes{flex:1;min-width:260px;font-size:14px;color:var(--muted)}.notes li{margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){.loading .prog::after{animation:none;width:100%}.s.x .search{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Data table</h1>
+<p class="lead">The designs we settled on, all working. The switches above each example are the table's only options.</p>
+<div class="bar" id="bar"><button data-sp="oc">Olympic Coast</button><button data-sp="ps">Puget Sound</button><button data-st="light">Light</button><button data-st="dark">Dark</button></div>
+
+<h2>Wide screens</h2>
+<p class="desc">Every column sorts. Filters dim the rows instead of blanking them. Text that doesn't fit ends in "…"; hover the cell to see all of it. Narrow the window below about 600px and it becomes the phone table, with all of its behavior.</p>
+<div class="props" id="wprops">
+ <div><code>onRowOpen</code> <span class="seg" data-o="rowOpen"><button data-v="" class="on">Off</button><button data-v="overlay">Opens a panel over the table</button><button data-v="drawer">Opens a drawer</button><button data-v="navigate">Goes to a page</button></span></div>
+ <div><code>footer</code> <span class="seg" data-o="footer"><button data-v="pager" class="on">Pager</button><button data-v="scroll">Scroll</button></span></div>
+ <div><code>state</code> <span class="seg" data-o="state"><button data-v="" class="on">Normal</button><button data-v="loading">Loading</button><button data-v="nodata">No data</button><button data-v="noresults">No results</button><button data-v="error">Error</button></span></div>
+</div>
+
+<p class="desc">A search box first on the row. Click a heading to sort by it; click the filter icon beside it to filter that column. A filtered column's icon turns blue and shows how many values are picked. Tick rows and their actions appear beside the search box. Hover a row, or move to it with the keyboard, for its "⋯" menu. The header checkbox selects the rows on this page, or every loaded row when the footer is set to Scroll. Delete asks to confirm, then shows an Undo toast. Row density is in View. Edit opens an edit drawer, for one row from "⋯" or for every selected row (fields that differ show "Mixed"). Saving clears the selection. The onRowOpen switch shows the optional row-click trigger; it's off by default.</p>
+<div class="frame" id="WB"></div>
+<div class="narrowphone"><iframe id="Nframe" title="Table at narrow widths" style="border:0;width:100%;height:100%;display:block;background:var(--background)" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1, viewport-fit=cover&quot;&gt;
+&lt;title&gt;Phone table options&lt;/title&gt;
+
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.css&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css&quot;&gt;
+&lt;style&gt;
+:root{color-scheme:light dark;--background:light-dark(#dde4ea,#0f1922);--foreground:light-dark(#1c2328,#e3eaf0);--card:light-dark(#fbfcfd,#16222d);--secondary:light-dark(#eaeff3,#1f2d3a);--muted:light-dark(#56626c,#93a4b3);--border:light-dark(#b9c5cf,#31465a);--accent:light-dark(#2a5276,#3f73a8);--accent-text:light-dark(#2a5276,#759ac0);--positive:light-dark(#2f6b4a,#6fae86);--danger:light-dark(#b42318,#f97066);--line:color-mix(in oklab,var(--border) 55%,var(--card));--text:var(--foreground);--line2:var(--border);--hover:color-mix(in oklab,var(--foreground) 7%,transparent);--pos:var(--positive)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--background);color:var(--text);font:15px/1.45 &quot;Geist Variable&quot;,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;style&gt;
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);max-width:560px;margin:0 auto}
+.top{display:flex;align-items:center;gap:8px;padding:14px 16px 10px}
+.top h1{font-size:28px;line-height:1.1;font-weight:700;margin:0;flex:1}
+.variant{font:inherit;font-size:13px;height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--muted);display:inline-flex;align-items:center;gap:4px}
+.card{flex:1;min-height:0;margin:0 10px calc(env(safe-area-inset-bottom) + 12px);background:var(--card);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+.tools{padding:12px 12px 10px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line)}
+.row1{display:flex;align-items:center;gap:6px}
+.sbox{position:relative;flex:1;display:flex}.sbox&gt;i{position:absolute;left:12px;top:13px;color:var(--muted);pointer-events:none;font-size:18px}
+.search{height:44px;width:100%;border:1px solid transparent;border-radius:12px;padding:0 10px 0 38px;font:inherit;font-size:16px;background:var(--secondary);color:var(--text);-webkit-appearance:none;appearance:none}
+.search:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.infield{position:absolute;right:6px;top:6px;width:32px;height:32px;border:none;border-radius:8px;background:transparent;color:var(--muted);display:grid;place-items:center;font-size:20px;padding:0}
+.infield.big{top:0;right:0;width:50px;height:44px;border-radius:0 12px 12px 0}
+.infield.on{color:var(--accent-text)}
+.divider{position:absolute;right:44px;top:11px;bottom:11px;width:1px;background:var(--line2)}
+.tap{position:absolute;top:0;right:0;width:44px;height:44px;border:none;background:transparent;padding:0;display:grid;place-items:center;color:var(--muted);font-size:20px}
+.tap::before{content:&quot;&quot;;position:absolute;inset:6px;border-radius:8px;background:transparent}
+.tap:active::before,.tap.pressing::before{background:var(--hover)}
+.tap&gt;*{position:relative}
+.tap.on{color:var(--accent-text)}
+.infield:active,.infield.pressing{background:var(--hover)}
+.dotc{position:absolute;top:4px;right:4px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--accent);color:#fff;font-size:10px;font-weight:600;display:grid;place-items:center;font-style:normal}
+.tbtn{font:inherit;font-size:15px;height:44px;padding:0 12px;border:1px solid var(--line2);border-radius:12px;background:var(--card);color:var(--text);display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;flex:1}
+.tbtn.on{border-color:color-mix(in oklab,var(--accent) 50%,var(--line2));background:color-mix(in oklab,var(--accent) 10%,var(--card));color:var(--accent-text)}
+.tbtn:active{background:var(--hover)}
+.linkb{font:inherit;font-size:16px;font-weight:500;border:none;background:none;color:var(--accent-text);height:44px;padding:0 8px}
+.cnt{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--accent);color:#fff;font-size:12px;font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:inherit;font-size:14px;height:34px;padding:0 12px;border:1px solid color-mix(in oklab,var(--accent) 50%,var(--line2));border-radius:999px;background:color-mix(in oklab,var(--accent) 10%,var(--card));color:var(--accent-text);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.prog{height:2px;position:relative;overflow:hidden;flex:none}.loading .prog::after{content:&quot;&quot;;position:absolute;inset:0;width:40%;background:var(--accent);animation:sl .8s linear infinite}@keyframes sl{from{transform:translateX(-100%)}to{transform:translateX(260%)}}@media (prefers-reduced-motion:reduce){.loading .prog::after{animation:none;width:100%}}.list{transition:opacity .15s}.loading .list{opacity:.45}
+.list{flex:1;overflow:auto;overscroll-behavior:contain;padding-bottom:4px}
+.li{display:flex;align-items:center;gap:12px;min-height:62px;padding:8px 16px;border-bottom:1px solid var(--line);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.li:active{background:var(--hover)}
+.li .t{flex:1;min-width:0}.t&gt;div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lic&gt;:not(.t){flex:none}.li .t div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.li .m{font-size:13px;color:var(--muted)}
+.li.sel{background:color-mix(in oklab,var(--accent) 9%,var(--card))}
+.ebar{display:flex;align-items:center;gap:2px;min-height:48px}.ebar .linkb{padding:0 6px}.ebar .linkb:disabled{opacity:.4}.ebar .rc{margin-right:6px}.ebar&gt;*{flex:none}.ebar&gt;.sp{flex:1 1 0;min-width:0}.ebar .lbl{flex:none;white-space:nowrap;margin-right:10px;font-weight:500;line-height:1.25}.ebar .rc{cursor:pointer}.ebar .rc.on{background:var(--accent);border-color:var(--accent);color:#fff}.ebar .rc.mix{background:var(--accent);border-color:var(--accent);color:#fff}.ebtn{font:inherit;font-size:15px;font-weight:500;height:40px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:10px;padding:0 12px;display:flex;align-items:center;gap:4px}.ebtn:disabled{opacity:.45}.xb{width:40px;height:40px;border:none;background:none;color:var(--muted);font-size:20px;display:grid;place-items:center}
+.ebd{position:fixed;inset:0;z-index:29;background:transparent}.emenu{position:fixed;z-index:30;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 30px rgb(0 0 0/.18);padding:4px;min-width:170px}.emenu button{display:flex;align-items:center;gap:10px;width:100%;height:44px;border:none;background:none;font:inherit;font-size:16px;color:var(--text);padding:0 12px;border-radius:8px;text-align:left}.emenu button:active{background:var(--hover)}
+body.selecting-square .rc{border-radius:6px}
+.rc{width:24px;height:24px;border-radius:999px;border:1.5px solid var(--border);display:grid;place-items:center;flex:none;color:transparent;font-size:15px}
+.li.sel .rc{background:var(--accent);border-color:var(--accent);color:#fff}
+.num{font-variant-numeric:tabular-nums}.pos{color:var(--pos)}.mut{color:var(--muted)}
+.more{padding:16px;text-align:center;font-size:13px;color:var(--muted)}
+.empty{padding:48px 20px;text-align:center;color:var(--muted)}
+.stbox{display:flex;flex-direction:column;align-items:center;gap:6px;padding:56px 24px;text-align:center}.stbox&gt;i{font-size:34px;color:var(--muted);margin-bottom:4px}.stbox.error&gt;i{color:var(--danger)}
+.sttl{font-weight:600;font-size:17px}.stx{color:var(--muted);font-size:15px}.sbtn{margin-top:10px;font:inherit;font-size:16px;font-weight:500;height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text)}
+.skb{display:block;height:12px;border-radius:6px;background:var(--line);margin:4px 0;flex:none}
+@media (prefers-reduced-motion:no-preference){.skb{animation:skp 1.2s ease-in-out infinite alternate}}@keyframes skp{from{opacity:1}to{opacity:.45}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cwrap{z-index:40}.cbtn{font:inherit;font-size:17px;font-weight:600;height:50px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text)}.cbtn.cdel{background:var(--danger);border-color:var(--danger);color:#fff}
+@media (forced-colors:active){.cbtn.cdel{border:2px solid ButtonText}.skb{background:GrayText}}
+.sheetwrap{position:fixed;inset:0;background:color-mix(in oklab,#000 38%,transparent);z-index:20;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:6px 0 calc(env(safe-area-inset-bottom) + 14px);max-height:88dvh;display:flex;flex-direction:column;animation:up .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(100%)}}@keyframes fade{from{opacity:0}}
+.grab{width:38px;height:5px;border-radius:9px;background:var(--line2);margin:4px auto 6px}
+.sh{display:flex;align-items:center;gap:4px;padding:2px 8px 8px 16px;font-weight:600;font-size:17px}
+.sh .x{margin-left:auto}
+.sbody{overflow:auto;padding:0 8px}
+.item{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:6px 10px;border:none;background:none;color:var(--text);font:inherit;font-size:16px;text-align:left;border-radius:12px}
+.item:active{background:var(--hover)}.item .v{margin-left:auto;color:var(--muted);font-size:15px;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item.act .v{color:var(--accent-text)}.item input{width:22px;height:22px;accent-color:var(--accent);margin:0}.item .n{margin-left:auto;color:var(--muted);font-size:14px}
+.sec{font-size:13px;font-weight:600;color:var(--muted);padding:10px 10px 2px}
+.sfoot{display:flex;gap:8px;padding:12px 16px 0;border-top:1px solid var(--line);margin-top:8px}
+.sfoot button{flex:1;height:50px;border-radius:14px;font:inherit;font-size:16px;font-weight:500;border:1px solid var(--line2);background:var(--card);color:var(--text)}
+.sfoot .pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.iconb{width:44px;height:44px;border:none;background:none;color:var(--text);border-radius:999px;display:grid;place-items:center;font-size:22px}
+.mm{display:flex;gap:8px;align-items:center;padding:8px 10px}.mm input{flex:1;height:48px;border:1px solid var(--line2);border-radius:12px;padding:0 12px;font:inherit;font-size:16px;background:var(--card);color:var(--text)}
+.dir{display:flex;gap:6px;padding:8px 10px}.dir button{flex:1;height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--text);font:inherit}.dir button.on{background:var(--text);color:var(--card);border-color:var(--text)}
+.vdesc{font-size:13px;color:var(--muted);margin-left:auto;text-align:right;max-width:58%}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);background:var(--foreground);color:var(--card);padding:10px 10px 10px 16px;border-radius:14px;font-size:15px;display:flex;align-items:center;gap:12px;z-index:30;white-space:nowrap;animation:fade .2s}
+.toast button{font:inherit;font-weight:600;border:none;background:none;color:inherit;text-decoration:underline;height:36px;padding:0 8px}
+&lt;/style&gt;
+&lt;style&gt;
+.optbtn{font:inherit;font-size:14px;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--text);display:inline-flex;align-items:center;gap:6px}
+.gh{position:sticky;top:0;z-index:2;background:var(--secondary);font-size:13px;font-weight:600;color:var(--muted);padding:6px 16px;border-bottom:1px solid var(--line)}
+.li{position:relative;overflow:hidden;padding:0;touch-action:pan-y}
+.lic{display:flex;align-items:center;gap:12px;min-height:62px;padding:8px 16px;background:var(--card);position:relative;z-index:1;transition:transform .2s ease;width:100%}
+.li.sel .lic{background:color-mix(in oklab,var(--accent) 9%,var(--card))}
+.pfoot{display:flex;align-items:center;justify-content:space-between;padding:2px 6px 2px 16px;border-top:1px solid var(--line);font-size:14px;color:var(--muted);}
+.ga{width:44px;height:44px;border:none;background:none;color:var(--text);border-radius:999px;display:grid;place-items:center;font-size:22px}
+.ga[disabled]{opacity:.3}
+.capsule{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;display:flex;align-items:center;background:var(--secondary);border:1px solid var(--line2);border-radius:999px;padding:2px;z-index:5;box-shadow:0 6px 18px color-mix(in oklab,#000 15%,transparent)}
+.capsule .ga{width:42px;height:42px}
+.ef{display:flex;flex-direction:column;gap:6px;padding:6px 10px;font-size:13px;color:var(--muted)}
+.ef input{height:48px;border:1px solid var(--line2);border-radius:12px;padding:0 12px;font:inherit;font-size:16px;background:var(--card);color:var(--text)}
+.ef input:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.hint{font-size:13px;color:var(--muted);padding:4px 10px 6px}
+.kv{display:flex;justify-content:space-between;padding:12px 10px;border-bottom:1px solid var(--line);font-size:15px}.kv span:first-child{color:var(--muted)}
+.big{font-size:30px;font-weight:700;padding:2px 10px 8px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 10px 0}
+.acts button{height:48px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--text);font:inherit;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px}
+.acts .dz{color:var(--danger)}
+.fsearch{margin:4px 10px 6px;position:relative}.fsearch i{position:absolute;left:12px;top:13px;color:var(--muted)}
+.fsearch input{width:100%;height:44px;border-radius:12px;border:1px solid transparent;background:var(--secondary);padding:0 12px 0 36px;font:inherit;font-size:16px;color:var(--text)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;padding:4px 10px 10px}
+.seg button{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--text);text-align:left}
+.seg button.on{background:var(--text);color:var(--card);border-color:var(--text)}
+.linkb,.capsule span,.sfoot button{white-space:nowrap}.ico{width:36px;height:36px;border-radius:999px;background:var(--secondary);color:var(--muted);display:grid;place-items:center;font-size:18px;flex:none}
+:root[data-p=ps]{--background:light-dark(#e4e9ef,#0c141e);--foreground:light-dark(#0f1c2b,#e5ecf3);--card:light-dark(#ffffff,#14202e);--secondary:light-dark(#edf1f5,#1d2b3c);--muted:light-dark(#556273,#91a2b5);--border:light-dark(#bcc8d5,#2f4660);--accent:light-dark(#1f4f7a,#3b78b4);--accent-text:light-dark(#1f4f7a,#6897c5)}
+.top{padding-top:22px}
+&lt;/style&gt;
+&lt;div id=&quot;app&quot;&gt;
+ &lt;div class=&quot;top&quot;&gt;&lt;h1&gt;Trails&lt;/h1&gt;&lt;/div&gt;
+ &lt;div class=&quot;card&quot; style=&quot;position:relative&quot;&gt;&lt;div class=&quot;tools&quot; id=&quot;tools&quot;&gt;&lt;/div&gt;&lt;div class=&quot;prog&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;&lt;div class=&quot;list&quot; id=&quot;list&quot;&gt;&lt;/div&gt;&lt;div id=&quot;foot&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;script&gt;
+{
+const names=[&quot;Hidden Fern Loop&quot;,&quot;Cedar Hollow Trail&quot;,&quot;Ridge of Ravens&quot;,&quot;Salmonberry Creek&quot;,&quot;Driftwood Point&quot;,&quot;Mossy Falls Trail&quot;,&quot;Larch Basin&quot;,&quot;Tidepool Bluff&quot;,&quot;Huckleberry Ridge&quot;,&quot;Eagle Lookout&quot;,&quot;Silver Mist Falls&quot;,&quot;Old Growth Loop&quot;,&quot;Granite Tarn Trail&quot;,&quot;Fireweed Meadow&quot;,&quot;Orca Cove Path&quot;,&quot;Northwind Pass via the Long Switchbacks&quot;];
+const meta={&quot;Hidden Fern Loop&quot;:[&quot;Olympics&quot;,&quot;trees&quot;],&quot;Cedar Hollow Trail&quot;:[&quot;Central Cascades&quot;,&quot;trees&quot;],&quot;Ridge of Ravens&quot;:[&quot;North Cascades&quot;,&quot;mountain&quot;],&quot;Salmonberry Creek&quot;:[&quot;Olympics&quot;,&quot;droplet&quot;],&quot;Driftwood Point&quot;:[&quot;Puget Sound islands&quot;,&quot;beach&quot;],&quot;Mossy Falls Trail&quot;:[&quot;Columbia Gorge&quot;,&quot;droplet&quot;],&quot;Larch Basin&quot;:[&quot;North Cascades&quot;,&quot;leaf&quot;],&quot;Tidepool Bluff&quot;:[&quot;Puget Sound islands&quot;,&quot;beach&quot;],&quot;Huckleberry Ridge&quot;:[&quot;Mount Rainier&quot;,&quot;mountain&quot;],&quot;Eagle Lookout&quot;:[&quot;Central Cascades&quot;,&quot;binoculars&quot;],&quot;Silver Mist Falls&quot;:[&quot;Columbia Gorge&quot;,&quot;droplet&quot;],&quot;Old Growth Loop&quot;:[&quot;Olympics&quot;,&quot;trees&quot;],&quot;Granite Tarn Trail&quot;:[&quot;Mount Rainier&quot;,&quot;mountain&quot;],&quot;Fireweed Meadow&quot;:[&quot;Mount Rainier&quot;,&quot;flower&quot;],&quot;Orca Cove Path&quot;:[&quot;Puget Sound islands&quot;,&quot;beach&quot;],&quot;Northwind Pass via the Long Switchbacks&quot;:[&quot;North Cascades&quot;,&quot;mountain&quot;]};
+let seed=11;const rnd=()=&gt;(seed=(seed*9301+49297)%233280)/233280;
+const ROWS=[];for(let i=0;i&lt;60;i++){const n=names[Math.floor(rnd()*names.length)];
+ ROWS.push({id:i,date:new Date(2026,11,18-Math.floor(i/4)),name:n,region:meta[n][0],icon:meta[n][1],difficulty:[&quot;Easy&quot;,&quot;Moderate&quot;,&quot;Hard&quot;][Math.floor(rnd()*3)],status:(x=&gt;x&gt;.85?&quot;Closed&quot;:x&gt;.62?&quot;Snow&quot;:&quot;Open&quot;)(rnd()),distance:Math.round((1.5+rnd()*12)*10)/10})}
+
+const TODAY=new Date(2026,11,18);const PRE={any:&quot;Any time&quot;,d7:&quot;Last 7 days&quot;,d14:&quot;Last 14 days&quot;,month:&quot;This month&quot;};
+const FCOLS=[{k:&quot;date&quot;,l:&quot;Last report&quot;,t:&quot;date&quot;},{k:&quot;region&quot;,l:&quot;Region&quot;,t:&quot;opts&quot;},{k:&quot;difficulty&quot;,l:&quot;Difficulty&quot;,t:&quot;opts&quot;},{k:&quot;status&quot;,l:&quot;Status&quot;,t:&quot;opts&quot;},{k:&quot;distance&quot;,l:&quot;Distance&quot;,t:&quot;num&quot;}];
+const SCOLS=[[&quot;date&quot;,&quot;Last report&quot;],[&quot;name&quot;,&quot;Trail&quot;],[&quot;region&quot;,&quot;Region&quot;],[&quot;distance&quot;,&quot;Distance&quot;]];
+const fmtD=d=&gt;d.toLocaleDateString(&quot;en-US&quot;,{month:&quot;short&quot;,day:&quot;numeric&quot;});
+const fmtDist=n=&gt;`&lt;span class=&quot;num&quot;&gt;${(+n).toFixed(1)} mi&lt;/span&gt;`;
+const vals=k=&gt;[...new Set(ROWS.map(r=&gt;r[k]))].sort();
+
+let O={footer:&quot;scroll&quot;,group:&quot;off&quot;,icon:&quot;off&quot;};
+
+addEventListener(&quot;message&quot;,e=&gt;{const m=e.data||{};if(m.theme)document.documentElement.dataset.theme=m.theme;if(m.palette)document.documentElement.dataset.p=m.palette;if(m.O){const keep=Object.keys(m.O).every(k=&gt;m.O[k]===O[k]||k==&quot;state&quot;)&amp;&amp;(!m.O.state||m.O.state==&quot;noresults&quot;);Object.assign(O,m.O);if(!keep){S.page=1;S.shown=50;S.sel.clear();S.selMode=false}closeSheet?.();draw()}
+});
+const S={q:&quot;&quot;,f:{region:new Set(),difficulty:new Set(),status:new Set(),date:&quot;any&quot;,distance:{min:&quot;&quot;,max:&quot;&quot;}},sort:{k:&quot;date&quot;,d:-1},sel:new Set(),selMode:false,shown:50,page:1,size:15};
+const tools=document.getElementById(&quot;tools&quot;),list=document.getElementById(&quot;list&quot;),foot=document.getElementById(&quot;foot&quot;);
+const on=k=&gt;k==&quot;date&quot;?S.f.date!=&quot;any&quot;:k==&quot;distance&quot;?!!(S.f.distance.min||S.f.distance.max):S.f[k].size&gt;0;
+const count=()=&gt;FCOLS.filter(c=&gt;on(c.k)).length;
+const summary=k=&gt;k==&quot;date&quot;?PRE[S.f.date]:k==&quot;distance&quot;?(on(k)?(S.f.distance.min&amp;&amp;S.f.distance.max?`${S.f.distance.min}–${S.f.distance.max} mi`:S.f.distance.min?`At least ${S.f.distance.min} mi`:`Up to ${S.f.distance.max} mi`):&quot;Any&quot;):(S.f[k].size?(S.f[k].size&gt;1?S.f[k].size+&quot; selected&quot;:[...S.f[k]][0]):&quot;Any&quot;);
+const sortLabel=()=&gt;SCOLS.find(x=&gt;x[0]==S.sort.k)[1]+(S.sort.d&gt;0?&quot; ↑&quot;:&quot; ↓&quot;);
+const esc=v=&gt;String(v).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g,c=&gt;({&quot;&amp;&quot;:&quot;&amp;amp;&quot;,&quot;&lt;&quot;:&quot;&amp;lt;&quot;,&quot;&gt;&quot;:&quot;&amp;gt;&quot;,&#x27;&quot;&#x27;:&quot;&amp;quot;&quot;,&quot;&#x27;&quot;:&quot;&amp;#39;&quot;}[c]));
+const rows=()=&gt;{let d=ROWS.filter(r=&gt;!r._del&amp;&amp;(!S.q||r.name.toLowerCase().includes(S.q.toLowerCase()))&amp;&amp;(!S.f.region.size||S.f.region.has(r.region))&amp;&amp;(!S.f.difficulty.size||S.f.difficulty.has(r.difficulty))&amp;&amp;(!S.f.status.size||S.f.status.has(r.status))
+  &amp;&amp;(S.f.date==&quot;any&quot;||(S.f.date==&quot;month&quot;?r.date.getMonth()==11:(TODAY-r.date)/864e5&lt;(S.f.date==&quot;d7&quot;?7:14)))&amp;&amp;(!S.f.distance.min||Math.abs(r.distance)&gt;=+S.f.distance.min)&amp;&amp;(!S.f.distance.max||Math.abs(r.distance)&lt;=+S.f.distance.max));
+ const {k,d:dir}=S.sort;return [...d].sort((a,b)=&gt;(O.group==&quot;date&quot;&amp;&amp;+a.date!=+b.date?b.date-a.date:0)||(O.group==&quot;status&quot;&amp;&amp;a.status!=b.status?(a.status&lt;b.status?-1:1):0)||(a[k]&gt;b[k]?1:a[k]&lt;b[k]?-1:0)*dir)};
+const dayLabel=d=&gt;{const t=Math.round((TODAY-d)/864e5);return t==0?&quot;Today&quot;:t==1?&quot;Yesterday&quot;:d.toLocaleDateString(&quot;en-US&quot;,{weekday:&quot;long&quot;,month:&quot;short&quot;,day:&quot;numeric&quot;})};
+function drawTools(){if(HOLD)return;if(S.selMode)return drawSelectBar();const n=count();const ic=`&lt;i class=&quot;ti ti-adjustments-horizontal&quot;&gt;&lt;/i&gt;${n?`&lt;em class=&quot;dotc&quot;&gt;${n}&lt;/em&gt;`:&quot;&quot;}`;
+ let h=`&lt;div class=&quot;row1&quot;&gt;&lt;div class=&quot;sbox&quot;&gt;&lt;i class=&quot;ti ti-search&quot;&gt;&lt;/i&gt;&lt;input class=&quot;search&quot; id=&quot;q&quot; type=&quot;search&quot; enterkeyhint=&quot;search&quot; placeholder=&quot;Search trails&quot; aria-label=&quot;Search trails&quot; value=&quot;${esc(S.q)}&quot; style=&quot;padding-right:44px&quot;&gt;&lt;button class=&quot;tap ${n?&quot;on&quot;:&quot;&quot;}&quot; data-open=&quot;all&quot; aria-label=&quot;Filter and sort${n?`, ${n} filters on`:&quot;&quot;}&quot;&gt;${ic}&lt;/button&gt;&lt;/div&gt;&lt;button class=&quot;linkb&quot; id=&quot;selbtn&quot;&gt;Select&lt;/button&gt;&lt;/div&gt;`;
+ if(n)h+=`&lt;div class=&quot;chips&quot;&gt;${FCOLS.filter(c=&gt;on(c.k)).map(c=&gt;`&lt;button class=&quot;chip&quot; data-clear=&quot;${c.k}&quot; aria-label=&quot;Remove ${c.l} filter&quot;&gt;${c.k==&quot;date&quot;||c.k==&quot;distance&quot;?summary(c.k):c.l+&quot;: &quot;+esc(summary(c.k))} &lt;i class=&quot;ti ti-x&quot;&gt;&lt;/i&gt;&lt;/button&gt;`).join(&quot;&quot;)}&lt;/div&gt;`;
+ tools.innerHTML=h;const q=document.getElementById(&quot;q&quot;);q.oninput=e=&gt;{S.q=e.target.value;S.shown=50;S.page=1;drawList()};q.onkeydown=e=&gt;{if(e.key==&quot;Enter&quot;)q.blur()};
+ const sb=document.getElementById(&quot;selbtn&quot;);if(sb)sb.onclick=()=&gt;{S.selMode=!S.selMode;if(!S.selMode)S.sel.clear();drawTools();drawList()}}
+function drawSelectBar(){const pg=(O.footer==&quot;scroll&quot;?rows().slice(0,S.shown):rows().slice((S.page-1)*S.size,S.page*S.size)).map(r=&gt;r.id),n=S.sel.size,all=pg.length&amp;&amp;pg.every(i=&gt;S.sel.has(i)),some=pg.some(i=&gt;S.sel.has(i));
+ const lbl=n==0?&quot;Select all&quot;:`${n} selected`;
+ tools.innerHTML=`&lt;div class=&quot;ebar&quot;&gt;&lt;span class=&quot;rc ${all?&quot;on&quot;:some?&quot;mix&quot;:&quot;&quot;}&quot; id=&quot;eall&quot; role=&quot;checkbox&quot; tabindex=&quot;0&quot; aria-checked=&quot;${all?&quot;true&quot;:some?&quot;mixed&quot;:&quot;false&quot;}&quot; aria-label=&quot;${O.footer==&quot;scroll&quot;?&quot;Select all loaded rows&quot;:&quot;Select all on this page&quot;}&quot;&gt;&lt;i class=&quot;ti ti-${all?&quot;check&quot;:some?&quot;minus&quot;:&quot;check&quot;}&quot;&gt;&lt;/i&gt;&lt;/span&gt;&lt;span class=&quot;lbl num&quot;&gt;${lbl}&lt;/span&gt;&lt;button class=&quot;linkb&quot; id=&quot;eact&quot; aria-haspopup=&quot;menu&quot; aria-expanded=&quot;false&quot;&gt;Actions &lt;i class=&quot;ti ti-caret-down-filled&quot; style=&quot;font-size:12px&quot;&gt;&lt;/i&gt;&lt;/button&gt;&lt;span class=&quot;sp&quot;&gt;&lt;/span&gt;&lt;button class=&quot;xb&quot; id=&quot;ex&quot; aria-label=&quot;Close&quot;&gt;&lt;i class=&quot;ti ti-x&quot;&gt;&lt;/i&gt;&lt;/button&gt;&lt;/div&gt;`;
+ document.getElementById(&quot;eall&quot;).onclick=()=&gt;{all?pg.forEach(i=&gt;S.sel.delete(i)):pg.forEach(i=&gt;S.sel.add(i));drawList()};
+ const ea=document.getElementById(&quot;eact&quot;);ea.onclick=e=&gt;{e.stopPropagation();if(!S.sel.size)return note(&quot;Select at least one trail&quot;);
+  const bd=document.createElement(&quot;div&quot;);bd.className=&quot;ebd&quot;;
+  const m=document.createElement(&quot;div&quot;);m.className=&quot;emenu&quot;;m.setAttribute(&quot;role&quot;,&quot;menu&quot;);m.innerHTML=`&lt;button role=&quot;menuitem&quot; data-e=&quot;edit&quot;&gt;&lt;i class=&quot;ti ti-pencil&quot;&gt;&lt;/i&gt; Edit&lt;/button&gt;&lt;button role=&quot;menuitem&quot; data-e=&quot;delete&quot; style=&quot;color:var(--danger)&quot;&gt;&lt;i class=&quot;ti ti-trash&quot;&gt;&lt;/i&gt; Delete&lt;/button&gt;`;
+  const close=()=&gt;{bd.remove();m.remove();ea.setAttribute(&quot;aria-expanded&quot;,&quot;false&quot;)};
+  bd.addEventListener(&quot;pointerdown&quot;,ev=&gt;{ev.preventDefault();ev.stopPropagation()});
+  bd.addEventListener(&quot;click&quot;,ev=&gt;{ev.stopPropagation();close()});
+  document.body.appendChild(bd);document.body.appendChild(m);const r=ea.getBoundingClientRect();m.style.top=(r.bottom+4)+&quot;px&quot;;m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+&quot;px&quot;;ea.setAttribute(&quot;aria-expanded&quot;,&quot;true&quot;);
+  m.onclick=ev=&gt;{const b=ev.target.closest(&quot;[data-e]&quot;);if(!b)return;close();act(b.dataset.e,[...S.sel])}};
+ {const bar=tools.querySelector(&quot;.ebar&quot;),b=document.getElementById(&quot;eact&quot;);if(bar.scrollWidth&gt;bar.clientWidth+1){b.className=&quot;xb eact-dots&quot;;b.style.color=&quot;var(--accent)&quot;;b.setAttribute(&quot;aria-label&quot;,&quot;Actions&quot;);b.innerHTML=&#x27;&lt;i class=&quot;ti ti-dots&quot;&gt;&lt;/i&gt;&#x27;}}
+ document.getElementById(&quot;ex&quot;).onclick=()=&gt;{S.selMode=false;S.sel.clear();drawTools();drawList()}}
+function rowHtml(r){
+ return `&lt;div class=&quot;li ${S.sel.has(r.id)?&quot;sel&quot;:&quot;&quot;}&quot; data-id=&quot;${r.id}&quot;&gt;&lt;div class=&quot;lic&quot;&gt;${S.selMode?`&lt;span class=&quot;rc&quot;&gt;&lt;i class=&quot;ti ti-check&quot;&gt;&lt;/i&gt;&lt;/span&gt;`:&quot;&quot;}${O.icon==&quot;on&quot;?`&lt;span class=&quot;ico&quot;&gt;&lt;i class=&quot;ti ti-${r.icon}&quot;&gt;&lt;/i&gt;&lt;/span&gt;`:&quot;&quot;}&lt;div class=&quot;t&quot;&gt;&lt;div style=&quot;font-weight:500&quot;&gt;${esc(r.name)}&lt;/div&gt;&lt;div class=&quot;m&quot;&gt;${O.group==&quot;date&quot;?esc(r.region)+&quot; · &quot;+esc(r.difficulty):fmtD(r.date)+&quot; · &quot;+esc(r.region)}&lt;/div&gt;&lt;/div&gt;${fmtDist(r.distance)}&lt;/div&gt;&lt;/div&gt;`}
+let QK,QT;function drawList(){if(HOLD)return;{const qk=JSON.stringify([S.q,S.f,S.sort],(k,v)=&gt;v instanceof Set?[...v]:v),card=list.parentElement;if(QK!==undefined&amp;&amp;qk!==QK&amp;&amp;!O.state){QK=qk;card.classList.add(&quot;loading&quot;);clearTimeout(QT);QT=setTimeout(()=&gt;{card.classList.remove(&quot;loading&quot;);drawList()},450);return}QK=qk}const d=rows();{const k=O.state||(d.length?&quot;&quot;:(S.q||count())?&quot;noresults&quot;:&quot;nodata&quot;);if(k){list.innerHTML=stH(k);foot.innerHTML=&quot;&quot;;const rb=list.querySelector(&quot;[data-retry]&quot;);if(rb)rb.onclick=()=&gt;{O.state=&quot;loading&quot;;parent.postMessage({stateDone:1},&quot;*&quot;);drawList();setTimeout(()=&gt;{O.state=&quot;&quot;;drawList()},800)};if(k==&quot;noresults&quot;&amp;&amp;O.state)list.querySelector(&quot;[data-clearall]&quot;)?.addEventListener(&quot;click&quot;,()=&gt;{O.state=&quot;&quot;;parent.postMessage({stateDone:1},&quot;*&quot;)},{capture:true});return}}let vis,pages=Math.max(1,Math.ceil(d.length/S.size));if(O.footer==&quot;scroll&quot;)vis=d.slice(0,S.shown);else{S.page=Math.min(S.page,pages);vis=d.slice((S.page-1)*S.size,S.page*S.size)}
+ let h=&quot;&quot;,last=null;vis.forEach(r=&gt;{if(O.group==&quot;date&quot;||O.group==&quot;status&quot;){const g=O.group==&quot;date&quot;?dayLabel(r.date):r.status;if(g!==last){last=g;h+=`&lt;div class=&quot;gh&quot;&gt;${g}&lt;/div&gt;`}}h+=rowHtml(r)});
+ if(!d.length)h=`&lt;div class=&quot;empty&quot;&gt;No results&lt;br&gt;&lt;button class=&quot;linkb&quot; data-clearall&gt;Clear filters&lt;/button&gt;&lt;/div&gt;`;
+ else if(O.footer==&quot;scroll&quot;)h+=`&lt;div class=&quot;more num&quot;&gt;${vis.length&lt;d.length?(S.busy?&quot;Loading more…&quot;:&quot;&quot;):&quot;That&#x27;s everything · &quot;}${vis.length} of ${d.length}&lt;/div&gt;`;
+ else if(O.footer==&quot;capsule&quot;)h+=`&lt;div style=&quot;height:72px&quot;&gt;&lt;/div&gt;`;
+ list.innerHTML=h;
+ const a=(S.page-1)*S.size+1,z=Math.min(S.page*S.size,d.length);
+ if(S.selMode)drawSelectBar();
+ if(O.footer==&quot;pager&quot;&amp;&amp;d.length)foot.innerHTML=`&lt;div class=&quot;pfoot num&quot;&gt;&lt;span&gt;${a}–${z} of ${d.length}&lt;/span&gt;&lt;span style=&quot;display:flex&quot;&gt;&lt;button class=&quot;ga&quot; data-pg=&quot;-1&quot; aria-label=&quot;Previous page&quot; ${S.page&lt;=1?&quot;disabled&quot;:&quot;&quot;}&gt;&lt;i class=&quot;ti ti-chevron-left&quot;&gt;&lt;/i&gt;&lt;/button&gt;&lt;button class=&quot;ga&quot; data-pg=&quot;1&quot; aria-label=&quot;Next page&quot; ${S.page&gt;=pages?&quot;disabled&quot;:&quot;&quot;}&gt;&lt;i class=&quot;ti ti-chevron-right&quot;&gt;&lt;/i&gt;&lt;/button&gt;&lt;/span&gt;&lt;/div&gt;`;
+ else if(O.footer==&quot;capsule&quot;&amp;&amp;d.length)foot.innerHTML=`&lt;div class=&quot;capsule&quot;&gt;&lt;button class=&quot;ga&quot; data-pg=&quot;-1&quot; aria-label=&quot;Previous page&quot; ${S.page&lt;=1?&quot;disabled&quot;:&quot;&quot;}&gt;&lt;i class=&quot;ti ti-chevron-left&quot;&gt;&lt;/i&gt;&lt;/button&gt;&lt;span class=&quot;num&quot; style=&quot;padding:0 6px;font-size:15px&quot;&gt;${S.page} of ${pages}&lt;/span&gt;&lt;button class=&quot;ga&quot; data-pg=&quot;1&quot; aria-label=&quot;Next page&quot; ${S.page&gt;=pages?&quot;disabled&quot;:&quot;&quot;}&gt;&lt;i class=&quot;ti ti-chevron-right&quot;&gt;&lt;/i&gt;&lt;/button&gt;&lt;/div&gt;`;
+ else foot.innerHTML=&quot;&quot;}
+foot.addEventListener(&quot;click&quot;,e=&gt;{const b=e.target.closest(&quot;[data-pg]&quot;);if(!b)return;S.page+= +b.dataset.pg;list.scrollTop=0;if(S.selMode&amp;&amp;O.footer!=&quot;scroll&quot;&amp;&amp;S.sel.size)S.sel.clear();drawList()});
+function act(a,ids){if(!ids.length)return;
+ if(a==&quot;delete&quot;){closeSheet();return confirmDel(ids,()=&gt;{ids.forEach(id=&gt;ROWS.find(r=&gt;r.id==id)._del=true);S.sel.clear();S.selMode=false;closeSheet();drawTools();drawList();toast(ids)})}
+ if(a==&quot;edit&quot;)return openSheet(ids.length&gt;1?{v:&quot;bulk&quot;,ids}:{v:&quot;edit&quot;,ids});
+ }
+function toast(ids){document.querySelector(&quot;.toast&quot;)?.remove();const t=document.createElement(&quot;div&quot;);t.className=&quot;toast&quot;;t.setAttribute(&quot;role&quot;,&quot;status&quot;);t.innerHTML=`&lt;span&gt;${ids.length==1?&quot;Trail deleted&quot;:ids.length+&quot; trails deleted&quot;}&lt;/span&gt;&lt;button&gt;Undo&lt;/button&gt;`;document.body.appendChild(t);const tm=setTimeout(()=&gt;t.remove(),6000);t.querySelector(&quot;button&quot;).onclick=()=&gt;{clearTimeout(tm);ids.forEach(id=&gt;ROWS.find(r=&gt;r.id==id)._del=false);t.remove();drawList()}}
+function confirmDel(ids,ok){const n=ids.length;const w=document.createElement(&quot;div&quot;);w.className=&quot;sheetwrap cwrap&quot;;
+ w.innerHTML=`&lt;div class=&quot;sheet&quot; role=&quot;alertdialog&quot; aria-modal=&quot;true&quot; aria-labelledby=&quot;cdt&quot; aria-describedby=&quot;cdd&quot;&gt;&lt;div style=&quot;padding:16px 20px 6px&quot;&gt;&lt;div id=&quot;cdt&quot; style=&quot;font-weight:600;font-size:18px&quot;&gt;${n==1?&quot;Delete this trail?&quot;:`Delete ${n} trails?`}&lt;/div&gt;&lt;div id=&quot;cdd&quot; class=&quot;m&quot; style=&quot;margin-top:4px;font-size:15px&quot;&gt;You can undo this right after it&#x27;s deleted.&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;display:grid;gap:8px;padding:10px 16px 8px&quot;&gt;&lt;button class=&quot;cbtn cdel&quot;&gt;Delete&lt;/button&gt;&lt;button class=&quot;cbtn ccan&quot;&gt;Cancel&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;`;
+ document.body.appendChild(w);const close=()=&gt;w.remove();w.querySelector(&quot;.ccan&quot;).focus();
+ w.addEventListener(&quot;click&quot;,e=&gt;{if(e.target===w||e.target.closest(&quot;.ccan&quot;))close();else if(e.target.closest(&quot;.cdel&quot;)){close();ok()}});
+ w.addEventListener(&quot;keydown&quot;,e=&gt;{if(e.key==&quot;Escape&quot;)close()})}
+function stH(k){if(k==&quot;loading&quot;)return Array.from({length:8},(_,i)=&gt;`&lt;div class=&quot;li&quot; aria-hidden=&quot;true&quot;&gt;&lt;div class=&quot;lic&quot;&gt;&lt;div class=&quot;t&quot;&gt;&lt;span class=&quot;skb&quot; style=&quot;width:${[62,48,70,55][i%4]}%&quot;&gt;&lt;/span&gt;&lt;span class=&quot;skb&quot; style=&quot;width:36%&quot;&gt;&lt;/span&gt;&lt;/div&gt;&lt;span class=&quot;skb&quot; style=&quot;width:60px&quot;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;`).join(&quot;&quot;)+`&lt;div class=&quot;vh&quot; role=&quot;status&quot;&gt;Loading trails&lt;/div&gt;`;
+ const X={nodata:[&quot;map&quot;,&quot;No trails yet&quot;,&quot;Trails you add will show up here.&quot;,&quot;&quot;],noresults:[&quot;search&quot;,&quot;No results&quot;,&quot;Try a different search, or clear the filters.&quot;,&quot;Clear filters&quot;],error:[&quot;alert-triangle&quot;,&quot;Couldn&#x27;t load trails&quot;,&quot;Check your connection and try again.&quot;,&quot;Try again&quot;]}[k];
+ return `&lt;div class=&quot;stbox ${k}&quot; role=&quot;${k==&quot;error&quot;?&quot;alert&quot;:&quot;status&quot;}&quot;&gt;&lt;i class=&quot;ti ti-${X[0]}&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;div class=&quot;sttl&quot;&gt;${X[1]}&lt;/div&gt;&lt;div class=&quot;stx&quot;&gt;${X[2]}&lt;/div&gt;${X[3]?`&lt;button class=&quot;sbtn&quot; ${k==&quot;error&quot;?&quot;data-retry&quot;:&quot;data-clearall&quot;}&gt;${X[3]}&lt;/button&gt;`:&quot;&quot;}&lt;/div&gt;`}
+function note(msg){document.querySelector(&quot;.toast&quot;)?.remove();const t=document.createElement(&quot;div&quot;);t.className=&quot;toast&quot;;t.setAttribute(&quot;role&quot;,&quot;status&quot;);t.style.padding=&quot;12px 16px&quot;;t.textContent=msg;document.body.appendChild(t);setTimeout(()=&gt;t.remove(),2200)}
+/* scrolling, long press, tap */
+list.addEventListener(&quot;scroll&quot;,()=&gt;{clearTimeout(lp);lp=null;if(O.footer==&quot;scroll&quot;&amp;&amp;list.scrollTop+list.clientHeight&gt;list.scrollHeight-120&amp;&amp;S.shown&lt;rows().length&amp;&amp;!S.busy){S.busy=1;{const mo=list.querySelector(&quot;.more&quot;);if(mo)mo.textContent=&quot;Loading more… · &quot;+mo.textContent}setTimeout(()=&gt;{S.shown+=50;S.busy=0;drawList()},400)}},{passive:true});
+let lp=null,justLP=false;
+list.addEventListener(&quot;pointerdown&quot;,e=&gt;{const li=e.target.closest(&quot;.li&quot;);if(!li)return;list._p=[e.clientX,e.clientY];
+ if(!S.selMode)lp=setTimeout(()=&gt;{lp=null;S.selMode=true;S.sel.add(+li.dataset.id);justLP=true;navigator.vibrate?.(10);drawTools();drawList()},500)});
+list.addEventListener(&quot;pointermove&quot;,e=&gt;{if(lp&amp;&amp;list._p&amp;&amp;Math.hypot(e.clientX-list._p[0],e.clientY-list._p[1])&gt;8){clearTimeout(lp);lp=null}});
+function endPress(){clearTimeout(lp);lp=null;if(justLP)setTimeout(()=&gt;justLP=false,0)}
+[&quot;pointerup&quot;,&quot;pointercancel&quot;].forEach(t=&gt;list.addEventListener(t,endPress));
+list.addEventListener(&quot;contextmenu&quot;,e=&gt;e.preventDefault());
+list.addEventListener(&quot;click&quot;,e=&gt;{if(e.target.closest(&quot;[data-clearall]&quot;)){clearAll();return}
+ const li=e.target.closest(&quot;.li&quot;);if(!li||justLP)return;
+ if(S.selMode){const id=+li.dataset.id;S.sel.has(id)?S.sel.delete(id):S.sel.add(id);return drawList()}
+ openSheet({v:&quot;details&quot;,ids:[+li.dataset.id]})});
+function clearAll(){S.q=&quot;&quot;;S.f={region:new Set(),difficulty:new Set(),status:new Set(),date:&quot;any&quot;,distance:{min:&quot;&quot;,max:&quot;&quot;}};S.shown=50;S.page=1;drawTools();drawList()}
+/* sheets */
+let sheet=null,HOLD=null,APPLY=false;const closeSheet=()=&gt;{sheet&amp;&amp;sheet.remove();sheet=null;if(HOLD){if(!APPLY){S.f=HOLD.f;S.sort=HOLD.sort}HOLD=null;drawTools();drawList()}};
+function draw(){document.body.classList.add(&quot;selecting-square&quot;);drawTools();drawList()}
+function openSheet(view){closeSheet();if(typeof view==&quot;string&quot;&amp;&amp;(view==&quot;all&quot;||view==&quot;sort&quot;||FCOLS.some(c=&gt;c.k==view)))HOLD={f:{region:new Set(S.f.region),difficulty:new Set(S.f.difficulty),status:new Set(S.f.status),date:S.f.date,distance:{...S.f.distance}},sort:{...S.sort}};sheet=document.createElement(&quot;div&quot;);sheet.className=&quot;sheetwrap&quot;;document.body.appendChild(sheet);render(view);
+ sheet.addEventListener(&quot;click&quot;,e=&gt;{if(e.target===sheet)return closeSheet();const b=e.target.closest(&quot;button&quot;);if(!b)return;const d=b.dataset,v=sheet._v;
+  if(d.close!==undefined){if(b.classList.contains(&quot;showbtn&quot;)){APPLY=true;closeSheet();APPLY=false;return}return closeSheet()}
+  if(d.go)return render(d.go);
+  if(d.sort){if(S.sort.k!=d.sort)S.sort.d=d.sort==&quot;date&quot;?-1:1;S.sort.k=d.sort;draw();return render(v,true)}
+  if(d.dir){S.sort.d=+d.dir;draw();return render(v,true)}
+  if(d.pre){S.f.date=d.pre;S.page=1;draw();return render(v,true)}
+  if(d.clearf){const k=d.clearf;k==&quot;date&quot;?S.f.date=&quot;any&quot;:k==&quot;distance&quot;?S.f.distance={min:&quot;&quot;,max:&quot;&quot;}:S.f[k].clear();draw();return render(v,true)}
+  if(d.clearall2!==undefined){clearAll();return render(v,true)}
+  if(d.act)return act(d.act,v.ids);
+  if(d.save!==undefined){const bulk=v.v==&quot;bulk&quot;;const rs=v.ids.map(id=&gt;ROWS.find(r=&gt;r.id==id));let changed=0;
+   sheet.querySelectorAll(&quot;[data-k]&quot;).forEach(i=&gt;{const k=i.dataset.k,val=i.value.trim();if(!val)return;if(bulk){if(val!==i.dataset.orig){rs.forEach(r=&gt;r[k]=val);changed++}}else rs[0][k]=val});
+   closeSheet();if(S.selMode){S.sel.clear();S.selMode=false;drawTools()}drawList();return note(bulk?(changed?`${rs.length} trails updated`:&quot;Nothing changed&quot;):&quot;Saved&quot;)}});
+ sheet.addEventListener(&quot;change&quot;,e=&gt;{const t=e.target;if(t.dataset.v){const s=S.f[t.dataset.k];t.checked?s.add(t.dataset.v):s.delete(t.dataset.v);S.shown=50;S.page=1;draw();render(sheet._v,true)}});
+ sheet.addEventListener(&quot;input&quot;,e=&gt;{const t=e.target;if(t.dataset.mm){S.f.distance[t.dataset.mm]=t.value.replace(/[^0-9.]/g,&quot;&quot;);S.page=1;draw();const sb=sheet.querySelector(&quot;.showbtn&quot;);if(sb)sb.textContent=`Apply`}
+  if(t.dataset.fq!==undefined){const q=t.value.toLowerCase();sheet.querySelectorAll(&quot;label.item&quot;).forEach(l=&gt;l.style.display=l.dataset.val.toLowerCase().includes(q)?&quot;&quot;:&quot;none&quot;)}})}
+const check=`&lt;i class=&quot;ti ti-check&quot; style=&quot;margin-left:auto;color:var(--accent-text)&quot;&gt;&lt;/i&gt;`;
+const sortUI=()=&gt;`${SCOLS.map(([k,l])=&gt;`&lt;button class=&quot;item&quot; data-sort=&quot;${k}&quot;&gt;${l}${S.sort.k==k?check:&quot;&quot;}&lt;/button&gt;`).join(&quot;&quot;)}&lt;div class=&quot;dir&quot;&gt;&lt;button data-dir=&quot;1&quot; class=&quot;${S.sort.d&gt;0?&quot;on&quot;:&quot;&quot;}&quot;&gt;Ascending&lt;/button&gt;&lt;button data-dir=&quot;-1&quot; class=&quot;${S.sort.d&lt;0?&quot;on&quot;:&quot;&quot;}&quot;&gt;Descending&lt;/button&gt;&lt;/div&gt;`;
+function colUI(k){const c=FCOLS.find(x=&gt;x.k==k);
+ if(c.t==&quot;date&quot;)return Object.entries(PRE).map(([p,l])=&gt;`&lt;button class=&quot;item&quot; data-pre=&quot;${p}&quot;&gt;${l}${S.f.date==p?check:&quot;&quot;}&lt;/button&gt;`).join(&quot;&quot;);
+ if(c.t==&quot;num&quot;)return `&lt;div class=&quot;mm&quot;&gt;&lt;input inputmode=&quot;decimal&quot; placeholder=&quot;Min&quot; data-mm=&quot;min&quot; value=&quot;${S.f.distance.min}&quot; aria-label=&quot;Minimum distance&quot;&gt;&lt;span class=&quot;mut&quot;&gt;to&lt;/span&gt;&lt;input inputmode=&quot;decimal&quot; placeholder=&quot;Max&quot; data-mm=&quot;max&quot; value=&quot;${S.f.distance.max}&quot; aria-label=&quot;Maximum distance&quot;&gt;&lt;/div&gt;&lt;div class=&quot;hint&quot;&gt;In miles&lt;/div&gt;`;
+ const vs=vals(k);return (vs.length&gt;6?`&lt;div class=&quot;fsearch&quot;&gt;&lt;i class=&quot;ti ti-search&quot;&gt;&lt;/i&gt;&lt;input data-fq placeholder=&quot;Search ${c.l.toLowerCase()}&quot; aria-label=&quot;Search ${c.l.toLowerCase()}&quot;&gt;&lt;/div&gt;`:&quot;&quot;)+vs.map(v=&gt;`&lt;label class=&quot;item&quot; data-val=&quot;${esc(v)}&quot;&gt;&lt;input type=&quot;checkbox&quot; data-k=&quot;${k}&quot; data-v=&quot;${esc(v)}&quot; ${S.f[k].has(v)?&quot;checked&quot;:&quot;&quot;}&gt; ${esc(v)}&lt;span class=&quot;n&quot;&gt;${ROWS.filter(r=&gt;r[k]==v&amp;&amp;!r._del).length}&lt;/span&gt;&lt;/label&gt;`).join(&quot;&quot;)}
+function render(view,keep){if(typeof view==&quot;string&quot;)view={v:view};const sc=sheet.querySelector(&quot;.sbody&quot;)?.scrollTop||0;sheet._v=view;const n=rows().length;let head=&quot;&quot;,body=&quot;&quot;,ft=&quot;&quot;;const V=view.v;
+ const back=`&lt;button class=&quot;iconb&quot; data-go=&quot;all&quot; aria-label=&quot;Back&quot;&gt;&lt;i class=&quot;ti ti-chevron-left&quot;&gt;&lt;/i&gt;&lt;/button&gt;`;
+ const row=view.ids?ROWS.find(r=&gt;r.id==view.ids[0]):null;
+ if(V==&quot;all&quot;){head=&quot;&lt;span&gt;Filter and sort&lt;/span&gt;&quot;;body=`&lt;div class=&quot;sec&quot;&gt;Sort&lt;/div&gt;&lt;button class=&quot;item&quot; data-go=&quot;sort&quot;&gt;Sort by&lt;span class=&quot;v&quot;&gt;${sortLabel()}&lt;/span&gt;&lt;i class=&quot;ti ti-chevron-right mut&quot;&gt;&lt;/i&gt;&lt;/button&gt;&lt;div class=&quot;sec&quot;&gt;Filters&lt;/div&gt;`+FCOLS.map(c=&gt;`&lt;button class=&quot;item ${on(c.k)?&quot;act&quot;:&quot;&quot;}&quot; data-go=&quot;${c.k}&quot;&gt;${c.l}&lt;span class=&quot;v&quot;&gt;${esc(summary(c.k))}&lt;/span&gt;&lt;i class=&quot;ti ti-chevron-right mut&quot;&gt;&lt;/i&gt;&lt;/button&gt;`).join(&quot;&quot;);ft=`&lt;div class=&quot;sfoot&quot;&gt;&lt;button data-clearall2&gt;Clear all&lt;/button&gt;&lt;button class=&quot;pri showbtn&quot; data-close&gt;Apply&lt;/button&gt;&lt;/div&gt;`}
+ else if(V==&quot;sort&quot;){head=`${back}&lt;span&gt;Sort by&lt;/span&gt;`;body=sortUI()}
+ else if(FCOLS.some(c=&gt;c.k==V)){const c=FCOLS.find(x=&gt;x.k==V);head=`${back}&lt;span&gt;${c.l}&lt;/span&gt;`;body=colUI(V);ft=`&lt;div class=&quot;sfoot&quot;&gt;&lt;button data-clearf=&quot;${V}&quot;&gt;Clear&lt;/button&gt;&lt;button class=&quot;pri showbtn&quot; data-close&gt;Apply&lt;/button&gt;&lt;/div&gt;`}
+ else if(V==&quot;details&quot;){head=`&lt;span&gt;${esc(row.name)}&lt;/span&gt;`;body=`&lt;div class=&quot;big&quot;&gt;${fmtDist(row.distance)}&lt;/div&gt;${[[&quot;Last report&quot;,fmtD(row.date)],[&quot;Region&quot;,row.region],[&quot;Difficulty&quot;,row.difficulty],[&quot;Status&quot;,row.status]].map(([a,b])=&gt;`&lt;div class=&quot;kv&quot;&gt;&lt;span&gt;${a}&lt;/span&gt;&lt;span&gt;${esc(b)}&lt;/span&gt;&lt;/div&gt;`).join(&quot;&quot;)}&lt;div class=&quot;acts&quot;&gt;&lt;button data-act=&quot;edit&quot;&gt;&lt;i class=&quot;ti ti-pencil&quot;&gt;&lt;/i&gt; Edit&lt;/button&gt;&lt;button data-act=&quot;delete&quot; class=&quot;dz&quot;&gt;&lt;i class=&quot;ti ti-trash&quot;&gt;&lt;/i&gt; Delete&lt;/button&gt;&lt;/div&gt;`}
+ else if(V==&quot;edit&quot;){head=`&lt;span&gt;Edit&lt;/span&gt;`;body=[[&quot;name&quot;,&quot;Trail&quot;],[&quot;region&quot;,&quot;Region&quot;],[&quot;difficulty&quot;,&quot;Difficulty&quot;],[&quot;status&quot;,&quot;Status&quot;]].map(([k,l])=&gt;`&lt;label class=&quot;ef&quot;&gt;${l}&lt;input data-k=&quot;${k}&quot; value=&quot;${esc(row[k])}&quot;&gt;&lt;/label&gt;`).join(&quot;&quot;)+`&lt;div class=&quot;kv&quot;&gt;&lt;span&gt;Distance&lt;/span&gt;&lt;span&gt;${fmtDist(row.distance)}&lt;/span&gt;&lt;/div&gt;`;ft=`&lt;div class=&quot;sfoot&quot;&gt;&lt;button data-close&gt;Cancel&lt;/button&gt;&lt;button class=&quot;pri&quot; data-save&gt;Save&lt;/button&gt;&lt;/div&gt;`}
+ else if(V==&quot;bulk&quot;){const rs=view.ids.map(id=&gt;ROWS.find(r=&gt;r.id==id));const same=k=&gt;rs.every(r=&gt;r[k]==rs[0][k])?rs[0][k]:&quot;&quot;;head=`&lt;span&gt;Edit&lt;/span&gt;`;
+  body=`&lt;div class=&quot;hint&quot;&gt;Only the fields you change are saved. &quot;Mixed&quot; means the rows have different values.&lt;/div&gt;`+[[&quot;region&quot;,&quot;Region&quot;],[&quot;difficulty&quot;,&quot;Difficulty&quot;],[&quot;status&quot;,&quot;Status&quot;]].map(([k,l])=&gt;`&lt;label class=&quot;ef&quot;&gt;${l}&lt;input data-k=&quot;${k}&quot; data-orig=&quot;${esc(same(k))}&quot; value=&quot;${esc(same(k))}&quot; placeholder=&quot;Mixed&quot;&gt;&lt;/label&gt;`).join(&quot;&quot;);ft=`&lt;div class=&quot;sfoot&quot;&gt;&lt;button data-close&gt;Cancel&lt;/button&gt;&lt;button class=&quot;pri&quot; data-save&gt;Save&lt;/button&gt;&lt;/div&gt;`}
+ sheet.innerHTML=`&lt;div class=&quot;sheet&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot;&gt;&lt;div class=&quot;grab&quot;&gt;&lt;/div&gt;&lt;div class=&quot;sh&quot;&gt;${head}&lt;button class=&quot;iconb x&quot; data-close aria-label=&quot;Close&quot;&gt;&lt;i class=&quot;ti ti-x&quot;&gt;&lt;/i&gt;&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;sbody&quot;&gt;${body}&lt;/div&gt;${ft}&lt;/div&gt;`;
+ if(keep)sheet.querySelector(&quot;.sbody&quot;).scrollTop=sc}
+tools.addEventListener(&quot;click&quot;,e=&gt;{const b=e.target.closest(&quot;[data-open],[data-clear]&quot;);if(!b)return;if(b.dataset.open){document.activeElement?.blur?.();const v=b.dataset.open;return setTimeout(()=&gt;openSheet(v),90)}
+ const k=b.dataset.clear;k==&quot;date&quot;?S.f.date=&quot;any&quot;:k==&quot;distance&quot;?S.f.distance={min:&quot;&quot;,max:&quot;&quot;}:S.f[k].clear();S.page=1;draw()});
+tools.addEventListener(&quot;pointerdown&quot;,e=&gt;{const b=e.target.closest(&quot;.tap&quot;);if(!b)return;b.classList.add(&quot;pressing&quot;);b._t0=Date.now()});
+[&quot;pointerup&quot;,&quot;pointercancel&quot;,&quot;pointerleave&quot;].forEach(t=&gt;tools.addEventListener(t,e=&gt;{const b=e.target.closest?.(&quot;.tap&quot;);if(!b)return;setTimeout(()=&gt;b.classList.remove(&quot;pressing&quot;),Math.max(0,140-(Date.now()-(b._t0||0))))}));
+
+document.addEventListener(&quot;keydown&quot;,e=&gt;{if(e.key==&quot;Escape&quot;)closeSheet()});
+draw();
+}
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div>
+
+<h2>Phones</h2>
+<p class="desc">Always stacked. The filter icon inside search opens a sheet with Sort and every filter; active filters show as chips you can remove. Tap a row for its details and actions. Delete asks to confirm, then shows an Undo toast.</p>
+<p class="desc">States (both tables, try the state switch): Loading shows placeholder rows; No data ("No trails yet") when there's nothing at all; No results with Clear filters when a search or filter matches nothing; Error ("Couldn't load trails") with Try again.</p>
+<p class="desc">Selecting (select mode): tap Select or long-press a row. Square checkboxes appear, and a bar replaces the search row: a checkbox for the rows you can see (this page, or the rows loaded so far), "Select all" or "N selected", Actions ▾ (Edit opens bulk edit, Delete), and ✕ to stop. If the count crowds the bar, Actions becomes ⋯. Search and filter first, then select: the bar covers them, and ✕ clears the selection. The pager clears the selection when you change pages; endless scroll keeps it as more rows load.</p>
+<div class="props" id="pprops">
+ <div><code>state</code> <span class="seg" data-o="state"><button data-v="" class="on">Normal</button><button data-v="loading">Loading</button><button data-v="nodata">No data</button><button data-v="noresults">No results</button><button data-v="error">Error</button></span></div>
+ <div><code>footer</code> <span class="seg" data-o="footer"><button data-v="pager">Pager row</button><button data-v="capsule">Capsule</button><button data-v="scroll" class="on">Scroll</button></span></div>
+ <div><code>icon</code> <span class="seg" data-o="icon"><button data-v="" class="on">Off</button><button data-v="on">On</button></span></div>
+ <div><code>groupBy</code> <span class="seg" data-o="group"><button data-v="" class="on">None</button><button data-v="date">Date</button><button data-v="status">Status</button></span></div>
+</div>
+<div class="phonerow">
+ <div class="phone"><iframe id="Pframe" title="Phone table" style="border:0;width:100%;height:100%;display:block;background:var(--background)" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1, viewport-fit=cover&quot;&gt;
+&lt;title&gt;Phone table options&lt;/title&gt;
+
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.css&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css&quot;&gt;
+&lt;style&gt;
+:root{color-scheme:light dark;--background:light-dark(#dde4ea,#0f1922);--foreground:light-dark(#1c2328,#e3eaf0);--card:light-dark(#fbfcfd,#16222d);--secondary:light-dark(#eaeff3,#1f2d3a);--muted:light-dark(#56626c,#93a4b3);--border:light-dark(#b9c5cf,#31465a);--accent:light-dark(#2a5276,#3f73a8);--accent-text:light-dark(#2a5276,#759ac0);--positive:light-dark(#2f6b4a,#6fae86);--danger:light-dark(#b42318,#f97066);--line:color-mix(in oklab,var(--border) 55%,var(--card));--text:var(--foreground);--line2:var(--border);--hover:color-mix(in oklab,var(--foreground) 7%,transparent);--pos:var(--positive)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--background);color:var(--text);font:15px/1.45 &quot;Geist Variable&quot;,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;style&gt;
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);max-width:560px;margin:0 auto}
+.top{display:flex;align-items:center;gap:8px;padding:14px 16px 10px}
+.top h1{font-size:28px;line-height:1.1;font-weight:700;margin:0;flex:1}
+.variant{font:inherit;font-size:13px;height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--muted);display:inline-flex;align-items:center;gap:4px}
+.card{flex:1;min-height:0;margin:0 10px calc(env(safe-area-inset-bottom) + 12px);background:var(--card);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+.tools{padding:12px 12px 10px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line)}
+.row1{display:flex;align-items:center;gap:6px}
+.sbox{position:relative;flex:1;display:flex}.sbox&gt;i{position:absolute;left:12px;top:13px;color:var(--muted);pointer-events:none;font-size:18px}
+.search{height:44px;width:100%;border:1px solid transparent;border-radius:12px;padding:0 10px 0 38px;font:inherit;font-size:16px;background:var(--secondary);color:var(--text);-webkit-appearance:none;appearance:none}
+.search:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.infield{position:absolute;right:6px;top:6px;width:32px;height:32px;border:none;border-radius:8px;background:transparent;color:var(--muted);display:grid;place-items:center;font-size:20px;padding:0}
+.infield.big{top:0;right:0;width:50px;height:44px;border-radius:0 12px 12px 0}
+.infield.on{color:var(--accent-text)}
+.divider{position:absolute;right:44px;top:11px;bottom:11px;width:1px;background:var(--line2)}
+.tap{position:absolute;top:0;right:0;width:44px;height:44px;border:none;background:transparent;padding:0;display:grid;place-items:center;color:var(--muted);font-size:20px}
+.tap::before{content:&quot;&quot;;position:absolute;inset:6px;border-radius:8px;background:transparent}
+.tap:active::before,.tap.pressing::before{background:var(--hover)}
+.tap&gt;*{position:relative}
+.tap.on{color:var(--accent-text)}
+.infield:active,.infield.pressing{background:var(--hover)}
+.dotc{position:absolute;top:4px;right:4px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--accent);color:#fff;font-size:10px;font-weight:600;display:grid;place-items:center;font-style:normal}
+.tbtn{font:inherit;font-size:15px;height:44px;padding:0 12px;border:1px solid var(--line2);border-radius:12px;background:var(--card);color:var(--text);display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;flex:1}
+.tbtn.on{border-color:color-mix(in oklab,var(--accent) 50%,var(--line2));background:color-mix(in oklab,var(--accent) 10%,var(--card));color:var(--accent-text)}
+.tbtn:active{background:var(--hover)}
+.linkb{font:inherit;font-size:16px;font-weight:500;border:none;background:none;color:var(--accent-text);height:44px;padding:0 8px}
+.cnt{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--accent);color:#fff;font-size:12px;font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:inherit;font-size:14px;height:34px;padding:0 12px;border:1px solid color-mix(in oklab,var(--accent) 50%,var(--line2));border-radius:999px;background:color-mix(in oklab,var(--accent) 10%,var(--card));color:var(--accent-text);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.prog{height:2px;position:relative;overflow:hidden;flex:none}.loading .prog::after{content:&quot;&quot;;position:absolute;inset:0;width:40%;background:var(--accent);animation:sl .8s linear infinite}@keyframes sl{from{transform:translateX(-100%)}to{transform:translateX(260%)}}@media (prefers-reduced-motion:reduce){.loading .prog::after{animation:none;width:100%}}.list{transition:opacity .15s}.loading .list{opacity:.45}
+.list{flex:1;overflow:auto;overscroll-behavior:contain;padding-bottom:4px}
+.li{display:flex;align-items:center;gap:12px;min-height:62px;padding:8px 16px;border-bottom:1px solid var(--line);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.li:active{background:var(--hover)}
+.li .t{flex:1;min-width:0}.t&gt;div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lic&gt;:not(.t){flex:none}.li .t div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.li .m{font-size:13px;color:var(--muted)}
+.li.sel{background:color-mix(in oklab,var(--accent) 9%,var(--card))}
+.ebar{display:flex;align-items:center;gap:2px;min-height:48px}.ebar .linkb{padding:0 6px}.ebar .linkb:disabled{opacity:.4}.ebar .rc{margin-right:6px}.ebar&gt;*{flex:none}.ebar&gt;.sp{flex:1 1 0;min-width:0}.ebar .lbl{flex:none;white-space:nowrap;margin-right:10px;font-weight:500;line-height:1.25}.ebar .rc{cursor:pointer}.ebar .rc.on{background:var(--accent);border-color:var(--accent);color:#fff}.ebar .rc.mix{background:var(--accent);border-color:var(--accent);color:#fff}.ebtn{font:inherit;font-size:15px;font-weight:500;height:40px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:10px;padding:0 12px;display:flex;align-items:center;gap:4px}.ebtn:disabled{opacity:.45}.xb{width:40px;height:40px;border:none;background:none;color:var(--muted);font-size:20px;display:grid;place-items:center}
+.ebd{position:fixed;inset:0;z-index:29;background:transparent}.emenu{position:fixed;z-index:30;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 30px rgb(0 0 0/.18);padding:4px;min-width:170px}.emenu button{display:flex;align-items:center;gap:10px;width:100%;height:44px;border:none;background:none;font:inherit;font-size:16px;color:var(--text);padding:0 12px;border-radius:8px;text-align:left}.emenu button:active{background:var(--hover)}
+body.selecting-square .rc{border-radius:6px}
+.rc{width:24px;height:24px;border-radius:999px;border:1.5px solid var(--border);display:grid;place-items:center;flex:none;color:transparent;font-size:15px}
+.li.sel .rc{background:var(--accent);border-color:var(--accent);color:#fff}
+.num{font-variant-numeric:tabular-nums}.pos{color:var(--pos)}.mut{color:var(--muted)}
+.more{padding:16px;text-align:center;font-size:13px;color:var(--muted)}
+.empty{padding:48px 20px;text-align:center;color:var(--muted)}
+.stbox{display:flex;flex-direction:column;align-items:center;gap:6px;padding:56px 24px;text-align:center}.stbox&gt;i{font-size:34px;color:var(--muted);margin-bottom:4px}.stbox.error&gt;i{color:var(--danger)}
+.sttl{font-weight:600;font-size:17px}.stx{color:var(--muted);font-size:15px}.sbtn{margin-top:10px;font:inherit;font-size:16px;font-weight:500;height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text)}
+.skb{display:block;height:12px;border-radius:6px;background:var(--line);margin:4px 0;flex:none}
+@media (prefers-reduced-motion:no-preference){.skb{animation:skp 1.2s ease-in-out infinite alternate}}@keyframes skp{from{opacity:1}to{opacity:.45}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cwrap{z-index:40}.cbtn{font:inherit;font-size:17px;font-weight:600;height:50px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text)}.cbtn.cdel{background:var(--danger);border-color:var(--danger);color:#fff}
+@media (forced-colors:active){.cbtn.cdel{border:2px solid ButtonText}.skb{background:GrayText}}
+.sheetwrap{position:fixed;inset:0;background:color-mix(in oklab,#000 38%,transparent);z-index:20;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:6px 0 calc(env(safe-area-inset-bottom) + 14px);max-height:88dvh;display:flex;flex-direction:column;animation:up .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(100%)}}@keyframes fade{from{opacity:0}}
+.grab{width:38px;height:5px;border-radius:9px;background:var(--line2);margin:4px auto 6px}
+.sh{display:flex;align-items:center;gap:4px;padding:2px 8px 8px 16px;font-weight:600;font-size:17px}
+.sh .x{margin-left:auto}
+.sbody{overflow:auto;padding:0 8px}
+.item{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:6px 10px;border:none;background:none;color:var(--text);font:inherit;font-size:16px;text-align:left;border-radius:12px}
+.item:active{background:var(--hover)}.item .v{margin-left:auto;color:var(--muted);font-size:15px;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item.act .v{color:var(--accent-text)}.item input{width:22px;height:22px;accent-color:var(--accent);margin:0}.item .n{margin-left:auto;color:var(--muted);font-size:14px}
+.sec{font-size:13px;font-weight:600;color:var(--muted);padding:10px 10px 2px}
+.sfoot{display:flex;gap:8px;padding:12px 16px 0;border-top:1px solid var(--line);margin-top:8px}
+.sfoot button{flex:1;height:50px;border-radius:14px;font:inherit;font-size:16px;font-weight:500;border:1px solid var(--line2);background:var(--card);color:var(--text)}
+.sfoot .pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.iconb{width:44px;height:44px;border:none;background:none;color:var(--text);border-radius:999px;display:grid;place-items:center;font-size:22px}
+.mm{display:flex;gap:8px;align-items:center;padding:8px 10px}.mm input{flex:1;height:48px;border:1px solid var(--line2);border-radius:12px;padding:0 12px;font:inherit;font-size:16px;background:var(--card);color:var(--text)}
+.dir{display:flex;gap:6px;padding:8px 10px}.dir button{flex:1;height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--text);font:inherit}.dir button.on{background:var(--text);color:var(--card);border-color:var(--text)}
+.vdesc{font-size:13px;color:var(--muted);margin-left:auto;text-align:right;max-width:58%}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);background:var(--foreground);color:var(--card);padding:10px 10px 10px 16px;border-radius:14px;font-size:15px;display:flex;align-items:center;gap:12px;z-index:30;white-space:nowrap;animation:fade .2s}
+.toast button{font:inherit;font-weight:600;border:none;background:none;color:inherit;text-decoration:underline;height:36px;padding:0 8px}
+&lt;/style&gt;
+&lt;style&gt;
+.optbtn{font:inherit;font-size:14px;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--text);display:inline-flex;align-items:center;gap:6px}
+.gh{position:sticky;top:0;z-index:2;background:var(--secondary);font-size:13px;font-weight:600;color:var(--muted);padding:6px 16px;border-bottom:1px solid var(--line)}
+.li{position:relative;overflow:hidden;padding:0;touch-action:pan-y}
+.lic{display:flex;align-items:center;gap:12px;min-height:62px;padding:8px 16px;background:var(--card);position:relative;z-index:1;transition:transform .2s ease;width:100%}
+.li.sel .lic{background:color-mix(in oklab,var(--accent) 9%,var(--card))}
+.pfoot{display:flex;align-items:center;justify-content:space-between;padding:2px 6px 2px 16px;border-top:1px solid var(--line);font-size:14px;color:var(--muted);}
+.ga{width:44px;height:44px;border:none;background:none;color:var(--text);border-radius:999px;display:grid;place-items:center;font-size:22px}
+.ga[disabled]{opacity:.3}
+.capsule{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;display:flex;align-items:center;background:var(--secondary);border:1px solid var(--line2);border-radius:999px;padding:2px;z-index:5;box-shadow:0 6px 18px color-mix(in oklab,#000 15%,transparent)}
+.capsule .ga{width:42px;height:42px}
+.ef{display:flex;flex-direction:column;gap:6px;padding:6px 10px;font-size:13px;color:var(--muted)}
+.ef input{height:48px;border:1px solid var(--line2);border-radius:12px;padding:0 12px;font:inherit;font-size:16px;background:var(--card);color:var(--text)}
+.ef input:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.hint{font-size:13px;color:var(--muted);padding:4px 10px 6px}
+.kv{display:flex;justify-content:space-between;padding:12px 10px;border-bottom:1px solid var(--line);font-size:15px}.kv span:first-child{color:var(--muted)}
+.big{font-size:30px;font-weight:700;padding:2px 10px 8px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 10px 0}
+.acts button{height:48px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--text);font:inherit;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px}
+.acts .dz{color:var(--danger)}
+.fsearch{margin:4px 10px 6px;position:relative}.fsearch i{position:absolute;left:12px;top:13px;color:var(--muted)}
+.fsearch input{width:100%;height:44px;border-radius:12px;border:1px solid transparent;background:var(--secondary);padding:0 12px 0 36px;font:inherit;font-size:16px;color:var(--text)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;padding:4px 10px 10px}
+.seg button{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--text);text-align:left}
+.seg button.on{background:var(--text);color:var(--card);border-color:var(--text)}
+.linkb,.capsule span,.sfoot button{white-space:nowrap}.ico{width:36px;height:36px;border-radius:999px;background:var(--secondary);color:var(--muted);display:grid;place-items:center;font-size:18px;flex:none}
+:root[data-p=ps]{--background:light-dark(#e4e9ef,#0c141e);--foreground:light-dark(#0f1c2b,#e5ecf3);--card:light-dark(#ffffff,#14202e);--secondary:light-dark(#edf1f5,#1d2b3c);--muted:light-dark(#556273,#91a2b5);--border:light-dark(#bcc8d5,#2f4660);--accent:light-dark(#1f4f7a,#3b78b4);--accent-text:light-dark(#1f4f7a,#6897c5)}
+.top{padding-top:22px}
+&lt;/style&gt;
+&lt;div id=&quot;app&quot;&gt;
+ &lt;div class=&quot;top&quot;&gt;&lt;h1&gt;Trails&lt;/h1&gt;&lt;/div&gt;
+ &lt;div class=&quot;card&quot; style=&quot;position:relative&quot;&gt;&lt;div class=&quot;tools&quot; id=&quot;tools&quot;&gt;&lt;/div&gt;&lt;div class=&quot;prog&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;&lt;div class=&quot;list&quot; id=&quot;list&quot;&gt;&lt;/div&gt;&lt;div id=&quot;foot&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;script&gt;
+{
+const names=[&quot;Hidden Fern Loop&quot;,&quot;Cedar Hollow Trail&quot;,&quot;Ridge of Ravens&quot;,&quot;Salmonberry Creek&quot;,&quot;Driftwood Point&quot;,&quot;Mossy Falls Trail&quot;,&quot;Larch Basin&quot;,&quot;Tidepool Bluff&quot;,&quot;Huckleberry Ridge&quot;,&quot;Eagle Lookout&quot;,&quot;Silver Mist Falls&quot;,&quot;Old Growth Loop&quot;,&quot;Granite Tarn Trail&quot;,&quot;Fireweed Meadow&quot;,&quot;Orca Cove Path&quot;,&quot;Northwind Pass via the Long Switchbacks&quot;];
+const meta={&quot;Hidden Fern Loop&quot;:[&quot;Olympics&quot;,&quot;trees&quot;],&quot;Cedar Hollow Trail&quot;:[&quot;Central Cascades&quot;,&quot;trees&quot;],&quot;Ridge of Ravens&quot;:[&quot;North Cascades&quot;,&quot;mountain&quot;],&quot;Salmonberry Creek&quot;:[&quot;Olympics&quot;,&quot;droplet&quot;],&quot;Driftwood Point&quot;:[&quot;Puget Sound islands&quot;,&quot;beach&quot;],&quot;Mossy Falls Trail&quot;:[&quot;Columbia Gorge&quot;,&quot;droplet&quot;],&quot;Larch Basin&quot;:[&quot;North Cascades&quot;,&quot;leaf&quot;],&quot;Tidepool Bluff&quot;:[&quot;Puget Sound islands&quot;,&quot;beach&quot;],&quot;Huckleberry Ridge&quot;:[&quot;Mount Rainier&quot;,&quot;mountain&quot;],&quot;Eagle Lookout&quot;:[&quot;Central Cascades&quot;,&quot;binoculars&quot;],&quot;Silver Mist Falls&quot;:[&quot;Columbia Gorge&quot;,&quot;droplet&quot;],&quot;Old Growth Loop&quot;:[&quot;Olympics&quot;,&quot;trees&quot;],&quot;Granite Tarn Trail&quot;:[&quot;Mount Rainier&quot;,&quot;mountain&quot;],&quot;Fireweed Meadow&quot;:[&quot;Mount Rainier&quot;,&quot;flower&quot;],&quot;Orca Cove Path&quot;:[&quot;Puget Sound islands&quot;,&quot;beach&quot;],&quot;Northwind Pass via the Long Switchbacks&quot;:[&quot;North Cascades&quot;,&quot;mountain&quot;]};
+let seed=11;const rnd=()=&gt;(seed=(seed*9301+49297)%233280)/233280;
+const ROWS=[];for(let i=0;i&lt;60;i++){const n=names[Math.floor(rnd()*names.length)];
+ ROWS.push({id:i,date:new Date(2026,11,18-Math.floor(i/4)),name:n,region:meta[n][0],icon:meta[n][1],difficulty:[&quot;Easy&quot;,&quot;Moderate&quot;,&quot;Hard&quot;][Math.floor(rnd()*3)],status:(x=&gt;x&gt;.85?&quot;Closed&quot;:x&gt;.62?&quot;Snow&quot;:&quot;Open&quot;)(rnd()),distance:Math.round((1.5+rnd()*12)*10)/10})}
+
+const TODAY=new Date(2026,11,18);const PRE={any:&quot;Any time&quot;,d7:&quot;Last 7 days&quot;,d14:&quot;Last 14 days&quot;,month:&quot;This month&quot;};
+const FCOLS=[{k:&quot;date&quot;,l:&quot;Last report&quot;,t:&quot;date&quot;},{k:&quot;region&quot;,l:&quot;Region&quot;,t:&quot;opts&quot;},{k:&quot;difficulty&quot;,l:&quot;Difficulty&quot;,t:&quot;opts&quot;},{k:&quot;status&quot;,l:&quot;Status&quot;,t:&quot;opts&quot;},{k:&quot;distance&quot;,l:&quot;Distance&quot;,t:&quot;num&quot;}];
+const SCOLS=[[&quot;date&quot;,&quot;Last report&quot;],[&quot;name&quot;,&quot;Trail&quot;],[&quot;region&quot;,&quot;Region&quot;],[&quot;distance&quot;,&quot;Distance&quot;]];
+const fmtD=d=&gt;d.toLocaleDateString(&quot;en-US&quot;,{month:&quot;short&quot;,day:&quot;numeric&quot;});
+const fmtDist=n=&gt;`&lt;span class=&quot;num&quot;&gt;${(+n).toFixed(1)} mi&lt;/span&gt;`;
+const vals=k=&gt;[...new Set(ROWS.map(r=&gt;r[k]))].sort();
+
+let O={footer:&quot;scroll&quot;,group:&quot;off&quot;,icon:&quot;off&quot;};
+
+addEventListener(&quot;message&quot;,e=&gt;{const m=e.data||{};if(m.theme)document.documentElement.dataset.theme=m.theme;if(m.palette)document.documentElement.dataset.p=m.palette;if(m.O){const keep=Object.keys(m.O).every(k=&gt;m.O[k]===O[k]||k==&quot;state&quot;)&amp;&amp;(!m.O.state||m.O.state==&quot;noresults&quot;);Object.assign(O,m.O);if(!keep){S.page=1;S.shown=50;S.sel.clear();S.selMode=false}closeSheet?.();draw()}
+});
+const S={q:&quot;&quot;,f:{region:new Set(),difficulty:new Set(),status:new Set(),date:&quot;any&quot;,distance:{min:&quot;&quot;,max:&quot;&quot;}},sort:{k:&quot;date&quot;,d:-1},sel:new Set(),selMode:false,shown:50,page:1,size:15};
+const tools=document.getElementById(&quot;tools&quot;),list=document.getElementById(&quot;list&quot;),foot=document.getElementById(&quot;foot&quot;);
+const on=k=&gt;k==&quot;date&quot;?S.f.date!=&quot;any&quot;:k==&quot;distance&quot;?!!(S.f.distance.min||S.f.distance.max):S.f[k].size&gt;0;
+const count=()=&gt;FCOLS.filter(c=&gt;on(c.k)).length;
+const summary=k=&gt;k==&quot;date&quot;?PRE[S.f.date]:k==&quot;distance&quot;?(on(k)?(S.f.distance.min&amp;&amp;S.f.distance.max?`${S.f.distance.min}–${S.f.distance.max} mi`:S.f.distance.min?`At least ${S.f.distance.min} mi`:`Up to ${S.f.distance.max} mi`):&quot;Any&quot;):(S.f[k].size?(S.f[k].size&gt;1?S.f[k].size+&quot; selected&quot;:[...S.f[k]][0]):&quot;Any&quot;);
+const sortLabel=()=&gt;SCOLS.find(x=&gt;x[0]==S.sort.k)[1]+(S.sort.d&gt;0?&quot; ↑&quot;:&quot; ↓&quot;);
+const esc=v=&gt;String(v).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g,c=&gt;({&quot;&amp;&quot;:&quot;&amp;amp;&quot;,&quot;&lt;&quot;:&quot;&amp;lt;&quot;,&quot;&gt;&quot;:&quot;&amp;gt;&quot;,&#x27;&quot;&#x27;:&quot;&amp;quot;&quot;,&quot;&#x27;&quot;:&quot;&amp;#39;&quot;}[c]));
+const rows=()=&gt;{let d=ROWS.filter(r=&gt;!r._del&amp;&amp;(!S.q||r.name.toLowerCase().includes(S.q.toLowerCase()))&amp;&amp;(!S.f.region.size||S.f.region.has(r.region))&amp;&amp;(!S.f.difficulty.size||S.f.difficulty.has(r.difficulty))&amp;&amp;(!S.f.status.size||S.f.status.has(r.status))
+  &amp;&amp;(S.f.date==&quot;any&quot;||(S.f.date==&quot;month&quot;?r.date.getMonth()==11:(TODAY-r.date)/864e5&lt;(S.f.date==&quot;d7&quot;?7:14)))&amp;&amp;(!S.f.distance.min||Math.abs(r.distance)&gt;=+S.f.distance.min)&amp;&amp;(!S.f.distance.max||Math.abs(r.distance)&lt;=+S.f.distance.max));
+ const {k,d:dir}=S.sort;return [...d].sort((a,b)=&gt;(O.group==&quot;date&quot;&amp;&amp;+a.date!=+b.date?b.date-a.date:0)||(O.group==&quot;status&quot;&amp;&amp;a.status!=b.status?(a.status&lt;b.status?-1:1):0)||(a[k]&gt;b[k]?1:a[k]&lt;b[k]?-1:0)*dir)};
+const dayLabel=d=&gt;{const t=Math.round((TODAY-d)/864e5);return t==0?&quot;Today&quot;:t==1?&quot;Yesterday&quot;:d.toLocaleDateString(&quot;en-US&quot;,{weekday:&quot;long&quot;,month:&quot;short&quot;,day:&quot;numeric&quot;})};
+function drawTools(){if(HOLD)return;if(S.selMode)return drawSelectBar();const n=count();const ic=`&lt;i class=&quot;ti ti-adjustments-horizontal&quot;&gt;&lt;/i&gt;${n?`&lt;em class=&quot;dotc&quot;&gt;${n}&lt;/em&gt;`:&quot;&quot;}`;
+ let h=`&lt;div class=&quot;row1&quot;&gt;&lt;div class=&quot;sbox&quot;&gt;&lt;i class=&quot;ti ti-search&quot;&gt;&lt;/i&gt;&lt;input class=&quot;search&quot; id=&quot;q&quot; type=&quot;search&quot; enterkeyhint=&quot;search&quot; placeholder=&quot;Search trails&quot; aria-label=&quot;Search trails&quot; value=&quot;${esc(S.q)}&quot; style=&quot;padding-right:44px&quot;&gt;&lt;button class=&quot;tap ${n?&quot;on&quot;:&quot;&quot;}&quot; data-open=&quot;all&quot; aria-label=&quot;Filter and sort${n?`, ${n} filters on`:&quot;&quot;}&quot;&gt;${ic}&lt;/button&gt;&lt;/div&gt;&lt;button class=&quot;linkb&quot; id=&quot;selbtn&quot;&gt;Select&lt;/button&gt;&lt;/div&gt;`;
+ if(n)h+=`&lt;div class=&quot;chips&quot;&gt;${FCOLS.filter(c=&gt;on(c.k)).map(c=&gt;`&lt;button class=&quot;chip&quot; data-clear=&quot;${c.k}&quot; aria-label=&quot;Remove ${c.l} filter&quot;&gt;${c.k==&quot;date&quot;||c.k==&quot;distance&quot;?summary(c.k):c.l+&quot;: &quot;+esc(summary(c.k))} &lt;i class=&quot;ti ti-x&quot;&gt;&lt;/i&gt;&lt;/button&gt;`).join(&quot;&quot;)}&lt;/div&gt;`;
+ tools.innerHTML=h;const q=document.getElementById(&quot;q&quot;);q.oninput=e=&gt;{S.q=e.target.value;S.shown=50;S.page=1;drawList()};q.onkeydown=e=&gt;{if(e.key==&quot;Enter&quot;)q.blur()};
+ const sb=document.getElementById(&quot;selbtn&quot;);if(sb)sb.onclick=()=&gt;{S.selMode=!S.selMode;if(!S.selMode)S.sel.clear();drawTools();drawList()}}
+function drawSelectBar(){const pg=(O.footer==&quot;scroll&quot;?rows().slice(0,S.shown):rows().slice((S.page-1)*S.size,S.page*S.size)).map(r=&gt;r.id),n=S.sel.size,all=pg.length&amp;&amp;pg.every(i=&gt;S.sel.has(i)),some=pg.some(i=&gt;S.sel.has(i));
+ const lbl=n==0?&quot;Select all&quot;:`${n} selected`;
+ tools.innerHTML=`&lt;div class=&quot;ebar&quot;&gt;&lt;span class=&quot;rc ${all?&quot;on&quot;:some?&quot;mix&quot;:&quot;&quot;}&quot; id=&quot;eall&quot; role=&quot;checkbox&quot; tabindex=&quot;0&quot; aria-checked=&quot;${all?&quot;true&quot;:some?&quot;mixed&quot;:&quot;false&quot;}&quot; aria-label=&quot;${O.footer==&quot;scroll&quot;?&quot;Select all loaded rows&quot;:&quot;Select all on this page&quot;}&quot;&gt;&lt;i class=&quot;ti ti-${all?&quot;check&quot;:some?&quot;minus&quot;:&quot;check&quot;}&quot;&gt;&lt;/i&gt;&lt;/span&gt;&lt;span class=&quot;lbl num&quot;&gt;${lbl}&lt;/span&gt;&lt;button class=&quot;linkb&quot; id=&quot;eact&quot; aria-haspopup=&quot;menu&quot; aria-expanded=&quot;false&quot;&gt;Actions &lt;i class=&quot;ti ti-caret-down-filled&quot; style=&quot;font-size:12px&quot;&gt;&lt;/i&gt;&lt;/button&gt;&lt;span class=&quot;sp&quot;&gt;&lt;/span&gt;&lt;button class=&quot;xb&quot; id=&quot;ex&quot; aria-label=&quot;Close&quot;&gt;&lt;i class=&quot;ti ti-x&quot;&gt;&lt;/i&gt;&lt;/button&gt;&lt;/div&gt;`;
+ document.getElementById(&quot;eall&quot;).onclick=()=&gt;{all?pg.forEach(i=&gt;S.sel.delete(i)):pg.forEach(i=&gt;S.sel.add(i));drawList()};
+ const ea=document.getElementById(&quot;eact&quot;);ea.onclick=e=&gt;{e.stopPropagation();if(!S.sel.size)return note(&quot;Select at least one trail&quot;);
+  const bd=document.createElement(&quot;div&quot;);bd.className=&quot;ebd&quot;;
+  const m=document.createElement(&quot;div&quot;);m.className=&quot;emenu&quot;;m.setAttribute(&quot;role&quot;,&quot;menu&quot;);m.innerHTML=`&lt;button role=&quot;menuitem&quot; data-e=&quot;edit&quot;&gt;&lt;i class=&quot;ti ti-pencil&quot;&gt;&lt;/i&gt; Edit&lt;/button&gt;&lt;button role=&quot;menuitem&quot; data-e=&quot;delete&quot; style=&quot;color:var(--danger)&quot;&gt;&lt;i class=&quot;ti ti-trash&quot;&gt;&lt;/i&gt; Delete&lt;/button&gt;`;
+  const close=()=&gt;{bd.remove();m.remove();ea.setAttribute(&quot;aria-expanded&quot;,&quot;false&quot;)};
+  bd.addEventListener(&quot;pointerdown&quot;,ev=&gt;{ev.preventDefault();ev.stopPropagation()});
+  bd.addEventListener(&quot;click&quot;,ev=&gt;{ev.stopPropagation();close()});
+  document.body.appendChild(bd);document.body.appendChild(m);const r=ea.getBoundingClientRect();m.style.top=(r.bottom+4)+&quot;px&quot;;m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+&quot;px&quot;;ea.setAttribute(&quot;aria-expanded&quot;,&quot;true&quot;);
+  m.onclick=ev=&gt;{const b=ev.target.closest(&quot;[data-e]&quot;);if(!b)return;close();act(b.dataset.e,[...S.sel])}};
+ {const bar=tools.querySelector(&quot;.ebar&quot;),b=document.getElementById(&quot;eact&quot;);if(bar.scrollWidth&gt;bar.clientWidth+1){b.className=&quot;xb eact-dots&quot;;b.style.color=&quot;var(--accent)&quot;;b.setAttribute(&quot;aria-label&quot;,&quot;Actions&quot;);b.innerHTML=&#x27;&lt;i class=&quot;ti ti-dots&quot;&gt;&lt;/i&gt;&#x27;}}
+ document.getElementById(&quot;ex&quot;).onclick=()=&gt;{S.selMode=false;S.sel.clear();drawTools();drawList()}}
+function rowHtml(r){
+ return `&lt;div class=&quot;li ${S.sel.has(r.id)?&quot;sel&quot;:&quot;&quot;}&quot; data-id=&quot;${r.id}&quot;&gt;&lt;div class=&quot;lic&quot;&gt;${S.selMode?`&lt;span class=&quot;rc&quot;&gt;&lt;i class=&quot;ti ti-check&quot;&gt;&lt;/i&gt;&lt;/span&gt;`:&quot;&quot;}${O.icon==&quot;on&quot;?`&lt;span class=&quot;ico&quot;&gt;&lt;i class=&quot;ti ti-${r.icon}&quot;&gt;&lt;/i&gt;&lt;/span&gt;`:&quot;&quot;}&lt;div class=&quot;t&quot;&gt;&lt;div style=&quot;font-weight:500&quot;&gt;${esc(r.name)}&lt;/div&gt;&lt;div class=&quot;m&quot;&gt;${O.group==&quot;date&quot;?esc(r.region)+&quot; · &quot;+esc(r.difficulty):fmtD(r.date)+&quot; · &quot;+esc(r.region)}&lt;/div&gt;&lt;/div&gt;${fmtDist(r.distance)}&lt;/div&gt;&lt;/div&gt;`}
+let QK,QT;function drawList(){if(HOLD)return;{const qk=JSON.stringify([S.q,S.f,S.sort],(k,v)=&gt;v instanceof Set?[...v]:v),card=list.parentElement;if(QK!==undefined&amp;&amp;qk!==QK&amp;&amp;!O.state){QK=qk;card.classList.add(&quot;loading&quot;);clearTimeout(QT);QT=setTimeout(()=&gt;{card.classList.remove(&quot;loading&quot;);drawList()},450);return}QK=qk}const d=rows();{const k=O.state||(d.length?&quot;&quot;:(S.q||count())?&quot;noresults&quot;:&quot;nodata&quot;);if(k){list.innerHTML=stH(k);foot.innerHTML=&quot;&quot;;const rb=list.querySelector(&quot;[data-retry]&quot;);if(rb)rb.onclick=()=&gt;{O.state=&quot;loading&quot;;parent.postMessage({stateDone:1},&quot;*&quot;);drawList();setTimeout(()=&gt;{O.state=&quot;&quot;;drawList()},800)};if(k==&quot;noresults&quot;&amp;&amp;O.state)list.querySelector(&quot;[data-clearall]&quot;)?.addEventListener(&quot;click&quot;,()=&gt;{O.state=&quot;&quot;;parent.postMessage({stateDone:1},&quot;*&quot;)},{capture:true});return}}let vis,pages=Math.max(1,Math.ceil(d.length/S.size));if(O.footer==&quot;scroll&quot;)vis=d.slice(0,S.shown);else{S.page=Math.min(S.page,pages);vis=d.slice((S.page-1)*S.size,S.page*S.size)}
+ let h=&quot;&quot;,last=null;vis.forEach(r=&gt;{if(O.group==&quot;date&quot;||O.group==&quot;status&quot;){const g=O.group==&quot;date&quot;?dayLabel(r.date):r.status;if(g!==last){last=g;h+=`&lt;div class=&quot;gh&quot;&gt;${g}&lt;/div&gt;`}}h+=rowHtml(r)});
+ if(!d.length)h=`&lt;div class=&quot;empty&quot;&gt;No results&lt;br&gt;&lt;button class=&quot;linkb&quot; data-clearall&gt;Clear filters&lt;/button&gt;&lt;/div&gt;`;
+ else if(O.footer==&quot;scroll&quot;)h+=`&lt;div class=&quot;more num&quot;&gt;${vis.length&lt;d.length?(S.busy?&quot;Loading more…&quot;:&quot;&quot;):&quot;That&#x27;s everything · &quot;}${vis.length} of ${d.length}&lt;/div&gt;`;
+ else if(O.footer==&quot;capsule&quot;)h+=`&lt;div style=&quot;height:72px&quot;&gt;&lt;/div&gt;`;
+ list.innerHTML=h;
+ const a=(S.page-1)*S.size+1,z=Math.min(S.page*S.size,d.length);
+ if(S.selMode)drawSelectBar();
+ if(O.footer==&quot;pager&quot;&amp;&amp;d.length)foot.innerHTML=`&lt;div class=&quot;pfoot num&quot;&gt;&lt;span&gt;${a}–${z} of ${d.length}&lt;/span&gt;&lt;span style=&quot;display:flex&quot;&gt;&lt;button class=&quot;ga&quot; data-pg=&quot;-1&quot; aria-label=&quot;Previous page&quot; ${S.page&lt;=1?&quot;disabled&quot;:&quot;&quot;}&gt;&lt;i class=&quot;ti ti-chevron-left&quot;&gt;&lt;/i&gt;&lt;/button&gt;&lt;button class=&quot;ga&quot; data-pg=&quot;1&quot; aria-label=&quot;Next page&quot; ${S.page&gt;=pages?&quot;disabled&quot;:&quot;&quot;}&gt;&lt;i class=&quot;ti ti-chevron-right&quot;&gt;&lt;/i&gt;&lt;/button&gt;&lt;/span&gt;&lt;/div&gt;`;
+ else if(O.footer==&quot;capsule&quot;&amp;&amp;d.length)foot.innerHTML=`&lt;div class=&quot;capsule&quot;&gt;&lt;button class=&quot;ga&quot; data-pg=&quot;-1&quot; aria-label=&quot;Previous page&quot; ${S.page&lt;=1?&quot;disabled&quot;:&quot;&quot;}&gt;&lt;i class=&quot;ti ti-chevron-left&quot;&gt;&lt;/i&gt;&lt;/button&gt;&lt;span class=&quot;num&quot; style=&quot;padding:0 6px;font-size:15px&quot;&gt;${S.page} of ${pages}&lt;/span&gt;&lt;button class=&quot;ga&quot; data-pg=&quot;1&quot; aria-label=&quot;Next page&quot; ${S.page&gt;=pages?&quot;disabled&quot;:&quot;&quot;}&gt;&lt;i class=&quot;ti ti-chevron-right&quot;&gt;&lt;/i&gt;&lt;/button&gt;&lt;/div&gt;`;
+ else foot.innerHTML=&quot;&quot;}
+foot.addEventListener(&quot;click&quot;,e=&gt;{const b=e.target.closest(&quot;[data-pg]&quot;);if(!b)return;S.page+= +b.dataset.pg;list.scrollTop=0;if(S.selMode&amp;&amp;O.footer!=&quot;scroll&quot;&amp;&amp;S.sel.size)S.sel.clear();drawList()});
+function act(a,ids){if(!ids.length)return;
+ if(a==&quot;delete&quot;){closeSheet();return confirmDel(ids,()=&gt;{ids.forEach(id=&gt;ROWS.find(r=&gt;r.id==id)._del=true);S.sel.clear();S.selMode=false;closeSheet();drawTools();drawList();toast(ids)})}
+ if(a==&quot;edit&quot;)return openSheet(ids.length&gt;1?{v:&quot;bulk&quot;,ids}:{v:&quot;edit&quot;,ids});
+ }
+function toast(ids){document.querySelector(&quot;.toast&quot;)?.remove();const t=document.createElement(&quot;div&quot;);t.className=&quot;toast&quot;;t.setAttribute(&quot;role&quot;,&quot;status&quot;);t.innerHTML=`&lt;span&gt;${ids.length==1?&quot;Trail deleted&quot;:ids.length+&quot; trails deleted&quot;}&lt;/span&gt;&lt;button&gt;Undo&lt;/button&gt;`;document.body.appendChild(t);const tm=setTimeout(()=&gt;t.remove(),6000);t.querySelector(&quot;button&quot;).onclick=()=&gt;{clearTimeout(tm);ids.forEach(id=&gt;ROWS.find(r=&gt;r.id==id)._del=false);t.remove();drawList()}}
+function confirmDel(ids,ok){const n=ids.length;const w=document.createElement(&quot;div&quot;);w.className=&quot;sheetwrap cwrap&quot;;
+ w.innerHTML=`&lt;div class=&quot;sheet&quot; role=&quot;alertdialog&quot; aria-modal=&quot;true&quot; aria-labelledby=&quot;cdt&quot; aria-describedby=&quot;cdd&quot;&gt;&lt;div style=&quot;padding:16px 20px 6px&quot;&gt;&lt;div id=&quot;cdt&quot; style=&quot;font-weight:600;font-size:18px&quot;&gt;${n==1?&quot;Delete this trail?&quot;:`Delete ${n} trails?`}&lt;/div&gt;&lt;div id=&quot;cdd&quot; class=&quot;m&quot; style=&quot;margin-top:4px;font-size:15px&quot;&gt;You can undo this right after it&#x27;s deleted.&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;display:grid;gap:8px;padding:10px 16px 8px&quot;&gt;&lt;button class=&quot;cbtn cdel&quot;&gt;Delete&lt;/button&gt;&lt;button class=&quot;cbtn ccan&quot;&gt;Cancel&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;`;
+ document.body.appendChild(w);const close=()=&gt;w.remove();w.querySelector(&quot;.ccan&quot;).focus();
+ w.addEventListener(&quot;click&quot;,e=&gt;{if(e.target===w||e.target.closest(&quot;.ccan&quot;))close();else if(e.target.closest(&quot;.cdel&quot;)){close();ok()}});
+ w.addEventListener(&quot;keydown&quot;,e=&gt;{if(e.key==&quot;Escape&quot;)close()})}
+function stH(k){if(k==&quot;loading&quot;)return Array.from({length:8},(_,i)=&gt;`&lt;div class=&quot;li&quot; aria-hidden=&quot;true&quot;&gt;&lt;div class=&quot;lic&quot;&gt;&lt;div class=&quot;t&quot;&gt;&lt;span class=&quot;skb&quot; style=&quot;width:${[62,48,70,55][i%4]}%&quot;&gt;&lt;/span&gt;&lt;span class=&quot;skb&quot; style=&quot;width:36%&quot;&gt;&lt;/span&gt;&lt;/div&gt;&lt;span class=&quot;skb&quot; style=&quot;width:60px&quot;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;`).join(&quot;&quot;)+`&lt;div class=&quot;vh&quot; role=&quot;status&quot;&gt;Loading trails&lt;/div&gt;`;
+ const X={nodata:[&quot;map&quot;,&quot;No trails yet&quot;,&quot;Trails you add will show up here.&quot;,&quot;&quot;],noresults:[&quot;search&quot;,&quot;No results&quot;,&quot;Try a different search, or clear the filters.&quot;,&quot;Clear filters&quot;],error:[&quot;alert-triangle&quot;,&quot;Couldn&#x27;t load trails&quot;,&quot;Check your connection and try again.&quot;,&quot;Try again&quot;]}[k];
+ return `&lt;div class=&quot;stbox ${k}&quot; role=&quot;${k==&quot;error&quot;?&quot;alert&quot;:&quot;status&quot;}&quot;&gt;&lt;i class=&quot;ti ti-${X[0]}&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;div class=&quot;sttl&quot;&gt;${X[1]}&lt;/div&gt;&lt;div class=&quot;stx&quot;&gt;${X[2]}&lt;/div&gt;${X[3]?`&lt;button class=&quot;sbtn&quot; ${k==&quot;error&quot;?&quot;data-retry&quot;:&quot;data-clearall&quot;}&gt;${X[3]}&lt;/button&gt;`:&quot;&quot;}&lt;/div&gt;`}
+function note(msg){document.querySelector(&quot;.toast&quot;)?.remove();const t=document.createElement(&quot;div&quot;);t.className=&quot;toast&quot;;t.setAttribute(&quot;role&quot;,&quot;status&quot;);t.style.padding=&quot;12px 16px&quot;;t.textContent=msg;document.body.appendChild(t);setTimeout(()=&gt;t.remove(),2200)}
+/* scrolling, long press, tap */
+list.addEventListener(&quot;scroll&quot;,()=&gt;{clearTimeout(lp);lp=null;if(O.footer==&quot;scroll&quot;&amp;&amp;list.scrollTop+list.clientHeight&gt;list.scrollHeight-120&amp;&amp;S.shown&lt;rows().length&amp;&amp;!S.busy){S.busy=1;{const mo=list.querySelector(&quot;.more&quot;);if(mo)mo.textContent=&quot;Loading more… · &quot;+mo.textContent}setTimeout(()=&gt;{S.shown+=50;S.busy=0;drawList()},400)}},{passive:true});
+let lp=null,justLP=false;
+list.addEventListener(&quot;pointerdown&quot;,e=&gt;{const li=e.target.closest(&quot;.li&quot;);if(!li)return;list._p=[e.clientX,e.clientY];
+ if(!S.selMode)lp=setTimeout(()=&gt;{lp=null;S.selMode=true;S.sel.add(+li.dataset.id);justLP=true;navigator.vibrate?.(10);drawTools();drawList()},500)});
+list.addEventListener(&quot;pointermove&quot;,e=&gt;{if(lp&amp;&amp;list._p&amp;&amp;Math.hypot(e.clientX-list._p[0],e.clientY-list._p[1])&gt;8){clearTimeout(lp);lp=null}});
+function endPress(){clearTimeout(lp);lp=null;if(justLP)setTimeout(()=&gt;justLP=false,0)}
+[&quot;pointerup&quot;,&quot;pointercancel&quot;].forEach(t=&gt;list.addEventListener(t,endPress));
+list.addEventListener(&quot;contextmenu&quot;,e=&gt;e.preventDefault());
+list.addEventListener(&quot;click&quot;,e=&gt;{if(e.target.closest(&quot;[data-clearall]&quot;)){clearAll();return}
+ const li=e.target.closest(&quot;.li&quot;);if(!li||justLP)return;
+ if(S.selMode){const id=+li.dataset.id;S.sel.has(id)?S.sel.delete(id):S.sel.add(id);return drawList()}
+ openSheet({v:&quot;details&quot;,ids:[+li.dataset.id]})});
+function clearAll(){S.q=&quot;&quot;;S.f={region:new Set(),difficulty:new Set(),status:new Set(),date:&quot;any&quot;,distance:{min:&quot;&quot;,max:&quot;&quot;}};S.shown=50;S.page=1;drawTools();drawList()}
+/* sheets */
+let sheet=null,HOLD=null,APPLY=false;const closeSheet=()=&gt;{sheet&amp;&amp;sheet.remove();sheet=null;if(HOLD){if(!APPLY){S.f=HOLD.f;S.sort=HOLD.sort}HOLD=null;drawTools();drawList()}};
+function draw(){document.body.classList.add(&quot;selecting-square&quot;);drawTools();drawList()}
+function openSheet(view){closeSheet();if(typeof view==&quot;string&quot;&amp;&amp;(view==&quot;all&quot;||view==&quot;sort&quot;||FCOLS.some(c=&gt;c.k==view)))HOLD={f:{region:new Set(S.f.region),difficulty:new Set(S.f.difficulty),status:new Set(S.f.status),date:S.f.date,distance:{...S.f.distance}},sort:{...S.sort}};sheet=document.createElement(&quot;div&quot;);sheet.className=&quot;sheetwrap&quot;;document.body.appendChild(sheet);render(view);
+ sheet.addEventListener(&quot;click&quot;,e=&gt;{if(e.target===sheet)return closeSheet();const b=e.target.closest(&quot;button&quot;);if(!b)return;const d=b.dataset,v=sheet._v;
+  if(d.close!==undefined){if(b.classList.contains(&quot;showbtn&quot;)){APPLY=true;closeSheet();APPLY=false;return}return closeSheet()}
+  if(d.go)return render(d.go);
+  if(d.sort){if(S.sort.k!=d.sort)S.sort.d=d.sort==&quot;date&quot;?-1:1;S.sort.k=d.sort;draw();return render(v,true)}
+  if(d.dir){S.sort.d=+d.dir;draw();return render(v,true)}
+  if(d.pre){S.f.date=d.pre;S.page=1;draw();return render(v,true)}
+  if(d.clearf){const k=d.clearf;k==&quot;date&quot;?S.f.date=&quot;any&quot;:k==&quot;distance&quot;?S.f.distance={min:&quot;&quot;,max:&quot;&quot;}:S.f[k].clear();draw();return render(v,true)}
+  if(d.clearall2!==undefined){clearAll();return render(v,true)}
+  if(d.act)return act(d.act,v.ids);
+  if(d.save!==undefined){const bulk=v.v==&quot;bulk&quot;;const rs=v.ids.map(id=&gt;ROWS.find(r=&gt;r.id==id));let changed=0;
+   sheet.querySelectorAll(&quot;[data-k]&quot;).forEach(i=&gt;{const k=i.dataset.k,val=i.value.trim();if(!val)return;if(bulk){if(val!==i.dataset.orig){rs.forEach(r=&gt;r[k]=val);changed++}}else rs[0][k]=val});
+   closeSheet();if(S.selMode){S.sel.clear();S.selMode=false;drawTools()}drawList();return note(bulk?(changed?`${rs.length} trails updated`:&quot;Nothing changed&quot;):&quot;Saved&quot;)}});
+ sheet.addEventListener(&quot;change&quot;,e=&gt;{const t=e.target;if(t.dataset.v){const s=S.f[t.dataset.k];t.checked?s.add(t.dataset.v):s.delete(t.dataset.v);S.shown=50;S.page=1;draw();render(sheet._v,true)}});
+ sheet.addEventListener(&quot;input&quot;,e=&gt;{const t=e.target;if(t.dataset.mm){S.f.distance[t.dataset.mm]=t.value.replace(/[^0-9.]/g,&quot;&quot;);S.page=1;draw();const sb=sheet.querySelector(&quot;.showbtn&quot;);if(sb)sb.textContent=`Apply`}
+  if(t.dataset.fq!==undefined){const q=t.value.toLowerCase();sheet.querySelectorAll(&quot;label.item&quot;).forEach(l=&gt;l.style.display=l.dataset.val.toLowerCase().includes(q)?&quot;&quot;:&quot;none&quot;)}})}
+const check=`&lt;i class=&quot;ti ti-check&quot; style=&quot;margin-left:auto;color:var(--accent-text)&quot;&gt;&lt;/i&gt;`;
+const sortUI=()=&gt;`${SCOLS.map(([k,l])=&gt;`&lt;button class=&quot;item&quot; data-sort=&quot;${k}&quot;&gt;${l}${S.sort.k==k?check:&quot;&quot;}&lt;/button&gt;`).join(&quot;&quot;)}&lt;div class=&quot;dir&quot;&gt;&lt;button data-dir=&quot;1&quot; class=&quot;${S.sort.d&gt;0?&quot;on&quot;:&quot;&quot;}&quot;&gt;Ascending&lt;/button&gt;&lt;button data-dir=&quot;-1&quot; class=&quot;${S.sort.d&lt;0?&quot;on&quot;:&quot;&quot;}&quot;&gt;Descending&lt;/button&gt;&lt;/div&gt;`;
+function colUI(k){const c=FCOLS.find(x=&gt;x.k==k);
+ if(c.t==&quot;date&quot;)return Object.entries(PRE).map(([p,l])=&gt;`&lt;button class=&quot;item&quot; data-pre=&quot;${p}&quot;&gt;${l}${S.f.date==p?check:&quot;&quot;}&lt;/button&gt;`).join(&quot;&quot;);
+ if(c.t==&quot;num&quot;)return `&lt;div class=&quot;mm&quot;&gt;&lt;input inputmode=&quot;decimal&quot; placeholder=&quot;Min&quot; data-mm=&quot;min&quot; value=&quot;${S.f.distance.min}&quot; aria-label=&quot;Minimum distance&quot;&gt;&lt;span class=&quot;mut&quot;&gt;to&lt;/span&gt;&lt;input inputmode=&quot;decimal&quot; placeholder=&quot;Max&quot; data-mm=&quot;max&quot; value=&quot;${S.f.distance.max}&quot; aria-label=&quot;Maximum distance&quot;&gt;&lt;/div&gt;&lt;div class=&quot;hint&quot;&gt;In miles&lt;/div&gt;`;
+ const vs=vals(k);return (vs.length&gt;6?`&lt;div class=&quot;fsearch&quot;&gt;&lt;i class=&quot;ti ti-search&quot;&gt;&lt;/i&gt;&lt;input data-fq placeholder=&quot;Search ${c.l.toLowerCase()}&quot; aria-label=&quot;Search ${c.l.toLowerCase()}&quot;&gt;&lt;/div&gt;`:&quot;&quot;)+vs.map(v=&gt;`&lt;label class=&quot;item&quot; data-val=&quot;${esc(v)}&quot;&gt;&lt;input type=&quot;checkbox&quot; data-k=&quot;${k}&quot; data-v=&quot;${esc(v)}&quot; ${S.f[k].has(v)?&quot;checked&quot;:&quot;&quot;}&gt; ${esc(v)}&lt;span class=&quot;n&quot;&gt;${ROWS.filter(r=&gt;r[k]==v&amp;&amp;!r._del).length}&lt;/span&gt;&lt;/label&gt;`).join(&quot;&quot;)}
+function render(view,keep){if(typeof view==&quot;string&quot;)view={v:view};const sc=sheet.querySelector(&quot;.sbody&quot;)?.scrollTop||0;sheet._v=view;const n=rows().length;let head=&quot;&quot;,body=&quot;&quot;,ft=&quot;&quot;;const V=view.v;
+ const back=`&lt;button class=&quot;iconb&quot; data-go=&quot;all&quot; aria-label=&quot;Back&quot;&gt;&lt;i class=&quot;ti ti-chevron-left&quot;&gt;&lt;/i&gt;&lt;/button&gt;`;
+ const row=view.ids?ROWS.find(r=&gt;r.id==view.ids[0]):null;
+ if(V==&quot;all&quot;){head=&quot;&lt;span&gt;Filter and sort&lt;/span&gt;&quot;;body=`&lt;div class=&quot;sec&quot;&gt;Sort&lt;/div&gt;&lt;button class=&quot;item&quot; data-go=&quot;sort&quot;&gt;Sort by&lt;span class=&quot;v&quot;&gt;${sortLabel()}&lt;/span&gt;&lt;i class=&quot;ti ti-chevron-right mut&quot;&gt;&lt;/i&gt;&lt;/button&gt;&lt;div class=&quot;sec&quot;&gt;Filters&lt;/div&gt;`+FCOLS.map(c=&gt;`&lt;button class=&quot;item ${on(c.k)?&quot;act&quot;:&quot;&quot;}&quot; data-go=&quot;${c.k}&quot;&gt;${c.l}&lt;span class=&quot;v&quot;&gt;${esc(summary(c.k))}&lt;/span&gt;&lt;i class=&quot;ti ti-chevron-right mut&quot;&gt;&lt;/i&gt;&lt;/button&gt;`).join(&quot;&quot;);ft=`&lt;div class=&quot;sfoot&quot;&gt;&lt;button data-clearall2&gt;Clear all&lt;/button&gt;&lt;button class=&quot;pri showbtn&quot; data-close&gt;Apply&lt;/button&gt;&lt;/div&gt;`}
+ else if(V==&quot;sort&quot;){head=`${back}&lt;span&gt;Sort by&lt;/span&gt;`;body=sortUI()}
+ else if(FCOLS.some(c=&gt;c.k==V)){const c=FCOLS.find(x=&gt;x.k==V);head=`${back}&lt;span&gt;${c.l}&lt;/span&gt;`;body=colUI(V);ft=`&lt;div class=&quot;sfoot&quot;&gt;&lt;button data-clearf=&quot;${V}&quot;&gt;Clear&lt;/button&gt;&lt;button class=&quot;pri showbtn&quot; data-close&gt;Apply&lt;/button&gt;&lt;/div&gt;`}
+ else if(V==&quot;details&quot;){head=`&lt;span&gt;${esc(row.name)}&lt;/span&gt;`;body=`&lt;div class=&quot;big&quot;&gt;${fmtDist(row.distance)}&lt;/div&gt;${[[&quot;Last report&quot;,fmtD(row.date)],[&quot;Region&quot;,row.region],[&quot;Difficulty&quot;,row.difficulty],[&quot;Status&quot;,row.status]].map(([a,b])=&gt;`&lt;div class=&quot;kv&quot;&gt;&lt;span&gt;${a}&lt;/span&gt;&lt;span&gt;${esc(b)}&lt;/span&gt;&lt;/div&gt;`).join(&quot;&quot;)}&lt;div class=&quot;acts&quot;&gt;&lt;button data-act=&quot;edit&quot;&gt;&lt;i class=&quot;ti ti-pencil&quot;&gt;&lt;/i&gt; Edit&lt;/button&gt;&lt;button data-act=&quot;delete&quot; class=&quot;dz&quot;&gt;&lt;i class=&quot;ti ti-trash&quot;&gt;&lt;/i&gt; Delete&lt;/button&gt;&lt;/div&gt;`}
+ else if(V==&quot;edit&quot;){head=`&lt;span&gt;Edit&lt;/span&gt;`;body=[[&quot;name&quot;,&quot;Trail&quot;],[&quot;region&quot;,&quot;Region&quot;],[&quot;difficulty&quot;,&quot;Difficulty&quot;],[&quot;status&quot;,&quot;Status&quot;]].map(([k,l])=&gt;`&lt;label class=&quot;ef&quot;&gt;${l}&lt;input data-k=&quot;${k}&quot; value=&quot;${esc(row[k])}&quot;&gt;&lt;/label&gt;`).join(&quot;&quot;)+`&lt;div class=&quot;kv&quot;&gt;&lt;span&gt;Distance&lt;/span&gt;&lt;span&gt;${fmtDist(row.distance)}&lt;/span&gt;&lt;/div&gt;`;ft=`&lt;div class=&quot;sfoot&quot;&gt;&lt;button data-close&gt;Cancel&lt;/button&gt;&lt;button class=&quot;pri&quot; data-save&gt;Save&lt;/button&gt;&lt;/div&gt;`}
+ else if(V==&quot;bulk&quot;){const rs=view.ids.map(id=&gt;ROWS.find(r=&gt;r.id==id));const same=k=&gt;rs.every(r=&gt;r[k]==rs[0][k])?rs[0][k]:&quot;&quot;;head=`&lt;span&gt;Edit&lt;/span&gt;`;
+  body=`&lt;div class=&quot;hint&quot;&gt;Only the fields you change are saved. &quot;Mixed&quot; means the rows have different values.&lt;/div&gt;`+[[&quot;region&quot;,&quot;Region&quot;],[&quot;difficulty&quot;,&quot;Difficulty&quot;],[&quot;status&quot;,&quot;Status&quot;]].map(([k,l])=&gt;`&lt;label class=&quot;ef&quot;&gt;${l}&lt;input data-k=&quot;${k}&quot; data-orig=&quot;${esc(same(k))}&quot; value=&quot;${esc(same(k))}&quot; placeholder=&quot;Mixed&quot;&gt;&lt;/label&gt;`).join(&quot;&quot;);ft=`&lt;div class=&quot;sfoot&quot;&gt;&lt;button data-close&gt;Cancel&lt;/button&gt;&lt;button class=&quot;pri&quot; data-save&gt;Save&lt;/button&gt;&lt;/div&gt;`}
+ sheet.innerHTML=`&lt;div class=&quot;sheet&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot;&gt;&lt;div class=&quot;grab&quot;&gt;&lt;/div&gt;&lt;div class=&quot;sh&quot;&gt;${head}&lt;button class=&quot;iconb x&quot; data-close aria-label=&quot;Close&quot;&gt;&lt;i class=&quot;ti ti-x&quot;&gt;&lt;/i&gt;&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;sbody&quot;&gt;${body}&lt;/div&gt;${ft}&lt;/div&gt;`;
+ if(keep)sheet.querySelector(&quot;.sbody&quot;).scrollTop=sc}
+tools.addEventListener(&quot;click&quot;,e=&gt;{const b=e.target.closest(&quot;[data-open],[data-clear]&quot;);if(!b)return;if(b.dataset.open){document.activeElement?.blur?.();const v=b.dataset.open;return setTimeout(()=&gt;openSheet(v),90)}
+ const k=b.dataset.clear;k==&quot;date&quot;?S.f.date=&quot;any&quot;:k==&quot;distance&quot;?S.f.distance={min:&quot;&quot;,max:&quot;&quot;}:S.f[k].clear();S.page=1;draw()});
+tools.addEventListener(&quot;pointerdown&quot;,e=&gt;{const b=e.target.closest(&quot;.tap&quot;);if(!b)return;b.classList.add(&quot;pressing&quot;);b._t0=Date.now()});
+[&quot;pointerup&quot;,&quot;pointercancel&quot;,&quot;pointerleave&quot;].forEach(t=&gt;tools.addEventListener(t,e=&gt;{const b=e.target.closest?.(&quot;.tap&quot;);if(!b)return;setTimeout(()=&gt;b.classList.remove(&quot;pressing&quot;),Math.max(0,140-(Date.now()-(b._t0||0))))}));
+
+document.addEventListener(&quot;keydown&quot;,e=&gt;{if(e.key==&quot;Escape&quot;)closeSheet()});
+draw();
+}
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div>
+ <ul class="notes">
+  <li>Footer: endless scroll is the default and loads 50 more rows as you near the end. The pager row and capsule are two looks for the same pager, and changing pages clears the selection.</li>
+  <li>To select rows, tap Select beside the search box, or press and hold a row. Tap rows to add or remove them. The bar that replaces the search row has the checkbox, the count, Actions and ✕, which ends selecting.</li>
+  <li>Filters: tap the icon at the right end of search. The sheet starts with Sort, then each filter; long lists like Region get their own search. Nothing changes until you tap Apply; then the list dims and the loading bar runs while the results load. Closing the sheet without Apply discards the changes. Tap a chip to remove that filter.</li>
+ </ul>
+</div>
+</main>
+<script>
+const names = [ "Hidden Fern Loop", "Cedar Hollow Trail", "Ridge of Ravens", "Salmonberry Creek", "Driftwood Point", "Mossy Falls Trail", "Larch Basin", "Tidepool Bluff", "Huckleberry Ridge", "Eagle Lookout", "Silver Mist Falls", "Old Growth Loop", "Granite Tarn Trail", "Fireweed Meadow", "Orca Cove Path", "Northwind Pass via the Long Switchbacks" ];
+
+const meta = {
+ "Hidden Fern Loop": [ "Olympics", "trees" ],
+ "Cedar Hollow Trail": [ "Central Cascades", "trees" ],
+ "Ridge of Ravens": [ "North Cascades", "mountain" ],
+ "Salmonberry Creek": [ "Olympics", "droplet" ],
+ "Driftwood Point": [ "Puget Sound islands", "beach" ],
+ "Mossy Falls Trail": [ "Columbia Gorge", "droplet" ],
+ "Larch Basin": [ "North Cascades", "leaf" ],
+ "Tidepool Bluff": [ "Puget Sound islands", "beach" ],
+ "Huckleberry Ridge": [ "Mount Rainier", "mountain" ],
+ "Eagle Lookout": [ "Central Cascades", "binoculars" ],
+ "Silver Mist Falls": [ "Columbia Gorge", "droplet" ],
+ "Old Growth Loop": [ "Olympics", "trees" ],
+ "Granite Tarn Trail": [ "Mount Rainier", "mountain" ],
+ "Fireweed Meadow": [ "Mount Rainier", "flower" ],
+ "Orca Cove Path": [ "Puget Sound islands", "beach" ],
+ "Northwind Pass via the Long Switchbacks": [ "North Cascades", "mountain" ]
+};
+
+let seed = 11;
+
+const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+
+const ROWS = [];
+
+for (let i = 0; i < 60; i++) {
+ const n = names[Math.floor(rnd() * names.length)];
+ ROWS.push({
+  id: i,
+  date: new Date(2026, 11, 18 - Math.floor(i / 4)),
+  name: n,
+  region: meta[n][0],
+  icon: meta[n][1],
+  difficulty: [ "Easy", "Moderate", "Hard" ][Math.floor(rnd() * 3)],
+  status: (x => x > .85 ? "Closed" : x > .62 ? "Snow" : "Open")(rnd()),
+  distance: Math.round(10 * (1.5 + rnd() * 12)) / 10
+ });
+}
+
+const COLS = [ {
+ k: "date",
+ l: "Last report",
+ w: 150,
+ f: 1,
+ type: "date"
+}, {
+ k: "name",
+ l: "Trail",
+ f: 1,
+ type: "text"
+}, {
+ k: "region",
+ l: "Region",
+ w: 170,
+ f: 1,
+ type: "opts"
+}, {
+ k: "difficulty",
+ l: "Difficulty",
+ w: 140,
+ f: 1,
+ type: "opts"
+}, {
+ k: "status",
+ l: "Status",
+ w: 120,
+ f: 1,
+ type: "opts"
+}, {
+ k: "distance",
+ l: "Distance",
+ w: 140,
+ r: 1,
+ f: 1,
+ type: "num"
+} ];
+
+const TODAY = new Date(2026, 11, 18);
+
+const PRE = {
+ any: [ "Any time", 0 ],
+ d7: [ "Last 7 days", 7 ],
+ d14: [ "Last 14 days", 14 ],
+ month: [ "This month", -1 ]
+};
+
+const fmtD = d => d.toLocaleDateString("en-US", {
+ month: "short",
+ day: "numeric"
+});
+
+
+const fmtDist = n => `<span class="num">${(+n).toFixed(1)} mi</span>`;
+
+const cell = (r, c) => c.k == "date" ? `<span class="mut">${fmtD(r.date)}</span>` : c.k == "distance" ? fmtDist(r.distance) : c.k == "status" ? `<span class="badge ${r.status == "Snow" ? "w" : r.status == "Closed" ? "d" : ""}">${r.status}</span>` : c.k == "name" ? `<span style="font-weight:500">${r.name}</span>` : r[c.k];
+
+function undoToast(ids) {
+ let t = document.getElementById("undotoast");
+ t && t.remove();
+ t = document.createElement("div");
+ t.id = "undotoast";
+ t.className = "undotoast";
+ t.setAttribute("role", "status");
+ const n = ids.length;
+ t.innerHTML = `<span>${n == 1 ? "Trail deleted" : n + " trails deleted"}</span><button class="undo">Undo</button>`;
+ document.body.appendChild(t);
+ const kill = () => t.remove();
+ const tm = setTimeout(kill, 6e3);
+ t.querySelector(".undo").onclick = e => {
+  e.stopPropagation();
+  clearTimeout(tm);
+  ids.forEach(id => {
+   const r = ROWS.find(x => x.id == id);
+   r && (r._del = !1);
+  });
+  kill();
+  window.dispatchEvent(new Event("rowschanged"));
+ };
+}
+
+function mk(root, o) {
+ const KEY = "tl-table-" + root.id;
+ let saved = {};
+ try {
+  saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+ } catch (e) {}
+ const S = {
+  dense: saved.dense || "comfortable",
+  hidden: new Set(saved.hidden || []),
+  widths: saved.widths || {},
+  q: "",
+  f: {},
+  sort: {
+   k: "date",
+   d: -1
+  },
+  page: 1,
+  size: 10,
+  shown: 50,
+  sel: new Set
+ };
+ let pop = null;
+ const vals = k => [ ...new Set(ROWS.map(r => r[k])) ].sort();
+ const blank = v => v == null || v === "";
+ function cnt(c) {
+  const f = S.f[c.k];
+  if (!f) return 0;
+  if (f instanceof Set) return f.size;
+  if (f.t == "text") return f.v ? 1 : 0;
+  if (f.t == "date") return f.p && f.p != "any" ? 1 : 0;
+  if (f.t == "num") return blank(f.min) && blank(f.max) ? 0 : 1;
+  return 0;
+ }
+ function match(c, r) {
+  if (!cnt(c)) return !0;
+  const f = S.f[c.k];
+  if (f instanceof Set) return f.has(r[c.k]);
+  if (f.t == "text") return r[c.k].toLowerCase().includes(f.v.toLowerCase());
+  if (f.t == "date") return f.p == "month" ? r.date.getMonth() == 11 : (TODAY - r.date) / 864e5 < PRE[f.p][1];
+  const a = Math.abs(r.distance);
+  return (blank(f.min) || a >= +f.min) && (blank(f.max) || a <= +f.max);
+ }
+ function flabel(c) {
+  const f = S.f[c.k], n = cnt(c);
+  if (!n) return "";
+  if (f instanceof Set) return n > 1 ? n + " selected" : [ ...f ][0];
+  if (f.t == "text") return `“${f.v}”`;
+  if (f.t == "date") return PRE[f.p][0];
+  return blank(f.min) || blank(f.max) ? blank(f.min) ? `up to ${f.max} mi` : `at least ${f.min} mi` : `${f.min}–${f.max} mi`;
+ }
+ function fui(c) {
+  const f = S.f[c.k];
+  if (c.type == "text") return `<div style="padding:6px"><input class="search fin" data-ftext aria-label="${c.l} contains" style="padding-left:10px;width:100%" placeholder="Contains…" value="${f && f.v ? f.v : ""}"></div>`;
+  if (c.type == "date") return Object.entries(PRE).map(([k, [l]]) => `<button class="mi" data-preset="${k}" role="menuitemradio" aria-checked="${(f ? f.p : "any") == k}"><span style="flex:1">${l}</span>${(f ? f.p : "any") == k ? '<i class="ti ti-check" style="color:var(--accent-link)"></i>' : ""}</button>`).join("");
+  if (c.type == "num") return `<div style="display:flex;gap:8px;padding:6px;align-items:center"><input class="search fin" data-min inputmode="decimal" aria-label="Minimum distance" placeholder="Min" style="padding-left:10px;width:96px" value="${f && !blank(f.min) ? f.min : ""}"><span class="mut">to</span><input class="search fin" data-max inputmode="decimal" aria-label="Maximum distance" placeholder="Max" style="padding-left:10px;width:96px" value="${f && !blank(f.max) ? f.max : ""}"></div><div class="mut" style="font-size:12px;padding:0 8px 6px">In miles</div>`;
+  const st = f || new Set;
+  return vals(c.k).map(v => `<label><input type="checkbox" data-v="${v}" ${st.has(v) ? "checked" : ""}> ${v}<span class="cnt">${ROWS.filter(r => r[c.k] == v).length}</span></label>`).join("");
+ }
+ const data = () => {
+  let d = ROWS.filter(r => !r._del).filter(r => !S.q || r.name.toLowerCase().includes(S.q.toLowerCase()));
+  d = d.filter(r => COLS.every(c => match(c, r)));
+  const {k: k, d: dir} = S.sort;
+  k && (d = [ ...d ].sort((a, b) => (a[k] > b[k] ? 1 : a[k] < b[k] ? -1 : 0) * dir));
+  return d;
+ };
+ const $ = s => root.querySelector(s);
+ let auto = new Set;
+ const V = () => COLS.filter(c => !S.hidden.has(c.k) && !auto.has(c.k));
+ const MINW = k => k == "name" ? 120 : 64;
+ function fit() {
+  auto = new Set;
+  return;
+ }
+ const save = () => {
+  try {
+   localStorage.setItem(KEY, JSON.stringify({
+    hidden: [ ...S.hidden ],
+    widths: S.widths,
+    dense: S.dense
+   }));
+  } catch (e) {}
+ };
+ const wOf = c => S.widths[c.k] || c.w;
+ const custom = () => Object.keys(S.widths).length > 0;
+ function cols() {
+  const cg = $("colgroup");
+  if (!cg) return;
+  const cu = custom();
+  cg.innerHTML = `<col style="width:44px">${V().map(c => `<col data-ck="${c.k}" style="${wOf(c) ? "width:" + wOf(c) + "px" : ""}">`).join("")}${DOTS ? '<col style="width:52px">' : ""}${cu ? '<col class="fill">' : ""}`;
+  const t = $("table.wide");
+  const total = (DOTS ? 96 : 44) + V().reduce((a, c) => a + (wOf(c) || 0), 0);
+  t.style.width = cu ? total + "px" : "";
+  t.style.minWidth = cu ? "100%" : total + 180 + "px";
+  root.classList.toggle("custom", cu);
+ }
+ function shell() {
+  root.innerHTML = `<div class="tb"><span class="s"><i class="ti ti-search"></i><input class="search" placeholder="Search trails" aria-label="Search trails"></span><span class="slot"></span><span class="sp"></span><button class="btn viewbtn"><i class="ti ti-adjustments-horizontal"></i> View</button></div>\n  <div class="tbox hov"><div class="prog"></div><div class="body ${o.footer == "scroll" ? "scrollbox" : ""}"><table class="wide"><colgroup></colgroup><thead></thead><tbody></tbody></table><div class="end"></div></div><div class="ft"></div></div>`;
+  $(".search").addEventListener("input", e => {
+   S.q = e.target.value;
+   clearTimeout(root._q);
+   root._q = setTimeout(load, 200);
+  });
+  const b = $(".body");
+  b.addEventListener("scroll", () => {
+   if (o.footer != "scroll" || S.busy) return;
+   if (b.scrollTop + b.clientHeight > b.scrollHeight - 80 && S.shown < data().length) {
+    S.busy = 1;
+    $(".end").innerHTML = '<div class="endnote">Loading more…</div>';
+    setTimeout(() => {
+     S.shown += 50;
+     S.busy = 0;
+     draw();
+    }, 450);
+   }
+  });
+  draw();
+ }
+ function load() {
+  S.page = 1;
+  S.shown = 50;
+  root.classList.add("loading");
+  clearTimeout(root._t);
+  root._t = setTimeout(() => {
+   root.classList.remove("loading");
+   draw();
+  }, 450);
+  chrome();
+ }
+ function chrome() {
+  cols();
+  $("thead").innerHTML = `<tr><th><input type="checkbox" class="all" aria-label="${o.footer == "scroll" ? "Select all loaded rows" : "Select all on this page"}"></th>${V().map((c, i, arr) => {
+   const on = S.sort.k == c.k;
+   const ic = on ? S.sort.d > 0 ? "arrow-up" : "arrow-down" : "arrows-sort";
+   const filt = cnt(c);
+   const fl = flabel(c);
+   return `<th class="${c.r ? "r" : ""}"><button class="h ${on || filt ? "on" : ""}" data-s="${c.k}">${c.l} <i class="ti ti-${ic}"></i></button>${c.f ? `<button class="fbtn ${filt ? "on" : ""}" data-hf="${c.k}" aria-haspopup="dialog" aria-label="Filter ${c.l}${filt ? `, ${fl}` : ""}" title="${filt ? fl : "Filter"}"><i class="ti ti-filter"></i>${filt && c.type == "opts" ? `<span class="fcount num">${filt}</span>` : ""}</button>` : ""}<span class="rz" data-rk="${c.k}" tabindex="0" role="separator" aria-orientation="vertical" aria-label="Resize ${c.l} column" title="Drag to resize, double-click to fit"></span></th>`;
+  }).join("")}${DOTS ? "<th></th>" : ""}${custom() ? "<th></th>" : ""}</tr>`;
+ }
+ const DOTS = !0;
+ const ACTS = '<button class="btn doedit"><i class="ti ti-pencil"></i> Edit</button><button class="btn dodelete" style="color:var(--danger)"><i class="ti ti-trash"></i> Delete</button>';
+ const REST = ACTS.replace('<button class="btn doedit"><i class="ti ti-pencil"></i> Edit</button>', "");
+ function acts(n) {
+  let e = "";
+  e = '<button class="btn doedit"><i class="ti ti-pencil"></i> Edit</button>';
+  return '<button class="btn doedit"><i class="ti ti-pencil"></i> Edit</button>' + REST;
+ }
+ function doDelete(ids) {
+  ids = ids.filter(id => id != null);
+  if (!ids.length) return;
+  confirmDelete(ids.length, () => realDelete(ids));
+ }
+ function realDelete(ids) {
+  ids.forEach(id => {
+   const r = ROWS.find(x => x.id == id);
+   r && (r._del = !0);
+   S.sel.delete(id);
+  });
+  S.open = null;
+  closeEditor();
+  window.dispatchEvent(new Event("rowschanged"));
+  undoToast(ids);
+ }
+ window.addEventListener("rowschanged", () => draw());
+ function closeEditor() {
+  root._ed?.remove();
+  root._ed = null;
+ }
+ function openEditor(ids) {
+  close();
+  closeEditor();
+  const rows = ids.map(id => ROWS.find(r => r.id == id)).filter(Boolean);
+  if (!rows.length) return;
+  let idx = 0;
+  const bulk = rows.length > 1 && !0;
+  const d = document.createElement("div");
+  d.className = "panel drawer editor";
+  d.setAttribute("role", "dialog");
+  document.body.appendChild(d);
+  root._ed = d;
+  const same = k => rows.every(r => r[k] === rows[0][k]) ? rows[0][k] : "";
+  const field = (k, l, v, ph) => `<label class="ef"><span>${l}</span><input class="search ein" data-k="${k}" value="${v}" placeholder="${ph || ""}"></label>`;
+  function render() {
+   const r = rows[idx];
+   d.setAttribute("aria-label", bulk ? "Edit" : `Edit ${r.name}`);
+   d.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between"><span style="font-weight:600;font-size:16px">${bulk ? "Edit" : `Edit ${r.name}`}</span><button class="ghostb ecancel" aria-label="Close"><i class="ti ti-x"></i></button></div>\n   ${rows.length, 
+   ""}\n   ${bulk ? '<p class="mut" style="margin:0;font-size:13px">Only the fields you change are saved. "Mixed" means the rows have different values.</p>' : ""}\n   ${bulk ? "" : field("name", "Name", r.name)}\n   ${field("region", "Region", bulk ? same("region") : r.region, bulk ? "Mixed" : "")}\n   ${field("difficulty", "Difficulty", bulk ? same("difficulty") : r.difficulty, bulk ? "Mixed" : "")}\n   ${field("status", "Status", bulk ? same("status") : r.status, bulk ? "Mixed" : "")}\n   ${bulk ? "" : `<div class="kv2"><span>Distance</span><span>${fmtDist(r.distance)}</span></div>`}\n   <div style="display:flex;gap:8px;margin-top:auto;justify-content:flex-end"><button class="btn ecancel">Cancel</button><button class="btn esave primary">Save</button></div>`;
+   d.querySelector(".ein")?.focus();
+  }
+  render();
+  d.addEventListener("click", e => {
+   e.stopPropagation();
+   const b = e.target.closest("button");
+   if (!b) return;
+   if (b.classList.contains("ecancel")) return closeEditor();
+   if (b.classList.contains("eprev")) {
+    idx--;
+    return render();
+   }
+   if (b.classList.contains("enext")) {
+    idx++;
+    return render();
+   }
+   if (b.classList.contains("esave")) {
+    d.querySelectorAll(".ein").forEach(i => {
+     const k = i.dataset.k, v = i.value.trim();
+     bulk ? v && v !== same(k) && rows.forEach(r => r[k] = v) : v && (rows[idx][k] = v);
+    });
+    S.sel.clear();
+    draw();
+    closeEditor();
+   }
+  });
+ }
+ document.addEventListener("click", e => {
+  root._ed && !e.target.closest(".editor") && closeEditor();
+ });
+ document.addEventListener("keydown", e => {
+  e.key == "Escape" && root._ed && !pop && closeEditor();
+ });
+ function selbar() {
+  const sl = $(".slot");
+  if (!sl) return;
+  const n = S.sel.size;
+  const se = $(".tb > .s");
+  se && (se.style.display = "");
+  const bar = `<div class="selbar " role="toolbar" aria-label="Actions for selected rows"><span style="font-weight:500" class="num">${n} selected</span>${acts()}<button class="ghostb clearsel" style="margin-left:auto">Clear</button></div>`;
+  sl.innerHTML = n ? bar : "";
+  sl.classList.remove("wrapped");
+  n && requestAnimationFrame(() => {
+   const se2 = $(".tb > .s");
+   se2 && sl.offsetTop > se2.offsetTop + 4 && sl.classList.add("wrapped");
+  });
+  root.querySelector(".floatwrap")?.remove();
+ }
+ function panel() {
+  root.querySelector(".panel")?.remove();
+  root._pn?.remove();
+  root._pn = null;
+  $(".tbox") && ($(".tbox").style.marginRight = "");
+  if (S.open == null || o.rowOpen != "drawer" && o.rowOpen != "overlay") return;
+  const r = ROWS.find(x => x.id == S.open);
+  if (!r) return;
+  const pn = document.createElement("div");
+  pn.className = "panel";
+  pn.setAttribute("role", "dialog");
+  pn.setAttribute("aria-label", r.name + " details");
+  pn.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between"><span style="font-weight:600;font-size:16px">${r.name}</span><button class="ghostb closep" aria-label="Close details"><i class="ti ti-x"></i></button></div>\n   <div style="font-size:24px;font-weight:600">${fmtDist(r.distance)}</div><div>${[ [ "Last report", fmtD(r.date) ], [ "Region", r.region ], [ "Difficulty", r.difficulty ], [ "Status", `<span class="badge ${r.status == "Snow" ? "w" : r.status == "Closed" ? "d" : ""}">${r.status}</span>` ] ].map(([a, b]) => `<div class="kv2"><span>${a}</span><span>${b}</span></div>`).join("")}</div>\n   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto">${ACTS}</div>`;
+  const tb = $(".tbox");
+  if (o.rowOpen == "drawer") {
+   pn.classList.add("drawer");
+   document.body.appendChild(pn);
+   root._pn = pn;
+  } else {
+   tb.appendChild(pn);
+   pn.style.bottom = ($(".ft")?.offsetHeight || 0) + "px";
+  }
+  pn.addEventListener("click", e => {
+   if (e.target.closest(".doedit")) {
+    e.stopPropagation();
+    return openEditor([ S.open ]);
+   }
+   if (e.target.closest(".dodelete")) {
+    e.stopPropagation();
+    return doDelete([ S.open ]);
+   }
+   e.target.closest(".closep") || e.stopPropagation();
+  });
+ }
+ function rowMenu(x, y, opener) {
+  close();
+  pop = document.createElement("div");
+  pop.className = "pop";
+  pop.setAttribute("role", "menu");
+  pop.style.minWidth = "180px";
+  pop.innerHTML = `<button class="mi doedit" role="menuitem" data-rid="${opener?.dataset?.rid ?? ""}"><i class="ti ti-pencil"></i> Edit</button><hr><button class="mi dodelete" role="menuitem" data-rid="${opener?.dataset?.rid ?? ""}" style="color:var(--danger)"><i class="ti ti-trash"></i> Delete</button>`;
+  document.body.appendChild(pop);
+  const below = y + pop.offsetHeight + 8 < innerHeight;
+  pop.style.top = (below ? y : y - pop.offsetHeight) + scrollY + "px";
+  pop.style.left = Math.max(8, Math.min(x, innerWidth - pop.offsetWidth - 12)) + scrollX + "px";
+  opener && opener.setAttribute("aria-expanded", "true");
+  pop.addEventListener("click", e => {
+   e.stopPropagation();
+   const ed = e.target.closest(".doedit");
+   if (ed) {
+    const id = ed.dataset.rid;
+    close();
+    return openEditor([ +id ]);
+   }
+   const dl = e.target.closest(".dodelete");
+   if (dl) {
+    const id = dl.dataset.rid;
+    close();
+    return doDelete([ +id ]);
+   }
+   if (e.target.closest(".mi")) {
+    close();
+    opener && opener.focus();
+   }
+  });
+  pop.querySelector(".mi").focus();
+ }
+ function stHtml(k) {
+  if (k == "loading") return "";
+  const T = {
+   nodata: [ "No trails yet", "Trails you add will show up here.", "" ],
+   noresults: [ "No results", "Try a different search, or clear the filters.", "Clear filters" ],
+   error: [ "Couldn't load trails", "Check your connection and try again.", "Try again" ]
+  }[k];
+  return `<div class="stbox ${k}" role="${k == "error" ? "alert" : "status"}"><i class="ti ti-${k == "nodata" ? "list" : k == "error" ? "alert-triangle" : "search"}" aria-hidden="true"></i><div class="sttl">${T[0]}</div><div class="stx">${T[1]}</div>${T[2] ? `<button class="btn ${k == "error" ? "stretry" : "stclear"}">${T[2]}</button>` : ""}</div>`;
+ }
+ function states() {
+  const d = data(), active = !!S.q || COLS.some(c => cnt(c));
+  const k = o.state || (d.length ? "" : active ? "noresults" : "nodata");
+  root.classList.toggle("hasst", !!k);
+  if (!k) return;
+  if (k != "noresults" && S.sel.size) {
+   S.sel.clear();
+   selbar();
+  }
+  const n = V().length + (DOTS ? 3 : 2);
+  if (k == "loading") {
+   $("tbody").innerHTML = Array.from({
+    length: 6
+   }, (_, i) => `<tr class="skr" aria-hidden="true"><td><span class="skb" style="width:16px"></span></td>${V().map((c, j) => `<td class="${c.r ? "r" : ""}"><span class="skb" style="width:${[ 70, 55, 60, 48, 62 ][(i + j) % 5]}%"></span></td>`).join("")}${DOTS ? "<td></td>" : ""}${custom() ? "<td></td>" : ""}</tr>`).join("") + `<tr><td colspan="${n}" class="vh" role="status">Loading trails</td></tr>`;
+   {
+    const e = $(".end");
+    e && (e.innerHTML = "");
+   }
+   root.classList.remove("loading");
+   return;
+  }
+  root.classList.remove("loading");
+  $("tbody").innerHTML = `<tr><td colspan="${n}" class="stcell">${stHtml(k)}</td></tr>`;
+  const e = $(".end");
+  e && (e.innerHTML = "");
+  root.querySelectorAll(".stclear").forEach(b => b.onclick = () => {
+   S.f = {};
+   S.q = "";
+   root.querySelectorAll(".search").forEach(x => x.value = "");
+   if (o.state == "noresults") {
+    o.state = "";
+    stSeg("wprops");
+   }
+   load();
+  });
+  root.querySelectorAll(".stretry").forEach(b => b.onclick = () => {
+   o.state = "loading";
+   stSeg("wprops");
+   draw();
+   setTimeout(() => {
+    o.state = "";
+    draw();
+   }, 800);
+  });
+ }
+ function draw() {
+  draw0();
+  states();
+  root.querySelectorAll("tbody td").forEach(td => {
+   td.scrollWidth > td.clientWidth + 1 ? td.title = td.textContent.trim() : td.removeAttribute("title");
+  });
+ }
+ function draw0() {
+  root.classList.toggle("compact", S.dense == "compact");
+  fit();
+  chrome();
+  selbar();
+  const d = data();
+  const pages = Math.max(1, Math.ceil(d.length / S.size));
+  S.page = Math.min(S.page, pages);
+  const vis = o.footer == "scroll" ? d.slice(0, S.shown) : d.slice((S.page - 1) * S.size, S.page * S.size);
+  $("tbody").innerHTML = vis.length ? vis.map(r => `<tr class="${S.sel.has(r.id) ? "sel" : ""} ${S.open === r.id ? "open" : ""}" ${o.rowOpen == "drawer" || o.rowOpen == "overlay" || o.rowOpen == "navigate" ? 'tabindex="0"' : ""} data-rid="${r.id}"><td><input type="checkbox" data-id="${r.id}" ${S.sel.has(r.id) ? "checked" : ""} aria-label="Select ${r.name}"></td>${V().map(c => `<td class="${c.r ? "r" : ""}" data-ck="${c.k}">${c.k == "name" && o.rowOpen == "navigate" ? `<a class="rowlink" href="#/trails/${r.id}">${r.name}</a>` : cell(r, c)}</td>`).join("")}${DOTS ? `<td class="act"><button class="ghostb rowmenu" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for ${r.name}" data-rid="${r.id}"><i class="ti ti-dots"></i></button></td>` : ""}${custom() ? "<td></td>" : ""}</tr>`).join("") : `<tr><td colspan="${V().length + (DOTS ? 3 : 2)}" style="height:120px;text-align:center" class="mut">No results</td></tr>`;
+  $(".end").innerHTML = o.footer == "scroll" ? `<div class="endnote">${S.shown >= d.length ? "That's everything · " : ""}Showing ${Math.min(S.shown, d.length)} of ${d.length}</div>` : "";
+  const ft = $(".ft");
+  const a = (S.page - 1) * S.size + 1, z = Math.min(S.page * S.size, d.length);
+  if (o.footer == "pager") ft.innerHTML = `<div class="foot">\n   <span class="mut" style="display:flex;align-items:center;gap:8px">Rows per page <button class="btn sizebtn" aria-haspopup="menu" aria-label="Rows per page, ${S.size}">${S.size} <i class="ti ti-chevron-down"></i></button>${S.sel.size, 
+  ""}</span>\n   <span class="sp" style="display:flex;align-items:center;gap:10px"><button class="btn prev"><i class="ti ti-chevron-left"></i> Previous</button><span class="num" style="min-width:84px;text-align:center" aria-live="polite">${d.length ? a : 0}–${z} of ${d.length}</span><button class="btn next">Next <i class="ti ti-chevron-right"></i></button></span>\n   <span class="narrow-only sp" style="display:none"><button class="ghost prev" aria-label="Previous page"><i class="ti ti-chevron-left"></i></button><button class="ghost next" aria-label="Next page"><i class="ti ti-chevron-right"></i></button></span></div>`; else ft.innerHTML = "";
+  root.querySelectorAll(".prev").forEach(b => b.disabled = S.page <= 1);
+  root.querySelectorAll(".next").forEach(b => b.disabled = S.page >= pages);
+  const al = $(".all"), ids = vis.map(r => r.id), n = ids.filter(i => S.sel.has(i)).length;
+  al.checked = n && n == ids.length;
+  al.indeterminate = n > 0 && n < ids.length;
+  panel();
+ }
+ function close() {
+  if (pop) {
+   pop._opener?.setAttribute("aria-expanded", "false");
+   pop.remove();
+  }
+  pop = null;
+ }
+ function open(btn, k, withSort) {
+  close();
+  const col = COLS.find(c => c.k == k);
+  let h = "";
+  withSort && (h += '<button class="mi" data-dir="1"><i class="ti ti-arrow-up"></i> Sort ascending</button><button class="mi" data-dir="-1"><i class="ti ti-arrow-down"></i> Sort descending</button>');
+  if (col.f) {
+   withSort && (h += "<hr>");
+   h += fui(col);
+   cnt(col) && (h += '<hr><button class="mi clr">Clear filter</button>');
+  }
+  {
+   pop = document.createElement("div");
+   pop.className = "pop";
+   pop.innerHTML = h;
+   document.body.appendChild(pop);
+   const b = btn.getBoundingClientRect();
+   pop.style.top = b.bottom + scrollY + 4 + "px";
+   pop.style.left = Math.max(8, Math.min(b.left, innerWidth - pop.offsetWidth - 12)) + scrollX + "px";
+  }
+  pop.addEventListener("click", e => {
+   e.stopPropagation();
+   const m = e.target.closest(".mi");
+   if (m && m.dataset.dir) {
+    S.sort = {
+     k: k,
+     d: +m.dataset.dir
+    };
+    close();
+    load();
+   }
+   if (m && m.classList.contains("clr")) {
+    delete S.f[k];
+    close();
+    load();
+   }
+   if (m && m.dataset.preset) {
+    S.f[k] = {
+     t: "date",
+     p: m.dataset.preset
+    };
+    close();
+    load();
+   }
+  });
+  pop.addEventListener("input", e => {
+   const t = e.target;
+   if (t.dataset.ftext !== void 0) S.f[k] = {
+    t: "text",
+    v: t.value
+   }; else {
+    if (t.dataset.min === void 0 && t.dataset.max === void 0) return;
+    {
+     const c = S.f[k] || {
+      t: "num"
+     };
+     t.dataset.min !== void 0 ? c.min = t.value.replace(/[^0-9.]/g, "") : c.max = t.value.replace(/[^0-9.]/g, "");
+     S.f[k] = c;
+    }
+   }
+   clearTimeout(root._fq);
+   root._fq = setTimeout(load, 250);
+  });
+  pop.querySelector(".fin")?.focus();
+  pop.addEventListener("change", e => {
+   const v = e.target.dataset.v;
+   if (v === void 0) return;
+   const s = S.f[k] instanceof Set ? S.f[k] : S.f[k] = new Set;
+   e.target.checked ? s.add(v) : s.delete(v);
+   load();
+  });
+ }
+ function openView(btn) {
+  close();
+  pop = document.createElement("div");
+  pop.className = "pop";
+  pop.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:6px 8px 2px">Show columns</div>${COLS.map(c => `<label><input type="checkbox" data-col="${c.k}" ${S.hidden.has(c.k) ? "" : "checked"} ${c.k == "name" ? "disabled" : ""}> ${c.l}</label>`).join("")}<hr><div style="font-size:12px;color:var(--muted);padding:6px 8px 2px">Row density</div>${[ "comfortable", "compact" ].map(d => `<button class="mi" role="menuitemradio" aria-checked="${S.dense == d}" data-dens="${d}"><span style="flex:1">${d == "compact" ? "Compact" : "Comfortable"}</span>${S.dense == d ? '<i class="ti ti-check" style="color:var(--accent-link)"></i>' : ""}</button>`).join("")}<hr><button class="mi" data-resetw><i class="ti ti-arrows-horizontal"></i> Reset column widths</button>`;
+  document.body.appendChild(pop);
+  const b = btn.getBoundingClientRect();
+  pop.style.top = b.bottom + scrollY + 4 + "px";
+  pop.style.left = b.right + scrollX - 220 + "px";
+  pop.addEventListener("click", e => {
+   e.stopPropagation();
+   const dn = e.target.closest("[data-dens]");
+   if (dn) {
+    S.dense = dn.dataset.dens;
+    save();
+    close();
+    draw();
+    return;
+   }
+   if (e.target.closest("[data-resetw]")) {
+    S.widths = {};
+    save();
+    close();
+    draw();
+   }
+  });
+  pop.addEventListener("change", e => {
+   const k = e.target.dataset.col;
+   e.target.checked ? S.hidden.delete(k) : S.hidden.add(k);
+   save();
+   draw();
+  });
+ }
+ root.addEventListener("keydown", e => {
+  const tr = e.target.closest(".wide tbody tr[data-rid]");
+  if (e.key == "Escape" && S.open != null && !pop) {
+   S.open = null;
+   draw();
+   return;
+  }
+  if (!tr || e.target !== tr) return;
+  if (e.key == "Enter" && o.rowOpen == "navigate") {
+   go(tr.dataset.rid);
+   return;
+  }
+  if (e.key == "Enter" && (o.rowOpen == "drawer" || o.rowOpen == "overlay")) {
+   S.open = +tr.dataset.rid;
+   draw();
+   root.querySelector(`tr[data-rid="${tr.dataset.rid}"]`)?.focus();
+  }
+ });
+ root.addEventListener("click", e => {
+  const t = e.target.closest("button");
+  if (t && pop && !pop._opener) {
+   pop._opener = t;
+   t.hasAttribute("aria-haspopup") && t.setAttribute("aria-expanded", "true");
+  }
+ });
+ let drag = null;
+ function snap() {
+  if (custom()) return;
+  root.querySelectorAll("col[data-ck]").forEach(c => S.widths[c.dataset.ck] = Math.round(c.getBoundingClientRect().width));
+  cols();
+ }
+ root.addEventListener("pointerdown", e => {
+  const h = e.target.closest(".rz");
+  if (!h) return;
+  e.preventDefault();
+  e.stopPropagation();
+  snap();
+  const k = h.dataset.rk;
+  const col = root.querySelector(`col[data-ck="${k}"]`);
+  drag = {
+   k: k,
+   x: e.clientX,
+   w: col.getBoundingClientRect().width || wOf(COLS.find(c => c.k == k))
+  };
+  h.setPointerCapture(e.pointerId);
+  h.classList.add("dragging");
+ });
+ root.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const w = Math.max(MINW(drag.k), Math.round(drag.w + e.clientX - drag.x));
+  S.widths[drag.k] = w;
+  cols();
+ });
+ root.addEventListener("pointerup", e => {
+  if (!drag) return;
+  root.querySelector(".rz.dragging")?.classList.remove("dragging");
+  drag = null;
+  save();
+ });
+ root.addEventListener("dblclick", e => {
+  const h = e.target.closest(".rz");
+  if (!h) return;
+  snap();
+  const k = h.dataset.rk;
+  let m = 0;
+  const rg = document.createRange();
+  root.querySelectorAll(`td[data-ck="${k}"]`).forEach(td => {
+   rg.selectNodeContents(td);
+   m = Math.max(m, rg.getBoundingClientRect().width);
+  });
+  const th = h.closest("th").querySelector(".h");
+  m = Math.max(m, th.scrollWidth);
+  S.widths[k] = Math.max(MINW(k), Math.ceil(m + 28));
+  save();
+  cols();
+ });
+ root.addEventListener("keydown", e => {
+  const h = e.target.closest(".rz");
+  if (!h || ![ "ArrowLeft", "ArrowRight" ].includes(e.key)) return;
+  e.preventDefault();
+  snap();
+  const k = h.dataset.rk;
+  const col = root.querySelector(`col[data-ck="${k}"]`);
+  const w = Math.max(MINW(k), Math.round(col.getBoundingClientRect().width + (e.key == "ArrowRight" ? 16 : -16)));
+  S.widths[k] = w;
+  cols();
+  save();
+ });
+ const outside = e => {
+  if (S.open == null || e.target.closest(".panel")) return !1;
+  S.open = null;
+  draw();
+  return !0;
+ };
+ document.addEventListener("click", e => {
+  root.contains(e.target) || outside(e);
+ });
+ function go(id) {
+  let t = root.querySelector(".navtoast");
+  if (!t) {
+   t = document.createElement("div");
+   t.className = "navtoast";
+   t.setAttribute("role", "status");
+   root.appendChild(t);
+  }
+  t.textContent = `Would go to /trails/${id}`;
+  clearTimeout(root._nt);
+  root._nt = setTimeout(() => t.remove(), 2200);
+ }
+ root.addEventListener("click", e => {
+  const nt = e.target.closest(".wide tbody tr[data-rid]");
+  if (nt && o.rowOpen == "navigate" && !e.target.closest("button,input,label")) {
+   e.preventDefault();
+   e.stopPropagation();
+   go(nt.dataset.rid);
+  }
+ }, !0);
+ root.addEventListener("click", e => {
+  const tr = e.target.closest(".wide tbody tr[data-rid]");
+  S.open == null || tr && (o.rowOpen == "drawer" || o.rowOpen == "overlay") && !e.target.closest("button,input,label,a") || e.target.closest(".panel") || outside(e);
+  if (tr && (o.rowOpen == "drawer" || o.rowOpen == "overlay") && !e.target.closest("button,input,label,a")) {
+   e.stopPropagation();
+   close();
+   S.open = S.open === +tr.dataset.rid ? null : +tr.dataset.rid;
+   return draw();
+  }
+  const t = e.target.closest("button");
+  if (!t) return;
+  e.stopPropagation();
+  if (pop && pop._opener === t) {
+   close();
+   return;
+  }
+  if (t.classList.contains("viewbtn")) return openView(t);
+  if (t.classList.contains("rowmenu")) {
+   const b = t.getBoundingClientRect();
+   return rowMenu(b.right - 180, b.bottom + 4, t);
+  }
+  if (t.classList.contains("doedit") && !t.classList.contains("mi")) return openEditor([ ...S.sel ]);
+  if (t.classList.contains("dodelete") && !t.classList.contains("mi")) return doDelete([ ...S.sel ]);
+  if (t.classList.contains("clearsel")) {
+   S.sel.clear();
+   return draw();
+  }
+  if (t.classList.contains("closep")) {
+   S.open = null;
+   return draw();
+  }
+  if (t.classList.contains("sizebtn")) {
+   close();
+   pop = document.createElement("div");
+   pop.className = "pop";
+   pop.setAttribute("role", "menu");
+   pop.style.minWidth = "140px";
+   pop.innerHTML = [ 10, 20, 50 ].map(n => `<button class="mi" role="menuitemradio" aria-checked="${n == S.size}" data-size="${n}"><span style="flex:1">${n} rows</span>${n == S.size ? '<i class="ti ti-check" style="color:var(--accent-link)"></i>' : ""}</button>`).join("");
+   document.body.appendChild(pop);
+   const b = t.getBoundingClientRect();
+   const below = b.bottom + pop.offsetHeight + 8 < innerHeight;
+   pop.style.top = (below ? b.bottom + scrollY + 4 : b.top + scrollY - pop.offsetHeight - 4) + "px";
+   pop.style.left = b.left + scrollX + "px";
+   pop.addEventListener("click", e => {
+    e.stopPropagation();
+    const m = e.target.closest("[data-size]");
+    if (!m) return;
+    S.size = +m.dataset.size;
+    S.page = 1;
+    close();
+    draw();
+    root.querySelector(".sizebtn")?.focus();
+   });
+   pop.querySelector('[aria-checked="true"]').focus();
+   return;
+  }
+  if (t.dataset.f) return open(t, t.dataset.f, !1);
+  if (t.dataset.hf) return open(t, t.dataset.hf, !1);
+  if (t.dataset.s) {
+   const k = t.dataset.s;
+   S.sort = S.sort.k == k ? {
+    k: k,
+    d: -S.sort.d
+   } : {
+    k: k,
+    d: k == "date" ? -1 : 1
+   };
+   return load();
+  }
+  if (t.classList.contains("prev")) {
+   S.page--;
+   $(".body").scrollTop = 0;
+   return draw();
+  }
+  if (t.classList.contains("next")) {
+   S.page++;
+   $(".body").scrollTop = 0;
+   return draw();
+  }
+ });
+ root.addEventListener("change", e => {
+  if (e.target.classList.contains("size")) {
+   S.size = +e.target.value;
+   S.page = 1;
+   return draw();
+  }
+  if (e.target.classList.contains("all")) {
+   const d = [ ...root.querySelectorAll("tbody [data-id]") ].map(x => +x.dataset.id);
+   d.forEach(i => e.target.checked ? S.sel.add(i) : S.sel.delete(i));
+   return draw();
+  }
+  if (e.target.dataset.id) {
+   const id = +e.target.dataset.id;
+   e.target.checked ? S.sel.add(id) : S.sel.delete(id);
+   draw();
+  }
+ });
+ document.addEventListener("click", () => {
+  pop && close();
+ });
+ document.addEventListener("keydown", e => {
+  if (e.key == "Escape" && pop) {
+   const op = document.querySelector('[aria-expanded="true"]');
+   close();
+   op?.setAttribute("aria-expanded", "false");
+   op?.focus();
+  }
+ });
+ let lastW = 0, raf = 0;
+ new ResizeObserver(() => {
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(() => {
+   const w = Math.round(root.clientWidth);
+   if (w === lastW) return;
+   lastW = w;
+   draw();
+  });
+ }).observe(root);
+ shell();
+ return {
+  set(k, v) {
+   if (k == "rowOpen") {
+    S.open = null;
+    panel();
+   }
+   o[k] = v;
+   S.page = 1;
+   S.shown = 50;
+   shell();
+  }
+ };
+}
+
+const W = mk(document.getElementById("WB"), {
+ filters: "headings",
+ footer: "pager",
+ ra: [ "hover", "toolbar" ],
+ sb: "beside",
+ edit: "bulk",
+ rowOpen: ""
+});
+
+const PF = document.getElementById("Pframe");
+
+const PO = {
+ footer: "scroll",
+ icon: "off",
+ group: "off"
+};
+
+const P = {
+ set(k, v) {
+  PO[k] = k == "icon" ? v ? "on" : "off" : k == "group" ? v || "off" : v;
+  PF.contentWindow?.postMessage({
+   O: PO
+  }, "*");
+ }
+};
+
+const NF = document.getElementById("Nframe");
+
+function themeToPhone() {
+ const H = document.documentElement;
+ [ PF, NF ].forEach(f => f?.contentWindow?.postMessage({
+  theme: H.dataset.t || "",
+  palette: H.dataset.p
+ }, "*"));
+}
+
+NF.addEventListener("load", () => {
+ themeToPhone();
+});
+
+PF.addEventListener("load", () => {
+ themeToPhone();
+ PF.contentWindow.postMessage({
+  O: PO
+ }, "*");
+});
+
+function wire(id, inst) {
+ document.getElementById(id).addEventListener("click", e => {
+  const b = e.target.closest(".seg button");
+  if (!b) return;
+  const seg = b.parentElement;
+  seg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  inst.set(seg.dataset.o, b.dataset.v);
+  id != "wprops" || seg.dataset.o != "state" && seg.dataset.o != "footer" || NF.contentWindow?.postMessage({
+   O: {
+    [seg.dataset.o]: b.dataset.v
+   }
+  }, "*");
+ });
+}
+
+function stSeg(id) {
+ document.querySelectorAll(`#${id} [data-o=state] button`).forEach(b => b.classList.toggle("on", b.dataset.v == ""));
+}
+
+function confirmDelete(n, ok) {
+ const d = document.createElement("dialog");
+ d.className = "cdlg";
+ d.setAttribute("aria-labelledby", "cdt");
+ d.innerHTML = `<h3 id="cdt">${n == 1 ? "Delete this trail?" : `Delete ${n} trails?`}</h3><p>You can undo this right after it's deleted.</p><div class="cbtns"><button class="btn ccan" autofocus>Cancel</button><button class="btn cdel">Delete</button></div>`;
+ document.body.appendChild(d);
+ d.showModal();
+ d.addEventListener("close", () => d.remove());
+ d.querySelector(".ccan").onclick = () => d.close();
+ d.querySelector(".cdel").onclick = () => {
+  d.close();
+  ok();
+ };
+ d.addEventListener("click", e => {
+  e.target === d && d.close();
+ });
+}
+
+addEventListener("message", e => {
+ if (e.data && e.data.stateDone) if (e.source === NF.contentWindow) {
+  W.set("state", "");
+  stSeg("wprops");
+ } else {
+  PO.state = "";
+  stSeg("pprops");
+ }
+});
+
+wire("wprops", W);
+
+wire("pprops", P);
+
+const H = document.documentElement;
+
+matchMedia("(prefers-color-scheme: dark)").matches && (H.dataset.t = "dark");
+
+function sync() {
+ typeof themeToPhone == "function" && themeToPhone();
+ document.querySelectorAll("#bar button").forEach(b => b.classList.toggle("on", b.dataset.sp === H.dataset.p || b.dataset.st === H.dataset.t));
+}
+
+document.getElementById("bar").onclick = e => {
+ const b = e.target.closest("button");
+ if (!b) return;
+ b.dataset.sp && (H.dataset.p = b.dataset.sp);
+ b.dataset.st && (H.dataset.t = b.dataset.st);
+ sync();
+};
+
+sync();
+{const fitN=()=>document.body.classList.toggle("isnarrow",document.querySelector("main").clientWidth-40<600);addEventListener("resize",fitN);fitN()}
+</script>
+</body>
+</html>

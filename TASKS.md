@@ -83,6 +83,11 @@ table there, after each part has covered its own pieces (D-295).
 
 ##### F14b2: the pager or endless scroll
 
+- [ ] Storybook's DataTable page can fail its mode check on CI: after the toolbar switches to light,
+      its tables stay dark (Chromium, PR #41's `build`; passed locally 4 times out of 4). Likely
+      the States story is still drawing when the toolbar changes, so Storybook reloads the page and
+      loses the change. Make the page finish drawing first, and check it passes several runs in a
+      row — `stories/components/data-table.stories.tsx`, `test/catalog/docs-pages.check.ts`
 - [ ] Footer: pager with Rows per page (10, 20, 50; default 10) and "Previous · 1–10 of 60 · Next",
       or endless scroll (50 at a time); both counts are props (D-230)
 - [ ] Footer hidden in every state (D-248)
@@ -212,3 +217,9 @@ DataTable's page (`stories/components/data-table.stories.tsx`), and a link from
       `src/components/chips/chips.browser.test.tsx`
 - [ ] Stop with an error, not quietly, if the publish script can't read the tip of `main`, and test
       its message when a command can't start — `scripts/release-publish.mjs`, `test/release.test.ts`
+- [ ] Make "release only from main" a hard limit (D-324): a `release` environment whose deployment
+      branches are only `main`, named on the publish job and in npm's trusted-publisher settings
+      (owner-only steps in GitHub and npm) — `.github/workflows/release.yml`, `AGENTS.md`
+- [ ] Reword "main has moved on" now that nothing runs on a push (D-322): "start a new run to release
+      its newer commit", not "the newer commit's run covers this one", and assert the full text —
+      `scripts/release-plan.mjs`, `scripts/release-publish.mjs`, `test/release.test.ts`

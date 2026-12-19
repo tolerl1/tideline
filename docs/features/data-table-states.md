@@ -1,6 +1,6 @@
 # DataTable, wide layout: loading, empty and error states (F14b)
 
-Status: in review
+Status: done
 
 ## Goal
 

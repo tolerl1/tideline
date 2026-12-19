@@ -220,9 +220,11 @@ Each test command starts one browser with at most four workers. Run them one at 
 On every pull request, CI runs all of these checks in two jobs: `ci` checks the code and runs the tests,
 and `build` builds the package and Storybook and checks Storybook.
 
-When a pull request merges, its title decides whether a new version goes to npm. A `fix` or `perf` title
-releases a patch version, `feat` a minor version, and a `!` before the colon, such as `feat!: …`, a major
-version. Other types, such as `docs`, don't release.
+A merge doesn't publish anything by itself: its title decides what goes in the next release. A `fix` or
+`perf` title asks for a patch version, `feat` a minor version, and a `!` before the colon, such as
+`feat!: …`, a major version. Other types, such as `docs`, don't release. The owner starts a release from
+Actions → Release → Run workflow on `main`. It publishes one version for every merge since the last
+one, with their changelog. Tick Dry run to see the next version and its changelog without publishing.
 
 ## License
 

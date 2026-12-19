@@ -81,16 +81,21 @@ table there, after each part has covered its own pieces (D-295).
       prop. Add one, or drop the icons (D-270) — `src/components/empty-state/EmptyState.tsx`,
       `docs/guidelines/empty-state.md`
 
-##### F14b2: the pager or endless scroll
+##### F14b2: the pager
 
-- [ ] Storybook's DataTable page can fail its mode check on CI: after the toolbar switches to light,
-      its tables stay dark (Chromium, PR #41's `build`; passed locally 4 times out of 4). Likely
-      the States story is still drawing when the toolbar changes, so Storybook reloads the page and
-      loses the change. Make the page finish drawing first, and check it passes several runs in a
-      row — `stories/components/data-table.stories.tsx`, `test/catalog/docs-pages.check.ts`
+- [x] Storybook's DataTable page could fail its mode check on CI (PR #41's `build`): slowed 8×, the
+      page reloaded itself after a toolbar change and lost it. The States story's SegmentedControl
+      caused it, not unfinished drawing: the story now shows its states as still tables, and a
+      catalog check runs the page slowed 8× — `stories/components/data-table.stories.tsx`,
+      `test/catalog/docs-pages.check.ts`
+- [x] Pager: Rows per page (10, 20, 50; default 10) and "Previous · 1–10 of 60 · Next", with the
+      page and size from the app or kept by the table (D-230, D-329)
+- [x] Footer hidden in every state (D-248)
+
+##### F14b3: endless scroll
+
 - [ ] Footer: pager with Rows per page (10, 20, 50; default 10) and "Previous · 1–10 of 60 · Next",
       or endless scroll (50 at a time); both counts are props (D-230)
-- [ ] Footer hidden in every state (D-248)
 
 ##### F14c: search and column filters
 

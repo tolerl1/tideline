@@ -29,7 +29,9 @@ const [open, setOpen] = useState(false);
 </Sheet>;
 ```
 
-To pick one option from a handful, use a [`PickerSheet`](picker-sheet.md).
+To pick one option from a handful, use a [`PickerSheet`](picker-sheet.md). For a few controls that apply
+at once under a button, such as a table column's filter on a wide screen, use a [`Popover`](popover.md):
+it isn't modal, and closes when people move on.
 
 ## Opening and closing
 

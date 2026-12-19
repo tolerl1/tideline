@@ -18,7 +18,7 @@ mode, with the usage guidelines.
 - **React:** React 19. `react` and `react-dom` are peer dependencies.
 - **Package manager:** You can use any package manager.
 - **Browsers:** Chrome and Edge 120 or later, Firefox 125 or later, and Safari 17 or later. In older
-  supported versions, menus and tooltips use simpler fallbacks.
+  supported versions, menus, popovers and tooltips use simpler fallbacks.
 
 ## Install in an app
 
@@ -91,6 +91,7 @@ props, and the guideline.
 | `Loading`, `Skeleton`           | Hold the layout while content loads, and tell screen readers                   | [Skeleton](docs/guidelines/skeleton.md)                  |
 | `Menu`                          | Open a short list of actions from a button                                     | [Menu](docs/guidelines/menu.md)                          |
 | `Meter`                         | Show an amount within a known limit, such as storage used                      | [Meter](docs/guidelines/meter.md)                        |
+| `Popover`                       | Open a small panel of controls from a button, such as a column's filter        | [Popover](docs/guidelines/popover.md)                    |
 | `PickerChip`                    | Show a choice's value, and open a sheet to change it                           | [PickerChip](docs/guidelines/picker-chip.md)             |
 | `PickerSheet`                   | Choose one option from a handful in a modal panel                              | [PickerSheet](docs/guidelines/picker-sheet.md)           |
 | `RadioGroup`                    | Choose one from a few options that are all in view                             | [RadioGroup](docs/guidelines/radio-group.md)             |

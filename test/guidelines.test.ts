@@ -217,6 +217,7 @@ describe("the choosing guideline", () => {
     for (const phrase of [
       "**Choices that each show different content:** [`Tabs`](tabs.md)",
       "**A list of actions, not a value:** [`Menu`](menu.md)",
+      "[`Popover`](popover.md)",
       "**Information, not a control:** [`Badge`](badge.md)",
     ]) {
       expect(text).toContain(phrase);
@@ -339,6 +340,36 @@ describe("the tooltip guideline", () => {
       "**Never put anything essential in a tooltip,**",
     ]) {
       expect(tooltip).toContain(phrase);
+    }
+  });
+});
+
+describe("the popover guideline", () => {
+  const text = read("popover").replaceAll(/\s+/g, " ");
+
+  it("says when to use a popover, a menu or a sheet, and is linked from them", () => {
+    for (const phrase of ["| `Popover` ", "| [`Menu`](menu.md) ", "| [`Sheet`](sheet.md) "]) {
+      expect(text).toContain(phrase);
+    }
+    for (const other of ["menu", "sheet", "choosing"]) {
+      expect(read(other)).toContain("](popover.md)");
+    }
+  });
+
+  it("explains focus, closing, close(), place and older browsers", () => {
+    for (const phrase of [
+      "moves focus to the panel's first control",
+      "the first Escape closes the menu and the second the panel",
+      "Focus goes where the click put it",
+      "Tab past the last closes the panel and moves on",
+      "`close` puts focus back on the button",
+      "Disabling an open popover closes it",
+      "in right-to-left text it lines up with the button's right edge",
+      "needs Safari 26, Chrome or Edge 131, or Firefox 147",
+      "opens along the foot of the screen",
+      "https://webkit.org/b/267688",
+    ]) {
+      expect(text).toContain(phrase);
     }
   });
 });

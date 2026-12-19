@@ -100,7 +100,7 @@ describe("README.md", () => {
     for (const version of ["Chrome and Edge 120", "Firefox 125", "Safari 17"]) {
       expect(requirements).toContain(version);
     }
-    expect(requirements).toMatch(/menus and tooltips use simpler fallbacks/i);
+    expect(requirements).toMatch(/menus, popovers and tooltips use simpler fallbacks/i);
   });
 
   it("keeps app requirements out of Develop", () => {

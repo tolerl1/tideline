@@ -1,6 +1,6 @@
 # DataTable, wide layout: loading, empty and error states (F14b)
 
-Status: building
+Status: in review
 
 ## Goal
 
@@ -128,18 +128,18 @@ box, as the mockup does. The alternative, drawing states outside the table, lost
 would have to be drawn twice.
 
 Paused rows aren't `inert`, since that would drop focus to the page. Instead, while `loading`, a
-capture-phase click handler on the body cancels clicks (links, row opening), Enter on a row does
-nothing, and a capture-phase keydown handler stops the keys that open a ⋯ menu (Menu opens on Up and
-Down itself, not only on a click). Arrow keys between rows still work. A ⋯ menu open when loading
-starts is closed by calling `hidePopover()` on its open list; Menu's own toggle handling puts focus
-back on its button. Screen readers learn of the pause from the table's `aria-busy` and the ⋯
-buttons' `aria-disabled`.
+capture-phase click handler on the body cancels clicks (links, row opening, the ⋯ button), and Enter
+on a row does nothing. The paused ⋯ button also loses its `popoverTarget` and Menu's key handler,
+which opens the menu on Up and Down, so no key opens it, and Tab still leaves it. Arrow keys between
+rows still work. A ⋯ menu open when loading starts is closed by calling `hidePopover()` on its open
+list; Menu's own toggle handling puts focus back on its button. Screen readers learn of the pause
+from the table's `aria-busy` and the ⋯ buttons' `aria-disabled`.
 
-The state cell's content is `position: sticky` at the start edge and as wide as the scroll box (the
-box gets `container-type: inline-size` and an explicit `inline-size: 100%`, so `100cqi` is its
-width), so it stays in view when the columns are wider. The state cell overrides the cells'
-`overflow: hidden`, `white-space: nowrap` and fixed height, which would stop it sticking and
-wrapping.
+The state cell's content is `position: sticky` at the start edge and as wide as the scroll box, so it
+stays in view when the columns are wider. A `ResizeObserver` sets the box's width as
+`--tl-data-table-box`. The plan was `container-type: inline-size` and `100cqi`, but a size container
+collapses in a flex row, so it lost. The state cell overrides the cells' `overflow: hidden`,
+`white-space: nowrap` and fixed height, which would stop it sticking and wrapping.
 
 The status and alert lines copy `Loading`'s 100ms delay. The ⋯ name fallback reads the first cell's
 text after each render, only for rows whose plain value is empty, and draws again only when a name

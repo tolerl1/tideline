@@ -4708,15 +4708,25 @@ describe("resizing", () => {
     expect(cutOff()).toEqual([false, false, false]);
     // A column of short values fits its heading: the label, sort icon and filter button. With a
     // mouse, by a double-click; an iPhone has none (D-367).
+    const before = widthOf(headingOf("Last report"));
     if (dragsByMouse) {
       await userEvent.dblClick(handleOf("Last report"));
     } else {
       handleOf("Last report").focus();
       await userEvent.keyboard("{Enter}");
     }
-    const label = query(".tl-data-table__label", headingOf("Last report"));
+    const heading = headingOf("Last report");
+    const label = query(".tl-data-table__label", heading);
     expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
-    expect(widthOf(headingOf("Last report"))).toBeLessThan(160);
+    // Its buttons fill it, with only the heading's padding to spare: 10px at each end, less the 6px
+    // the sort button's fill reaches into the start. Buttons are 44px wide on touch screens, so no
+    // fixed width.
+    const sort = query(".tl-data-table__sort", heading).getBoundingClientRect();
+    const filter = query(".tl-data-table__filter", heading).getBoundingClientRect();
+    const spare = heading.getBoundingClientRect().width - (filter.right - sort.left);
+    expect(spare).toBeGreaterThanOrEqual(0);
+    expect(spare).toBeLessThanOrEqual(16);
+    expect(widthOf(heading)).toBeLessThan(before);
   });
 
   it("names the handle with its width", async () => {

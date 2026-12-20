@@ -156,9 +156,9 @@ because it doesn't fire when the first rows don't fill the box, and it runs on e
 
 - [x] T1: Records — this doc, `DECISIONS.md`, `docs/PLAN.md`, `TASKS.md`,
       `docs/features/data-table-pager.md`
-- [ ] T2: Card fill, the scrolling box, stuck headings and focus clearance (AC-1, AC-9) —
+- [x] T2: Card fill, the scrolling box, stuck headings and focus clearance (AC-1, AC-9) —
       `src/components/data-table/`, `src/components/forced-colors.browser.test.tsx`
-- [ ] T3: Asking, the end note, failure, keyboard, row counts, new queries and wording (AC-2 to AC-8)
+- [x] T3: Asking, the end note, failure, keyboard, row counts, new queries and wording (AC-2 to AC-8)
       — `src/components/data-table/` (`DataTable.tsx`, `EndNote.tsx`, `footer-text.ts`, `Pager.tsx`)
 - [ ] T4: Story and guideline (AC-10) — `stories/components/data-table.stories.tsx`,
       `docs/guidelines/data-table.md`, `test/catalog.test.ts`, `test/guidelines.test.ts`

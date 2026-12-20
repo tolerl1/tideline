@@ -264,6 +264,9 @@ describe("the data table props table", () => {
       "defaultPageSize",
       "pageSizes",
       "onPageSizeChange",
+      "onLoadMore",
+      "loadMoreSize",
+      "maxHeight",
       "footerText",
     ]);
     expect(Object.values(props).filter((prop) => prop.description === "")).toEqual([]);
@@ -276,7 +279,7 @@ describe("the data table props table", () => {
     expect(props["error"]?.default).toBeUndefined();
     expect(props["rowKeysHint"]?.default).toBe('"Up and Down move between rows."');
     // The pager's English words are defaults the app can replace (D-318).
-    expect(props["footer"]?.type).toBe('"pager"');
+    expect(props["footer"]?.type).toBe('"pager" | "scroll"');
     expect(props["defaultPage"]?.default).toBe("1");
     expect(props["footerText"]?.type).toBe("Partial<DataTableFooterText>");
   });

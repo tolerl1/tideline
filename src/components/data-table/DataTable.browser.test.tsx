@@ -807,6 +807,19 @@ describe("tap targets", () => {
     expect(tapHeights()).toEqual([44, 44, 44, 44, 44, 44]);
   });
 
+  it("makes endless scroll's Try again 44px tall at 760px and narrower", async () => {
+    await page.viewport(760, 800);
+    await render(
+      <Trails
+        footer="scroll"
+        total={60}
+        onLoadMore={async () => Promise.reject(new Error("offline"))}
+      />,
+    );
+    await vi.waitFor(() => expect(tryAgain()).not.toBeNull());
+    expect(tryAgain()!.getBoundingClientRect().height).toBe(44);
+  });
+
   it.skipIf(!hasTouch)("makes them 44px tall on a touch screen at any width", async () => {
     await setTouch(true);
     await render(<Tappable />);
@@ -1341,6 +1354,42 @@ describe.each(combinations)("%s in %s mode", (palette, theme) => {
       expect(contrast(footerEdge, behind)).toBeGreaterThanOrEqual(3);
     },
   );
+
+  it.each(["card", "background"])(
+    "fills its box with the card color on %s, and keeps the end note at 4.5:1",
+    async (surface) => {
+      root.dataset.palette = palette;
+      root.dataset.theme = theme;
+      const fill = (selector: string): number[] =>
+        paint(getComputedStyle(query(selector)).backgroundColor);
+      const screen = await render(
+        <div style={{ background: `var(--${surface})`, padding: 16 }}>
+          <Trails footer="pager" total={60} />
+        </div>,
+      );
+      expect([fill(".tl-data-table__scroll"), fill(".tl-data-table__footer")]).toEqual([
+        resolveToken("card"),
+        resolveToken("card"),
+      ]);
+      await screen.rerender(
+        <div style={{ background: `var(--${surface})`, padding: 16 }}>
+          <Trails
+            footer="scroll"
+            total={60}
+            onLoadMore={async () => Promise.reject(new Error("offline"))}
+          />
+        </div>,
+      );
+      expect([fill(".tl-data-table__scroll"), fill("th")]).toEqual([
+        resolveToken("card"),
+        resolveToken("card"),
+      ]);
+      await vi.waitFor(() => expect(tryAgain()).not.toBeNull());
+      expect(textContrast(query(".tl-data-table__end > span"))).toBeGreaterThanOrEqual(4.5);
+      const line = paint(getComputedStyle(query(".tl-data-table__end")).borderTopColor);
+      expect(line).toEqual(resolveToken("border"));
+    },
+  );
 });
 
 /** The pager, or null. */
@@ -1580,6 +1629,12 @@ describe("the pager", () => {
     expect(onPageChange.mock.calls.flat()).toEqual([2]);
   });
 
+  it("tells screen readers each row's place in the total", async () => {
+    await render(<Trails footer="pager" total={60} defaultPage={2} />);
+    expect(query("table").getAttribute("aria-rowcount")).toBe("61");
+    expect(rowsOf().map((row) => row.getAttribute("aria-rowindex"))).toEqual(["12", "13", "14"]);
+  });
+
   it("points its chevrons the other way in right-to-left text", async () => {
     const screen = await render(<Trails footer="pager" total={60} />);
     expect(chevronsFlipped()).toEqual([false, false]);
@@ -1630,5 +1685,340 @@ describe.skipIf(!isChromium)("the pager in the accessibility tree", () => {
     expect(await region()).toEqual(["1–10 of 60", "polite", true]);
     await press("Next page");
     expect(await region()).toEqual(["11–20 of 60", "polite", true]);
+  });
+});
+
+/** 240 made-up trails, for endless scroll. */
+const MANY: Trail[] = Array.from({ length: 240 }, (_, at) => ({
+  id: `m${at + 1}`,
+  trail: `Trail ${at + 1}`,
+  region: "Foothills",
+  status: "Open",
+  report: "2026-12-01",
+  distance: at + 1,
+}));
+
+type LoadMore = NonNullable<DataTableProps<Trail>["onLoadMore"]>;
+
+const boxOf = (): HTMLElement => query(".tl-data-table__scroll");
+const noteOf = (): HTMLElement | null => document.querySelector(".tl-data-table__end");
+const noteText = (): string => query(".tl-data-table__end > span").textContent;
+const tryAgain = (): HTMLButtonElement | null =>
+  document.querySelector<HTMLButtonElement>(".tl-data-table__end .tl-button");
+/** Scrolls the table's box, and waits for the browser to say what's in view. */
+async function scrollBox(top: number): Promise<void> {
+  boxOf().scrollTop = top;
+  await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+}
+const toEnd = async (): Promise<void> => scrollBox(boxOf().scrollHeight);
+/** A short wait, for a request that mustn't come. */
+const settle = async (): Promise<void> => new Promise((done) => setTimeout(done, 150));
+
+describe("endless scroll", () => {
+  it("scrolls its own box under stuck headings", async () => {
+    await render(<Trails footer="scroll" rows={MANY.slice(0, 50)} total={240} />);
+    const box = boxOf();
+    // 28rem by default, and the page doesn't scroll.
+    expect(box.getBoundingClientRect().height).toBe(448);
+    expect(box.scrollHeight).toBeGreaterThan(box.clientHeight);
+    expect(document.documentElement.scrollHeight).toBeLessThanOrEqual(800);
+    await scrollBox(600);
+    expect(box.scrollTop).toBe(600);
+    expect(window.scrollY).toBe(0);
+    const heading = query("th").getBoundingClientRect();
+    expect(heading.top).toBe(box.getBoundingClientRect().top + 1);
+  });
+
+  it("takes the app's height", async () => {
+    const screen = await render(
+      <Trails footer="scroll" rows={MANY.slice(0, 50)} total={240} maxHeight={300} />,
+    );
+    expect(boxOf().getBoundingClientRect().height).toBe(300);
+    await screen.rerender(
+      <Trails footer="scroll" rows={MANY.slice(0, 50)} total={240} maxHeight="20rem" />,
+    );
+    expect(boxOf().getBoundingClientRect().height).toBe(320);
+    // Fewer rows: only as tall as they are.
+    await screen.rerender(<Trails footer="scroll" total={3} maxHeight={600} />);
+    expect(boxOf().getBoundingClientRect().height).toBeLessThan(400);
+    expect(boxOf().scrollHeight).toBe(boxOf().clientHeight);
+  });
+
+  it.each([1280, 760])("keeps a focused row clear of the headings at %ipx", async (width) => {
+    await page.viewport(width, 800);
+    await render(<Trails footer="scroll" rows={MANY.slice(0, 50)} total={240} />);
+    await scrollBox(1200);
+    const row = rowsOf()[20]!;
+    row.focus();
+    await userEvent.keyboard("{ArrowUp}");
+    const above = rowsOf()[19]!;
+    expect(document.activeElement).toBe(above);
+    const head = query("thead").getBoundingClientRect();
+    expect(above.getBoundingClientRect().top).toBeGreaterThanOrEqual(head.bottom - 0.5);
+  });
+
+  it("keeps the line under its stuck headings", async () => {
+    await render(<Trails footer="scroll" rows={MANY.slice(0, 50)} total={240} />);
+    await scrollBox(800);
+    const style = getComputedStyle(query("th"));
+    expect([style.position, style.borderBottomStyle, style.borderBottomWidth]).toEqual([
+      "sticky",
+      "solid",
+      "1px",
+    ]);
+    expect(paint(style.borderBottomColor)).toEqual(resolveToken("input"));
+    expect(paint(style.backgroundColor)).toEqual(resolveToken("card"));
+    // The line is the heading's own border, so it is on screen with it, at the box's top.
+    expect(query("th").getBoundingClientRect().top).toBe(boxOf().getBoundingClientRect().top + 1);
+  });
+
+  it("asks for the next rows near the end", async () => {
+    const onLoadMore = vi.fn<LoadMore>();
+    await render(
+      <Trails footer="scroll" rows={MANY.slice(0, 50)} total={240} onLoadMore={onLoadMore} />,
+    );
+    await settle();
+    expect(onLoadMore).not.toHaveBeenCalled();
+    await toEnd();
+    await vi.waitFor(() => expect(onLoadMore.mock.calls).toEqual([[{ offset: 50, limit: 50 }]]));
+    expect(noteText()).toBe("Loading more…");
+  });
+
+  it("asks at once when the rows don't fill the box", async () => {
+    const onLoadMore = vi.fn<LoadMore>();
+    await render(<Trails footer="scroll" total={60} loadMoreSize={20} onLoadMore={onLoadMore} />);
+    await vi.waitFor(() => expect(onLoadMore.mock.calls).toEqual([[{ offset: 3, limit: 20 }]]));
+  });
+
+  it("asks once until the rows arrive", async () => {
+    const onLoadMore = vi.fn<LoadMore>();
+    const screen = await render(<Trails footer="scroll" total={60} onLoadMore={onLoadMore} />);
+    await vi.waitFor(() => expect(onLoadMore).toHaveBeenCalledTimes(1));
+    await screen.rerender(<Trails footer="scroll" total={60} onLoadMore={onLoadMore} />);
+    await settle();
+    expect(onLoadMore).toHaveBeenCalledTimes(1);
+    await screen.rerender(
+      <Trails footer="scroll" rows={MANY.slice(0, 6)} total={60} onLoadMore={onLoadMore} />,
+    );
+    await vi.waitFor(() => expect(onLoadMore).toHaveBeenCalledTimes(2));
+    expect(onLoadMore.mock.lastCall).toEqual([{ offset: 6, limit: 50 }]);
+  });
+
+  it("stops at the total, or the rows given when the total shrinks", async () => {
+    const onLoadMore = vi.fn<LoadMore>();
+    const screen = await render(<Trails footer="scroll" total={3} onLoadMore={onLoadMore} />);
+    await screen.rerender(<Trails footer="scroll" total={2} onLoadMore={onLoadMore} />);
+    expect(noteText()).toBe("That's everything · Showing 3 of 3");
+    // Without a total, it counts the rows it's given.
+    await screen.rerender(<Trails footer="scroll" onLoadMore={onLoadMore} />);
+    await settle();
+    expect(onLoadMore).not.toHaveBeenCalled();
+    expect(noteText()).toBe("That's everything · Showing 3 of 3");
+  });
+
+  it("doesn't ask while loading or in a state", async () => {
+    const onLoadMore = vi.fn<LoadMore>();
+    const props = { footer: "scroll", total: 60, onLoadMore } as const;
+    const screen = await render(<Trails {...props} loading />);
+    await settle();
+    await screen.rerender(<Trails {...props} loading rows={[]} />);
+    await settle();
+    await screen.rerender(<Trails {...props} error={FAILED} />);
+    await settle();
+    await screen.rerender(<Trails {...props} rows={[]} />);
+    await settle();
+    expect(onLoadMore).not.toHaveBeenCalled();
+    await screen.rerender(<Trails {...props} />);
+    await vi.waitFor(() => expect(onLoadMore).toHaveBeenCalledTimes(1));
+  });
+
+  it("doesn't ask again for a load that brought nothing", async () => {
+    const onLoadMore = vi.fn<LoadMore>(async () => {});
+    await render(
+      <Trails footer="scroll" rows={MANY.slice(0, 50)} total={240} onLoadMore={onLoadMore} />,
+    );
+    await toEnd();
+    await vi.waitFor(() => expect(noteText()).toBe("Showing 50 of 240"));
+    await settle();
+    expect(onLoadMore).toHaveBeenCalledTimes(1);
+    // The end leaves view and comes back: it asks again.
+    await scrollBox(0);
+    await toEnd();
+    await vi.waitFor(() => expect(onLoadMore).toHaveBeenCalledTimes(2));
+  });
+
+  it("says what's loaded, and when that's everything", async () => {
+    const screen = await render(<Trails footer="scroll" rows={MANY.slice(0, 50)} total={240} />);
+    const note = noteOf()!;
+    expect(note.closest("table")).toBeNull();
+    expect(note.parentElement).toBe(boxOf());
+    expect(noteText()).toBe("Showing 50 of 240");
+    await screen.rerender(<Trails footer="scroll" rows={MANY} total={240} />);
+    expect(noteText()).toBe("That's everything · Showing 240 of 240");
+  });
+
+  it("hides in every state but a later load", async () => {
+    const onLoadMore = vi.fn<LoadMore>();
+    const props = { footer: "scroll", total: 60, onLoadMore } as const;
+    const screen = await render(<Trails {...props} loading rows={[]} />);
+    const seen = [noteOf() !== null];
+    await screen.rerender(<Trails {...props} error={FAILED} />);
+    seen.push(noteOf() !== null);
+    await screen.rerender(<Trails {...props} rows={[]} />);
+    seen.push(noteOf() !== null);
+    await screen.rerender(<Trails {...props} loading />);
+    seen.push(noteOf() !== null);
+    expect(seen).toEqual([false, false, false, true]);
+    await settle();
+    expect(onLoadMore).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["fails", (): Promise<unknown> => Promise.reject(new Error("offline"))],
+    [
+      "throws",
+      (): never => {
+        throw new Error("offline");
+      },
+    ],
+  ])("offers Try again when loading more %s", async (_, fail) => {
+    const onLoadMore = vi.fn<LoadMore>(fail);
+    const screen = await render(<Trails footer="scroll" total={60} onLoadMore={onLoadMore} />);
+    await vi.waitFor(() => expect(noteText()).toBe("Couldn't load more rows."));
+    expect(rowsOf()).toHaveLength(3);
+    expect(tryAgain()?.textContent).toBe("Try again");
+    expect(query(".tl-data-table__end > span").contains(tryAgain())).toBe(false);
+    onLoadMore.mockImplementation(() => {});
+    await userEvent.click(tryAgain()!);
+    expect(onLoadMore.mock.calls).toEqual([[{ offset: 3, limit: 50 }], [{ offset: 3, limit: 50 }]]);
+    expect([noteText(), tryAgain()]).toEqual(["Loading more…", null]);
+    // New rows clear a failure too.
+    onLoadMore.mockImplementation(fail);
+    await screen.rerender(
+      <Trails footer="scroll" rows={MANY.slice(0, 4)} total={60} onLoadMore={onLoadMore} />,
+    );
+    await vi.waitFor(() => expect(noteText()).toBe("Couldn't load more rows."));
+    await screen.rerender(
+      <Trails footer="scroll" rows={MANY.slice(0, 5)} total={5} onLoadMore={onLoadMore} />,
+    );
+    expect([noteText(), tryAgain()]).toEqual(["That's everything · Showing 5 of 5", null]);
+  });
+
+  it("keeps focus in the table after Try again", async () => {
+    const onLoadMore = vi.fn<LoadMore>(async () => Promise.reject(new Error("offline")));
+    await render(between({ footer: "scroll", total: 60, onLoadMore }));
+    await vi.waitFor(() => expect(tryAgain()).not.toBeNull());
+    tryAgain()!.focus();
+    onLoadMore.mockImplementation(() => {});
+    await userEvent.keyboard("{Enter}");
+    expect(focused()).toBe("row Otter Bend");
+    // It's the Tab stop now.
+    await userEvent.tab({ shift: true });
+    await userEvent.tab();
+    expect(focused()).toBe("row Otter Bend");
+  });
+
+  it("End reaches the last row and asks for more", async () => {
+    const onLoadMore = vi.fn<LoadMore>();
+    await render(
+      <Trails footer="scroll" rows={MANY.slice(0, 50)} total={240} onLoadMore={onLoadMore} />,
+    );
+    rowsOf()[0]!.focus();
+    await settle();
+    expect(onLoadMore).not.toHaveBeenCalled();
+    await userEvent.keyboard("{End}");
+    expect(focused()).toBe("row Trail 50");
+    await vi.waitFor(() => expect(onLoadMore.mock.calls).toEqual([[{ offset: 50, limit: 50 }]]));
+  });
+
+  it("tells screen readers the full count", async () => {
+    const screen = await render(<Trails footer="scroll" rows={MANY.slice(0, 50)} total={240} />);
+    expect(query("table").getAttribute("aria-rowcount")).toBe("241");
+    expect(query("thead tr").getAttribute("aria-rowindex")).toBe("1");
+    expect(
+      rowsOf()
+        .map((row) => row.getAttribute("aria-rowindex"))
+        .slice(0, 2),
+    ).toEqual(["2", "3"]);
+    expect(rowsOf()[49]!.getAttribute("aria-rowindex")).toBe("51");
+    // Without a footer, every row is there: no count.
+    await screen.rerender(<Trails />);
+    expect(query("table").hasAttribute("aria-rowcount")).toBe(false);
+    expect(rowsOf()[0]!.hasAttribute("aria-rowindex")).toBe(false);
+  });
+
+  it("goes back to the top for a new sort", async () => {
+    const onLoadMore = vi.fn<LoadMore>(async () => Promise.reject(new Error("offline")));
+    const props = { footer: "scroll", total: 240, onLoadMore } as const;
+    const screen = await render(<Trails {...props} rows={MANY.slice(0, 50)} />);
+    await toEnd();
+    await vi.waitFor(() => expect(tryAgain()).not.toBeNull());
+    await screen.rerender(<Trails {...props} rows={MANY.slice(0, 50)} loading />);
+    expect(boxOf().scrollTop).toBeGreaterThan(0);
+    onLoadMore.mockImplementation(() => {});
+    await screen.rerender(<Trails {...props} rows={MANY.slice(0, 50).toReversed()} />);
+    expect(boxOf().scrollTop).toBe(0);
+    expect([noteText(), tryAgain()]).toEqual(["Showing 50 of 240", null]);
+  });
+
+  it("goes back to the top for a new query that keeps the first row and brings more rows", async () => {
+    const props = { footer: "scroll", total: 240 } as const;
+    const screen = await render(<Trails {...props} rows={MANY.slice(0, 50)} />);
+    await scrollBox(1000);
+    await screen.rerender(<Trails {...props} rows={MANY.slice(0, 50)} loading />);
+    await screen.rerender(<Trails {...props} rows={MANY.slice(0, 100)} />);
+    expect(boxOf().scrollTop).toBe(0);
+  });
+
+  it("keeps its place as more rows arrive", async () => {
+    const props = { footer: "scroll", total: 240 } as const;
+    const screen = await render(<Trails {...props} rows={MANY.slice(0, 50)} />);
+    await scrollBox(1000);
+    await screen.rerender(<Trails {...props} rows={MANY.slice(0, 100)} />);
+    expect(boxOf().scrollTop).toBe(1000);
+  });
+
+  it("takes its words from footerText", async () => {
+    const onLoadMore = vi.fn<LoadMore>(async () => Promise.reject(new Error("offline")));
+    const footerText = {
+      loadingMore: "Lädt weitere…",
+      loaded: (shown: number, total: number) => `${shown} von ${total}`,
+      everything: (shown: number, total: number) => `Alle ${shown} von ${total}`,
+      loadMoreFailed: "Weitere Zeilen fehlen.",
+      tryAgain: "Erneut versuchen",
+    };
+    const screen = await render(
+      <Trails footer="scroll" rows={MANY.slice(0, 50)} total={240} footerText={footerText} />,
+    );
+    expect(noteText()).toBe("50 von 240");
+    await screen.rerender(
+      <Trails
+        footer="scroll"
+        rows={MANY.slice(0, 50)}
+        total={240}
+        footerText={footerText}
+        onLoadMore={() => new Promise(() => {})}
+      />,
+    );
+    await toEnd();
+    await vi.waitFor(() => expect(noteText()).toBe("Lädt weitere…"));
+    await screen.unmount();
+    const failing = await render(
+      <Trails footer="scroll" total={60} footerText={footerText} onLoadMore={onLoadMore} />,
+    );
+    await vi.waitFor(() => expect(noteText()).toBe("Weitere Zeilen fehlen."));
+    expect(tryAgain()?.textContent).toBe("Erneut versuchen");
+    await failing.rerender(<Trails footer="scroll" footerText={footerText} />);
+    expect(noteText()).toBe("Alle 3 von 3");
+  });
+});
+
+// Reading the accessibility tree needs Chromium's DevTools.
+describe.skipIf(!isChromium)("endless scroll in the accessibility tree", () => {
+  it("puts the note in a polite live region", async () => {
+    const screen = await render(<Trails footer="scroll" rows={MANY.slice(0, 50)} total={240} />);
+    expect(await region()).toEqual(["Showing 50 of 240", "polite", true]);
+    await screen.rerender(<Trails footer="scroll" rows={MANY.slice(0, 100)} total={240} />);
+    expect(await region()).toEqual(["Showing 100 of 240", "polite", true]);
   });
 });

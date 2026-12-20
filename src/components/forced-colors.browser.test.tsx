@@ -562,6 +562,35 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
     expect(ring).toEqual(["solid", "shown"]);
   });
 
+  it("a data table keeps its line under stuck headings, on a solid fill", async () => {
+    const rows = Array.from({ length: 40 }, (_, at) => ({ id: `t${at}`, trail: `Trail ${at}` }));
+    await render(
+      <DataTable
+        label="Trails"
+        columns={[{ key: "trail", label: "Trail" }]}
+        rows={rows}
+        rowKey={(row) => row.id}
+        loadingLabel="Loading trails"
+        empty={{ title: "No trails yet" }}
+        footer="scroll"
+        total={200}
+      />,
+    );
+    const box = document.querySelector(".tl-data-table__scroll") ?? document.body;
+    box.scrollTop = 600;
+    const heading = document.querySelector("th") ?? document.body;
+    const style = getComputedStyle(heading);
+    const canvas = systemColor("Canvas");
+    expect([
+      style.position,
+      style.borderBottomStyle,
+      paint(style.borderBottomColor).join() === canvas ? "hidden" : "shown",
+    ]).toEqual(["sticky", "solid", "shown"]);
+    // Rows don't show through: the heading keeps a solid Canvas fill.
+    expect(colorsOf(heading).fill).toBe(canvas);
+    expect(style.backgroundColor).toMatch(/^rgb\(/);
+  });
+
   it("a data table's loading bar, placeholders and state icons show", async () => {
     const screen = await render(stateTable({ loading: true }));
     const bar = document.querySelector(".tl-data-table__progress") ?? document.body;

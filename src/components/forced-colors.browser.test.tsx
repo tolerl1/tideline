@@ -510,11 +510,15 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
 
   it("a data table keeps its edges and ring, and marks hovered and pressed rows and headings", async () => {
     const rows = [
-      { id: "cedar", trail: "Cedar Hollow Loop by the Old Mill and the North Fork Falls" },
+      {
+        id: "cedar",
+        trail:
+          "Cedar Hollow Loop by the Old Mill and the North Fork Falls, past the Lantern Ridge lookout and down to Otter Bend",
+      },
     ];
-    // Narrow, so the long name is cut off.
+    // Too narrow for the long name, so it's cut off; a box under 601px would stack (D-379).
     await render(
-      <div style={{ inlineSize: 200 }}>
+      <div style={{ inlineSize: 640 }}>
         <DataTable
           label="Trails"
           columns={[{ key: "trail", label: "Trail" }]}
@@ -576,13 +580,13 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
   it("a data table's resize handle and pinned area", async () => {
     await render(
       // Wide enough to pin the first column (D-366), too narrow for every column.
-      <div style={{ inlineSize: 450 }}>
+      <div style={{ inlineSize: 640 }}>
         <DataTable
           label="Trails"
           columns={[
             { key: "trail", label: "Trail", width: 120 },
-            { key: "region", label: "Region", width: 200 },
-            { key: "status", label: "Status", width: 200 },
+            { key: "region", label: "Region", width: 300 },
+            { key: "status", label: "Status", width: 300 },
           ]}
           rows={[
             { id: "cedar", trail: "Cedar Hollow", region: "Foothills", status: "Open" },
@@ -736,6 +740,59 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
     // Rows don't show through: the heading keeps a solid Canvas fill.
     expect(colorsOf(heading).fill).toBe(canvas);
     expect(style.backgroundColor).toMatch(/^rgb\(/);
+  });
+
+  it("a data table's stacked rows mark hover and press, and keep their ring and group heading's edge", async () => {
+    await render(
+      <div style={{ inlineSize: 360 }}>
+        <DataTable
+          label="Trails"
+          columns={[
+            { key: "trail", label: "Trail" },
+            { key: "status", label: "Status" },
+          ]}
+          rows={[
+            { id: "cedar", trail: "Cedar Hollow", status: "Open" },
+            { id: "otter", trail: "Otter Bend", status: "Closed" },
+          ]}
+          rowKey={(row) => row.id}
+          loadingLabel="Loading trails"
+          empty={{ title: "No trails yet" }}
+          groupBy="status"
+          rowActions={[{ label: "Rename", onSelect: () => {} }]}
+        />
+      </div>,
+    );
+    const canvas = systemColor("Canvas");
+    const highlight = systemColor("Highlight");
+    const row = document.querySelector<HTMLElement>(".tl-data-table__stacked-row") ?? document.body;
+    const fills = await sequentially([["hover"], ["hover", "active"]] as const, async (states) =>
+      whileForced(row, states, () => colorsOf(row).fill),
+    );
+    expect(fills).toEqual([highlight, highlight]);
+    const ring = await whileForced(row, ["focus", "focus-visible"], () => {
+      const style = getComputedStyle(row);
+      return [style.outlineStyle, paint(style.outlineColor).join() === canvas ? "hidden" : "shown"];
+    });
+    expect(ring).toEqual(["solid", "shown"]);
+    const heading = document.querySelector(".tl-data-table__group-heading") ?? document.body;
+    const edge = getComputedStyle(heading);
+    expect([
+      edge.borderBottomStyle,
+      paint(edge.borderBottomColor).join() === canvas ? "hidden" : "shown",
+    ]).toEqual(["solid", "shown"]);
+    // The details sheet's buttons keep their edges, and show a press.
+    row.click();
+    await expect.poll(() => document.querySelector("dialog[open]")).not.toBeNull();
+    const buttons = [...document.querySelectorAll<HTMLElement>("dialog[open] .tl-button")];
+    expect(buttons.map((button) => getComputedStyle(button).borderTopStyle)).toEqual([
+      "solid",
+      "solid",
+    ]);
+    const pressed = await sequentially(buttons, async (button) =>
+      whileForced(button, ["hover", "active"], () => colorsOf(button).fill),
+    );
+    expect(pressed).toEqual([highlight, highlight]);
   });
 
   it("a data table's loading bar, placeholders and state icons show", async () => {

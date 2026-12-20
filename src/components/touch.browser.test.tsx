@@ -123,6 +123,31 @@ function WholeTable(): React.ReactNode {
   );
 }
 
+/** A one-column table in a phone's box, so its rows stack, with row actions and a pager. */
+function StackedTable(): React.ReactNode {
+  return (
+    <DataTable
+      label="Trails"
+      columns={[{ key: "trail", label: "Trail" }]}
+      rows={[
+        { id: "cedar", trail: "Cedar Hollow" },
+        { id: "otter", trail: "Otter Bend" },
+      ]}
+      rowKey={(row) => row.id}
+      loadingLabel="Loading trails"
+      empty={{ title: "No trails yet" }}
+      searchLabel="Search trails"
+      onRowOpen={none}
+      rowActions={[
+        { label: "Rename", onSelect: none },
+        { label: "Delete", tone: "danger", onSelect: none },
+      ]}
+      footer="pager"
+      total={30}
+    />
+  );
+}
+
 interface Scene {
   /** The viewport's width. */
   width: number;
@@ -373,6 +398,21 @@ const SCENES: Record<string, Scene> = {
         .parentElement!.querySelector<HTMLButtonElement>("button[aria-haspopup]")!
         .click(),
     controls: ["Any time", "Last 7 days", "Clear filter"],
+    surfaces: ["card"],
+  },
+  // In a box 600px wide or narrower, rows stack (D-218, D-235).
+  "data table stacked rows": {
+    width: 400,
+    draw: () => <StackedTable />,
+    controls: ["Cedar Hollow", "Otter Bend"],
+    surfaces: BOTH,
+  },
+  // Tapping a stacked row opens its details (D-239).
+  "data table details sheet": {
+    width: 400,
+    draw: () => <StackedTable />,
+    open: () => control("Cedar Hollow").click(),
+    controls: ["Open", "Rename", "Delete", "Close"],
     surfaces: ["card"],
   },
   // Every part of the wide table at once (D-254, D-295).
@@ -641,6 +681,11 @@ const tooSmall = (): string[] =>
     .filter(({ width, height, iconOnly }) => height < 44 || (iconOnly && width < 44))
     .map(({ name, width, height }) => `${name} ${width}×${height}`);
 
+/** The open sheet's buttons. */
+const sheetButtons = (): Element[] => [
+  ...document.querySelectorAll("dialog[open] .tl-sheet__actions .tl-button"),
+];
+
 describe("the whole data table", () => {
   // An iPhone has no mouse: the next test covers its touch screen.
   it.skipIf(isIphone)(
@@ -673,6 +718,19 @@ describe("the whole data table", () => {
       () => getComputedStyle(handle, "::after").opacity,
     );
     expect(line).toBe("0");
+  });
+
+  it("stacked rows and the details sheet have 44px tap areas", async () => {
+    await page.viewport(400, 900);
+    await render(<StackedTable />);
+    expect(document.querySelector(".tl-data-table__list")).not.toBeNull();
+    expect(tooSmall()).toEqual([]);
+    const rows = [...document.querySelectorAll(".tl-data-table__stacked-row")];
+    expect(rows.map((row) => Math.round(row.getBoundingClientRect().height))).toEqual([62, 62]);
+    control("Cedar Hollow").click();
+    await expect.poll(() => sheetButtons().length).toBe(4);
+    const buttons = sheetButtons();
+    expect(buttons.filter((button) => button.getBoundingClientRect().height < 44)).toEqual([]);
   });
 
   // An iPhone can't hover, and has no drag handle to press (D-367).

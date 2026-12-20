@@ -288,6 +288,9 @@ describe("the data table props table", () => {
       "view",
       "defaultView",
       "onViewChange",
+      "stacked",
+      "groupBy",
+      "stackedText",
     ]);
     expect(Object.values(props).filter((prop) => prop.description === "")).toEqual([]);
     expect(props["columns"]?.type).toBe("DataTableColumn<Row>[]");

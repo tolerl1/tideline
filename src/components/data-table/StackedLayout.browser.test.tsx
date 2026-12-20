@@ -1,0 +1,790 @@
+// DataTable's stacked layout in a real browser: the switch at 600px of box width, stacked rows,
+// groups, the details sheet, keyboard, states, looks and contrast (F15a).
+import "../../tokens.css";
+import "../../components.css";
+import "./data-table.css";
+import { useState } from "react";
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
+import { page, userEvent } from "vitest/browser";
+import { render } from "vitest-browser-react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { contrast, resolveToken } from "../../../test/color.js";
+import { paint, paintedBackground, textContrast } from "../../../test/states.js";
+import { PALETTES, THEMES } from "../../tokens/palettes.js";
+import { Icon } from "../icon/Icon.js";
+import { DataTable, type DataTableColumn, type DataTableProps } from "./DataTable.js";
+import { STACKED_TEXT } from "./stacked-text.js";
+
+const root = document.documentElement;
+
+// Read final colors, not values partway through a transition.
+const noMotion = document.createElement("style");
+noMotion.textContent =
+  "*, *::before, *::after { transition: none !important; animation: none !important; }";
+document.head.append(noMotion);
+
+interface Trail {
+  id: string;
+  trail: string;
+  region: string;
+  status: string;
+  report: unknown;
+  distance: number;
+}
+
+const TRAILS: Trail[] = [
+  {
+    id: "t1",
+    trail: "Cedar Hollow",
+    region: "Foothills",
+    status: "Open",
+    report: "2026-12-14",
+    distance: 4.2,
+  },
+  {
+    id: "t2",
+    trail: "Lantern Ridge",
+    region: "North Ridge",
+    status: "Open",
+    report: "2026-12-11",
+    distance: 7.8,
+  },
+  {
+    id: "t3",
+    trail: "Otter Bend",
+    region: "River Valley",
+    status: "Closed",
+    report: "2026-12-02",
+    distance: 2.5,
+  },
+];
+
+const COLUMNS: DataTableColumn<Trail>[] = [
+  { key: "trail", label: "Trail" },
+  { key: "region", label: "Region", type: "options" },
+  { key: "report", label: "Last report", type: "date" },
+  { key: "distance", label: "Distance", type: "number", unit: "mi" },
+  { key: "status", label: "Status", type: "options" },
+];
+
+const MANY: Trail[] = Array.from({ length: 60 }, (_, at) => ({
+  id: `m${at + 1}`,
+  trail: `Trail ${at + 1}`,
+  region: "Foothills",
+  status: at < 30 ? "Open" : "Closed",
+  report: "2026-12-01",
+  distance: at + 1,
+}));
+
+const FAILED = {
+  title: "Couldn't load trails",
+  text: "Check your connection.",
+  retryLabel: "Retry",
+};
+
+/** The sample trails' table, with any other props. */
+function Trails(props: Partial<DataTableProps<Trail>>): React.ReactNode {
+  return (
+    <DataTable
+      label="Trail reports"
+      columns={COLUMNS}
+      rows={TRAILS}
+      rowKey={(row) => row.id}
+      loadingLabel="Loading trails"
+      empty={{ title: "No trails yet" }}
+      {...props}
+    />
+  );
+}
+
+/** The table in a box of this width: 600px and narrower stacks (D-374). */
+function Boxed({
+  width = 360,
+  ...props
+}: Partial<DataTableProps<Trail>> & { width?: number }): React.ReactNode {
+  return (
+    <div style={{ inlineSize: width }}>
+      <Trails {...props} />
+    </div>
+  );
+}
+
+/** Between two buttons, for Tab. */
+function Between(props: Partial<DataTableProps<Trail>> & { width?: number }): React.ReactNode {
+  return (
+    <>
+      <button type="button">Before</button>
+      <Boxed {...props} />
+      <button type="button">After</button>
+    </>
+  );
+}
+
+function query(selector: string, within: ParentNode = document): HTMLElement {
+  const element = within.querySelector<HTMLElement>(selector);
+  if (element === null) {
+    throw new Error(`no ${selector}`);
+  }
+  return element;
+}
+
+const stackedRows = (): HTMLButtonElement[] => [
+  ...document.querySelectorAll<HTMLButtonElement>(".tl-data-table__stacked-row"),
+];
+const rowOf = (key: string): HTMLElement => query(`[data-key="${key}"]`);
+/** Each row's lines, as text: primary | secondary | trailing. */
+const linesOf = (): string[] =>
+  stackedRows().map((row) =>
+    [".tl-data-table__primary", ".tl-data-table__secondary", ".tl-data-table__trailing"]
+      .map((part) => row.querySelector(part)?.textContent ?? "")
+      .join(" | "),
+  );
+const headings = (): string[] =>
+  [...document.querySelectorAll(".tl-data-table__group-heading")].map(
+    (heading) => heading.textContent,
+  );
+const sheet = (): HTMLDialogElement | null => document.querySelector("dialog[open]");
+const isTable = (): boolean => document.querySelector(".tl-data-table__table") !== null;
+const isStacked = (): boolean => document.querySelector(".tl-data-table__list") !== null;
+const focusedKey = (): string | undefined => {
+  const active = document.activeElement;
+  return active instanceof HTMLElement ? active.dataset["key"] : undefined;
+};
+
+beforeEach(async () => {
+  await page.viewport(1280, 800);
+});
+
+afterEach(() => {
+  root.removeAttribute("data-palette");
+  root.removeAttribute("data-theme");
+  vi.useRealTimers();
+});
+
+describe("the switch", () => {
+  it("switches at 600px of box width", async () => {
+    const screen = await render(<Boxed width={600} />);
+    expect([isStacked(), isTable()]).toEqual([true, false]);
+    await screen.rerender(<Boxed width={601} />);
+    await vi.waitFor(() => expect([isStacked(), isTable()]).toEqual([false, true]));
+  });
+
+  it("draws the right layout in the first frame", () => {
+    const holder = document.createElement("div");
+    document.body.append(holder);
+    const app = createRoot(holder);
+    try {
+      flushSync(() => app.render(<Boxed width={360} />));
+      // Nothing has painted yet: the layout effect already chose.
+      expect([isStacked(), isTable()]).toEqual([true, false]);
+    } finally {
+      app.unmount();
+      holder.remove();
+    }
+  });
+
+  it("draws the table while the box has no width", async () => {
+    await render(
+      <div style={{ display: "none" }}>
+        <Trails />
+      </div>,
+    );
+    expect([isStacked(), isTable()]).toEqual([false, true]);
+  });
+
+  it("follows the box, not the window", async () => {
+    const screen = await render(<Boxed width={360} />);
+    expect(isStacked()).toBe(true);
+    await screen.rerender(<Boxed width={800} />);
+    await vi.waitFor(() => expect(isTable()).toBe(true));
+    // A narrow window with a wide box keeps the table.
+    await page.viewport(500, 800);
+    await screen.rerender(<Boxed width={640} />);
+    await vi.waitFor(() => expect(isTable()).toBe(true));
+    await screen.rerender(<Boxed width={360} />);
+    await vi.waitFor(() => expect(isStacked()).toBe(true));
+  });
+
+  it("keeps focus on the row across a switch", async () => {
+    const screen = await render(<Between width={800} />);
+    query("button").focus();
+    await userEvent.keyboard("{Tab}".repeat(10));
+    // Into the rows, whatever stands before them, then down one.
+    query("tbody tr").focus();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(focusedKey()).toBe("t2");
+    await screen.rerender(<Between width={360} />);
+    await vi.waitFor(() => expect(isStacked()).toBe(true));
+    expect(focusedKey()).toBe("t2");
+    expect(document.activeElement?.matches(".tl-data-table__stacked-row")).toBe(true);
+    await userEvent.keyboard("{ArrowDown}");
+    expect(focusedKey()).toBe("t3");
+    await screen.rerender(<Between width={800} />);
+    await vi.waitFor(() => expect(isTable()).toBe(true));
+    expect(focusedKey()).toBe("t3");
+    expect(document.activeElement?.tagName).toBe("TR");
+  });
+
+  it("keeps the selection across a switch", async () => {
+    const onSelectionChange = vi.fn<(keys: string[]) => void>();
+    const draw = (width: number): React.ReactNode => (
+      <Boxed
+        width={width}
+        selectionActions={[{ label: "Edit", onSelect: () => {} }]}
+        onSelectionChange={onSelectionChange}
+      />
+    );
+    const screen = await render(draw(800));
+    await screen.getByRole("checkbox", { name: "Select Lantern Ridge" }).click();
+    expect(onSelectionChange.mock.calls).toEqual([[["t2"]]]);
+    await screen.rerender(draw(360));
+    await vi.waitFor(() => expect(isStacked()).toBe(true));
+    // Not shown while stacked, so nothing can act on it (D-381).
+    expect(document.querySelector(".tl-data-table__bar")).toBeNull();
+    await screen.rerender(draw(800));
+    await vi.waitFor(() => expect(isTable()).toBe(true));
+    await expect
+      .element(screen.getByRole("checkbox", { name: "Select Lantern Ridge" }))
+      .toBeChecked();
+    expect(onSelectionChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves out View, filters and checkboxes", async () => {
+    await render(
+      <Boxed
+        searchLabel="Search trails"
+        onFiltersChange={() => {}}
+        selectionActions={[{ label: "Edit", onSelect: () => {} }]}
+        selected={["t1"]}
+        rowActions={[{ label: "Rename", onSelect: () => {} }]}
+      />,
+    );
+    expect(document.querySelector(".tl-data-table__view")).toBeNull();
+    expect(document.querySelector(".tl-data-table__filter")).toBeNull();
+    expect(document.querySelector("input[type='checkbox']")).toBeNull();
+    expect(document.querySelector(".tl-data-table__bar")).toBeNull();
+    // Search stays until F15b gives the phone its own (D-378).
+    expect(document.querySelector("input[type='search']")).not.toBeNull();
+  });
+});
+
+describe("stacked rows", () => {
+  it("shows the default lines", async () => {
+    await render(<Boxed />);
+    expect(linesOf()).toEqual([
+      "Cedar Hollow | Foothills · 2026-12-14 | 4.2",
+      "Lantern Ridge | North Ridge · 2026-12-11 | 7.8",
+      "Otter Bend | River Valley · 2026-12-02 | 2.5",
+    ]);
+  });
+
+  it("uses hidden columns too", async () => {
+    await render(<Boxed defaultView={{ hidden: ["region", "distance"] }} />);
+    expect(linesOf()[0]).toBe("Cedar Hollow | Foothills · 2026-12-14 | 4.2");
+  });
+
+  it("has no trailing value without a number column", async () => {
+    await render(<Boxed columns={COLUMNS.slice(0, 2)} />);
+    expect(linesOf()[0]).toBe("Cedar Hollow | Foothills | ");
+    expect(document.querySelector(".tl-data-table__trailing")).toBeNull();
+  });
+
+  it("takes the lines from `stacked`, with each column's cell", async () => {
+    const columns: DataTableColumn<Trail>[] = [
+      ...COLUMNS.slice(0, 3),
+      { ...COLUMNS[3]!, cell: (row) => `${row.distance} mi` },
+    ];
+    await render(
+      <Boxed
+        columns={columns}
+        stacked={{ primary: "region", secondary: ["report", "trail"], trailing: "distance" }}
+      />,
+    );
+    expect(linesOf()[0]).toBe("Foothills | 2026-12-14 · Cedar Hollow | 4.2 mi");
+  });
+
+  it("shows an icon, hidden from screen readers", async () => {
+    await render(<Boxed stacked={{ icon: () => <Icon name="list" /> }} />);
+    const icon = query(".tl-data-table__stacked-icon");
+    expect(icon.getAttribute("aria-hidden")).toBe("true");
+    expect(icon.querySelector("svg")).not.toBeNull();
+    expect(stackedRows()[0]!.textContent).toContain("Cedar Hollow");
+  });
+
+  it("cuts long lines with an ellipsis", async () => {
+    const long = [{ ...TRAILS[0]!, trail: "Cedar Hollow Loop by the Old Mill and the North Fork" }];
+    await render(<Boxed width={300} rows={long} />);
+    const primary = query(".tl-data-table__primary");
+    expect(getComputedStyle(primary).textOverflow).toBe("ellipsis");
+    expect(primary.scrollWidth).toBeGreaterThan(primary.clientWidth);
+    expect(primary.getBoundingClientRect().height).toBeLessThan(30);
+  });
+
+  it("skips empty parts", async () => {
+    await render(<Boxed rows={[{ ...TRAILS[0]!, region: "" }]} />);
+    expect(linesOf()[0]).toBe("Cedar Hollow | 2026-12-14 | 4.2");
+  });
+
+  it("ignores unknown keys in `stacked`", async () => {
+    await render(
+      <Boxed stacked={{ primary: "nope", secondary: ["nope", "region"], trailing: "nope" }} />,
+    );
+    expect(linesOf()[0]).toBe("Cedar Hollow | Foothills | 4.2");
+  });
+});
+
+/** A trail reported at this time. */
+const at = (report: unknown, id: string): Trail => ({ ...TRAILS[0]!, id, report });
+
+describe("groups", () => {
+  it("groups by a column's value, each a list named by its heading", async () => {
+    const screen = await render(<Boxed groupBy="status" />);
+    expect(headings()).toEqual(["Open", "Closed"]);
+    const open = screen.getByRole("list", { name: "Open" });
+    expect(open.getByRole("button").elements()).toHaveLength(2);
+    expect(
+      screen.getByRole("list", { name: "Closed" }).getByRole("button").elements(),
+    ).toHaveLength(1);
+    expect(screen.getByRole("list", { name: "Trail reports" }).element()).toBe(
+      query(".tl-data-table__list"),
+    );
+    // Its heading shows the status: the default second line leaves it out, as it does here anyway.
+    expect(linesOf()[0]).toBe("Cedar Hollow | Foothills · 2026-12-14 | 4.2");
+  });
+
+  it("leaves the group's column out of the default second line", async () => {
+    await render(<Boxed groupBy="region" />);
+    expect(linesOf()[0]).toBe("Cedar Hollow | 2026-12-14 · Open | 4.2");
+  });
+
+  it("repeats a heading for rows out of order", async () => {
+    await render(<Boxed groupBy="status" rows={[TRAILS[0]!, TRAILS[2]!, TRAILS[1]!]} />);
+    expect(headings()).toEqual(["Open", "Closed", "Open"]);
+  });
+
+  it("shows no groups while sorted by another column (D-384)", async () => {
+    const screen = await render(
+      <Boxed groupBy="status" sort={{ key: "trail", direction: "ascending" }} />,
+    );
+    expect(headings()).toEqual([]);
+    expect(stackedRows()).toHaveLength(3);
+    await screen.rerender(
+      <Boxed groupBy="status" sort={{ key: "status", direction: "descending" }} />,
+    );
+    expect(headings()).toEqual(["Open", "Closed"]);
+    await screen.rerender(<Boxed groupBy="status" sort={null} />);
+    expect(headings()).toEqual(["Open", "Closed"]);
+  });
+
+  it("groups dates by day: a Date, a time in ms and an ISO string, either side of midnight", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 18, 0, 30));
+    const rows = [
+      at(new Date(2026, 11, 18, 0, 10), "a"),
+      at(new Date(2026, 11, 17, 23, 50).getTime(), "b"),
+      at("2026-12-17", "c"),
+      at("2026-12-16", "d"),
+      at(new Date(2025, 5, 1, 12), "e"),
+    ];
+    await render(<Boxed groupBy="report" rows={rows} />);
+    expect(headings()).toEqual([
+      "Today",
+      "Yesterday",
+      STACKED_TEXT.day(new Date(2026, 11, 16), true),
+      STACKED_TEXT.day(new Date(2025, 5, 1), false),
+    ]);
+    expect(headings()[3]).toContain("2025");
+    expect(headings()[2]).not.toContain("2026");
+  });
+
+  it("puts unreadable dates and empty values under Other", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 18, 12));
+    const screen = await render(
+      <Boxed
+        groupBy="report"
+        rows={[
+          at("2026-12-18", "a"),
+          at("not a date", "b"),
+          at(Number.NaN, "c"),
+          at(new Date("nope"), "d"),
+        ]}
+      />,
+    );
+    expect(headings()).toEqual(["Today", "Other"]);
+    await screen.rerender(<Boxed groupBy="region" rows={[{ ...TRAILS[0]!, region: "" }]} />);
+    expect(headings()).toEqual(["Other"]);
+  });
+
+  it("ignores an unknown groupBy key", async () => {
+    await render(<Boxed groupBy="nope" />);
+    expect(headings()).toEqual([]);
+    expect(stackedRows()).toHaveLength(3);
+  });
+
+  it("sticks the heading while its group scrolls", async () => {
+    await render(
+      <Boxed
+        groupBy="status"
+        rows={MANY.slice(0, 50)}
+        total={60}
+        footer="scroll"
+        maxHeight={300}
+      />,
+    );
+    const box = query(".tl-data-table__scroll");
+    box.scrollTop = 400;
+    await vi.waitFor(() => expect(box.scrollTop).toBe(400));
+    const first = query(".tl-data-table__group-heading");
+    expect(first.getBoundingClientRect().top).toBeCloseTo(box.getBoundingClientRect().top + 1, 0);
+    expect(getComputedStyle(first).position).toBe("sticky");
+  });
+});
+
+describe("the details sheet", () => {
+  it.each([
+    ["a click", async (row: HTMLElement) => userEvent.click(row)],
+    [
+      "Enter",
+      async (row: HTMLElement) => {
+        row.focus();
+        await userEvent.keyboard("{Enter}");
+      },
+    ],
+    [
+      "Space",
+      async (row: HTMLElement) => {
+        row.focus();
+        await userEvent.keyboard(" ");
+      },
+    ],
+  ])("opens on %s", async (_, open) => {
+    const screen = await render(<Boxed />);
+    await open(rowOf("t2"));
+    await expect.element(screen.getByRole("dialog", { name: "Lantern Ridge" })).toBeVisible();
+  });
+
+  it("shows every other field, and the trailing value large", async () => {
+    const screen = await render(<Boxed defaultView={{ hidden: ["region"] }} />);
+    await userEvent.click(rowOf("t1"));
+    const dialog = screen.getByRole("dialog", { name: "Cedar Hollow" });
+    await expect.element(dialog).toBeVisible();
+    const fields = [...dialog.element().querySelectorAll(".tl-data-table__field")].map((field) =>
+      [...field.children].map((part) => part.textContent),
+    );
+    expect(fields).toEqual([
+      ["Region", "Foothills"],
+      ["Last report", "2026-12-14"],
+      ["Status", "Open"],
+    ]);
+    expect(query(".tl-data-table__details-value").textContent).toBe("4.2");
+    expect(
+      [...dialog.element().querySelectorAll(".tl-sheet__actions button")].map((b) => b.textContent),
+    ).toEqual(["Close"]);
+  });
+
+  it("Open calls onRowOpen after the sheet closes, with focus back on the row", async () => {
+    const seen: [string, string | undefined, boolean][] = [];
+    const screen = await render(
+      <Boxed
+        onRowOpen={(row) => seen.push([row.id, focusedKey(), sheet() === null])}
+        stackedText={{ open: "Open trail" }}
+      />,
+    );
+    await userEvent.click(rowOf("t2"));
+    const buttons = screen.getByRole("dialog").getByRole("button").elements();
+    expect(buttons.map((button) => button.textContent)).toEqual(["Open trail", "Close"]);
+    await screen.getByRole("button", { name: "Open trail" }).click();
+    expect(seen).toEqual([["t2", "t2", true]]);
+  });
+
+  it("Open is a link with rowHref, drawn by renderLink", async () => {
+    const screen = await render(
+      <Boxed
+        rowHref={(row) => `#trail-${row.id}`}
+        renderLink={(link) => <a {...link} data-router="" />}
+      />,
+    );
+    await userEvent.click(rowOf("t3"));
+    const link = screen.getByRole("link", { name: "Open" });
+    await expect.element(link).toBeVisible();
+    expect(link.element().getAttribute("href")).toBe("#trail-t3");
+    expect(link.element().hasAttribute("data-router")).toBe(true);
+    // Button's accent look at the large size.
+    expect(link.element().dataset["variant"]).toBe("accent");
+    await link.click();
+    await vi.waitFor(() => expect(location.hash).toBe("#trail-t3"));
+    await vi.waitFor(() => expect(sheet()).toBeNull());
+    expect(focusedKey()).toBe("t3");
+    history.replaceState(null, "", location.pathname);
+  });
+
+  it("runs a row action after closing, keeping its tone", async () => {
+    const seen: [string, string | undefined, boolean][] = [];
+    const screen = await render(
+      <Boxed
+        rowActions={[
+          {
+            label: "Rename",
+            onSelect: (row) => seen.push([row.id, focusedKey(), sheet() === null]),
+          },
+          { label: "Delete", tone: "danger", onSelect: () => {} },
+        ]}
+      />,
+    );
+    await userEvent.click(rowOf("t1"));
+    const remove = screen.getByRole("button", { name: "Delete" }).element();
+    expect(paint(getComputedStyle(remove).color)).toEqual(resolveToken("danger"));
+    await screen.getByRole("button", { name: "Rename" }).click();
+    expect(seen).toEqual([["t1", "t1", true]]);
+  });
+
+  it("Escape and Close give focus back to the row", async () => {
+    const screen = await render(<Boxed />);
+    rowOf("t2").focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.element(screen.getByRole("dialog")).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await vi.waitFor(() => expect(sheet()).toBeNull());
+    expect(focusedKey()).toBe("t2");
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await screen.getByRole("button", { name: "Close" }).click();
+    await vi.waitFor(() => expect(sheet()).toBeNull());
+    expect(focusedKey()).toBe("t3");
+  });
+
+  it("paused rows don't open", async () => {
+    await render(<Boxed loading />);
+    expect(rowOf("t1").getAttribute("aria-disabled")).toBe("true");
+    await userEvent.click(rowOf("t1"), { force: true });
+    rowOf("t1").focus();
+    await userEvent.keyboard("{Enter}");
+    expect(sheet()).toBeNull();
+  });
+
+  it("pauses an open sheet's buttons during a load, and shows the row's newest values", async () => {
+    const onRowOpen = vi.fn<(row: Trail) => void>();
+    const onSelect = vi.fn<(row: Trail) => void>();
+    const props = { onRowOpen, rowActions: [{ label: "Rename", onSelect }] };
+    const screen = await render(<Boxed {...props} />);
+    await userEvent.click(rowOf("t1"));
+    await screen.rerender(
+      <Boxed
+        {...props}
+        loading
+        rows={[{ ...TRAILS[0]!, region: "Lowlands" }, ...TRAILS.slice(1)]}
+      />,
+    );
+    const open = screen.getByRole("button", { name: "Open" });
+    await expect.element(open).toHaveAttribute("aria-disabled", "true");
+    await expect.element(screen.getByText("Lowlands")).toBeVisible();
+    await open.click({ force: true });
+    await screen.getByRole("button", { name: "Rename" }).click({ force: true });
+    expect([onRowOpen.mock.calls.length, onSelect.mock.calls.length]).toEqual([0, 0]);
+    expect(sheet()).not.toBeNull();
+    await screen.getByRole("button", { name: "Close" }).click();
+    await vi.waitFor(() => expect(sheet()).toBeNull());
+  });
+
+  it("closes the sheet when its row goes, with focus on the Tab-stop row", async () => {
+    const screen = await render(<Boxed />);
+    await userEvent.click(rowOf("t2"));
+    await expect.element(screen.getByRole("dialog")).toBeVisible();
+    await screen.rerender(<Boxed rows={[TRAILS[0]!, TRAILS[2]!]} />);
+    await vi.waitFor(() => expect(sheet()).toBeNull());
+    expect(focusedKey()).toBe("t1");
+    // With no rows at all, the list takes focus.
+    await userEvent.click(rowOf("t3"));
+    await screen.rerender(<Boxed rows={[]} />);
+    await vi.waitFor(() => expect(sheet()).toBeNull());
+    expect(document.activeElement).toBe(query(".tl-data-table__list"));
+  });
+
+  it("closes the sheet on a switch to the table, with focus on the same row", async () => {
+    const screen = await render(<Boxed />);
+    await userEvent.click(rowOf("t2"));
+    await expect.element(screen.getByRole("dialog")).toBeVisible();
+    await screen.rerender(<Boxed width={800} />);
+    await vi.waitFor(() => expect(sheet()).toBeNull());
+    expect(document.activeElement?.tagName).toBe("TR");
+    expect(focusedKey()).toBe("t2");
+  });
+});
+
+describe("keyboard and screen readers", () => {
+  it("rows are one Tab stop, with arrow keys and the hint", async () => {
+    const screen = await render(<Between />);
+    query("button").focus();
+    await userEvent.keyboard("{Tab}");
+    expect(focusedKey()).toBe("t1");
+    const hint = document.getElementById(rowOf("t1").getAttribute("aria-describedby") ?? "");
+    expect(hint?.textContent).toBe("Up and Down move between rows.");
+    await userEvent.keyboard("{ArrowDown}");
+    expect(focusedKey()).toBe("t2");
+    expect(rowOf("t2").hasAttribute("aria-describedby")).toBe(false);
+    await userEvent.keyboard("{End}");
+    expect(focusedKey()).toBe("t3");
+    await userEvent.keyboard("{Home}");
+    expect(focusedKey()).toBe("t1");
+    await userEvent.keyboard("{ArrowDown}{Tab}");
+    expect(document.activeElement?.textContent).toBe("After");
+    // Back in at the row used last.
+    await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+    expect(focusedKey()).toBe("t2");
+    expect(screen.getByRole("button", { name: /Lantern Ridge/ }).elements()).toHaveLength(1);
+  });
+
+  it("moves across groups", async () => {
+    await render(<Boxed groupBy="status" />);
+    rowOf("t2").focus();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(focusedKey()).toBe("t3");
+    await userEvent.keyboard("{ArrowUp}{ArrowUp}");
+    expect(focusedKey()).toBe("t1");
+  });
+
+  it("gives the full count with a footer, and each group's own with groups", async () => {
+    const screen = await render(
+      <Boxed rows={MANY.slice(10, 20)} footer="pager" total={60} page={2} />,
+    );
+    const items = [...document.querySelectorAll(".tl-data-table__item")];
+    expect(items.map((item) => item.getAttribute("aria-posinset")).slice(0, 2)).toEqual([
+      "11",
+      "12",
+    ]);
+    expect(items[0]?.getAttribute("aria-setsize")).toBe("60");
+    await screen.rerender(
+      <Boxed rows={MANY.slice(10, 20)} footer="pager" total={60} page={2} groupBy="status" />,
+    );
+    expect(document.querySelector(".tl-data-table__item[aria-setsize]")).toBeNull();
+  });
+
+  it("names the list and its rows, and marks a later load", async () => {
+    const screen = await render(<Boxed />);
+    const list = screen.getByRole("list", { name: "Trail reports" });
+    await expect.element(list).toBeVisible();
+    expect(list.getByRole("listitem").elements()).toHaveLength(3);
+    await expect
+      .element(screen.getByRole("button", { name: "Cedar Hollow Foothills · 2026-12-14 4.2" }))
+      .toBeVisible();
+    await screen.rerender(<Boxed loading />);
+    expect(list.element().getAttribute("aria-busy")).toBe("true");
+  });
+});
+
+/** The pager, with the page kept here. */
+function Paged(): React.ReactNode {
+  const [shown, setShown] = useState(1);
+  return (
+    <Boxed
+      rows={MANY.slice((shown - 1) * 10, shown * 10)}
+      total={60}
+      footer="pager"
+      page={shown}
+      onPageChange={setShown}
+    />
+  );
+}
+
+describe("states", () => {
+  it("shows placeholder rows on a first load, hidden from screen readers", async () => {
+    await render(<Boxed rows={[]} loading />);
+    const placeholders = document.querySelectorAll(".tl-data-table__stacked-placeholder");
+    expect(placeholders).toHaveLength(6);
+    expect(placeholders[0]?.closest("[aria-hidden='true']")).not.toBeNull();
+    expect(query(".tl-data-table__list[aria-label]").getAttribute("aria-busy")).toBe("true");
+    expect(document.querySelector(".tl-data-table__progress")).toBeNull();
+  });
+
+  it("dims rows during a later load, with the progress bar", async () => {
+    await render(<Boxed loading />);
+    const list = query(".tl-data-table__list");
+    expect(list.hasAttribute("data-paused")).toBe(true);
+    expect(getComputedStyle(list).opacity).toBe("0.45");
+    expect(document.querySelector(".tl-data-table__progress")).not.toBeNull();
+  });
+
+  it("shows No data, No results and Error", async () => {
+    const screen = await render(<Boxed rows={[]} />);
+    await expect.element(screen.getByText("No trails yet")).toBeVisible();
+    await screen.rerender(<Boxed rows={[]} searchLabel="Search trails" search="zzz" />);
+    await expect.element(screen.getByRole("button", { name: "Clear filters" })).toBeVisible();
+    const onRetry = vi.fn<() => void>();
+    await screen.rerender(<Boxed rows={[]} error={FAILED} onRetry={onRetry} />);
+    await expect.element(screen.getByText("Couldn't load trails")).toBeVisible();
+    await screen.getByRole("button", { name: "Retry" }).click();
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    expect(stackedRows()).toHaveLength(0);
+  });
+
+  it("loads more as the end nears", async () => {
+    const onLoadMore = vi.fn<NonNullable<DataTableProps<Trail>["onLoadMore"]>>();
+    await render(
+      <Boxed
+        rows={MANY.slice(0, 20)}
+        total={60}
+        footer="scroll"
+        maxHeight={300}
+        onLoadMore={onLoadMore}
+      />,
+    );
+    expect(onLoadMore).not.toHaveBeenCalled();
+    const box = query(".tl-data-table__scroll");
+    box.scrollTop = box.scrollHeight;
+    await vi.waitFor(() => expect(onLoadMore.mock.calls).toEqual([[{ offset: 20, limit: 50 }]]));
+  });
+
+  it("pages with the pager", async () => {
+    const screen = await render(<Paged />);
+    expect(linesOf()[0]?.startsWith("Trail 1 |")).toBe(true);
+    await screen.getByRole("button", { name: "Next page" }).click();
+    expect(linesOf()[0]?.startsWith("Trail 11 |")).toBe(true);
+  });
+});
+
+const combinations = PALETTES.flatMap((palette) =>
+  THEMES.map((theme) => [palette, theme] as const),
+);
+
+describe.each(combinations)("looks in %s, %s", (palette, theme) => {
+  beforeEach(() => {
+    root.dataset["palette"] = palette;
+    root.dataset["theme"] = theme;
+  });
+
+  it("focus rings and contrast", async () => {
+    const screen = await render(
+      <Between groupBy="status" rowActions={[{ label: "Rename", onSelect: () => {} }]} />,
+    );
+    const card = resolveToken("card");
+    // Rows sit on --card; text, the second line and the heading's text read at 4.5:1.
+    expect(paintedBackground(rowOf("t1"))).toEqual(card);
+    expect(textContrast(query(".tl-data-table__primary"))).toBeGreaterThanOrEqual(4.5);
+    expect(textContrast(query(".tl-data-table__secondary"))).toBeGreaterThanOrEqual(4.5);
+    expect(textContrast(query(".tl-data-table__trailing"))).toBeGreaterThanOrEqual(4.5);
+    expect(textContrast(query(".tl-data-table__group-heading"))).toBeGreaterThanOrEqual(4.5);
+    // A keyboard ring, at 3:1 on the row.
+    query("button").focus();
+    await userEvent.keyboard("{Tab}");
+    const ring = getComputedStyle(rowOf("t1"));
+    expect([ring.outlineStyle, ring.outlineWidth]).toEqual(["solid", "2px"]);
+    expect(contrast(paint(ring.outlineColor), card)).toBeGreaterThanOrEqual(3);
+    // The sheet's buttons: rings and text.
+    await userEvent.keyboard("{Enter}");
+    await expect.element(screen.getByRole("dialog")).toBeVisible();
+    const buttons = screen.getByRole("dialog").getByRole("button").elements();
+    for (const button of buttons) {
+      expect(textContrast(button)).toBeGreaterThanOrEqual(4.5);
+    }
+    await userEvent.keyboard("{Tab}");
+    const focused = document.activeElement ?? document.body;
+    expect(buttons).toContain(focused);
+    const buttonRing = getComputedStyle(focused);
+    expect(buttonRing.outlineStyle).not.toBe("none");
+    expect(
+      contrast(paint(buttonRing.outlineColor), paintedBackground(focused)),
+    ).toBeGreaterThanOrEqual(3);
+    expect(textContrast(query(".tl-data-table__field > dt"))).toBeGreaterThanOrEqual(4.5);
+  });
+});

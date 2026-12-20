@@ -49,11 +49,18 @@ import {
   type DataTableViewText,
 } from "./view.js";
 import { ViewMenu } from "./ViewMenu.js";
+import { setRef } from "../set-ref.js";
+import { DetailsSheet } from "./DetailsSheet.js";
+import { groupRows, linesOf, type DataTableStacked, type Group } from "./stacked.js";
+import { STACKED_TEXT, type DataTableStackedText } from "./stacked-text.js";
+import { StackedPlaceholders, StackedRows, type StackedLine } from "./StackedRows.js";
 
 export type { DataTableFooterText } from "./footer-text.js";
 export type { DataTableSelectionText } from "./selection-text.js";
 export type { DataTableDensity, DataTableView, DataTableViewText } from "./view.js";
 export type { DataTableFilterText, DataTableNoResults } from "./filter-text.js";
+export type { DataTableStacked } from "./stacked.js";
+export type { DataTableStackedText } from "./stacked-text.js";
 export type {
   DataTableDateFilter,
   DataTableDatePreset,
@@ -296,7 +303,23 @@ export interface DataTableProps<Row> extends Omit<ComponentPropsWithRef<"div">, 
   defaultView?: DataTableView;
   /** Called with all the View settings after each change. */
   onViewChange?: (view: DataTableView) => void;
+  /**
+   * In a box 600px wide or narrower, where rows stack (D-218): which columns fill each row's lines,
+   * by key, and an optional icon. Every column has a default (D-372).
+   */
+  stacked?: DataTableStacked<Row>;
+  /**
+   * Stacked rows group under a heading by this column's key, such as a date (by day) or a status
+   * (D-376). Sort by it on the server first; groups show only while the table is sorted by it or
+   * not sorted (D-384).
+   */
+  groupBy?: string;
+  /** Replaces any of the stacked layout's words: its group headings and its details sheet. */
+  stackedText?: Partial<DataTableStackedText>;
 }
+
+/** At this box width and narrower, rows stack (D-218, D-374). */
+const STACK_AT = 600;
 
 /** The sizes Rows per page offers unless the app passes its own (D-230). */
 const PAGE_SIZES = [10, 20, 50];
@@ -433,6 +456,11 @@ function valueOf(row: unknown, key: string): string {
   return typeof value === "string" || typeof value === "number" || typeof value === "boolean"
     ? String(value)
     : "";
+}
+
+/** The row's value under a key, as it is: a date column's `Date`, time or string (D-376). */
+function rawOf(row: unknown, key: string): unknown {
+  return typeof row === "object" && row !== null && key in row ? Reflect.get(row, key) : undefined;
 }
 
 /**
@@ -680,7 +708,11 @@ export function DataTable<Row>({
   view: viewSettings,
   defaultView,
   onViewChange,
+  stacked: stackedLines,
+  groupBy,
+  stackedText,
   className,
+  ref,
   ...rest
 }: DataTableProps<Row>): ReactNode {
   const hintId = useId();
@@ -690,6 +722,36 @@ export function DataTable<Row>({
   const tableRef = useRef<HTMLTableElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const setRoot = useCallback(
+    (element: HTMLDivElement | null) => {
+      rootRef.current = element;
+      setRef(ref, element);
+    },
+    [ref],
+  );
+  // Rows stack in a box 600px wide or narrower (D-218, D-374). Read before the first paint, so the
+  // first frame has the right layout; a box with no width yet draws the table.
+  const [stacked, setStacked] = useState(false);
+  useLayoutEffect(() => {
+    const box = rootRef.current;
+    if (box === null) {
+      return undefined;
+    }
+    const measure = (): void => {
+      const width = box.getBoundingClientRect().width;
+      setStacked(width > 0 && width <= STACK_AT);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, []);
+  /** The row whose details sheet is open, by key (D-239). */
+  const [details, setDetails] = useState<string | null>(null);
+  /** Where focus goes after the sheet closes, and what runs once it's there (D-377, D-383). */
+  const refocus = useRef<{ key: string; run?: () => void } | null>(null);
   /** Whether focus is in the body, so it can be kept in the table when its element goes. */
   const focusInBody = useRef(false);
   const [ownSort, setOwnSort] = useState<DataTableSort | null>(defaultSort ?? null);
@@ -903,7 +965,7 @@ export function DataTable<Row>({
     );
     observer.observe(note);
     return () => observer.disconnect();
-  }, [noteShown, watch]);
+  }, [noteShown, watch, stacked]);
   // New rows move the end: ask the browser again where it is, rather than ask for more at once
   // (D-350).
   useLayoutEffect(() => {
@@ -1106,6 +1168,61 @@ export function DataTable<Row>({
   const opens = (onRowOpen !== undefined || rowHref !== undefined) && !paused;
   const hasActions = rowActions !== undefined && rowActions.length > 0;
 
+  // The stacked layout: each row's lines (D-235, D-372, D-380) and its groups (D-376, D-384).
+  const stackedWords = { ...STACKED_TEXT, ...stackedText };
+  const lineColumns = linesOf(columns, stackedLines, groupBy);
+  const contentOf = (row: Row, column: DataTableColumn<Row> | undefined): ReactNode =>
+    column === undefined
+      ? null
+      : column.cell === undefined
+        ? valueOf(row, column.key)
+        : column.cell(row);
+  const groupColumn = columns.find((column) => column.key === groupBy);
+  const grouping =
+    stacked && groupColumn !== undefined && (sorted === null || sorted.key === groupColumn.key);
+  const lines: StackedLine[] =
+    stacked && showsRows
+      ? rows.map((row, at) => ({
+          key: keys[at] ?? String(at),
+          primary: contentOf(row, lineColumns.primary),
+          secondary: lineColumns.secondary.map((column) => contentOf(row, column)),
+          trailing: contentOf(row, lineColumns.trailing),
+          icon: stackedLines?.icon?.(row),
+        }))
+      : [];
+  const groups: Group<StackedLine>[] | null =
+    grouping && groupColumn !== undefined
+      ? groupRows(rows, groupColumn, valueOf, rawOf, stackedWords, new Date()).map(
+          ({ id, heading, rows: members }) => ({
+            id,
+            heading,
+            rows: members.flatMap(({ at }) => {
+              const line = lines[at];
+              return line === undefined ? [] : [{ row: line, at }];
+            }),
+          }),
+        )
+      : null;
+
+  // The details sheet's row, with its newest values; it closes when the row goes, or when the
+  // table stops stacking (D-383).
+  const detailsRow =
+    details === null || !stacked || !showsRows
+      ? undefined
+      : rows.find((row) => rowKey(row) === details);
+  useLayoutEffect(() => {
+    if (details !== null && detailsRow === undefined) {
+      refocus.current = { key: details };
+      setDetails(null);
+    }
+  });
+  const closeDetails = (run?: () => void): void => {
+    if (details !== null) {
+      refocus.current = run === undefined ? { key: details } : { key: details, run };
+      setDetails(null);
+    }
+  };
+
   // Selection (D-227, D-231 to D-234, D-249, D-356 to D-361).
   const selectable = selectionActions !== undefined || onSelectionChange !== undefined;
   const selectionWords = { ...SELECTION_TEXT, ...selectionText };
@@ -1246,7 +1363,7 @@ export function DataTable<Row>({
     const body = bodyRef.current;
     const tip = tipRef.current;
     return body === null || tip === null ? undefined : runTip(body, tip, opens);
-  }, [opens]);
+  }, [opens, stacked]);
 
   // The hidden lines speak a moment after a state shows, so screen readers notice (D-314).
   const statusText =
@@ -1302,7 +1419,7 @@ export function DataTable<Row>({
       observer.observe(head);
     }
     return () => observer.disconnect();
-  }, []);
+  }, [stacked]);
 
   // The box's and each heading's width, for the resize handles' values and the pinning cap (D-366).
   const shownKeys = shownColumns.map((column) => column.key).join("\n");
@@ -1332,15 +1449,29 @@ export function DataTable<Row>({
       observer.observe(heading);
     }
     return () => observer.disconnect();
-  }, [shownKeys]);
+  }, [shownKeys, stacked]);
 
   // After every render: keep focus in the table when its element went (D-316), and read the first
   // cells' text for ⋯ names (D-317).
   useLayoutEffect(() => {
+    const rowsIn = stacked ? listRef.current : bodyRef.current;
+    const fallback = stacked ? listRef.current : tableRef.current;
+    const stopRow = (): HTMLElement | null | undefined =>
+      rowsIn?.querySelector<HTMLElement>("[data-key][tabindex='0']");
+    // The details sheet went: back to its row, or the Tab-stop row, then run what was chosen (D-377,
+    // D-383).
+    const back = refocus.current;
+    if (back !== null && details === null) {
+      refocus.current = null;
+      const row =
+        rowsIn?.querySelector<HTMLElement>(`[data-key="${CSS.escape(back.key)}"]`) ?? stopRow();
+      (row ?? fallback)?.focus({ preventScroll: true });
+      back.run?.();
+    }
     const active = document.activeElement;
     if (focusInBody.current && (active === null || active === document.body)) {
-      const stop = bodyRef.current?.querySelector<HTMLElement>(":scope > tr[tabindex='0']");
-      (stop ?? tableRef.current)?.focus({ preventScroll: true });
+      const stop = stopRow();
+      (stop ?? fallback)?.focus({ preventScroll: true });
       focusInBody.current = stop !== null && stop !== undefined;
     }
     const named = (hasActions && rowActionsLabel === undefined) || (selectable && !selectLabel);
@@ -1449,7 +1580,7 @@ export function DataTable<Row>({
     }
   };
 
-  const onBodyBlur = (event: FocusEvent<HTMLTableSectionElement>): void => {
+  const onBodyBlur = (event: FocusEvent<HTMLElement>): void => {
     const from = event.target;
     const to = event.relatedTarget;
     if (to instanceof Node && event.currentTarget.contains(to)) {
@@ -1463,9 +1594,9 @@ export function DataTable<Row>({
     });
   };
 
-  const onBodyFocus = (event: FocusEvent<HTMLTableSectionElement>): void => {
+  const onBodyFocus = (event: FocusEvent<HTMLElement>): void => {
     focusInBody.current = true;
-    const row = (event.target as Element).closest("tr");
+    const row = (event.target as Element).closest<HTMLElement>("[data-key]");
     if (row?.dataset["key"] !== undefined) {
       setUsedKey(row.dataset["key"]);
     }
@@ -1555,63 +1686,68 @@ export function DataTable<Row>({
     ));
 
   /** No data or the error, in one cell across every column (D-315). */
-  const state = (): ReactNode => {
+  const stateBox = (): ReactNode => {
     const failed = view === "error" && error !== undefined && error !== null;
     return (
-      <tr className="tl-data-table__state-row">
-        <td colSpan={span} className="tl-data-table__state-cell">
-          <div
-            className="tl-data-table__state"
-            data-state={failed ? "error" : view === "results" ? "results" : "empty"}
+      <div
+        className="tl-data-table__state"
+        data-state={failed ? "error" : view === "results" ? "results" : "empty"}
+      >
+        {failed ? (
+          <EmptyState
+            icon={<Icon name="alert" />}
+            title={error.title}
+            actions={
+              onRetry === undefined ? undefined : (
+                <Button variant="outline" onClick={onRetry}>
+                  {error.retryLabel}
+                </Button>
+              )
+            }
           >
-            {failed ? (
-              <EmptyState
-                icon={<Icon name="alert" />}
-                title={error.title}
-                actions={
-                  onRetry === undefined ? undefined : (
-                    <Button variant="outline" onClick={onRetry}>
-                      {error.retryLabel}
-                    </Button>
-                  )
-                }
-              >
-                {error.text}
-              </EmptyState>
-            ) : view === "results" ? (
-              <EmptyState
-                icon={<Icon name="search" />}
-                title={noResultsWords.title}
-                actions={
-                  <Button variant="outline" onClick={clearAll}>
-                    {noResultsWords.clearLabel}
-                  </Button>
-                }
-              >
-                {noResultsWords.text}
-              </EmptyState>
-            ) : (
-              <EmptyState icon={<Icon name="list" />} title={empty.title} actions={empty.action}>
-                {empty.text}
-              </EmptyState>
-            )}
-          </div>
-        </td>
-      </tr>
+            {error.text}
+          </EmptyState>
+        ) : view === "results" ? (
+          <EmptyState
+            icon={<Icon name="search" />}
+            title={noResultsWords.title}
+            actions={
+              <Button variant="outline" onClick={clearAll}>
+                {noResultsWords.clearLabel}
+              </Button>
+            }
+          >
+            {noResultsWords.text}
+          </EmptyState>
+        ) : (
+          <EmptyState icon={<Icon name="list" />} title={empty.title} actions={empty.action}>
+            {empty.text}
+          </EmptyState>
+        )}
+      </div>
     );
   };
+  const state = (): ReactNode => (
+    <tr className="tl-data-table__state-row">
+      <td colSpan={span} className="tl-data-table__state-cell">
+        {stateBox()}
+      </td>
+    </tr>
+  );
 
   return (
     <div
       {...rest}
+      ref={setRoot}
       className={withClass("tl-data-table", className)}
+      data-layout={stacked ? "stacked" : undefined}
       data-footer={paging && showsRows ? "" : undefined}
       data-scrolls={scrolling ? "" : undefined}
       data-density={density === "compact" ? "compact" : undefined}
       data-pin-first={pinFirst ? "" : undefined}
       data-overflows={measured.over ? "" : undefined}
     >
-      {!hasSearch && !barShown && !viewShown ? null : (
+      {!hasSearch && (stacked || (!barShown && !viewShown)) ? null : (
         <div className="tl-data-table__toolbar">
           <div ref={toolbarRef} className="tl-data-table__tools">
             {hasSearch ? (
@@ -1631,7 +1767,8 @@ export function DataTable<Row>({
                 }}
               />
             ) : null}
-            {barShown ? (
+            {/* The phone's own selection comes with select mode (D-381). */}
+            {barShown && !stacked ? (
               <div
                 ref={slotRef}
                 className="tl-data-table__bar-slot"
@@ -1669,7 +1806,7 @@ export function DataTable<Row>({
               </div>
             ) : null}
           </div>
-          {viewShown ? (
+          {viewShown && !stacked ? (
             <ViewMenu
               columns={columns}
               hidden={hidden}
@@ -1693,214 +1830,247 @@ export function DataTable<Row>({
             : {}),
         }}
       >
-        <table
-          ref={tableRef}
-          tabIndex={-1}
-          className="tl-data-table__table"
-          aria-label={label}
-          aria-busy={loading ? true : undefined}
-          aria-rowcount={counted ? (paging ? count : loaded) + 1 : undefined}
-          style={
-            custom
-              ? { inlineSize: `${minWidth}px`, minInlineSize: "100%" }
-              : { minInlineSize: `${minWidth}px` }
-          }
-        >
-          <colgroup>
-            {selectable ? <col style={{ inlineSize: `${SELECT_WIDTH}px` }} /> : null}
-            {shownColumns.map((column) => {
-              const width = widthOf(column);
-              return (
-                <col
-                  key={column.key}
-                  style={width === undefined ? undefined : { inlineSize: `${width}px` }}
-                />
-              );
-            })}
-            {hasActions ? <col style={{ inlineSize: `${ACTIONS_WIDTH}px` }} /> : null}
-            {custom ? <col /> : null}
-          </colgroup>
-          <thead>
-            <tr aria-rowindex={counted ? 1 : undefined}>
-              {selectable ? (
-                <th
-                  scope="col"
-                  className="tl-data-table__heading"
-                  data-type="select"
-                  data-pinned={selectPin}
-                >
-                  <Checkbox
-                    ref={selectAllRef}
-                    className="tl-data-table__check"
-                    aria-label={
-                      paging
-                        ? selectionWords.selectPage
-                        : scrolling
-                          ? selectionWords.selectLoaded
-                          : selectionWords.selectAll
-                    }
-                    checked={allShown}
-                    indeterminate={shownChosen.length > 0 && !allShown}
-                    aria-disabled={selectAllOff ? true : undefined}
-                    onChange={() => {
-                      if (!selectAllOff) {
-                        toggleAll();
-                      }
-                    }}
-                  />
-                </th>
-              ) : null}
-              {shownColumns.map((column, index) => {
-                const direction = sorted?.key === column.key ? sorted.direction : undefined;
-                const { key } = column;
+        {stacked ? (
+          <>
+            <StackedRows
+              ref={listRef}
+              label={label}
+              groups={groups}
+              lines={lines}
+              stopKey={stopKey}
+              hintId={hintId}
+              hinted={hinted}
+              paused={paused}
+              busy={loading}
+              count={counted && groups === null ? (paging ? count : loaded) : null}
+              firstIndex={firstIndex}
+              onOpen={(key) => {
+                setUsedKey(key);
+                setDetails(key);
+              }}
+              onMoved={() => setHinted(false)}
+              onFocus={onBodyFocus}
+              onBlur={onBodyBlur}
+            />
+            {view === "placeholder" ? <StackedPlaceholders /> : null}
+            {view === "error" || view === "empty" || view === "results" ? stateBox() : null}
+          </>
+        ) : (
+          <table
+            ref={tableRef}
+            tabIndex={-1}
+            className="tl-data-table__table"
+            aria-label={label}
+            aria-busy={loading ? true : undefined}
+            aria-rowcount={counted ? (paging ? count : loaded) + 1 : undefined}
+            style={
+              custom
+                ? { inlineSize: `${minWidth}px`, minInlineSize: "100%" }
+                : { minInlineSize: `${minWidth}px` }
+            }
+          >
+            <colgroup>
+              {selectable ? <col style={{ inlineSize: `${SELECT_WIDTH}px` }} /> : null}
+              {shownColumns.map((column) => {
+                const width = widthOf(column);
                 return (
-                  <th
-                    key={key}
-                    ref={(heading) => {
-                      if (heading === null) {
-                        headRefs.current.delete(key);
-                      } else {
-                        headRefs.current.set(key, heading);
-                      }
-                    }}
-                    scope="col"
-                    className="tl-data-table__heading"
-                    data-type={column.type ?? "text"}
-                    data-pinned={index === 0 ? firstPin : undefined}
-                    aria-sort={direction}
-                    // Named by the label alone: the buttons and the resize handle's width aren't
-                    // part of the column's name.
-                    aria-labelledby={`${labelId}-${index}`}
-                  >
-                    <div className="tl-data-table__head">
-                      <button
-                        type="button"
-                        className="tl-data-table__sort"
-                        onClick={() => press(column)}
-                      >
-                        <span id={`${labelId}-${index}`} className="tl-data-table__label">
-                          {column.label}
-                        </span>
-                        <Icon
-                          name={
-                            direction === undefined
-                              ? "sort"
-                              : direction === "ascending"
-                                ? "arrow-up"
-                                : "arrow-down"
-                          }
-                          className="tl-data-table__sort-icon"
-                        />
-                      </button>
-                      {filterable(column)}
-                    </div>
-                    {resizer(column)}
-                  </th>
+                  <col
+                    key={column.key}
+                    style={width === undefined ? undefined : { inlineSize: `${width}px` }}
+                  />
                 );
               })}
-              {hasActions ? (
-                <th scope="col" className="tl-data-table__heading" data-type="actions">
-                  <span className="tl-visually-hidden">Actions</span>
-                </th>
-              ) : null}
-              {filler}
-            </tr>
-          </thead>
-          <tbody
-            ref={bodyRef}
-            className="tl-data-table__body"
-            data-paused={paused ? "" : undefined}
-            onFocus={onBodyFocus}
-            onBlur={onBodyBlur}
-            onClickCapture={onBodyClickCapture}
-          >
-            {view === "placeholder" ? placeholders() : null}
-            {view === "error" || view === "empty" || view === "results" ? state() : null}
-            {(showsRows ? rows : []).map((row, at) => {
-              const key = keys[at] ?? String(at);
-              const isStop = key === stopKey;
-              const tab = isStop ? 0 : -1;
-              const plain = valueOf(row, columns[0]?.key ?? "");
-              const rowName = plain === "" ? (cellNames[key] ?? "") : plain;
-              const name = rowActionsLabel?.(row) ?? `Actions for ${rowName}`.trim();
-              const isChosen = selectable && chosenSet.has(key);
-              return (
-                <tr
-                  key={key}
-                  data-key={key}
-                  aria-rowindex={counted ? firstIndex + at + 2 : undefined}
-                  tabIndex={tab}
-                  className="tl-data-table__row"
-                  data-opens={opens ? "" : undefined}
-                  aria-describedby={isStop && hinted ? hintId : undefined}
-                  aria-selected={selectable ? isChosen : undefined}
-                  onKeyDown={(event) => onRowKeyDown(event, row)}
-                  onClick={(event) => onRowClick(event, row)}
-                >
-                  {selectable ? (
-                    <td className="tl-data-table__cell" data-type="select" data-pinned={selectPin}>
-                      <Checkbox
-                        className="tl-data-table__check"
-                        aria-label={selectLabel?.(row) ?? selectionWords.selectRow(rowName)}
-                        checked={isChosen}
-                        tabIndex={tab}
-                        aria-disabled={paused ? true : undefined}
-                        onChange={() => {
-                          if (!paused) {
-                            toggle(key);
-                          }
-                        }}
-                      />
-                    </td>
-                  ) : null}
-                  {shownColumns.map((column, index) => (
-                    <td
-                      key={column.key}
-                      className="tl-data-table__cell"
+              {hasActions ? <col style={{ inlineSize: `${ACTIONS_WIDTH}px` }} /> : null}
+              {custom ? <col /> : null}
+            </colgroup>
+            <thead>
+              <tr aria-rowindex={counted ? 1 : undefined}>
+                {selectable ? (
+                  <th
+                    scope="col"
+                    className="tl-data-table__heading"
+                    data-type="select"
+                    data-pinned={selectPin}
+                  >
+                    <Checkbox
+                      ref={selectAllRef}
+                      className="tl-data-table__check"
+                      aria-label={
+                        paging
+                          ? selectionWords.selectPage
+                          : scrolling
+                            ? selectionWords.selectLoaded
+                            : selectionWords.selectAll
+                      }
+                      checked={allShown}
+                      indeterminate={shownChosen.length > 0 && !allShown}
+                      aria-disabled={selectAllOff ? true : undefined}
+                      onChange={() => {
+                        if (!selectAllOff) {
+                          toggleAll();
+                        }
+                      }}
+                    />
+                  </th>
+                ) : null}
+                {shownColumns.map((column, index) => {
+                  const direction = sorted?.key === column.key ? sorted.direction : undefined;
+                  const { key } = column;
+                  return (
+                    <th
+                      key={key}
+                      ref={(heading) => {
+                        if (heading === null) {
+                          headRefs.current.delete(key);
+                        } else {
+                          headRefs.current.set(key, heading);
+                        }
+                      }}
+                      scope="col"
+                      className="tl-data-table__heading"
                       data-type={column.type ?? "text"}
                       data-pinned={index === 0 ? firstPin : undefined}
+                      aria-sort={direction}
+                      // Named by the label alone: the buttons and the resize handle's width aren't
+                      // part of the column's name.
+                      aria-labelledby={`${labelId}-${index}`}
                     >
-                      <span className="tl-data-table__text">{cellOf(row, column, index, tab)}</span>
-                    </td>
-                  ))}
-                  {hasActions ? (
-                    <td className="tl-data-table__cell" data-type="actions">
-                      <Menu
-                        label={name}
-                        className="tl-data-table__actions"
-                        items={rowActions.map((action) => ({
-                          label: action.label,
-                          onSelect: () => action.onSelect(row),
-                          ...(action.icon === undefined ? {} : { icon: action.icon }),
-                          ...(action.tone === undefined ? {} : { tone: action.tone }),
-                        }))}
-                        renderTrigger={({ popoverTarget, onKeyDown, ...props }) => (
-                          <Tooltip text={name}>
-                            <Button
-                              {...props}
-                              // Paused, it opens nothing: no click, Enter, Space, Up or Down (D-311).
-                              // Other keys, such as Tab, still work.
-                              popoverTarget={paused ? undefined : popoverTarget}
-                              onKeyDown={paused ? undefined : onKeyDown}
-                              aria-disabled={paused ? true : undefined}
-                              tabIndex={tab}
-                              variant="ghost"
-                              iconOnly
-                              aria-label={name}
-                            >
-                              <Icon name="more" />
-                            </Button>
-                          </Tooltip>
-                        )}
-                      />
-                    </td>
-                  ) : null}
-                  {filler}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                      <div className="tl-data-table__head">
+                        <button
+                          type="button"
+                          className="tl-data-table__sort"
+                          onClick={() => press(column)}
+                        >
+                          <span id={`${labelId}-${index}`} className="tl-data-table__label">
+                            {column.label}
+                          </span>
+                          <Icon
+                            name={
+                              direction === undefined
+                                ? "sort"
+                                : direction === "ascending"
+                                  ? "arrow-up"
+                                  : "arrow-down"
+                            }
+                            className="tl-data-table__sort-icon"
+                          />
+                        </button>
+                        {filterable(column)}
+                      </div>
+                      {resizer(column)}
+                    </th>
+                  );
+                })}
+                {hasActions ? (
+                  <th scope="col" className="tl-data-table__heading" data-type="actions">
+                    <span className="tl-visually-hidden">Actions</span>
+                  </th>
+                ) : null}
+                {filler}
+              </tr>
+            </thead>
+            <tbody
+              ref={bodyRef}
+              className="tl-data-table__body"
+              data-paused={paused ? "" : undefined}
+              onFocus={onBodyFocus}
+              onBlur={onBodyBlur}
+              onClickCapture={onBodyClickCapture}
+            >
+              {view === "placeholder" ? placeholders() : null}
+              {view === "error" || view === "empty" || view === "results" ? state() : null}
+              {(showsRows ? rows : []).map((row, at) => {
+                const key = keys[at] ?? String(at);
+                const isStop = key === stopKey;
+                const tab = isStop ? 0 : -1;
+                const plain = valueOf(row, columns[0]?.key ?? "");
+                const rowName = plain === "" ? (cellNames[key] ?? "") : plain;
+                const name = rowActionsLabel?.(row) ?? `Actions for ${rowName}`.trim();
+                const isChosen = selectable && chosenSet.has(key);
+                return (
+                  <tr
+                    key={key}
+                    data-key={key}
+                    aria-rowindex={counted ? firstIndex + at + 2 : undefined}
+                    tabIndex={tab}
+                    className="tl-data-table__row"
+                    data-opens={opens ? "" : undefined}
+                    aria-describedby={isStop && hinted ? hintId : undefined}
+                    aria-selected={selectable ? isChosen : undefined}
+                    onKeyDown={(event) => onRowKeyDown(event, row)}
+                    onClick={(event) => onRowClick(event, row)}
+                  >
+                    {selectable ? (
+                      <td
+                        className="tl-data-table__cell"
+                        data-type="select"
+                        data-pinned={selectPin}
+                      >
+                        <Checkbox
+                          className="tl-data-table__check"
+                          aria-label={selectLabel?.(row) ?? selectionWords.selectRow(rowName)}
+                          checked={isChosen}
+                          tabIndex={tab}
+                          aria-disabled={paused ? true : undefined}
+                          onChange={() => {
+                            if (!paused) {
+                              toggle(key);
+                            }
+                          }}
+                        />
+                      </td>
+                    ) : null}
+                    {shownColumns.map((column, index) => (
+                      <td
+                        key={column.key}
+                        className="tl-data-table__cell"
+                        data-type={column.type ?? "text"}
+                        data-pinned={index === 0 ? firstPin : undefined}
+                      >
+                        <span className="tl-data-table__text">
+                          {cellOf(row, column, index, tab)}
+                        </span>
+                      </td>
+                    ))}
+                    {hasActions ? (
+                      <td className="tl-data-table__cell" data-type="actions">
+                        <Menu
+                          label={name}
+                          className="tl-data-table__actions"
+                          items={rowActions.map((action) => ({
+                            label: action.label,
+                            onSelect: () => action.onSelect(row),
+                            ...(action.icon === undefined ? {} : { icon: action.icon }),
+                            ...(action.tone === undefined ? {} : { tone: action.tone }),
+                          }))}
+                          renderTrigger={({ popoverTarget, onKeyDown, ...props }) => (
+                            <Tooltip text={name}>
+                              <Button
+                                {...props}
+                                // Paused, it opens nothing: no click, Enter, Space, Up or Down (D-311).
+                                // Other keys, such as Tab, still work.
+                                popoverTarget={paused ? undefined : popoverTarget}
+                                onKeyDown={paused ? undefined : onKeyDown}
+                                aria-disabled={paused ? true : undefined}
+                                tabIndex={tab}
+                                variant="ghost"
+                                iconOnly
+                                aria-label={name}
+                              >
+                                <Icon name="more" />
+                              </Button>
+                            </Tooltip>
+                          )}
+                        />
+                      </td>
+                    ) : null}
+                    {filler}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
         {/* After the rows, inside the box; hidden in every state but a later load (D-248). */}
         {noteShown ? (
           <EndNote
@@ -1943,6 +2113,39 @@ export function DataTable<Row>({
         </span>
       ) : null}
       <div ref={tipRef} popover="manual" aria-hidden="true" className="tl-data-table__tip" />
+      {detailsRow === undefined ? null : (
+        <DetailsSheet
+          title={contentOf(detailsRow, lineColumns.primary)}
+          value={contentOf(detailsRow, lineColumns.trailing)}
+          fields={columns
+            .filter((column) => column !== lineColumns.primary && column !== lineColumns.trailing)
+            .map((column) => ({
+              key: column.key,
+              label: column.label,
+              value: contentOf(detailsRow, column),
+            }))}
+          open={
+            onRowOpen !== undefined
+              ? { run: () => onRowOpen(detailsRow) }
+              : rowHref !== undefined
+                ? {
+                    href: rowHref(detailsRow),
+                    link: (link) => (renderLink === undefined ? <a {...link} /> : renderLink(link)),
+                  }
+                : null
+          }
+          actions={(rowActions ?? []).map((action) => ({
+            label: action.label,
+            icon: action.icon,
+            tone: action.tone,
+            run: () => action.onSelect(detailsRow),
+          }))}
+          paused={paused}
+          text={stackedWords}
+          onClose={() => closeDetails()}
+          onRun={closeDetails}
+        />
+      )}
     </div>
   );
 }

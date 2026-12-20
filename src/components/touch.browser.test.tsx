@@ -8,7 +8,7 @@ import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { contrast, resolveToken, type Rgb } from "../../test/color.js";
-import { hasTouch, isChromium, setMedia, setTouch } from "../../test/emulate.js";
+import { hasTouch, isChromium, isIphone, setMedia, setTouch } from "../../test/emulate.js";
 import { GROUPS, TABS } from "../../test/nav-fixtures.js";
 import {
   paint,
@@ -642,18 +642,22 @@ const tooSmall = (): string[] =>
     .map(({ name, width, height }) => `${name} ${width}×${height}`);
 
 describe("the whole data table", () => {
-  it("has 44px tap areas at 760px, apart from the mouse's resize handles (D-367)", async () => {
-    await page.viewport(760, 900);
-    await render(<WholeTable />);
-    expect(tooSmall()).toEqual([]);
-    const handles = [...document.querySelectorAll(".tl-data-table__resize")];
-    expect(handles).toHaveLength(3);
-    expect(handles.map((handle) => getComputedStyle(handle).pointerEvents)).toEqual([
-      "auto",
-      "auto",
-      "auto",
-    ]);
-  });
+  // An iPhone has no mouse: the next test covers its touch screen.
+  it.skipIf(isIphone)(
+    "has 44px tap areas at 760px, apart from the mouse's resize handles (D-367)",
+    async () => {
+      await page.viewport(760, 900);
+      await render(<WholeTable />);
+      expect(tooSmall()).toEqual([]);
+      const handles = [...document.querySelectorAll(".tl-data-table__resize")];
+      expect(handles).toHaveLength(3);
+      expect(handles.map((handle) => getComputedStyle(handle).pointerEvents)).toEqual([
+        "auto",
+        "auto",
+        "auto",
+      ]);
+    },
+  );
 
   it.skipIf(!hasTouch)("has 44px tap areas and no drag handle on a touch screen", async () => {
     await setTouch(true);
@@ -671,21 +675,25 @@ describe("the whole data table", () => {
     expect(line).toBe("0");
   });
 
-  it("a resize handle shows its line on hover and in the accent when pressed", async () => {
-    await page.viewport(1280, 900);
-    await render(<WholeTable />);
-    const handle = document.querySelector(".tl-data-table__resize") ?? document.body;
-    const line = (): [string, string] => {
-      const style = getComputedStyle(handle, "::after");
-      return [style.opacity, paint(style.backgroundColor).join()];
-    };
-    const accent = resolveToken("accent").join();
-    expect(line()[0]).toBe("0");
-    expect(await whileForced(handle, ["hover"], line)).toEqual(["1", accent]);
-    expect(await whileForced(handle, ["active"], line)).toEqual(["1", accent]);
-    const row = handle.closest("tr") ?? document.body;
-    expect(await whileForced(row, ["hover"], line)).toEqual(["1", resolveToken("input").join()]);
-  });
+  // An iPhone can't hover, and has no drag handle to press (D-367).
+  it.skipIf(isIphone)(
+    "a resize handle shows its line on hover and in the accent when pressed",
+    async () => {
+      await page.viewport(1280, 900);
+      await render(<WholeTable />);
+      const handle = document.querySelector(".tl-data-table__resize") ?? document.body;
+      const line = (): [string, string] => {
+        const style = getComputedStyle(handle, "::after");
+        return [style.opacity, paint(style.backgroundColor).join()];
+      };
+      const accent = resolveToken("accent").join();
+      expect(line()[0]).toBe("0");
+      expect(await whileForced(handle, ["hover"], line)).toEqual(["1", accent]);
+      expect(await whileForced(handle, ["active"], line)).toEqual(["1", accent]);
+      const row = handle.closest("tr") ?? document.body;
+      expect(await whileForced(row, ["hover"], line)).toEqual(["1", resolveToken("input").join()]);
+    },
+  );
 });
 
 const combinations = PALETTES.flatMap((palette) =>

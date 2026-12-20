@@ -4355,7 +4355,7 @@ describe("view", () => {
     await page.viewport(1000, 800);
     await render(<Trails settingsKey={KEY} defaultView={{ density: "compact" }} />);
     const start = columnWidths();
-    await drag("Region", 60);
+    await nudge("Region", "ArrowRight", 4);
     expect(fillerOf()).not.toBeNull();
     await openView();
     await userEvent.click(viewItem("Reset column widths"));
@@ -4533,6 +4533,15 @@ async function drag(label: string, by: number, lift = true): Promise<void> {
   }
 }
 
+/** Resizes a column with an arrow key, pressed this many times. */
+async function nudge(label: string, key: "ArrowLeft" | "ArrowRight", times: number): Promise<void> {
+  handleOf(label).focus();
+  await userEvent.keyboard(`{${key}}`.repeat(times));
+}
+
+/** An iPhone has no mouse, and a touch never drags a column's edge (D-367). */
+const dragsByMouse = !isIphone;
+
 /** Trails whose columns are too wide for a narrow box, so it scrolls sideways. */
 const WIDE: DataTableColumn<Trail>[] = [
   { ...COLUMNS[0]!, width: 120 },
@@ -4558,7 +4567,7 @@ describe("resizing", () => {
     vi.restoreAllMocks();
   });
 
-  it("drags a column wider and narrower", async () => {
+  it.skipIf(!dragsByMouse)("drags a column wider and narrower", async () => {
     await render(<Trails />);
     const start = widthOf(headingOf("Region"));
     await drag("Region", 60);
@@ -4567,7 +4576,7 @@ describe("resizing", () => {
     expect(widthOf(headingOf("Region"))).toBe(start - 40);
   });
 
-  it("keeps other columns as they were", async () => {
+  it.skipIf(!dragsByMouse)("keeps other columns as they were", async () => {
     await render(<Trails />);
     const [trail, , report, distance] = columnWidths();
     expect(fillerOf()).toBeNull();
@@ -4576,7 +4585,7 @@ describe("resizing", () => {
     expect([after[0], after[2], after[3]]).toEqual([trail, report, distance]);
   });
 
-  it("stops at the least and most width", async () => {
+  it.skipIf(!dragsByMouse)("stops at the least and most width", async () => {
     await page.viewport(1400, 800);
     await render(
       <div style={{ inlineSize: "400px" }}>
@@ -4593,7 +4602,7 @@ describe("resizing", () => {
 
   it("fills the rest after a resize", async () => {
     await render(<Trails rowActions={[{ label: "Rename", onSelect: () => {} }]} />);
-    await drag("Region", -80);
+    await nudge("Region", "ArrowLeft", 5);
     const filler = fillerOf()!;
     expect(filler.getAttribute("aria-hidden")).toBe("true");
     const box = query(".tl-data-table__scroll");
@@ -4605,12 +4614,12 @@ describe("resizing", () => {
     expect(getComputedStyle(rowsOf()[0]!.lastElementChild!).borderBottomWidth).toBe("1px");
     expect(box.scrollWidth).toBe(box.clientWidth);
     // Wider than the box, the table scrolls and the filler takes nothing.
-    await drag("Region", 700);
+    await nudge("Region", "ArrowRight", 45);
     expect(box.scrollWidth).toBeGreaterThan(box.clientWidth);
     expect(widthOf(filler)).toBe(0);
   });
 
-  it("mirrors the drag in right-to-left text", async () => {
+  it.skipIf(!dragsByMouse)("mirrors the drag in right-to-left text", async () => {
     await render(
       <div dir="rtl">
         <Trails />
@@ -4621,7 +4630,7 @@ describe("resizing", () => {
     expect(widthOf(headingOf("Region"))).toBe(start + 50);
   });
 
-  it("a column shown again after a resize", async () => {
+  it.skipIf(!dragsByMouse)("a column shown again after a resize", async () => {
     await render(<Trails defaultView={{ hidden: ["distance"] }} />);
     // Room for the column that comes back.
     await drag("Region", -150);
@@ -4634,7 +4643,7 @@ describe("resizing", () => {
     expect(widthOf(fillerOf()!)).toBe(filler - 120);
   });
 
-  it("a cancelled drag puts the width back", async () => {
+  it.skipIf(!dragsByMouse)("a cancelled drag puts the width back", async () => {
     const onViewChange = vi.fn<OnView>();
     await render(<Trails onViewChange={onViewChange} />);
     const start = widthOf(headingOf("Region"));
@@ -4647,7 +4656,8 @@ describe("resizing", () => {
     expect(onViewChange).not.toHaveBeenCalled();
   });
 
-  it("the handle never sorts", async () => {
+  // On an iPhone a tap passes through the handle, which "no drag handle on a touch screen" covers.
+  it.skipIf(!dragsByMouse)("the handle never sorts", async () => {
     const onSortChange = vi.fn<(sort: DataTableSort) => void>();
     await render(<Trails onSortChange={onSortChange} onFiltersChange={() => {}} />);
     await userEvent.click(handleOf("Region"));
@@ -4689,8 +4699,14 @@ describe("resizing", () => {
     handleOf("Trail").focus();
     await userEvent.keyboard("{Enter}");
     expect(cutOff()).toEqual([false, false, false]);
-    // A column of short values fits its heading: the label, sort icon and filter button.
-    await userEvent.dblClick(handleOf("Last report"));
+    // A column of short values fits its heading: the label, sort icon and filter button. With a
+    // mouse, by a double-click; an iPhone has none (D-367).
+    if (dragsByMouse) {
+      await userEvent.dblClick(handleOf("Last report"));
+    } else {
+      handleOf("Last report").focus();
+      await userEvent.keyboard("{Enter}");
+    }
     const label = query(".tl-data-table__label", headingOf("Last report"));
     expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
     expect(widthOf(headingOf("Last report"))).toBeLessThan(160);
@@ -4718,7 +4734,7 @@ describe("resizing", () => {
 
   it("saves widths under its key and restores them", async () => {
     const first = await render(<Trails settingsKey={KEY} />);
-    await drag("Region", 40);
+    await nudge("Region", "ArrowRight", 2);
     const widths = columnWidths();
     expect(saved()).toEqual({
       widths: { trail: widths[0], region: widths[1], report: widths[2], distance: widths[3] },
@@ -4733,7 +4749,7 @@ describe("resizing", () => {
     host.remove();
   });
 
-  it("reports a drag once on release", async () => {
+  it.skipIf(!dragsByMouse)("reports a drag once on release", async () => {
     const onViewChange = vi.fn<OnView>();
     await render(<Trails onViewChange={onViewChange} />);
     const start = widthOf(headingOf("Distance"));
@@ -4750,9 +4766,9 @@ describe("resizing", () => {
     // The others take their width, else 120px, and the filler the rest.
     expect(columnWidths()).toEqual([120, 300, 120, 120]);
     expect(fillerOf()).not.toBeNull();
-    await drag("Region", 20);
+    await nudge("Region", "ArrowRight", 1);
     expect(onViewChange.mock.lastCall).toEqual([
-      { widths: { region: 320, trail: 120, report: 120, distance: 120 } },
+      { widths: { region: 316, trail: 120, report: 120, distance: 120 } },
     ]);
     // Only what `view` says shows.
     expect(columnWidths()).toEqual([120, 300, 120, 120]);
@@ -4777,7 +4793,7 @@ describe("resizing", () => {
 
   it("keeps a hidden column's width", async () => {
     await render(<Trails settingsKey={KEY} />);
-    await drag("Distance", -50);
+    await nudge("Distance", "ArrowLeft", 3);
     const distance = widthOf(headingOf("Distance"));
     await openView();
     await userEvent.click(viewItem("Distance"));
@@ -4813,7 +4829,7 @@ describe("resizing", () => {
     expect(widthOf(headingOf("Region"))).toBe(start + 16);
   });
 
-  it("a narrow window with a mouse keeps the handle", async () => {
+  it.skipIf(!dragsByMouse)("a narrow window with a mouse keeps the handle", async () => {
     await page.viewport(760, 800);
     await render(<Trails />);
     expect(getComputedStyle(handleOf("Region")).pointerEvents).toBe("auto");

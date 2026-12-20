@@ -553,6 +553,12 @@ thead .tl-data-table__filler {
   background-color: var(--pressed);
 }
 
+/* A selected row's press darkens its tint, so the press still shows on it. */
+.tl-data-table__row[data-opens][aria-selected="true"]:active {
+  --tl-data-table-fill: color-mix(in oklab, var(--foreground) 16%, var(--accent-soft));
+  background-color: color-mix(in oklab, var(--foreground) 16%, var(--accent-soft));
+}
+
 .tl-data-table__row:focus {
   outline: none;
 }
@@ -1003,6 +1009,12 @@ thead .tl-data-table__filler {
 
   .tl-data-table__row[aria-selected="true"]:not(:last-child) > [data-pinned]::before {
     border-block-end-width: 1px;
+  }
+}
+
+@media (forced-colors: active) and (pointer: fine) and (hover: hover) {
+  .tl-data-table__resize:hover::after {
+    background-color: Highlight;
   }
 }
 

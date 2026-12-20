@@ -5033,3 +5033,93 @@ describe("pinned columns", () => {
     expect(topOf(under.cells[1]!)?.closest("td")).toBe(under.cells[1]);
   });
 });
+
+/** Every part of the wide table at once (D-254, D-295). */
+function Whole(props: Partial<DataTableProps<Trail>>): React.ReactNode {
+  return (
+    <Trails
+      columns={FILTERABLE}
+      searchLabel="Search trails"
+      onFiltersChange={() => {}}
+      selected={["t1"]}
+      selectionActions={actionsWith()}
+      rowActions={[
+        { label: "Rename", onSelect: () => {} },
+        { label: "Archive", onSelect: () => {} },
+      ]}
+      onRowOpen={() => {}}
+      footer="pager"
+      total={30}
+      {...props}
+    />
+  );
+}
+
+describe("whole table", () => {
+  it("menus and popovers move, close and give focus back", async () => {
+    await render(<Whole />);
+    // View: the arrows move between its items; Escape closes it and focus goes back.
+    viewButton().focus();
+    await userEvent.keyboard("{Enter}");
+    await vi.waitFor(() => expect(viewOpen()).toBe(true));
+    const first = document.activeElement;
+    await userEvent.keyboard("{ArrowDown}");
+    expect(document.activeElement).not.toBe(first);
+    expect(viewList().contains(document.activeElement)).toBe(true);
+    await userEvent.keyboard("{Escape}");
+    expect(viewOpen()).toBe(false);
+    expect(document.activeElement).toBe(viewButton());
+    // A row's ⋯ menu.
+    const more = query(".tl-data-table__actions .tl-button", rowsOf()[0]);
+    more.focus();
+    await userEvent.keyboard("{Enter}");
+    const menu = query(".tl-menu__list:popover-open");
+    await vi.waitFor(() => expect(document.activeElement?.textContent).toBe("Rename"));
+    await userEvent.keyboard("{ArrowDown}");
+    expect(document.activeElement?.textContent).toBe("Archive");
+    await userEvent.keyboard("{Escape}");
+    expect(menu.matches(":popover-open")).toBe(false);
+    expect(document.activeElement).toBe(more);
+    // A filter popover: the date presets move with the arrows.
+    const opener = filterButton("Last report");
+    opener.focus();
+    await userEvent.keyboard("{Enter}");
+    await vi.waitFor(() => expect(isOpen("Last report")).toBe(true));
+    const panel = panelOf("Last report");
+    expect(panel.contains(document.activeElement)).toBe(true);
+    const before = document.activeElement;
+    await userEvent.keyboard("{ArrowDown}");
+    expect(document.activeElement).not.toBe(before);
+    expect(panel.contains(document.activeElement)).toBe(true);
+    await userEvent.keyboard("{Escape}");
+    expect(isOpen("Last report")).toBe(false);
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it("stops every transition under reduced motion", async () => {
+    noMotion.remove();
+    try {
+      await render(<Whole loading />);
+      await openView();
+      /** Every part of the table, with its pseudo-elements, that still moves. */
+      const moving = (): string[] =>
+        [...query(".tl-data-table").querySelectorAll("*")].flatMap((element) =>
+          [undefined, "::before", "::after"].flatMap((pseudo) => {
+            const style = getComputedStyle(element, pseudo);
+            const moves =
+              style.transitionDuration.split(", ").some((time) => time !== "0s") ||
+              style.animationName !== "none";
+            return moves ? [`${element.className}${pseudo ?? ""}`] : [];
+          }),
+        );
+      // Something moves to begin with: the handle's line fades, the progress bar slides.
+      expect(moving()).toContain("tl-data-table__resize::after");
+      expect(moving()).toContain("tl-data-table__progress::after");
+      await setMedia({ "prefers-reduced-motion": "reduce" });
+      expect(moving()).toEqual([]);
+    } finally {
+      await setMedia({});
+      document.head.append(noMotion);
+    }
+  });
+});

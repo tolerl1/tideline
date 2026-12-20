@@ -64,8 +64,14 @@ function control(text: string): HTMLElement {
       all.find((element) => element.closest("[popover]:not(:popover-open)") === null) ?? all[0]
     );
   };
-  // A heading row has its sort button's text.
-  const found = withText("button, a, label") ?? withText("tbody tr");
+  // A heading row has its sort button's text; a table row is found by its first cell's.
+  const found =
+    withText("button, a, label") ??
+    [...document.querySelectorAll<HTMLTableRowElement>("tbody tr")].find(
+      (row) =>
+        row.cells[row.cells[0]?.querySelector("input") === null ? 0 : 1]?.textContent.trim() ===
+        text,
+    );
   if (found === undefined) {
     throw new Error(`no control "${text}"`);
   }
@@ -74,7 +80,47 @@ function control(text: string): HTMLElement {
 
 /** The part of a control that shows its state: the input of a checkbox, radio or switch row. */
 function faceOf(element: HTMLElement): HTMLElement {
-  return element.querySelector("input") ?? element;
+  // A table row is its own face, though it holds a checkbox.
+  return element instanceof HTMLTableRowElement
+    ? element
+    : (element.querySelector("input") ?? element);
+}
+
+/** A wide table with search, selection, filters, row actions, View and a pager. */
+function WholeTable(): React.ReactNode {
+  return (
+    <DataTable
+      label="Trails"
+      columns={[
+        { key: "trail", label: "Trail" },
+        {
+          key: "status",
+          label: "Status",
+          type: "options",
+          options: [
+            { value: "open", label: "Open", count: 2 },
+            { value: "closed", label: "Closed", count: 1 },
+          ],
+        },
+        { key: "report", label: "Last report", type: "date" },
+      ]}
+      rows={[
+        { id: "cedar", trail: "Cedar Hollow", status: "open", report: "2026-12-14" },
+        { id: "otter", trail: "Otter Bend", status: "closed", report: "2026-12-02" },
+      ]}
+      rowKey={(row) => row.id}
+      loadingLabel="Loading trails"
+      empty={{ title: "No trails yet" }}
+      searchLabel="Search trails"
+      onFiltersChange={none}
+      selected={["cedar"]}
+      selectionActions={[{ label: "Edit", onSelect: none }]}
+      rowActions={[{ label: "Rename", onSelect: none }]}
+      onRowOpen={none}
+      footer="pager"
+      total={30}
+    />
+  );
 }
 
 interface Scene {
@@ -329,6 +375,13 @@ const SCENES: Record<string, Scene> = {
     controls: ["Any time", "Last 7 days", "Clear filter"],
     surfaces: ["card"],
   },
+  // Every part of the wide table at once (D-254, D-295).
+  "whole data table": {
+    width: 1280,
+    draw: () => <WholeTable />,
+    controls: ["Trail", "Cedar Hollow", "View", "Edit", "Clear", "Next"],
+    surfaces: BOTH,
+  },
   toast: {
     width: 1280,
     draw: () => (
@@ -554,6 +607,84 @@ describe.skipIf(!hasTouch)("on a touch screen", () => {
     ].map(control);
     const input = document.querySelector("input[aria-label]") ?? document.body;
     expect([...still, input].map(flashOf)).not.toContain(clear);
+  });
+});
+
+/** Every control in the table on show, with its tap area: a checkbox's is its label's. */
+function tableTapAreas(): { name: string; width: number; height: number; iconOnly: boolean }[] {
+  const table = document.querySelector(".tl-data-table") ?? document.body;
+  const shown = [
+    ...table.querySelectorAll<HTMLElement>(
+      "button, a, input, tbody tr, [role='separator'][tabindex]",
+    ),
+  ].filter((element) => element.closest("[popover]:not(:popover-open)") === null);
+  return shown
+    .filter((element) => !element.matches(".tl-data-table__resize"))
+    .map((element) => {
+      const area = element.matches("input[type='checkbox']")
+        ? (element.closest(".tl-selection") ?? element)
+        : element;
+      const { width, height } = area.getBoundingClientRect();
+      const text = element.matches("input") ? "" : element.textContent.trim();
+      return {
+        name: element.getAttribute("aria-label") ?? text,
+        width: Math.round(width),
+        height: Math.round(height),
+        iconOnly: text === "",
+      };
+    });
+}
+
+/** The tap areas under 44px: too short, or too narrow for a control with no text. */
+const tooSmall = (): string[] =>
+  tableTapAreas()
+    .filter(({ width, height, iconOnly }) => height < 44 || (iconOnly && width < 44))
+    .map(({ name, width, height }) => `${name} ${width}×${height}`);
+
+describe("the whole data table", () => {
+  it("has 44px tap areas at 760px, apart from the mouse's resize handles (D-367)", async () => {
+    await page.viewport(760, 900);
+    await render(<WholeTable />);
+    expect(tooSmall()).toEqual([]);
+    const handles = [...document.querySelectorAll(".tl-data-table__resize")];
+    expect(handles).toHaveLength(3);
+    expect(handles.map((handle) => getComputedStyle(handle).pointerEvents)).toEqual([
+      "auto",
+      "auto",
+      "auto",
+    ]);
+  });
+
+  it.skipIf(!hasTouch)("has 44px tap areas and no drag handle on a touch screen", async () => {
+    await setTouch(true);
+    await page.viewport(1280, 900);
+    await render(<WholeTable />);
+    expect(tooSmall()).toEqual([]);
+    const handle = document.querySelector(".tl-data-table__resize") ?? document.body;
+    expect(getComputedStyle(handle).pointerEvents).toBe("none");
+    // Hover shows no line.
+    const line = await whileForced(
+      handle,
+      ["hover"],
+      () => getComputedStyle(handle, "::after").opacity,
+    );
+    expect(line).toBe("0");
+  });
+
+  it("a resize handle shows its line on hover and in the accent when pressed", async () => {
+    await page.viewport(1280, 900);
+    await render(<WholeTable />);
+    const handle = document.querySelector(".tl-data-table__resize") ?? document.body;
+    const line = (): [string, string] => {
+      const style = getComputedStyle(handle, "::after");
+      return [style.opacity, paint(style.backgroundColor).join()];
+    };
+    const accent = resolveToken("accent").join();
+    expect(line()[0]).toBe("0");
+    expect(await whileForced(handle, ["hover"], line)).toEqual(["1", accent]);
+    expect(await whileForced(handle, ["active"], line)).toEqual(["1", accent]);
+    const row = handle.closest("tr") ?? document.body;
+    expect(await whileForced(row, ["hover"], line)).toEqual(["1", resolveToken("input").join()]);
   });
 });
 

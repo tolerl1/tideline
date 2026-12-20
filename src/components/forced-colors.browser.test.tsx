@@ -573,6 +573,62 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
     expect(ring).toEqual(["solid", "shown"]);
   });
 
+  it("a data table's resize handle and pinned area", async () => {
+    await render(
+      // Wide enough to pin the first column (D-366), too narrow for every column.
+      <div style={{ inlineSize: 450 }}>
+        <DataTable
+          label="Trails"
+          columns={[
+            { key: "trail", label: "Trail", width: 120 },
+            { key: "region", label: "Region", width: 200 },
+            { key: "status", label: "Status", width: 200 },
+          ]}
+          rows={[
+            { id: "cedar", trail: "Cedar Hollow", region: "Foothills", status: "Open" },
+            { id: "otter", trail: "Otter Bend", region: "River Valley", status: "Closed" },
+          ]}
+          rowKey={(row) => row.id}
+          loadingLabel="Loading trails"
+          empty={{ title: "No trails yet" }}
+          selected={["cedar"]}
+          onSelectionChange={() => {}}
+        />
+      </div>,
+    );
+    const canvas = systemColor("Canvas");
+    const shows = (color: string): string => (paint(color).join() === canvas ? "hidden" : "shown");
+    const handle = document.querySelector(".tl-data-table__resize") ?? document.body;
+    const line = (): [string, string] => {
+      const style = getComputedStyle(handle, "::after");
+      return [style.opacity, paint(style.backgroundColor).join()];
+    };
+    // The handle's line: the text color while its heading row is hovered, Highlight on its own
+    // hover, pressed or focused.
+    const headings = handle.closest("tr") ?? document.body;
+    expect(await whileForced(headings, ["hover"], line)).toEqual(["1", systemColor("CanvasText")]);
+    expect(await whileForced(handle, ["hover"], line)).toEqual(["1", systemColor("Highlight")]);
+    expect(await whileForced(handle, ["active"], line)).toEqual(["1", systemColor("Highlight")]);
+    const ring = await whileForced(handle, ["focus", "focus-visible"], () => {
+      const style = getComputedStyle(handle);
+      return [style.outlineStyle, shows(style.outlineColor), line()[1]];
+    });
+    expect(ring).toEqual(["solid", "shown", systemColor("Highlight")]);
+    // The pinned area's end, while the table scrolls sideways.
+    const [chosen, other] = [...document.querySelectorAll<HTMLTableRowElement>("tbody tr")];
+    const end = getComputedStyle(other!.cells[1]!, "::after");
+    expect([end.borderInlineEndStyle, shows(end.borderInlineEndColor)]).toEqual(["solid", "shown"]);
+    // A selected row's outline runs on over its pinned cells, in Highlight.
+    const outline = getComputedStyle(chosen!.cells[0]!, "::before");
+    expect([
+      outline.borderTopWidth,
+      outline.borderLeftWidth,
+      paint(outline.borderTopColor).join(),
+      paint(getComputedStyle(chosen!).outlineColor).join(),
+    ]).toEqual(["2px", "2px", systemColor("Highlight"), systemColor("Highlight")]);
+    expect(getComputedStyle(other!.cells[0]!, "::before").content).toBe("none");
+  });
+
   it("a data table keeps an on filter button's edge, and a text filter's dot", async () => {
     await render(
       <DataTable

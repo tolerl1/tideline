@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -13,15 +14,38 @@ import {
 import { Button } from "../button/Button.js";
 import { withClass } from "../class-name.js";
 import { EmptyState } from "../empty-state/EmptyState.js";
+import { Input } from "../field/Input.js";
 import { Icon } from "../icon/Icon.js";
 import { Menu } from "../menu/Menu.js";
 import { Skeleton } from "../skeleton/Skeleton.js";
 import { Tooltip } from "../tooltip/Tooltip.js";
 import { EndNote, type MoreStatus } from "./EndNote.js";
+import {
+  ColumnFilter,
+  filterColumn,
+  type DataTableFilter,
+  type DataTableFilters,
+  type DataTableOption,
+} from "./Filter.js";
+import {
+  FILTER_TEXT,
+  NO_RESULTS,
+  type DataTableFilterText,
+  type DataTableNoResults,
+} from "./filter-text.js";
 import { FOOTER_TEXT, type DataTableFooterText } from "./footer-text.js";
 import { Pager } from "./Pager.js";
+import { useTyped } from "./typed.js";
 
 export type { DataTableFooterText } from "./footer-text.js";
+export type { DataTableFilterText, DataTableNoResults } from "./filter-text.js";
+export type {
+  DataTableFilter,
+  DataTableFilters,
+  DataTableOption,
+  DataTableOptionsFilter,
+  DataTableTextFilter,
+} from "./Filter.js";
 
 /** What a column holds. It sets the default sort direction, and the filter a column gets. */
 export type DataTableColumnType = "text" | "date" | "number" | "options";
@@ -46,6 +70,13 @@ export interface DataTableColumn<Row> {
    * string, number or true/false value shows as text, and anything else shows nothing.
    */
   cell?: (row: Row) => ReactNode;
+  /**
+   * `false` leaves the column without a filter button, such as when the app's server can't filter
+   * it. Columns have one when the table has `onFiltersChange` (D-341).
+   */
+  filter?: boolean;
+  /** An `options` column's choices and their counts, for its checklist filter (D-259). */
+  options?: DataTableOption[];
 }
 
 /** The order the rows are in. The app's server sorts them (D-219). */
@@ -180,6 +211,27 @@ export interface DataTableProps<Row> extends Omit<ComponentPropsWithRef<"div">, 
   maxHeight?: number | string;
   /** Replaces any of the footers' words, such as `{ next: "Later" }`. */
   footerText?: Partial<DataTableFooterText>;
+  /** Shows a search field above the table, named and filled in with this, such as "Search trails". */
+  searchLabel?: string;
+  /** The search, when the app keeps it, such as in the address. */
+  search?: string;
+  /** The search to start from when `search` isn't given. */
+  defaultSearch?: string;
+  /** Called with the search once typing pauses, or at once on Enter. Fetch the matching rows. */
+  onSearchChange?: (search: string) => void;
+  /** The filters that are on, by column key, when the app keeps them. */
+  filters?: DataTableFilters;
+  /** The filters to start from when `filters` isn't given. */
+  defaultFilters?: DataTableFilters;
+  /**
+   * Called with every filter that's on when one changes. Fetch the matching rows. Columns get filter
+   * buttons only with this.
+   */
+  onFiltersChange?: (filters: DataTableFilters) => void;
+  /** Replaces any of No results' words, shown when a search or filter matches nothing. */
+  noResults?: Partial<DataTableNoResults>;
+  /** Replaces any of the filter panels' words, such as `{ clearFilter: "Reset" }`. */
+  filterText?: Partial<DataTableFilterText>;
 }
 
 /** The sizes Rows per page offers unless the app passes its own (D-230). */
@@ -222,8 +274,21 @@ const PLACEHOLDER_WIDTHS = [70, 55, 60, 48, 62];
 /** How long the hidden lines wait before speaking: a screen reader misses text there at once. */
 const ANNOUNCE_AFTER = 100;
 
-/** What the table's body shows (D-312). */
-type View = "rows" | "paused" | "placeholder" | "error" | "empty";
+/** What the table's body shows (D-312): No results is `results`. */
+type View = "rows" | "paused" | "placeholder" | "error" | "results" | "empty";
+
+/** Whether a filter is on. */
+function isOn(filter: DataTableFilter | undefined): boolean {
+  if (filter === undefined) {
+    return false;
+  }
+  return "contains" in filter ? filter.contains !== "" : filter.values.length > 0;
+}
+
+/** The filters with the ones that are off dropped (D-345). */
+function onesOn(filters: DataTableFilters): DataTableFilters {
+  return Object.fromEntries(Object.entries(filters).filter(([, filter]) => isOn(filter)));
+}
 
 /** Controls inside a row, which do their own thing rather than open it. */
 const CONTROLS = "a[href], button, input, select, textarea, [role='menu'], [popover]";
@@ -468,6 +533,15 @@ export function DataTable<Row>({
   loadMoreSize = LOAD_MORE_SIZE,
   maxHeight = MAX_HEIGHT,
   footerText,
+  searchLabel,
+  search,
+  defaultSearch = "",
+  onSearchChange,
+  filters,
+  defaultFilters = {},
+  onFiltersChange,
+  noResults,
+  filterText,
   className,
   ...rest
 }: DataTableProps<Row>): ReactNode {
@@ -485,6 +559,23 @@ export function DataTable<Row>({
   /** The first cell's text, for ⋯ names of rows with no plain value under its key (D-317). */
   const [cellNames, setCellNames] = useState<Record<string, string>>({});
 
+  // Search and filters (D-219, D-341 to D-349).
+  const [ownSearch, setOwnSearch] = useState(defaultSearch);
+  const [ownFilters, setOwnFilters] = useState(defaultFilters);
+  const searched = search ?? ownSearch;
+  const filtered = filters ?? ownFilters;
+  const searching = searched !== "" || Object.values(filtered).some(isOn);
+  const searchRef = useRef<HTMLInputElement>(null);
+  /** Each text filter's way to drop its pending typing, for Clear filters. */
+  const drops = useRef(new Map<string, () => void>());
+  const register = useCallback((key: string, drop: (() => void) | null): void => {
+    if (drop === null) {
+      drops.current.delete(key);
+    } else {
+      drops.current.set(key, drop);
+    }
+  }, []);
+
   const view: View = loading
     ? rows.length === 0 || (error ?? null) !== null
       ? "placeholder"
@@ -492,7 +583,9 @@ export function DataTable<Row>({
     : (error ?? null) !== null
       ? "error"
       : rows.length === 0
-        ? "empty"
+        ? searching
+          ? "results"
+          : "empty"
         : "rows";
   const paused = view === "paused";
 
@@ -651,6 +744,69 @@ export function DataTable<Row>({
     }
     askForMore();
   };
+  /** A new search or filter starts at the top: page 1, or the top of endless scroll (D-346). */
+  const startOver = (): void => {
+    if (paging && shownPage !== 1) {
+      goTo(1);
+    }
+    if (scrolling) {
+      scrollRef.current?.scrollTo({ top: 0 });
+      asks.current += 1;
+      setAsk(null);
+      setNearAt(null);
+      setWatch((now) => now + 1);
+    }
+  };
+  const typedSearch = useTyped(searched, (text) => {
+    if (search === undefined) {
+      setOwnSearch(text);
+    }
+    onSearchChange?.(text);
+    startOver();
+  });
+  const changeFilters = (next: DataTableFilters): void => {
+    const on = onesOn(next);
+    if (filters === undefined) {
+      setOwnFilters(on);
+    }
+    onFiltersChange?.(on);
+    startOver();
+  };
+  const setFilter = (key: string, filter: DataTableFilter | undefined): void => {
+    const next = { ...filtered };
+    if (filter === undefined) {
+      delete next[key];
+    } else {
+      next[key] = filter;
+    }
+    changeFilters(next);
+  };
+  /** No results' Clear filters: the search and every filter, with nothing pending (D-246). */
+  const clearAll = (): void => {
+    const hadSearch = searched !== "";
+    const hadFilters = Object.values(filtered).some(isOn);
+    typedSearch.reset("");
+    for (const drop of drops.current.values()) {
+      drop();
+    }
+    if (hadSearch) {
+      if (search === undefined) {
+        setOwnSearch("");
+      }
+      onSearchChange?.("");
+    }
+    if (hadFilters) {
+      if (filters === undefined) {
+        setOwnFilters({});
+      }
+      onFiltersChange?.({});
+    }
+    startOver();
+    (searchRef.current ?? tableRef.current)?.focus();
+  };
+  const filterWords = { ...FILTER_TEXT, ...filterText };
+  const noResultsWords = { ...NO_RESULTS, ...noResults };
+
   /** The full count for screen readers, with either footer (D-338). */
   const counted = footer !== undefined && showsRows;
   const firstIndex = paging ? (shownPage - 1) * size : 0;
@@ -674,7 +830,9 @@ export function DataTable<Row>({
       ? loadingLabel
       : view === "empty"
         ? empty.title
-        : "";
+        : view === "results"
+          ? noResultsWords.title
+          : "";
   const alertText = view === "error" ? (error?.title ?? "") : "";
   useEffect(() => {
     if (statusText === "" && alertText === "") {
@@ -879,6 +1037,20 @@ export function DataTable<Row>({
 
   const span = columns.length + (hasActions ? 1 : 0);
 
+  /** A column's filter button, with `onFiltersChange` (D-341). */
+  const filterable = (column: DataTableColumn<Row>): ReactNode => {
+    const shape = onFiltersChange === undefined ? null : filterColumn(column);
+    return shape === null ? null : (
+      <ColumnFilter
+        column={shape}
+        filter={filtered[column.key]}
+        onChange={(filter) => setFilter(column.key, filter)}
+        text={filterWords}
+        register={register}
+      />
+    );
+  };
+
   /** The first load's placeholder rows, hidden from screen readers (D-313). */
   const placeholders = (): ReactNode =>
     Array.from({ length: PLACEHOLDER_ROWS }, (_, at) => (
@@ -901,7 +1073,10 @@ export function DataTable<Row>({
     return (
       <tr className="tl-data-table__state-row">
         <td colSpan={span} className="tl-data-table__state-cell">
-          <div className="tl-data-table__state" data-state={failed ? "error" : "empty"}>
+          <div
+            className="tl-data-table__state"
+            data-state={failed ? "error" : view === "results" ? "results" : "empty"}
+          >
             {failed ? (
               <EmptyState
                 icon={<Icon name="alert" />}
@@ -915,6 +1090,18 @@ export function DataTable<Row>({
                 }
               >
                 {error.text}
+              </EmptyState>
+            ) : view === "results" ? (
+              <EmptyState
+                icon={<Icon name="search" />}
+                title={noResultsWords.title}
+                actions={
+                  <Button variant="outline" onClick={clearAll}>
+                    {noResultsWords.clearLabel}
+                  </Button>
+                }
+              >
+                {noResultsWords.text}
               </EmptyState>
             ) : (
               <EmptyState icon={<Icon name="list" />} title={empty.title} actions={empty.action}>
@@ -934,6 +1121,25 @@ export function DataTable<Row>({
       data-footer={paging && showsRows ? "" : undefined}
       data-scrolls={scrolling ? "" : undefined}
     >
+      {searchLabel === undefined ? null : (
+        <div className="tl-data-table__toolbar">
+          <Input
+            ref={searchRef}
+            type="search"
+            icon="search"
+            aria-label={searchLabel}
+            placeholder={searchLabel}
+            className="tl-data-table__search"
+            value={typedSearch.draft}
+            onChange={(event) => typedSearch.change(event.currentTarget.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                typedSearch.commit();
+              }
+            }}
+          />
+        </div>
+      )}
       <div
         ref={scrollRef}
         className="tl-data-table__scroll"
@@ -973,23 +1179,26 @@ export function DataTable<Row>({
                     data-type={column.type ?? "text"}
                     aria-sort={direction}
                   >
-                    <button
-                      type="button"
-                      className="tl-data-table__sort"
-                      onClick={() => press(column)}
-                    >
-                      <span className="tl-data-table__label">{column.label}</span>
-                      <Icon
-                        name={
-                          direction === undefined
-                            ? "sort"
-                            : direction === "ascending"
-                              ? "arrow-up"
-                              : "arrow-down"
-                        }
-                        className="tl-data-table__sort-icon"
-                      />
-                    </button>
+                    <div className="tl-data-table__head">
+                      <button
+                        type="button"
+                        className="tl-data-table__sort"
+                        onClick={() => press(column)}
+                      >
+                        <span className="tl-data-table__label">{column.label}</span>
+                        <Icon
+                          name={
+                            direction === undefined
+                              ? "sort"
+                              : direction === "ascending"
+                                ? "arrow-up"
+                                : "arrow-down"
+                          }
+                          className="tl-data-table__sort-icon"
+                        />
+                      </button>
+                      {filterable(column)}
+                    </div>
                   </th>
                 );
               })}
@@ -1009,7 +1218,7 @@ export function DataTable<Row>({
             onClickCapture={onBodyClickCapture}
           >
             {view === "placeholder" ? placeholders() : null}
-            {view === "error" || view === "empty" ? state() : null}
+            {view === "error" || view === "empty" || view === "results" ? state() : null}
             {(showsRows ? rows : []).map((row, at) => {
               const key = keys[at] ?? String(at);
               const isStop = key === stopKey;

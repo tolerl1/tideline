@@ -175,11 +175,11 @@ click for every change, and the wide table already fades its rows while results 
 - [x] T1: Records — this doc, `DECISIONS.md`, `docs/PLAN.md`, `TASKS.md`,
       `docs/features/data-table-scroll.md`
 - [x] T2: Endless scroll follow-ups (AC-10) — `src/components/data-table/DataTable.tsx`, tests
-- [ ] T3: Search and the toolbar (AC-1) — `DataTable.tsx`, `data-table.css`, tests
-- [ ] T4: Filter buttons, text and checklist panels, Clear filter, wording, a new query's start
+- [x] T3: Search and the toolbar (AC-1) — `DataTable.tsx`, `data-table.css`, tests
+- [x] T4: Filter buttons, text and checklist panels, Clear filter, wording, a new query's start
       (AC-2 to AC-6, AC-8, AC-9) — `DataTable.tsx`, new `Filter.tsx`, `filter-text.ts`,
       `data-table.css`, `touch.browser.test.tsx`, `forced-colors.browser.test.tsx`,
       `test/hover.test.ts`
-- [ ] T5: No results (AC-7) — `DataTable.tsx`, tests
+- [x] T5: No results (AC-7) — `DataTable.tsx`, tests
 - [ ] T6: Story and guideline (AC-11) — `stories/components/data-table.stories.tsx`,
       `docs/guidelines/data-table.md`, `test/catalog.test.ts`, `test/guidelines.test.ts`

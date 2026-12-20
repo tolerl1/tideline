@@ -2058,3 +2058,682 @@ describe.skipIf(!isChromium)("endless scroll in the accessibility tree", () => {
     expect(await region()).toEqual(["Showing 100 of 240", "polite", true]);
   });
 });
+
+// Search and filters (F14c).
+
+const REGIONS = [
+  "Foothills",
+  "North Ridge",
+  "River Valley",
+  "Coast",
+  "High Desert",
+  "Lake Country",
+  "Old Forest",
+  "Canyonlands",
+].map((value, at) => ({ value, count: at + 2 }));
+
+const FILTERABLE: DataTableColumn<Trail>[] = [
+  { key: "trail", label: "Trail" },
+  { key: "region", label: "Region", type: "options", options: REGIONS },
+  {
+    key: "status",
+    label: "Status",
+    type: "options",
+    options: [
+      { value: "open", label: "Open", count: 12 },
+      { value: "muddy", label: "Muddy", count: 4 },
+      { value: "closed", label: "Closed" },
+    ],
+  },
+  { key: "report", label: "Last report", type: "date" },
+  { key: "distance", label: "Distance", type: "number", unit: "mi" },
+];
+
+type OnFilters = NonNullable<DataTableProps<Trail>["onFiltersChange"]>;
+type OnSearch = NonNullable<DataTableProps<Trail>["onSearchChange"]>;
+
+/** A table with filterable columns, with any other props. */
+function Filtered(props: Partial<DataTableProps<Trail>>): React.ReactNode {
+  return <Trails columns={FILTERABLE} onFiltersChange={() => {}} {...props} />;
+}
+
+const searchField = (): HTMLInputElement | null =>
+  document.querySelector<HTMLInputElement>(".tl-data-table__toolbar input");
+const filterButtons = (): HTMLButtonElement[] => [
+  ...document.querySelectorAll<HTMLButtonElement>(".tl-data-table__filter"),
+];
+const filterButton = (column: string): HTMLButtonElement => {
+  const heading = [...document.querySelectorAll("th")].find(
+    (each) => each.querySelector(".tl-data-table__label")?.textContent === column,
+  );
+  const trigger = heading?.querySelector<HTMLButtonElement>(".tl-data-table__filter");
+  if (trigger === undefined || trigger === null) {
+    throw new Error(`no filter button for ${column}`);
+  }
+  return trigger;
+};
+const panelOf = (column: string): HTMLElement =>
+  query(`#${CSS.escape(filterButton(column).getAttribute("aria-controls") ?? "")}`);
+const isOpen = (column: string): boolean => panelOf(column).matches(":popover-open");
+/** Opens a column's filter panel. */
+async function openFilter(column: string): Promise<HTMLElement> {
+  await userEvent.click(filterButton(column));
+  await vi.waitFor(() => expect(isOpen(column)).toBe(true));
+  return panelOf(column);
+}
+const choices = (panel: HTMLElement): string[] =>
+  [...panel.querySelectorAll(".tl-selection")].map((row) =>
+    row.textContent.replaceAll(/\s+/g, " ").trim(),
+  );
+const tickBox = (panel: HTMLElement, label: string): HTMLInputElement => {
+  const row = [...panel.querySelectorAll(".tl-selection")].find((each) =>
+    each.textContent.startsWith(label),
+  );
+  const box = row?.querySelector<HTMLInputElement>("input");
+  if (box === undefined || box === null) {
+    throw new Error(`no choice ${label}`);
+  }
+  return box;
+};
+/** A panel's first field. */
+const inputIn = (panel: HTMLElement): HTMLInputElement => {
+  const field = panel.querySelector<HTMLInputElement>("input");
+  if (field === null) {
+    throw new Error("no field");
+  }
+  return field;
+};
+/** Waits past the typing pause. */
+const pause = async (): Promise<void> => new Promise((done) => setTimeout(done, 400));
+
+describe("search", () => {
+  it("shows a named search field only with searchLabel", async () => {
+    const screen = await render(<Trails />);
+    expect(document.querySelector(".tl-data-table__toolbar")).toBeNull();
+    await screen.rerender(<Trails searchLabel="Search trails" />);
+    const field = searchField()!;
+    expect(field.type).toBe("search");
+    expect(field.getAttribute("aria-label")).toBe("Search trails");
+    expect(field.placeholder).toBe("Search trails");
+    expect(query(".tl-data-table__toolbar .tl-input__icon").innerHTML).toBe(drawn("search"));
+    // Above the table's box.
+    expect(field.getBoundingClientRect().bottom).toBeLessThan(
+      query(".tl-data-table__scroll").getBoundingClientRect().top,
+    );
+  });
+
+  it("reports the text after a pause, or at once on Enter", async () => {
+    const onSearchChange = vi.fn<OnSearch>();
+    await render(<Trails searchLabel="Search trails" onSearchChange={onSearchChange} />);
+    await userEvent.type(searchField()!, "ced");
+    expect(onSearchChange).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(onSearchChange.mock.calls).toEqual([["ced"]]));
+    await userEvent.type(searchField()!, "ar{Enter}");
+    expect(onSearchChange.mock.calls).toEqual([["ced"], ["cedar"]]);
+    // Each settled text once: the pause after Enter reports nothing more.
+    await pause();
+    expect(onSearchChange).toHaveBeenCalledTimes(2);
+  });
+
+  it("follows the app's search", async () => {
+    const onSearchChange = vi.fn<OnSearch>();
+    const props = { searchLabel: "Search trails", onSearchChange } as const;
+    const screen = await render(<Trails {...props} search="otter" />);
+    expect(searchField()!.value).toBe("otter");
+    await screen.rerender(<Trails {...props} search="lantern" />);
+    expect(searchField()!.value).toBe("lantern");
+    // Kept by the app: typing reports, and shows, but the app decides.
+    await userEvent.type(searchField()!, "s{Enter}");
+    expect(onSearchChange.mock.calls).toEqual([["lanterns"]]);
+    // Kept by the table, from defaultSearch.
+    await screen.unmount();
+    await render(<Trails searchLabel="Search trails" defaultSearch="cedar" />);
+    expect(searchField()!.value).toBe("cedar");
+  });
+
+  it("keeps typing made while its last text comes back from the app", async () => {
+    const onSearchChange = vi.fn<OnSearch>();
+    const props = { searchLabel: "Search trails", onSearchChange } as const;
+    const screen = await render(<Trails {...props} search="" />);
+    await userEvent.type(searchField()!, "gor{Enter}");
+    await userEvent.type(searchField()!, "g");
+    // The app's echo of "gor" lands after a round trip.
+    await screen.rerender(<Trails {...props} search="gor" />);
+    expect(searchField()!.value).toBe("gorg");
+    await vi.waitFor(() => expect(onSearchChange.mock.lastCall).toEqual(["gorg"]));
+  });
+
+  it("stays enabled while the rows reload", async () => {
+    await render(<Trails searchLabel="Search trails" loading />);
+    expect(searchField()!.disabled).toBe(false);
+    await userEvent.type(searchField()!, "x");
+    expect(searchField()!.value).toBe("x");
+  });
+});
+
+describe("filters", () => {
+  it("shows a button per filterable column only with onFiltersChange", async () => {
+    const screen = await render(<Trails columns={FILTERABLE} />);
+    expect(filterButtons()).toHaveLength(0);
+    await screen.rerender(<Filtered />);
+    // Trail (text), Region and Status (options); date and number come later (F14c2).
+    expect(filterButtons().map((trigger) => trigger.getAttribute("aria-label"))).toEqual([
+      "Filter Trail",
+      "Filter Region",
+      "Filter Status",
+    ]);
+    // After the sort trigger, in the same heading.
+    const heading = filterButton("Region").closest("th")!;
+    expect(
+      heading.querySelector(".tl-data-table__sort")!.getBoundingClientRect().right,
+    ).toBeLessThanOrEqual(filterButton("Region").getBoundingClientRect().left);
+    const trigger = filterButton("Region");
+    expect(trigger.getAttribute("aria-haspopup")).toBe("dialog");
+    expect(query(".tl-button__icon svg", trigger).innerHTML).toBe(drawn("filter"));
+    // A column can opt out, and an options column needs its options.
+    await screen.rerender(
+      <Filtered
+        columns={[
+          { key: "trail", label: "Trail", filter: false },
+          { key: "region", label: "Region", type: "options" },
+          { key: "status", label: "Status", type: "options", options: [] },
+        ]}
+      />,
+    );
+    expect(filterButtons()).toHaveLength(0);
+  });
+
+  it("names the button with its summary, and marks it when on with a count or a dot", async () => {
+    const screen = await render(<Filtered filters={{}} />);
+    const names = (): (string | null)[] =>
+      filterButtons().map((trigger) => trigger.getAttribute("aria-label"));
+    expect(names()).toEqual(["Filter Trail", "Filter Region", "Filter Status"]);
+    expect(filterButtons().some((trigger) => trigger.hasAttribute("data-on"))).toBe(false);
+    await screen.rerender(
+      <Filtered
+        filters={{
+          trail: { contains: "gorge" },
+          region: { values: ["Coast", "Foothills", "Old Forest"] },
+          status: { values: ["muddy"] },
+        }}
+      />,
+    );
+    expect(names()).toEqual([
+      "Filter Trail, “gorge”",
+      "Filter Region, 3 selected",
+      "Filter Status, Muddy",
+    ]);
+    expect(filterButtons().every((trigger) => trigger.hasAttribute("data-on"))).toBe(true);
+    // A mark that isn't color: a dot for text, the count for options.
+    expect(filterButton("Trail").querySelector(".tl-data-table__filter-dot")).not.toBeNull();
+    expect(filterButton("Region").querySelector(".tl-data-table__filter-count")?.textContent).toBe(
+      "3",
+    );
+    expect(filterButton("Status").querySelector(".tl-data-table__filter-count")?.textContent).toBe(
+      "1",
+    );
+    // The tooltip says the name too.
+    await userEvent.hover(filterButton("Region"));
+    await expect
+      .poll(() => document.querySelector(".tl-tooltip__text:popover-open")?.textContent)
+      .toBe("Filter Region, 3 selected");
+  });
+
+  it("keeps its order and panel in right-to-left text", async () => {
+    await render(
+      <div dir="rtl">
+        <Filtered filters={{ region: { values: ["Coast", "Foothills"] } }} />
+      </div>,
+    );
+    const trigger = filterButton("Region");
+    const sort = trigger.closest("th")!.querySelector(".tl-data-table__sort")!;
+    // After the sort trigger on the reading side: to its left.
+    expect(trigger.getBoundingClientRect().right).toBeLessThanOrEqual(
+      sort.getBoundingClientRect().left,
+    );
+    const count = query(".tl-data-table__filter-count", trigger).getBoundingClientRect();
+    const icon = query(".tl-icon", trigger).getBoundingClientRect();
+    expect(count.right).toBeLessThanOrEqual(icon.left + 1);
+    const panel = (await openFilter("Region")).getBoundingClientRect();
+    const at = trigger.getBoundingClientRect();
+    // Below the trigger, lined up with its start edge: the right one.
+    expect(panel.top).toBeGreaterThanOrEqual(at.bottom);
+    expect(Math.abs(panel.right - at.right)).toBeLessThan(2);
+  });
+
+  it("keeps the button enabled and its panel open while the rows reload", async () => {
+    const screen = await render(<Filtered />);
+    await openFilter("Status");
+    await screen.rerender(<Filtered loading />);
+    expect(filterButton("Status").disabled).toBe(false);
+    expect(isOpen("Status")).toBe(true);
+    await screen.rerender(<Filtered />);
+    expect(isOpen("Status")).toBe(true);
+  });
+
+  it("the text filter reports after a pause, at once on Enter, and on close", async () => {
+    const onFiltersChange = vi.fn<OnFilters>();
+    const others = { status: { values: ["open"] } };
+    await render(<Filtered defaultFilters={others} onFiltersChange={onFiltersChange} />);
+    const panel = await openFilter("Trail");
+    const field = query("input", panel);
+    expect(document.activeElement).toBe(field);
+    expect(field.getAttribute("aria-label")).toBe("Trail contains");
+    expect(field.getAttribute("placeholder")).toBe("Contains…");
+    await userEvent.type(field, "gor");
+    expect(onFiltersChange).not.toHaveBeenCalled();
+    await vi.waitFor(() =>
+      expect(onFiltersChange.mock.calls).toEqual([[{ ...others, trail: { contains: "gor" } }]]),
+    );
+    await userEvent.type(field, "ge{Enter}");
+    expect(onFiltersChange.mock.lastCall).toEqual([{ ...others, trail: { contains: "gorge" } }]);
+    expect(isOpen("Trail")).toBe(false);
+    expect(document.activeElement).toBe(filterButton("Trail"));
+    // Closing with Escape reports what's pending at once.
+    await openFilter("Trail");
+    await userEvent.type(query("input", panelOf("Trail")), "s");
+    await userEvent.keyboard("{Escape}");
+    expect(onFiltersChange.mock.lastCall).toEqual([{ ...others, trail: { contains: "gorges" } }]);
+    await pause();
+    expect(onFiltersChange).toHaveBeenCalledTimes(3);
+  });
+
+  it("an empty text removes the filter", async () => {
+    const onFiltersChange = vi.fn<OnFilters>();
+    await render(
+      <Filtered
+        defaultFilters={{ trail: { contains: "g" }, status: { values: ["open"] } }}
+        onFiltersChange={onFiltersChange}
+      />,
+    );
+    const panel = await openFilter("Trail");
+    await userEvent.type(query("input", panel), "{Backspace}{Enter}");
+    expect(onFiltersChange.mock.calls).toEqual([[{ status: { values: ["open"] } }]]);
+  });
+
+  it("keeps typing made while its last text comes back", async () => {
+    const onFiltersChange = vi.fn<OnFilters>();
+    const screen = await render(<Filtered filters={{}} onFiltersChange={onFiltersChange} />);
+    const panel = await openFilter("Trail");
+    await userEvent.type(query("input", panel), "gor");
+    await vi.waitFor(() => expect(onFiltersChange).toHaveBeenCalledTimes(1));
+    await userEvent.type(query("input", panel), "g");
+    await screen.rerender(
+      <Filtered filters={{ trail: { contains: "gor" } }} onFiltersChange={onFiltersChange} />,
+    );
+    expect(inputIn(panel).value).toBe("gorg");
+  });
+
+  it("Clear filters inside the pause doesn't bring the old text back", async () => {
+    const onFiltersChange = vi.fn<OnFilters>();
+    const onSearchChange = vi.fn<OnSearch>();
+    await render(
+      <Filtered
+        rows={[]}
+        searchLabel="Search trails"
+        defaultSearch="x"
+        defaultFilters={{ trail: { contains: "gor" } }}
+        onFiltersChange={onFiltersChange}
+        onSearchChange={onSearchChange}
+      />,
+    );
+    const panel = await openFilter("Trail");
+    await userEvent.type(query("input", panel), "g");
+    await userEvent.keyboard("{Escape}");
+    onFiltersChange.mockClear();
+    // Pending again: search typing, and the filter reopened and typed in.
+    await userEvent.type(searchField()!, "y");
+    await openFilter("Trail");
+    await userEvent.type(query("input", panelOf("Trail")), "e");
+    await userEvent.click(query(".tl-data-table__state .tl-button"));
+    await pause();
+    expect(onFiltersChange.mock.calls).toEqual([[{}]]);
+    expect(onSearchChange.mock.calls).toEqual([[""]]);
+    expect(searchField()!.value).toBe("");
+  });
+
+  it("the checklist reports each tick at once", async () => {
+    const onFiltersChange = vi.fn<OnFilters>();
+    await render(<Filtered onFiltersChange={onFiltersChange} />);
+    const panel = await openFilter("Status");
+    expect(document.activeElement).toBe(tickBox(panel, "Open"));
+    await userEvent.click(tickBox(panel, "Closed"));
+    await userEvent.click(tickBox(panel, "Open"));
+    // In the options' order.
+    expect(onFiltersChange.mock.calls).toEqual([
+      [{ status: { values: ["closed"] } }],
+      [{ status: { values: ["open", "closed"] } }],
+    ]);
+    expect(isOpen("Status")).toBe(true);
+    await userEvent.click(tickBox(panel, "Open"));
+    await userEvent.click(tickBox(panel, "Closed"));
+    expect(onFiltersChange.mock.lastCall).toEqual([{}]);
+  });
+
+  it("searches a list of more than 6", async () => {
+    await render(<Filtered />);
+    // Six or fewer: no search field.
+    expect(panelOf("Status").querySelector(".tl-data-table__filter-field")).toBeNull();
+    const panel = await openFilter("Region");
+    const field = inputIn(panel);
+    expect(document.activeElement).toBe(field);
+    expect(field.getAttribute("aria-label")).toBe("Search region");
+    expect(choices(panel)).toHaveLength(8);
+    await userEvent.type(field, "COUN");
+    expect(choices(panel)).toEqual(["Lake Country 7"]);
+    await userEvent.fill(field, "zzz");
+    expect(choices(panel)).toEqual([]);
+    expect(panel.textContent).toContain("No matches");
+  });
+
+  it("shows counts", async () => {
+    await render(<Filtered />);
+    const panel = await openFilter("Status");
+    expect(choices(panel)).toEqual(["Open 12", "Muddy 4", "Closed"]);
+    const count = query(".tl-data-table__choice-count", panel);
+    expect(paint(getComputedStyle(count).color)).toEqual(resolveToken("muted-foreground"));
+    // At the end of the row.
+    const row = count.closest(".tl-selection")!.getBoundingClientRect();
+    expect(row.right - count.getBoundingClientRect().right).toBeLessThan(2);
+  });
+
+  it("Clear filter removes it and returns focus", async () => {
+    const onFiltersChange = vi.fn<OnFilters>();
+    const screen = await render(<Filtered onFiltersChange={onFiltersChange} />);
+    // Only when it's on.
+    expect(panelOf("Status").querySelector(".tl-data-table__clear-filter")).toBeNull();
+    await screen.unmount();
+    await render(
+      <Filtered
+        defaultFilters={{ status: { values: ["open"] }, trail: { contains: "a" } }}
+        onFiltersChange={onFiltersChange}
+      />,
+    );
+    const panel = await openFilter("Status");
+    const clear = query(".tl-data-table__clear-filter", panel);
+    expect(clear.textContent).toBe("Clear filter");
+    await userEvent.click(clear);
+    expect(onFiltersChange.mock.calls).toEqual([[{ trail: { contains: "a" } }]]);
+    expect(isOpen("Status")).toBe(false);
+    expect(document.activeElement).toBe(filterButton("Status"));
+    expect(filterButton("Status").hasAttribute("data-on")).toBe(false);
+  });
+
+  it("follows the app's filters, and keeps its own without them", async () => {
+    const onFiltersChange = vi.fn<OnFilters>();
+    const props = { onFiltersChange } as const;
+    const screen = await render(
+      // An empty filter, and a key naming no column, as the app gave them.
+      <Filtered
+        {...props}
+        filters={{ status: { values: [] }, rating: { values: ["5"] }, trail: { contains: "" } }}
+      />,
+    );
+    expect(filterButtons().some((trigger) => trigger.hasAttribute("data-on"))).toBe(false);
+    const panel = await openFilter("Status");
+    await userEvent.click(tickBox(panel, "Muddy"));
+    expect(onFiltersChange.mock.calls).toEqual([
+      [{ rating: { values: ["5"] }, status: { values: ["muddy"] } }],
+    ]);
+    // Kept by the app: nothing changes until it says so.
+    expect(tickBox(panel, "Muddy").checked).toBe(false);
+    await screen.rerender(<Filtered {...props} filters={{ status: { values: ["muddy"] } }} />);
+    expect(tickBox(panel, "Muddy").checked).toBe(true);
+    await screen.unmount();
+    // Kept by the table.
+    await render(<Filtered defaultFilters={{ status: { values: ["open"] } }} />);
+    const own = await openFilter("Status");
+    expect(tickBox(own, "Open").checked).toBe(true);
+    await userEvent.click(tickBox(own, "Muddy"));
+    expect(tickBox(own, "Muddy").checked).toBe(true);
+    expect(filterButton("Status").getAttribute("aria-label")).toBe("Filter Status, 2 selected");
+  });
+
+  it("goes back to page 1 for a new search or filter", async () => {
+    const onPageChange = vi.fn<(page: number) => void>();
+    const props = {
+      footer: "pager",
+      total: 60,
+      searchLabel: "Search trails",
+      onPageChange,
+    } as const;
+    const screen = await render(<Filtered {...props} page={3} />);
+    await userEvent.type(searchField()!, "a{Enter}");
+    expect(onPageChange.mock.calls).toEqual([[1]]);
+    const panel = await openFilter("Status");
+    await userEvent.click(tickBox(panel, "Open"));
+    expect(onPageChange.mock.calls).toEqual([[1], [1]]);
+    // Already on page 1: nothing to ask.
+    await screen.rerender(<Filtered {...props} page={1} />);
+    await userEvent.click(tickBox(panelOf("Status"), "Muddy"));
+    expect(onPageChange).toHaveBeenCalledTimes(2);
+    // Kept by the table: it goes to page 1 itself.
+    await screen.unmount();
+    await render(
+      <Filtered footer="pager" total={60} defaultPage={4} searchLabel="Search trails" />,
+    );
+    await userEvent.type(searchField()!, "a{Enter}");
+    expect(query(".tl-data-table__range").textContent).toBe("1–10 of 60");
+  });
+
+  it("goes back to the top of endless scroll for a new search or filter", async () => {
+    const onLoadMore = vi.fn<LoadMore>(async () => Promise.reject(new Error("offline")));
+    const props = {
+      footer: "scroll",
+      total: 240,
+      rows: MANY.slice(0, 50),
+      searchLabel: "Search trails",
+      onLoadMore,
+    } as const;
+    await render(<Filtered {...props} />);
+    await toEnd();
+    await vi.waitFor(() => expect(tryAgain()).not.toBeNull());
+    await userEvent.type(searchField()!, "a{Enter}");
+    expect(boxOf().scrollTop).toBe(0);
+    // The failure is dropped, though the app never set `loading`.
+    expect(tryAgain()).toBeNull();
+    await toEnd();
+    await vi.waitFor(() => expect(onLoadMore).toHaveBeenCalledTimes(2));
+    await vi.waitFor(() => expect(tryAgain()).not.toBeNull());
+    const panel = await openFilter("Status");
+    await userEvent.click(tickBox(panel, "Open"));
+    expect(boxOf().scrollTop).toBe(0);
+    expect(tryAgain()).toBeNull();
+  });
+
+  it("takes its words from filterText", async () => {
+    await render(
+      <Filtered
+        defaultFilters={{ region: { values: ["Coast", "Foothills"] } }}
+        filterText={{
+          filter: (label) => `${label} filtern`,
+          contains: (label) => `${label} enthält`,
+          containsPlaceholder: "Enthält…",
+          selected: (count) => `${count} gewählt`,
+          searchOptions: (label) => `${label} suchen`,
+          noMatches: "Keine Treffer",
+          clearFilter: "Filter löschen",
+        }}
+      />,
+    );
+    expect(filterButton("Region").getAttribute("aria-label")).toBe("Region filtern, 2 gewählt");
+    const panel = await openFilter("Region");
+    expect(panel.getAttribute("aria-label")).toBe("Region filtern");
+    const field = query("input", panel);
+    expect(field.getAttribute("aria-label")).toBe("Region suchen");
+    await userEvent.type(field, "zzz");
+    expect(panel.textContent).toContain("Keine Treffer");
+    expect(query(".tl-data-table__clear-filter", panel).textContent).toBe("Filter löschen");
+    await userEvent.keyboard("{Escape}");
+    const text = await openFilter("Trail");
+    expect(query("input", text).getAttribute("aria-label")).toBe("Trail enthält");
+    expect(query("input", text).getAttribute("placeholder")).toBe("Enthält…");
+  });
+});
+
+describe("No results", () => {
+  it("shows No results when a search matches nothing", async () => {
+    const screen = await render(
+      <Trails rows={[]} searchLabel="Search trails" defaultSearch="zzz" />,
+    );
+    expect(bodyShows()).toBe("results No results");
+    expect(
+      screen.getByText("Try a different search, or clear the filters.").element(),
+    ).toBeTruthy();
+    const cell = query(".tl-data-table__state-cell");
+    expect(query(".tl-empty-state__icon svg", cell).innerHTML).toBe(drawn("search"));
+    const clear = query(".tl-button", cell);
+    expect([clear.textContent, clear.dataset["variant"]]).toEqual(["Clear filters", "outline"]);
+    // Centered, like No data.
+    const box = query(".tl-data-table__scroll").getBoundingClientRect();
+    const title = screen.getByText("No results").element().getBoundingClientRect();
+    expect(Math.abs((title.left + title.right) / 2 - (box.left + box.right) / 2)).toBeLessThan(2);
+    // Screen readers hear its title.
+    await expect
+      .poll(() => query('[role="status"]', query(".tl-data-table")).textContent)
+      .toBe("No results");
+  });
+
+  it("shows No results when a filter matches nothing", async () => {
+    await render(<Filtered rows={[]} defaultFilters={{ status: { values: ["closed"] } }} />);
+    expect(bodyShows()).toBe("results No results");
+  });
+
+  it("shows No data with no rows and no search or filter", async () => {
+    const screen = await render(
+      <Filtered rows={[]} searchLabel="Search trails" filters={{ status: { values: [] } }} />,
+    );
+    expect(bodyShows()).toBe("empty No trails yet");
+    // Loading and errors still come first.
+    await screen.rerender(<Filtered rows={[]} search="zzz" error={FAILED} />);
+    expect(bodyShows()).toBe("error Couldn't load trails");
+    await screen.rerender(<Filtered rows={[]} search="zzz" loading />);
+    expect(bodyShows()).toBe("placeholders 6");
+  });
+
+  it("hides the footer in No results", async () => {
+    const screen = await render(<Trails rows={[]} search="zzz" footer="pager" total={0} />);
+    expect(document.querySelector(".tl-data-table__footer")).toBeNull();
+    await screen.rerender(<Trails rows={[]} search="zzz" footer="scroll" total={0} />);
+    expect(document.querySelector(".tl-data-table__end")).toBeNull();
+  });
+
+  it("Clear filters clears both and moves focus to the search field, or the table", async () => {
+    const onSearchChange = vi.fn<OnSearch>();
+    const onFiltersChange = vi.fn<OnFilters>();
+    const screen = await render(
+      <Filtered
+        rows={[]}
+        searchLabel="Search trails"
+        defaultSearch="zzz"
+        defaultFilters={{ status: { values: ["open"] } }}
+        onSearchChange={onSearchChange}
+        onFiltersChange={onFiltersChange}
+      />,
+    );
+    await userEvent.click(query(".tl-data-table__state .tl-button"));
+    expect(onSearchChange.mock.calls).toEqual([[""]]);
+    expect(onFiltersChange.mock.calls).toEqual([[{}]]);
+    expect(searchField()!.value).toBe("");
+    expect(document.activeElement).toBe(searchField());
+    expect(filterButton("Status").hasAttribute("data-on")).toBe(false);
+    // Only what's on is cleared.
+    await screen.unmount();
+    onSearchChange.mockClear();
+    onFiltersChange.mockClear();
+    await render(
+      <Filtered
+        rows={[]}
+        defaultFilters={{ status: { values: ["open"] } }}
+        onSearchChange={onSearchChange}
+        onFiltersChange={onFiltersChange}
+      />,
+    );
+    await userEvent.click(query(".tl-data-table__state .tl-button"));
+    expect(onSearchChange).not.toHaveBeenCalled();
+    expect(onFiltersChange.mock.calls).toEqual([[{}]]);
+    // No search field: the table.
+    expect(document.activeElement).toBe(query("table"));
+  });
+
+  it("takes No results words from noResults", async () => {
+    const screen = await render(
+      <Trails
+        rows={[]}
+        search="zzz"
+        noResults={{ title: "Nichts gefunden", text: "Andere Suche?", clearLabel: "Zurücksetzen" }}
+      />,
+    );
+    expect(bodyShows()).toBe("results Nichts gefunden");
+    expect(screen.getByText("Andere Suche?").element()).toBeTruthy();
+    expect(query(".tl-data-table__state .tl-button").textContent).toBe("Zurücksetzen");
+  });
+});
+
+/** An element's width and height. */
+function sizeOf(element: Element): number[] {
+  const box = element.getBoundingClientRect();
+  return [box.width, box.height];
+}
+
+describe("the filter button's look", () => {
+  it("marks an on filter button with the accent colors, in both palettes and modes", async () => {
+    await render(<Filtered filters={{ status: { values: ["open"] } }} />);
+    const off = filterButton("Trail");
+    const on = filterButton("Status");
+    for (const palette of PALETTES) {
+      for (const theme of THEMES) {
+        root.dataset["palette"] = palette;
+        root.dataset["theme"] = theme;
+        const style = getComputedStyle(on);
+        expect(paint(style.backgroundColor)).toEqual(resolveToken("accent-soft"));
+        expect(paint(style.color)).toEqual(resolveToken("accent-text"));
+        expect(getComputedStyle(off).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+        expect(paint(getComputedStyle(off).color)).toEqual(resolveToken("muted-foreground"));
+        // Text in it: the count, at 4.5:1 on its fill.
+        expect(textContrast(query(".tl-data-table__filter-count", on))).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  // An iPhone can't hover; touch.browser.test.tsx checks the pressed look there.
+  it.skipIf(isIphone)("has a hover and a pressed look, on or not", async () => {
+    await render(<Filtered filters={{ status: { values: ["open"] } }} />);
+    const problems = await sequentially(
+      [
+        [filterButton("Trail"), "pressed"],
+        [filterButton("Status"), "accent"],
+      ] as const,
+      async ([trigger, pressFill]) => {
+        const look = (): string =>
+          `${getComputedStyle(trigger).backgroundColor} ${getComputedStyle(trigger).color}`;
+        const rest = look();
+        const hovered = await whileForced(trigger, ["hover"], look);
+        const pressed = await whileForced(trigger, ["hover", "active"], look);
+        const fill = await whileForced(trigger, ["active"], () =>
+          paint(getComputedStyle(trigger).backgroundColor),
+        );
+        return [
+          new Set([rest, hovered, pressed]).size,
+          fill.join() === resolveToken(pressFill).join(),
+        ];
+      },
+    );
+    expect(problems).toEqual([
+      [3, true],
+      [3, true],
+    ]);
+  });
+
+  it("is 28px square, and 44px at 760px and narrower, with 44px checklist rows and Clear filter", async () => {
+    await render(<Filtered defaultFilters={{ status: { values: ["open"] } }} />);
+    expect(sizeOf(filterButton("Trail"))).toEqual([28, 28]);
+    await page.viewport(760, 800);
+    expect(sizeOf(filterButton("Trail"))).toEqual([44, 44]);
+    expect(sizeOf(filterButton("Status"))[1]).toBe(44);
+    expect(sizeOf(filterButton("Status"))[0]).toBeGreaterThanOrEqual(44);
+    const panel = await openFilter("Status");
+    expect(query(".tl-selection", panel).getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    expect(query(".tl-data-table__clear-filter", panel).getBoundingClientRect().height).toBe(44);
+  });
+});

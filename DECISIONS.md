@@ -712,3 +712,19 @@ the agent for the owner to review.
 - D-365 Settings are saved in the browser under `tideline.data-table.<settingsKey>`, or kept by the
   app through `view` and `onViewChange` so they can follow a person's account; with `view`, the table
   doesn't touch storage. (user: both ways; agent's call: the names)
+- D-366 When the table scrolls sideways, the checkbox column and the first column stay in place; with
+  no checkboxes, the first column alone. The first column stops being pinned when the two would take
+  more than 40% of the box's visible width (or it alone, with no checkboxes); the checkbox column
+  stays. The checkbox and ⋯ columns don't resize. Amends D-224. (user; agent's call: no checkboxes,
+  fixed columns)
+- D-367 On touch screens (`pointer: coarse`) there's no drag handle; columns keep their saved or
+  default widths, and Reset and the keyboard still work. Narrow windows with a mouse keep the thin
+  handle, the one control there without a 44px area (an exception to D-042). (user; agent's call:
+  the exception's wording)
+- D-368 F14e2 is one PR: resizing, the pinned columns, Reset and the whole-table check. (user)
+- D-369 As in the reference design, the first resize fixes every shown column at its width, and a
+  filler takes the rest. A column is 80px to 960px wide (the first at least 120px), so its sort and
+  filter buttons always fit, a deliberate difference (D-082). (agent's call)
+- D-370 The handle is a focusable separator named "Resize <label> column", with its width as its
+  value; the arrows move it 16px, and Enter or a double-click fits the content. A drag reports once,
+  on release. Reset column widths is off while nothing is resized. (agent's call)

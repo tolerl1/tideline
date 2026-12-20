@@ -26,6 +26,7 @@ import {
   type DataTableFilters,
   type DataTableProps,
   type DataTableSort,
+  type DataTableView,
 } from "./DataTable.js";
 
 const root = document.documentElement;
@@ -272,7 +273,8 @@ describe("the keyboard", () => {
   it("makes the rows one Tab stop, moved by Up, Down, Home and End", async () => {
     await render(between());
     query("button").focus();
-    await userEvent.keyboard("{Tab}".repeat(5));
+    // View, the four headings, then the rows.
+    await userEvent.keyboard("{Tab}".repeat(6));
     expect(focused()).toBe("row Cedar Hollow");
     await userEvent.keyboard("{ArrowDown}");
     expect(focused()).toBe("row Lantern Ridge");
@@ -346,7 +348,8 @@ describe("the keyboard", () => {
     expect(rowsOf().map((row) => row.tabIndex)).toEqual([0, -1]);
     await screen.rerender(between({ rows: [] }));
     query("button").focus();
-    await userEvent.keyboard("{Tab}".repeat(5));
+    // View, the four headings, then the rows.
+    await userEvent.keyboard("{Tab}".repeat(6));
     expect(focused()).toBe("After");
   });
 });
@@ -419,7 +422,8 @@ describe.skipIf(!isChromium)("the accessibility tree", () => {
       </>,
     );
     query("button").focus();
-    await userEvent.keyboard("{Tab}".repeat(5));
+    // View, the four headings, then the rows.
+    await userEvent.keyboard("{Tab}".repeat(6));
     expect(await described()).toEqual(["Up and Down move between rows."]);
     await userEvent.keyboard("{ArrowDown}{ArrowUp}");
     expect(await described()).toEqual([undefined]);
@@ -695,7 +699,8 @@ describe("long text", () => {
       </>,
     );
     query("button").focus();
-    await userEvent.keyboard("{Tab}".repeat(5));
+    // View, the four headings, then the rows.
+    await userEvent.keyboard("{Tab}".repeat(6));
     expect(focused()).toBe(`row ${LONG[0]!.trail}`);
     await expect.poll(tipShown).toBe(LONG[0]!.trail);
     await userEvent.keyboard("{Tab}");
@@ -724,7 +729,8 @@ describe("long text", () => {
     await resized;
     // Tabbing past the last heading scrolls the box to its end, past the Trail column.
     query("button").focus();
-    await userEvent.keyboard("{Tab}".repeat(5));
+    // View, the four headings, then the rows.
+    await userEvent.keyboard("{Tab}".repeat(6));
     expect(focused()).toBe(`row ${both[0]!.trail}`);
     const trail = query(".tl-data-table__text").getBoundingClientRect();
     expect(trail.left).toBeLessThan(query(".tl-data-table__scroll").getBoundingClientRect().left);
@@ -866,7 +872,8 @@ describe("the look", () => {
       </>,
     );
     query("button").focus();
-    await userEvent.keyboard("{Tab}".repeat(5));
+    // View, the four headings, then the rows.
+    await userEvent.keyboard("{Tab}".repeat(6));
     await userEvent.keyboard("{Tab}");
     const link = query(".tl-data-table__link:focus-visible");
     const style = getComputedStyle(link);
@@ -1424,7 +1431,7 @@ async function press(name: string): Promise<void> {
 /** The Rows per page choices, and whether each is chosen, from its open menu. */
 async function sizeChoices(): Promise<string[]> {
   await userEvent.click(sizeButton());
-  const items = [...document.querySelectorAll('[role="menuitemradio"]')];
+  const items = [...document.querySelectorAll(':popover-open [role="menuitemradio"]')];
   const seen = items.map((item) => `${item.textContent} ${item.getAttribute("aria-checked")}`);
   await userEvent.keyboard("{Escape}");
   return seen;
@@ -1497,7 +1504,7 @@ describe("the pager", () => {
     // The rows are the app's: the table never slices them.
     expect(rowsOf()).toHaveLength(3);
     await userEvent.click(sizeButton());
-    await userEvent.click(document.querySelectorAll('[role="menuitemradio"]')[1]!);
+    await userEvent.click(document.querySelectorAll(':popover-open [role="menuitemradio"]')[1]!);
     expect(onPageSizeChange.mock.calls.flat()).toEqual([20]);
     expect(onPageChange.mock.lastCall).toEqual([1]);
     expect([sizeButton().textContent, rangeText()]).toEqual(["20", "1–20 of 60"]);
@@ -1518,7 +1525,7 @@ describe("the pager", () => {
     );
     await press("Next page");
     await userEvent.click(sizeButton());
-    await userEvent.click(document.querySelectorAll('[role="menuitemradio"]')[2]!);
+    await userEvent.click(document.querySelectorAll(':popover-open [role="menuitemradio"]')[2]!);
     expect(onPageChange.mock.calls.flat()).toEqual([3, 1]);
     expect(onPageSizeChange.mock.calls.flat()).toEqual([50]);
     expect([sizeButton().textContent, rangeText()]).toEqual(["10", "11–20 of 60"]);
@@ -2207,8 +2214,10 @@ const pause = async (): Promise<void> => new Promise((done) => setTimeout(done, 
 
 describe("search", () => {
   it("shows a named search field only with searchLabel", async () => {
-    const screen = await render(<Trails />);
+    const screen = await render(<Trails viewMenu={false} />);
     expect(document.querySelector(".tl-data-table__toolbar")).toBeNull();
+    await screen.rerender(<Trails />);
+    expect(searchField()).toBeNull();
     await screen.rerender(<Trails searchLabel="Search trails" />);
     const field = searchField()!;
     expect(field.type).toBe("search");
@@ -3773,8 +3782,9 @@ describe("selection", () => {
       </div>,
     );
     await userEvent.click(checkbox("Select Cedar Hollow"));
-    const toolbar = query(".tl-data-table__toolbar").getBoundingClientRect();
-    const search = query(".tl-data-table__toolbar > .tl-input-group").getBoundingClientRect();
+    // The search field and the bar share the toolbar's width beside View, which ends its first line.
+    const toolbar = query(".tl-data-table__tools").getBoundingClientRect();
+    const search = query(".tl-data-table__tools > .tl-input-group").getBoundingClientRect();
     // Beside search, as wide as its content.
     expect(bar()!.getBoundingClientRect().top).toBeLessThan(search.bottom);
     expect(bar()!.getBoundingClientRect().width).toBeLessThan(toolbar.width / 2);
@@ -3785,10 +3795,10 @@ describe("selection", () => {
       </div>,
     );
     await vi.waitFor(() => expect(bar()!.hasAttribute("data-wrapped")).toBe(true));
-    const narrow = query(".tl-data-table__toolbar").getBoundingClientRect();
+    const narrow = query(".tl-data-table__tools").getBoundingClientRect();
     const box = bar()!.getBoundingClientRect();
     expect(box.top).toBeGreaterThan(
-      query(".tl-data-table__toolbar > .tl-input-group").getBoundingClientRect().bottom - 1,
+      query(".tl-data-table__tools > .tl-input-group").getBoundingClientRect().bottom - 1,
     );
     expect([box.left, box.width]).toEqual([narrow.left, narrow.width]);
     // Back beside search when there's room again.
@@ -3812,7 +3822,7 @@ describe("selection", () => {
     );
     await userEvent.click(checkbox("Select Cedar Hollow"));
     await vi.waitFor(() => expect(bar()!.hasAttribute("data-wrapped")).toBe(true));
-    const toolbar = query(".tl-data-table__toolbar").getBoundingClientRect();
+    const toolbar = query(".tl-data-table__tools").getBoundingClientRect();
     expect(bar()!.getBoundingClientRect().width).toBe(toolbar.width);
     // Clear still ends the bar: at its left.
     expect(barButton("Clear").getBoundingClientRect().left).toBeLessThan(
@@ -4043,5 +4053,401 @@ describe("selection", () => {
     expect(sizeOf(labelOf(checkbox("Select Otter Bend")))[1]).toBeGreaterThanOrEqual(44);
     expect(sizeOf(labelOf(checkbox("Select Otter Bend")))[0]).toBe(48);
     expect(barButtons().map((each) => each.getBoundingClientRect().height)).toEqual([44, 44, 44]);
+  });
+});
+
+/** The View button. */
+const viewButton = (): HTMLElement => query(".tl-data-table__view .tl-button");
+/** The View menu's list. */
+const viewList = (): HTMLElement => query(".tl-data-table__view .tl-menu__list");
+const viewOpen = (): boolean => viewList().matches(":popover-open");
+/** A View menu item by its text. */
+function viewItem(text: string): HTMLElement {
+  const found = [...viewList().querySelectorAll<HTMLElement>(".tl-menu__item")].find(
+    (item) => item.textContent.trim() === text,
+  );
+  if (found === undefined) {
+    throw new Error(`no View item ${text}`);
+  }
+  return found;
+}
+async function openView(): Promise<void> {
+  await userEvent.click(viewButton());
+  await vi.waitFor(() => expect(viewOpen()).toBe(true));
+}
+/** The headings' text, in order, skipping the checkbox and ⋯ columns. */
+const headingTexts = (): string[] =>
+  [...document.querySelectorAll(".tl-data-table__label")].map((label) => label.textContent);
+const KEY = "view-test";
+const saved = (): unknown =>
+  JSON.parse(localStorage.getItem(`tideline.data-table.${KEY}`) ?? "null");
+type OnView = (view: DataTableView) => void;
+
+describe("view", () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => {
+    localStorage.clear();
+    vi.restoreAllMocks();
+  });
+
+  it("shows a View menu with density and columns", async () => {
+    await render(<Trails />);
+    expect(viewButton().textContent).toBe("View");
+    expect(query(".tl-icon", viewButton()).innerHTML).toBe(drawn("settings"));
+    await openView();
+    expect(viewList().getAttribute("aria-label")).toBe("View");
+    const parts = [...viewList().children].map((part) =>
+      part.getAttribute("role") === "separator"
+        ? "—"
+        : `${part.querySelector(".tl-menu__heading")?.textContent}: ${[
+            ...part.querySelectorAll(".tl-menu__item"),
+          ]
+            .map(
+              (item) =>
+                `${item.getAttribute("role")} ${item.textContent} ${item.getAttribute("aria-checked")}${item.getAttribute("aria-disabled") === "true" ? " off" : ""}`,
+            )
+            .join(", ")}`,
+    );
+    expect(parts).toEqual([
+      "Row density: menuitemradio Comfortable true, menuitemradio Compact false",
+      "—",
+      "Show columns: menuitemcheckbox Trail true off, menuitemcheckbox Region true, menuitemcheckbox Last report true, menuitemcheckbox Distance true",
+    ]);
+  });
+
+  it("puts View at the end of the first line", async () => {
+    const screen = await render(
+      <div style={{ inlineSize: "340px" }}>
+        <Selecting searchLabel="Search trails" selected={["t1"]} />
+      </div>,
+    );
+    await vi.waitFor(() => expect(bar()!.hasAttribute("data-wrapped")).toBe(true));
+    const toolbar = query(".tl-data-table__toolbar").getBoundingClientRect();
+    const view = viewButton().getBoundingClientRect();
+    const search = query(".tl-data-table__tools > .tl-input-group").getBoundingClientRect();
+    expect([view.right, view.top]).toEqual([toolbar.right, search.top]);
+    expect(bar()!.getBoundingClientRect().top).toBeGreaterThanOrEqual(view.bottom);
+    // At the left in right-to-left text.
+    await screen.rerender(
+      <div dir="rtl" style={{ inlineSize: "340px" }}>
+        <Selecting searchLabel="Search trails" selected={["t1"]} />
+      </div>,
+    );
+    expect(viewButton().getBoundingClientRect().left).toBe(
+      query(".tl-data-table__toolbar").getBoundingClientRect().left,
+    );
+    // With nothing else in the toolbar, it still shows at the end.
+    await screen.rerender(<Trails />);
+    expect(viewButton().getBoundingClientRect().right).toBe(
+      query(".tl-data-table__toolbar").getBoundingClientRect().right,
+    );
+  });
+
+  it("leaves View out with viewMenu false", async () => {
+    await render(<Trails viewMenu={false} searchLabel="Search trails" />);
+    expect(document.querySelector(".tl-data-table__view")).toBeNull();
+    expect(searchField()).not.toBeNull();
+  });
+
+  it("takes the app's words", async () => {
+    await render(
+      <Trails
+        viewText={{
+          view: "Layout",
+          density: "Rows",
+          comfortable: "Roomy",
+          compact: "Dense",
+          columns: "Columns",
+        }}
+      />,
+    );
+    expect(viewButton().textContent).toBe("Layout");
+    await openView();
+    expect(viewList().getAttribute("aria-label")).toBe("Layout");
+    expect(
+      [...viewList().querySelectorAll(".tl-menu__heading, .tl-menu__item")]
+        .slice(0, 4)
+        .map((each) => each.textContent),
+    ).toEqual(["Rows", "Roomy", "Dense", "Columns"]);
+  });
+
+  it("hides and shows a column", async () => {
+    const screen = await render(<Trails />);
+    await openView();
+    await userEvent.click(viewItem("Region"));
+    expect(headingTexts()).toEqual(["Trail", "Last report", "Distance"]);
+    expect(rowsOf()[0]!.cells).toHaveLength(3);
+    expect(viewOpen()).toBe(true);
+    expect(viewItem("Region").getAttribute("aria-checked")).toBe("false");
+    // Space keeps it open too.
+    viewItem("Distance").focus();
+    await userEvent.keyboard(" ");
+    expect(headingTexts()).toEqual(["Trail", "Last report"]);
+    expect(viewOpen()).toBe(true);
+    await userEvent.click(viewItem("Region"));
+    expect(headingTexts()).toEqual(["Trail", "Region", "Last report"]);
+    await userEvent.keyboard("{Escape}");
+    // Placeholders draw only the shown columns too.
+    await screen.rerender(<Trails rows={[]} loading />);
+    expect(query(".tl-data-table__placeholder").children).toHaveLength(3);
+    expect(document.querySelectorAll("col")).toHaveLength(3);
+  });
+
+  it("Enter on a column item closes the menu", async () => {
+    await render(<Trails />);
+    await openView();
+    viewItem("Region").focus();
+    await userEvent.keyboard("{Enter}");
+    expect(headingTexts()).toEqual(["Trail", "Last report", "Distance"]);
+    expect(viewOpen()).toBe(false);
+    expect(document.activeElement).toBe(viewButton());
+  });
+
+  it("keeps the first column", async () => {
+    const onViewChange = vi.fn<OnView>();
+    await render(<Trails view={{ hidden: ["trail", "region"] }} onViewChange={onViewChange} />);
+    expect(headingTexts()).toEqual(["Trail", "Last report", "Distance"]);
+    await openView();
+    // Playwright waits for an aria-disabled item to be enabled: force the click.
+    await userEvent.click(viewItem("Trail"), { force: true });
+    expect(onViewChange).not.toHaveBeenCalled();
+    expect(viewItem("Trail").getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("hiding a filtered column turns its filter off", async () => {
+    const onFiltersChange = vi.fn<(filters: DataTableFilters) => void>();
+    await render(
+      <Trails
+        defaultFilters={{ distance: { min: 2 }, trail: { contains: "o" } }}
+        onFiltersChange={onFiltersChange}
+      />,
+    );
+    expect(filterButton("Distance").hasAttribute("data-on")).toBe(true);
+    expect(onFiltersChange).not.toHaveBeenCalled();
+    await openView();
+    await userEvent.click(viewItem("Distance"));
+    expect(onFiltersChange.mock.calls).toEqual([[{ trail: { contains: "o" } }]]);
+    // Shown again, it has no filter on.
+    await userEvent.click(viewItem("Distance"));
+    await userEvent.keyboard("{Escape}");
+    expect(filterButton("Distance").hasAttribute("data-on")).toBe(false);
+  });
+
+  it("a saved or passed hidden column drops its filter", async () => {
+    localStorage.setItem(`tideline.data-table.${KEY}`, JSON.stringify({ hidden: ["region"] }));
+    const fromStorage = vi.fn<(filters: DataTableFilters) => void>();
+    const first = await render(
+      <Trails
+        settingsKey={KEY}
+        defaultFilters={{ region: { values: ["Foothills"] } }}
+        onFiltersChange={fromStorage}
+      />,
+    );
+    expect(fromStorage.mock.calls).toEqual([[{}]]);
+    await first.unmount();
+    // An app that keeps the filters and doesn't drop it is told once, not on every render.
+    const fromApp = vi.fn<(filters: DataTableFilters) => void>();
+    const filters = { region: { values: ["Foothills"] } };
+    const screen = await render(
+      <Trails view={{ hidden: ["region"] }} filters={filters} onFiltersChange={fromApp} />,
+    );
+    await screen.rerender(
+      <Trails view={{ hidden: ["region"] }} filters={filters} onFiltersChange={fromApp} />,
+    );
+    expect(fromApp.mock.calls).toEqual([[{}]]);
+  });
+
+  it("states span the shown columns", async () => {
+    const screen = await render(<Trails rows={[]} view={{ hidden: ["region", "report"] }} />);
+    expect(query(".tl-data-table__state-cell").getAttribute("colspan")).toBe("2");
+    await screen.rerender(
+      <Trails
+        rows={[]}
+        view={{ hidden: ["region"] }}
+        error={{ title: "Couldn't load trails", retryLabel: "Try again" }}
+      />,
+    );
+    expect(query(".tl-data-table__state-cell").getAttribute("colspan")).toBe("3");
+  });
+
+  it("a long column list scrolls on its own", async () => {
+    const many: DataTableColumn<Trail>[] = Array.from({ length: 12 }, (_, at) => ({
+      key: at === 0 ? "trail" : `extra${at}`,
+      label: at === 0 ? "Trail" : `Column ${at}`,
+    }));
+    await render(<Trails columns={many} />);
+    await openView();
+    const list = viewList();
+    const columnsPart = query(".tl-menu__group:last-child", list);
+    const listBox = list.getBoundingClientRect();
+    // Just under half the 800px screen, the menu's limit.
+    expect(listBox.height).toBeLessThan(400);
+    expect(list.scrollHeight).toBeLessThanOrEqual(list.clientHeight + 1);
+    expect(columnsPart.scrollHeight).toBeGreaterThan(columnsPart.clientHeight);
+    const density = viewItem("Compact").getBoundingClientRect();
+    expect(density.bottom).toBeLessThanOrEqual(listBox.bottom);
+    await userEvent.keyboard("{End}");
+    const last = viewItem("Column 11");
+    expect(document.activeElement).toBe(last);
+    const box = columnsPart.getBoundingClientRect();
+    expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(box.bottom + 1);
+    expect(viewItem("Comfortable").getBoundingClientRect().top).toBeGreaterThanOrEqual(listBox.top);
+  });
+
+  it("compact rows are shorter with smaller text", async () => {
+    await render(<Trails rowActions={[{ label: "Rename", onSelect: () => {} }]} />);
+    const heading = query("th").getBoundingClientRect().height;
+    expect(rowsOf()[0]!.getBoundingClientRect().height).toBe(44);
+    expect(getComputedStyle(query(".tl-data-table__cell")).fontSize).toBe("14px");
+    await openView();
+    await userEvent.click(viewItem("Compact"));
+    expect(viewOpen()).toBe(false);
+    expect(document.activeElement).toBe(viewButton());
+    expect(rowsOf()[0]!.getBoundingClientRect().height).toBe(34);
+    expect(getComputedStyle(query(".tl-data-table__cell")).fontSize).toBe("13px");
+    expect(query("th").getBoundingClientRect().height).toBe(heading);
+  });
+
+  it("keeps 44px tap areas in compact rows at 760px and narrower", async () => {
+    await page.viewport(760, 800);
+    const screen = await render(
+      <Selecting
+        defaultView={{ density: "compact" }}
+        rowActions={[{ label: "Rename", onSelect: () => {} }]}
+        rowHref={(row) => `#${row.id}`}
+      />,
+    );
+    expect(getComputedStyle(query(".tl-data-table__cell")).fontSize).toBe("13px");
+    expect(rowsOf()[0]!.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    expect(sizeOf(labelOf(checkbox("Select Cedar Hollow")))[1]).toBe(44);
+    expect(query(".tl-data-table__actions .tl-button").getBoundingClientRect().height).toBe(44);
+    expect(viewButton().getBoundingClientRect().height).toBe(44);
+    await screen.unmount();
+    // A row with no checkbox or ⋯ button stays as tall, so it's easy to tap.
+    await render(<Trails defaultView={{ density: "compact" }} onRowOpen={() => {}} />);
+    expect(rowsOf()[0]!.getBoundingClientRect().height).toBe(44);
+  });
+
+  it.skipIf(!hasTouch)("keeps 44px tap areas in compact rows on a touch screen", async () => {
+    await setTouch(true);
+    await render(<Selecting defaultView={{ density: "compact" }} />);
+    expect(rowsOf()[0]!.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    expect(sizeOf(labelOf(checkbox("Select Cedar Hollow")))[1]).toBe(44);
+    expect(viewButton().getBoundingClientRect().height).toBe(44);
+  });
+
+  it("saves and restores settings under its key", async () => {
+    const first = await render(<Trails settingsKey={KEY} />);
+    await openView();
+    await userEvent.click(viewItem("Region"));
+    await userEvent.click(viewItem("Compact"));
+    expect(saved()).toEqual({ density: "compact", hidden: ["region"] });
+    await first.unmount();
+    // Drawn with the saved settings before the browser can paint the defaults.
+    const host = document.createElement("div");
+    document.body.append(host);
+    const again = createRoot(host);
+    flushSync(() => again.render(<Trails settingsKey={KEY} />));
+    expect([headingTexts(), query(".tl-data-table").dataset["density"]]).toEqual([
+      ["Trail", "Last report", "Distance"],
+      "compact",
+    ]);
+    again.unmount();
+    host.remove();
+  });
+
+  it("ignores bad or blocked storage", async () => {
+    localStorage.setItem(`tideline.data-table.${KEY}`, "{not json");
+    const first = await render(<Trails settingsKey={KEY} />);
+    expect(headingTexts()).toEqual(["Trail", "Region", "Last report", "Distance"]);
+    await first.unmount();
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    await render(<Trails settingsKey={KEY} />);
+    await openView();
+    await userEvent.click(viewItem("Compact"));
+    // Kept for this visit.
+    expect(query(".tl-data-table").dataset["density"]).toBe("compact");
+  });
+
+  it("an unknown density counts as Comfortable", async () => {
+    localStorage.setItem(
+      `tideline.data-table.${KEY}`,
+      JSON.stringify({ density: "tiny", hidden: ["nowhere", 5, "distance"] }),
+    );
+    await render(<Trails settingsKey={KEY} />);
+    expect(query(".tl-data-table").dataset["density"]).toBeUndefined();
+    expect(headingTexts()).toEqual(["Trail", "Region", "Last report"]);
+    await openView();
+    expect(viewItem("Comfortable").getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("a new key loads its own settings", async () => {
+    localStorage.setItem("tideline.data-table.one", JSON.stringify({ hidden: ["region"] }));
+    localStorage.setItem("tideline.data-table.two", JSON.stringify({ density: "compact" }));
+    const screen = await render(<Trails settingsKey="one" />);
+    expect(headingTexts()).toEqual(["Trail", "Last report", "Distance"]);
+    await screen.rerender(<Trails settingsKey="two" />);
+    expect(headingTexts()).toEqual(["Trail", "Region", "Last report", "Distance"]);
+    expect(query(".tl-data-table").dataset["density"]).toBe("compact");
+  });
+
+  it("saves nothing without a key", async () => {
+    const write = vi.spyOn(Storage.prototype, "setItem");
+    await render(<Trails />);
+    await openView();
+    await userEvent.click(viewItem("Compact"));
+    expect(write).not.toHaveBeenCalled();
+  });
+
+  it("follows a controlled view", async () => {
+    localStorage.setItem(`tideline.data-table.${KEY}`, JSON.stringify({ hidden: ["distance"] }));
+    const write = vi.spyOn(Storage.prototype, "setItem");
+    const onViewChange = vi.fn<OnView>();
+    await render(
+      <Trails settingsKey={KEY} view={{ density: "compact" }} onViewChange={onViewChange} />,
+    );
+    // Storage isn't read: Distance shows.
+    expect(headingTexts()).toEqual(["Trail", "Region", "Last report", "Distance"]);
+    await openView();
+    await userEvent.click(viewItem("Region"));
+    expect(onViewChange.mock.lastCall).toEqual([{ density: "compact", hidden: ["region"] }]);
+    // Only what `view` says shows.
+    expect(headingTexts()).toEqual(["Trail", "Region", "Last report", "Distance"]);
+    await userEvent.keyboard("{Escape}");
+    await openView();
+    await userEvent.click(viewItem("Comfortable"));
+    expect(onViewChange.mock.lastCall).toEqual([{ density: "comfortable" }]);
+    expect(query(".tl-data-table").dataset["density"]).toBe("compact");
+    expect(write).not.toHaveBeenCalled();
+  });
+
+  it("starts from defaultView", async () => {
+    localStorage.setItem("tideline.data-table.other", JSON.stringify({ hidden: ["distance"] }));
+    const first = await render(<Trails defaultView={{ density: "compact", hidden: ["region"] }} />);
+    expect(headingTexts()).toEqual(["Trail", "Last report", "Distance"]);
+    expect(query(".tl-data-table").dataset["density"]).toBe("compact");
+    await first.unmount();
+    // What's saved wins over it.
+    await render(<Trails settingsKey="other" defaultView={{ hidden: ["region"] }} />);
+    expect(headingTexts()).toEqual(["Trail", "Region", "Last report"]);
+  });
+
+  it("reports changes it keeps itself", async () => {
+    const onViewChange = vi.fn<OnView>();
+    await render(<Trails onViewChange={onViewChange} />);
+    await openView();
+    await userEvent.click(viewItem("Compact"));
+    await openView();
+    await userEvent.click(viewItem("Region"));
+    expect(onViewChange.mock.calls).toEqual([
+      [{ density: "compact" }],
+      [{ density: "compact", hidden: ["region"] }],
+    ]);
+    expect(headingTexts()).toEqual(["Trail", "Last report", "Distance"]);
   });
 });

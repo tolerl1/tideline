@@ -55,10 +55,15 @@ document.head.append(noMotion);
 
 /** The button, link or label with exactly this text, or else the table row. */
 function control(text: string): HTMLElement {
-  const withText = (selector: string): HTMLElement | undefined =>
-    [...document.querySelectorAll<HTMLElement>(selector)].find(
+  const withText = (selector: string): HTMLElement | undefined => {
+    const all = [...document.querySelectorAll<HTMLElement>(selector)].filter(
       (element) => element.textContent.trim() === text,
     );
+    // One on show first: the data table's closed View menu repeats the column names.
+    return (
+      all.find((element) => element.closest("[popover]:not(:popover-open)") === null) ?? all[0]
+    );
+  };
   // A heading row has its sort button's text.
   const found = withText("button, a, label") ?? withText("tbody tr");
   if (found === undefined) {
@@ -255,6 +260,23 @@ const SCENES: Record<string, Scene> = {
       />
     ),
     controls: ["Edit", "Delete", "Clear"],
+    surfaces: BOTH,
+  },
+  "data table View button and compact rows": {
+    width: 1280,
+    draw: () => (
+      <DataTable
+        label="Trails"
+        columns={[{ key: "trail", label: "Trail" }]}
+        rows={[{ id: "cedar", trail: "Cedar Hollow" }]}
+        rowKey={(row) => row.id}
+        loadingLabel="Loading trails"
+        empty={{ title: "No trails yet" }}
+        defaultView={{ density: "compact" }}
+        onRowOpen={none}
+      />
+    ),
+    controls: ["View", "Cedar Hollow"],
     surfaces: BOTH,
   },
   "data table filter": {

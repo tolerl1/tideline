@@ -40,9 +40,18 @@ import { Pager } from "./Pager.js";
 import { SelectionBar } from "./SelectionBar.js";
 import { SELECTION_TEXT, type DataTableSelectionText } from "./selection-text.js";
 import { TEXT_RULES, useTyped } from "./typed.js";
+import {
+  useView,
+  VIEW_TEXT,
+  type DataTableDensity,
+  type DataTableView,
+  type DataTableViewText,
+} from "./view.js";
+import { ViewMenu } from "./ViewMenu.js";
 
 export type { DataTableFooterText } from "./footer-text.js";
 export type { DataTableSelectionText } from "./selection-text.js";
+export type { DataTableDensity, DataTableView, DataTableViewText } from "./view.js";
 export type { DataTableFilterText, DataTableNoResults } from "./filter-text.js";
 export type {
   DataTableDateFilter,
@@ -268,6 +277,24 @@ export interface DataTableProps<Row> extends Omit<ComponentPropsWithRef<"div">, 
   selectLabel?: (row: Row) => string;
   /** Replaces any of the selection's words, such as `{ clear: "Deselect" }`. */
   selectionText?: Partial<DataTableSelectionText>;
+  /** `false` leaves out the toolbar's View button, with its density and column choices. */
+  viewMenu?: boolean;
+  /** Replaces any of the View menu's words, such as `{ compact: "Dense" }`. */
+  viewText?: Partial<DataTableViewText>;
+  /**
+   * Saves each person's View settings in this browser under this key, such as `"trail-reports"`,
+   * and starts from them next time. Leave it out to save nothing, or keep them yourself with `view`.
+   */
+  settingsKey?: string;
+  /**
+   * The View settings, when the app keeps them, such as with the person's account (D-365). The
+   * table then never reads or writes browser storage.
+   */
+  view?: DataTableView;
+  /** The View settings to start from when nothing is saved and `view` isn't given. */
+  defaultView?: DataTableView;
+  /** Called with all the View settings after each change. */
+  onViewChange?: (view: DataTableView) => void;
 }
 
 /** The sizes Rows per page offers unless the app passes its own (D-230). */
@@ -579,6 +606,12 @@ export function DataTable<Row>({
   onSelectionChange,
   selectLabel,
   selectionText,
+  viewMenu = true,
+  viewText,
+  settingsKey,
+  view: viewSettings,
+  defaultView,
+  onViewChange,
   className,
   ...rest
 }: DataTableProps<Row>): ReactNode {
@@ -601,6 +634,20 @@ export function DataTable<Row>({
   const [ownFilters, setOwnFilters] = useState(defaultFilters);
   const searched = search ?? ownSearch;
   const filtered = filters ?? ownFilters;
+
+  // View: density and the columns shown, kept, saved or passed in (D-220, D-363 to D-365).
+  const [settings, changeSettings] = useView({
+    view: viewSettings,
+    defaultView,
+    onViewChange,
+    settingsKey,
+  });
+  const density: DataTableDensity = settings.density ?? "comfortable";
+  const firstKey = columns[0]?.key;
+  const hidden = new Set((settings.hidden ?? []).filter((key) => key !== firstKey));
+  /** The columns drawn: every place that walks columns uses these. */
+  const shownColumns = columns.filter((column) => !hidden.has(column.key));
+  const viewWords = { ...VIEW_TEXT, ...viewText };
   const searching = searched !== "" || Object.values(filtered).some(isFilterOn);
   const searchRef = useRef<HTMLInputElement>(null);
   /** Each text filter's way to drop its pending typing, for Clear filters. */
@@ -827,6 +874,30 @@ export function DataTable<Row>({
     }
     changeFilters(next);
   };
+  // A hidden column never keeps a filter, since nothing would show it's on (D-363). Each one is
+  // reported once, so an app that keeps the filters and doesn't drop it isn't asked again and again.
+  const hiddenFiltered = Object.keys(onesOn(filtered)).filter((key) => hidden.has(key));
+  const droppedFor = useRef("");
+  const dropKey = hiddenFiltered.length === 0 ? "" : JSON.stringify([hiddenFiltered, filtered]);
+  useLayoutEffect(() => {
+    if (dropKey === droppedFor.current) {
+      return;
+    }
+    droppedFor.current = dropKey;
+    if (dropKey !== "") {
+      const next = { ...filtered };
+      for (const key of hiddenFiltered) {
+        delete next[key];
+      }
+      changeFilters(next);
+    }
+  });
+  const viewShown = viewMenu && columns.length > 0;
+  const showColumn = (key: string, show: boolean): void => {
+    const others = [...hidden].filter((each) => each !== key);
+    changeSettings({ ...settings, hidden: show ? others : [...others, key] });
+  };
+
   /** No results' Clear filters: the search and every filter, with nothing pending (D-246). */
   const clearAll = (): void => {
     const hadSearch = searched !== "";
@@ -1205,7 +1276,7 @@ export function DataTable<Row>({
   };
 
   const minWidth =
-    columns.reduce((sum, column) => sum + (column.width ?? MIN_WIDTH), 0) +
+    shownColumns.reduce((sum, column) => sum + (column.width ?? MIN_WIDTH), 0) +
     (hasActions ? ACTIONS_WIDTH : 0) +
     (selectable ? SELECT_WIDTH : 0);
 
@@ -1228,7 +1299,7 @@ export function DataTable<Row>({
     return content;
   };
 
-  const span = columns.length + (hasActions ? 1 : 0) + (selectable ? 1 : 0);
+  const span = shownColumns.length + (hasActions ? 1 : 0) + (selectable ? 1 : 0);
 
   /** A column's filter button, with `onFiltersChange` (D-341). */
   const filterable = (column: DataTableColumn<Row>): ReactNode => {
@@ -1249,7 +1320,7 @@ export function DataTable<Row>({
     Array.from({ length: PLACEHOLDER_ROWS }, (_, at) => (
       <tr key={at} className="tl-data-table__placeholder" aria-hidden="true">
         {selectable ? <td className="tl-data-table__cell" data-type="select" /> : null}
-        {columns.map((column, index) => (
+        {shownColumns.map((column, index) => (
           <td key={column.key} className="tl-data-table__cell" data-type={column.type ?? "text"}>
             <Skeleton
               className="tl-data-table__bar-text"
@@ -1314,62 +1385,75 @@ export function DataTable<Row>({
       className={withClass("tl-data-table", className)}
       data-footer={paging && showsRows ? "" : undefined}
       data-scrolls={scrolling ? "" : undefined}
+      data-density={density === "compact" ? "compact" : undefined}
     >
-      {!hasSearch && !barShown ? null : (
-        <div ref={toolbarRef} className="tl-data-table__toolbar">
-          {hasSearch ? (
-            <Input
-              ref={searchRef}
-              type="search"
-              icon="search"
-              aria-label={searchLabel}
-              placeholder={searchLabel}
-              className="tl-data-table__search"
-              value={typedSearch.draft}
-              onChange={(event) => typedSearch.change(event.currentTarget.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-                  typedSearch.commit();
-                }
-              }}
-            />
-          ) : null}
-          {barShown ? (
-            <div
-              ref={slotRef}
-              className="tl-data-table__bar-slot"
-              onFocus={() => {
-                focusInBar.current = true;
-              }}
-              onBlur={(event) => {
-                const from = event.target;
-                const to = event.relatedTarget;
-                if (to instanceof Node && event.currentTarget.contains(to)) {
-                  return;
-                }
-                // A button that's being taken away can blur as it goes: that's no reason to forget.
-                queueMicrotask(() => {
-                  if (from.isConnected) {
-                    focusInBar.current = false;
+      {!hasSearch && !barShown && !viewShown ? null : (
+        <div className="tl-data-table__toolbar">
+          <div ref={toolbarRef} className="tl-data-table__tools">
+            {hasSearch ? (
+              <Input
+                ref={searchRef}
+                type="search"
+                icon="search"
+                aria-label={searchLabel}
+                placeholder={searchLabel}
+                className="tl-data-table__search"
+                value={typedSearch.draft}
+                onChange={(event) => typedSearch.change(event.currentTarget.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                    typedSearch.commit();
                   }
-                });
-              }}
-            >
-              <SelectionBar
-                label={selectionWords.bar}
-                count={selectionWords.selected(keptCount)}
-                actions={(selectionActions ?? []).map((action) => ({
-                  label: action.label,
-                  icon: action.icon,
-                  tone: action.tone,
-                  run: () => action.onSelect(rows.filter((row) => chosenSet.has(rowKey(row)))),
-                }))}
-                off={actionsOff}
-                wrapped={wrapped}
-                clearLabel={selectionWords.clear}
-                onClear={() => select([])}
+                }}
               />
-            </div>
+            ) : null}
+            {barShown ? (
+              <div
+                ref={slotRef}
+                className="tl-data-table__bar-slot"
+                onFocus={() => {
+                  focusInBar.current = true;
+                }}
+                onBlur={(event) => {
+                  const from = event.target;
+                  const to = event.relatedTarget;
+                  if (to instanceof Node && event.currentTarget.contains(to)) {
+                    return;
+                  }
+                  // A button that's being taken away can blur as it goes: that's no reason to forget.
+                  queueMicrotask(() => {
+                    if (from.isConnected) {
+                      focusInBar.current = false;
+                    }
+                  });
+                }}
+              >
+                <SelectionBar
+                  label={selectionWords.bar}
+                  count={selectionWords.selected(keptCount)}
+                  actions={(selectionActions ?? []).map((action) => ({
+                    label: action.label,
+                    icon: action.icon,
+                    tone: action.tone,
+                    run: () => action.onSelect(rows.filter((row) => chosenSet.has(rowKey(row)))),
+                  }))}
+                  off={actionsOff}
+                  wrapped={wrapped}
+                  clearLabel={selectionWords.clear}
+                  onClear={() => select([])}
+                />
+              </div>
+            ) : null}
+          </div>
+          {viewShown ? (
+            <ViewMenu
+              columns={columns}
+              hidden={hidden}
+              density={density}
+              text={viewWords}
+              onDensity={(next) => changeSettings({ ...settings, density: next })}
+              onColumn={showColumn}
+            />
           ) : null}
         </div>
       )}
@@ -1393,7 +1477,7 @@ export function DataTable<Row>({
         >
           <colgroup>
             {selectable ? <col style={{ inlineSize: `${SELECT_WIDTH}px` }} /> : null}
-            {columns.map((column) => (
+            {shownColumns.map((column) => (
               <col
                 key={column.key}
                 style={column.width === undefined ? undefined : { inlineSize: `${column.width}px` }}
@@ -1426,7 +1510,7 @@ export function DataTable<Row>({
                   />
                 </th>
               ) : null}
-              {columns.map((column) => {
+              {shownColumns.map((column) => {
                 const direction = sorted?.key === column.key ? sorted.direction : undefined;
                 return (
                   <th
@@ -1513,7 +1597,7 @@ export function DataTable<Row>({
                       />
                     </td>
                   ) : null}
-                  {columns.map((column, index) => (
+                  {shownColumns.map((column, index) => (
                     <td
                       key={column.key}
                       className="tl-data-table__cell"

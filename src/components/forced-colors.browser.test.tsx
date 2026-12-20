@@ -57,9 +57,12 @@ afterEach(async () => {
 
 /** The button, link or row with exactly this text. */
 function control(text: string): HTMLElement {
-  const found = [...document.querySelectorAll<HTMLElement>("button, a, label")].find(
+  const all = [...document.querySelectorAll<HTMLElement>("button, a, label")].filter(
     (element) => element.textContent.trim() === text,
   );
+  // One on show first: the data table's closed View menu repeats the column names.
+  const found =
+    all.find((element) => element.closest("[popover]:not(:popover-open)") === null) ?? all[0];
   if (found === undefined) {
     throw new Error(`no control "${text}"`);
   }
@@ -540,7 +543,8 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
       ["solid", "shown"],
     ]);
     const row = document.querySelector<HTMLElement>("tbody tr") ?? document.body;
-    // Past the sort button to the row, which shows its cut-off text.
+    // Past View and the sort button to the row, which shows its cut-off text.
+    await userEvent.tab();
     await userEvent.tab();
     await userEvent.tab();
     expect(document.activeElement).toBe(row);
@@ -599,6 +603,30 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
     ]);
     const dot = document.querySelector(".tl-data-table__filter-dot") ?? document.body;
     expect(edge(dot)).toEqual(["solid", "shown"]);
+  });
+
+  it("a data table's View button keeps its edge", async () => {
+    await render(
+      <DataTable
+        label="Trails"
+        columns={[
+          { key: "trail", label: "Trail" },
+          { key: "status", label: "Status" },
+        ]}
+        rows={[{ id: "cedar", trail: "Cedar Hollow", status: "Open" }]}
+        rowKey={(row) => row.id}
+        loadingLabel="Loading trails"
+        empty={{ title: "No trails yet" }}
+        defaultView={{ density: "compact" }}
+      />,
+    );
+    const canvas = systemColor("Canvas");
+    const view = document.querySelector(".tl-data-table__view .tl-button") ?? document.body;
+    const style = getComputedStyle(view);
+    expect([
+      style.borderTopStyle,
+      paint(style.borderTopColor).join() === canvas ? "hidden" : "shown",
+    ]).toEqual(["solid", "shown"]);
   });
 
   it("a data table's selected rows have an outline, and its focused one a different one", async () => {

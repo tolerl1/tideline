@@ -144,11 +144,11 @@ table there, after each part has covered its own pieces (D-295).
 
 ##### F14e: View menu and saved settings (D-362)
 
-- [ ] Hidden columns and density saved per person under an app's key, or kept by the app (D-220,
+- [x] Hidden columns and density saved per person under an app's key, or kept by the app (D-220,
       D-365)
-- [ ] View menu: columns (checkbox items), density (radio items); Compact keeps 44px tap areas
+- [x] View menu: columns (checkbox items), density (radio items); Compact keeps 44px tap areas
       (D-229, D-258, D-363, D-364)
-- [ ] The View menu is taller than a menu's usual limit (just under half the screen): density stays
+- [x] The View menu is taller than a menu's usual limit (just under half the screen): density stays
       in view and only the column list scrolls (D-297) — `src/components/data-table/`,
       `src/components/menu/menu.css`
 

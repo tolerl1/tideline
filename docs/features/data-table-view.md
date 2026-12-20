@@ -51,11 +51,11 @@ stays unexported until F15 (D-300).
     (0.8125rem) in place of 14px, as in the reference design; headings, toolbar and footer stay as
     they are.
   - Choosing a density closes the menu and gives focus back to View, as Menu's radio items do.
-  - At 760px and narrower and on coarse pointers, Compact rows keep 44px tap areas for their
-    checkboxes, ⋯ buttons and links (D-258).
+  - At 760px and narrower and on coarse pointers, Compact rows keep their 44px height, so their
+    checkboxes, ⋯ buttons and links keep 44px tap areas; only the text is smaller (D-258).
 
-  Test: view › compact rows are shorter with smaller text; `touch.browser.test.tsx` › data table
-  View button and compact rows
+  Test: view › compact rows are shorter with smaller text; › keeps 44px tap areas in compact rows at
+  760px and narrower; › keeps 44px tap areas in compact rows on a touch screen
 
 - AC-4: Saved in the browser (D-220, D-365):
   - With `settingsKey`, the density and hidden columns are saved in `localStorage` under
@@ -86,8 +86,10 @@ stays unexported until F15 (D-300).
     only in `@media (hover: hover)`, a pressed look, and its edge in high-contrast mode.
   - Compact rows use the same colors as Comfortable ones, so the contrast pairs stay as they are.
 
-  Test: `touch.browser.test.tsx` › data table View button and compact rows; `test/hover.test.ts`
-  (existing rules); `forced-colors.browser.test.tsx` › data table View button
+  Test: `touch.browser.test.tsx` › the "data table View button and compact rows" scene (hover
+  changes nothing, a press shows, on `--card` and `--background` in both palettes and modes);
+  `test/hover.test.ts` (existing rules); `forced-colors.browser.test.tsx` › a data table's View
+  button keeps its edge
 
 - AC-7: Storybook and docs: a "View and saved settings" story on DataTable's page (with
   `settingsKey`), the catalog check's list updated, a "View and saved settings" section in
@@ -123,22 +125,23 @@ in the mockup, lost: Menu already has checkbox and radio items with arrow keys a
 - D-363 The first column can't be hidden, since it names the row. A hidden column never keeps a
   filter, however it was hidden; a sort on a hidden column stays. The View menu's column list scrolls
   on its own, below density (D-297). (agent's call)
-- D-364 Compact rows are 34px with 13px text, as in the reference design; View shows by default
-  and `viewMenu={false}` leaves it out. (agent's call)
+- D-364 Compact rows are 34px with 13px text, as in the reference design; on phones and touch
+  screens they keep their 44px height and only the text is smaller, so every tap target in them stays
+  44px. View shows by default and `viewMenu={false}` leaves it out. (agent's call)
 - D-365 Settings are saved in the browser under `tideline.data-table.<settingsKey>`, or kept by the
   app through `view` and `onViewChange` so they can follow a person's account; with `view`, the table
   doesn't touch storage. (user: both ways; agent's call: the names)
 
 ## Tasks
 
-- [ ] T1: Mark F14d's doc done; `DECISIONS.md`, `TASKS.md` (split F14e's entries into F14e and
+- [x] T1: Mark F14d's doc done; `DECISIONS.md`, `TASKS.md` (split F14e's entries into F14e and
       F14e2), `docs/PLAN.md`
-- [ ] T2: Settings hook, storage, controlled `view` — `src/components/data-table/view.ts`,
+- [x] T2: Settings hook, storage, controlled `view` — `src/components/data-table/view.ts`,
       `DataTable.tsx`, `DataTable.browser.test.tsx`
-- [ ] T3: View button and menu, hidden columns, filter clearing, the scrolling column list —
+- [x] T3: View button and menu, hidden columns, filter clearing, the scrolling column list —
       `DataTable.tsx`, `ViewMenu.tsx`, `data-table.css`, `src/components/menu/menu.css` if the list
       needs it, `DataTable.browser.test.tsx`
-- [ ] T4: Compact density and its tap areas — `data-table.css`, `DataTable.browser.test.tsx`,
+- [x] T4: Compact density and its tap areas — `data-table.css`, `DataTable.browser.test.tsx`,
       `touch.browser.test.tsx`, `forced-colors.browser.test.tsx`
-- [ ] T5: Story, catalog list, guideline — `stories/components/data-table.stories.tsx`,
+- [x] T5: Story, catalog list, guideline — `stories/components/data-table.stories.tsx`,
       `test/catalog.test.ts`, `docs/guidelines/data-table.md`

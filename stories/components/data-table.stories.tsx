@@ -631,3 +631,40 @@ export const Selection = meta.story({
     );
   },
 });
+
+/**
+ * View, at the toolbar's end, picks the row density and the columns to show. This table saves the
+ * choices in the browser under its `settingsKey`, so they're still there after a reload; an app can
+ * keep them with the person's account instead, through `view` and `onViewChange`.
+ */
+export const ViewAndSettings = meta.story({
+  name: "View and saved settings",
+  render: () => {
+    const [note, setNote] = useState("No changes yet.");
+    return (
+      <div
+        style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--space-3)" }}
+      >
+        <DataTable
+          label="Trail reports"
+          columns={COLUMNS}
+          rows={matching("", {}).slice(0, 8)}
+          rowKey={(row) => row.id}
+          {...WORDING}
+          searchLabel="Search trails"
+          settingsKey="storybook-trail-reports"
+          onViewChange={(view) =>
+            setNote(
+              `${view.density === "compact" ? "Compact" : "Comfortable"} rows, ${
+                view.hidden?.length ?? 0
+              } hidden`,
+            )
+          }
+        />
+        <p role="status" style={{ margin: 0, color: "var(--muted-foreground)" }}>
+          {note}
+        </p>
+      </div>
+    );
+  },
+});

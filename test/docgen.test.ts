@@ -282,6 +282,12 @@ describe("the data table props table", () => {
       "onSelectionChange",
       "selectLabel",
       "selectionText",
+      "viewMenu",
+      "viewText",
+      "settingsKey",
+      "view",
+      "defaultView",
+      "onViewChange",
     ]);
     expect(Object.values(props).filter((prop) => prop.description === "")).toEqual([]);
     expect(props["columns"]?.type).toBe("DataTableColumn<Row>[]");

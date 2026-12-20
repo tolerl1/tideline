@@ -230,6 +230,7 @@ describe.each([
       "onSelectionChange=",
       "settingsKey=",
       "onViewChange=",
+      "view.widths",
     ],
   ],
   [

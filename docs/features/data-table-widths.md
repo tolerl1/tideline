@@ -29,7 +29,7 @@ until F15 (D-300).
     the handle's own hover, while dragging (its pressed look) and on keyboard focus, with the usual
     focus ring; hover only inside `@media (hover: hover)`.
 
-  Test: `DataTable.browser.test.tsx` › widths › drags a column wider and narrower; › keeps other
+  Test: `DataTable.browser.test.tsx` › resizing › drags a column wider and narrower; › keeps other
   columns as they were; › stops at the least and most width; › fills the rest after a resize; ›
   mirrors the drag in right-to-left text; › a column shown again after a resize; › a cancelled drag
   puts the width back; › the handle never sorts
@@ -41,7 +41,7 @@ until F15 (D-300).
   - Right and Left arrows widen and narrow by 16px (swapped in right-to-left text); Enter, or a
     double-click on the handle, fits the column to its widest shown text and its heading.
 
-  Test: widths › resizes with the arrow keys; › swaps the arrows in right-to-left text; › Enter and a
+  Test: resizing › resizes with the arrow keys; › swaps the arrows in right-to-left text; › Enter and a
   double-click fit the content; › names the handle with its width
 
 - AC-3: Saved with the other settings (D-220, D-365, D-370):
@@ -53,7 +53,7 @@ until F15 (D-300).
     `widths`, still load.
   - Hiding a column keeps its width for when it shows again.
 
-  Test: widths › saves widths under its key and restores them; › reports a drag once on release; ›
+  Test: resizing › saves widths under its key and restores them; › reports a drag once on release; ›
   follows widths in a controlled view; › ignores bad saved widths; › keeps a hidden column's width
 
 - AC-4: Reset column widths (D-229, D-297):
@@ -77,7 +77,7 @@ until F15 (D-300).
   - Pinned cells keep the row's look: hover fill, selected tint, pressed and focus, and the stuck
     headings stay above the rows when the box scrolls both ways.
 
-  Test: widths › pins the checkbox and first column; › pins the first column alone without
+  Test: pinned columns › pins the checkbox and first column; › pins the first column alone without
   checkboxes; › unpins the first column past 40% of the box; › pins to the right in right-to-left
   text; › pinned cells match their row; › focus scrolls clear of the pinned area; › the corner
   heading stays above both ways in endless scroll
@@ -89,7 +89,7 @@ until F15 (D-300).
   handle: it's the one control there without a 44px area, since it's a mouse-only edge and the
   keyboard has the arrows.
 
-  Test: widths › no drag handle on a touch screen; › a keyboard still resizes on a touch screen; ›
+  Test: resizing › no drag handle on a touch screen; › a keyboard still resizes on a touch screen; ›
   a narrow window with a mouse keeps the handle
 
 - AC-7: The whole-table check (D-254, D-295), in one table with search, selection, filters, row
@@ -110,9 +110,13 @@ until F15 (D-300).
     as between rows (D-308).
 
   Test: `DataTable.browser.test.tsx` › whole table › menus and popovers move, close and give focus
-  back; › stops every transition under reduced motion; `touch.browser.test.tsx` › the whole data
-  table scene; `forced-colors.browser.test.tsx` › a data table's resize handle and pinned area;
-  `test/hover.test.ts`; `test/token-names.ts` contrast pairs
+  back; › stops every transition under reduced motion; `touch.browser.test.tsx` › the "whole data
+  table" scene in every hover and press check, and › the whole data table › has 44px tap areas at
+  760px, apart from the mouse's resize handles (D-367); › has 44px tap areas and no drag handle on a
+  touch screen; › a resize handle shows its line on hover and in the accent when pressed;
+  `forced-colors.browser.test.tsx` › a data table's resize handle and pinned area;
+  `test/hover.test.ts`; the existing `--input` and `--accent` on `--card` pairs in
+  `test/token-names.ts`
 
 - AC-8: Storybook and docs: the "View and saved settings" story gains wide columns, so it resizes,
   pins and scrolls sideways; the catalog check's list updated; a "Column widths and pinned columns"
@@ -172,5 +176,5 @@ fill from their own background, as a sticky cell would otherwise show the rows s
 - [x] T5: The whole-table check — `DataTable.browser.test.tsx`, `touch.browser.test.tsx`,
       `forced-colors.browser.test.tsx`, `test/hover.test.ts`, `test/token-names.ts`,
       `docs/guidelines/color.md`
-- [ ] T6: Story, catalog list, guideline — `stories/components/data-table.stories.tsx`,
+- [x] T6: Story, catalog list, guideline — `stories/components/data-table.stories.tsx`,
       `test/catalog.test.ts`, `docs/guidelines/data-table.md`

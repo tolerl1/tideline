@@ -562,6 +562,39 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
     expect(ring).toEqual(["solid", "shown"]);
   });
 
+  it("a data table keeps an on filter button's edge, and a text filter's dot", async () => {
+    await render(
+      <DataTable
+        label="Trails"
+        columns={[
+          { key: "trail", label: "Trail" },
+          { key: "status", label: "Status", type: "options", options: [{ value: "open" }] },
+        ]}
+        rows={[{ id: "cedar", trail: "Cedar Hollow", status: "open" }]}
+        rowKey={(row) => row.id}
+        loadingLabel="Loading trails"
+        empty={{ title: "No trails yet" }}
+        defaultFilters={{ trail: { contains: "a" }, status: { values: ["open"] } }}
+        onFiltersChange={() => {}}
+      />,
+    );
+    const canvas = systemColor("Canvas");
+    const edge = (element: Element): string[] => {
+      const style = getComputedStyle(element);
+      return [
+        style.borderTopStyle,
+        paint(style.borderTopColor).join() === canvas ? "hidden" : "shown",
+      ];
+    };
+    const buttons = [...document.querySelectorAll(".tl-data-table__filter")];
+    expect(buttons.map(edge)).toEqual([
+      ["solid", "shown"],
+      ["solid", "shown"],
+    ]);
+    const dot = document.querySelector(".tl-data-table__filter-dot") ?? document.body;
+    expect(edge(dot)).toEqual(["solid", "shown"]);
+  });
+
   it("a data table keeps its line under stuck headings, on a solid fill", async () => {
     const rows = Array.from({ length: 40 }, (_, at) => ({ id: `t${at}`, trail: `Trail ${at}` }));
     await render(

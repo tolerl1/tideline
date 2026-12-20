@@ -5,6 +5,7 @@ import "../../src/components/data-table/data-table.css";
 import {
   DataTable,
   type DataTableColumn,
+  type DataTableFilters,
   type DataTableSort,
 } from "../../src/components/data-table/DataTable.js";
 import { Badge, Button, Icon, SegmentedControl } from "../../src/index.js";
@@ -461,6 +462,116 @@ export const EndlessScroll = meta.story({
             }, 600);
           })
         }
+      />
+    );
+  },
+});
+
+/** Eight made-up regions, so the Region filter gets its own search (over 6 choices). */
+const REGIONS = [
+  "Foothills",
+  "North Ridge",
+  "River Valley",
+  "Coast",
+  "High Desert",
+  "Lake Country",
+  "Old Forest",
+  "Canyonlands",
+];
+
+/** The sixty reports, spread over the eight regions. */
+const SPREAD: Report[] = MANY.map((report, at) =>
+  Object.assign(structuredClone(report), { region: REGIONS[at % REGIONS.length] ?? "Foothills" }),
+);
+
+/** Whether a text contains a part, ignoring case. */
+function has(text: string, part: string): boolean {
+  return text.toLocaleLowerCase().includes(part.toLocaleLowerCase());
+}
+
+/**
+ * Searches and filters the sample rows, as an app's server would. The table itself never filters.
+ *
+ * @param search - Text the trail's name must contain.
+ * @param filters - The filters that are on.
+ * @returns The matching rows.
+ */
+function matching(search: string, filters: DataTableFilters): Report[] {
+  return SPREAD.filter(
+    (row) =>
+      has(row.trail, search) &&
+      Object.entries(filters).every(([key, filter]) => {
+        const value = String(Reflect.get(row, key));
+        return "contains" in filter ? has(value, filter.contains) : filter.values.includes(value);
+      }),
+  );
+}
+
+/** Each value of a column with how many rows have it, as the server would count them (D-259). */
+function optionsOf(key: keyof Report, values?: string[]): { value: string; count: number }[] {
+  const all = values ?? [...new Set(SPREAD.map((row) => String(row[key])))].toSorted();
+  return all.map((value) => ({
+    value,
+    count: SPREAD.filter((row) => String(row[key]) === value).length,
+  }));
+}
+
+/** Each options column's choices, by key. */
+const CHOICES: Record<string, { value: string; count: number }[]> = {
+  region: optionsOf("region", REGIONS),
+  difficulty: optionsOf("difficulty", ["Easy", "Moderate", "Hard"]),
+  status: optionsOf("status"),
+};
+
+const FILTER_COLUMNS: DataTableColumn<Report>[] = COLUMNS.map((column) => {
+  const options = CHOICES[column.key];
+  return options === undefined ? column : Object.assign({}, column, { options });
+});
+
+/**
+ * Searched, filtered and sorted on the "server": the rows fade while each new query loads. Try
+ * "zzz" for No results.
+ */
+export const SearchAndFilters = meta.story({
+  name: "Search and filters",
+  render: () => {
+    const [query, setQuery] = useState<{
+      search: string;
+      filters: DataTableFilters;
+      sort: DataTableSort | null;
+    }>({ search: "", filters: {}, sort: { key: "report", direction: "descending" } });
+    const [loaded, setLoaded] = useState(query);
+    const [loading, setLoading] = useState(false);
+    const [page, setPage] = useState(1);
+    const ask = (next: typeof query): void => {
+      setQuery(next);
+      setLoading(true);
+      setTimeout(() => {
+        setLoaded(next);
+        setLoading(false);
+      }, 500);
+    };
+    const rows = sortedReports(loaded.sort, matching(loaded.search, loaded.filters));
+    return (
+      <DataTable
+        label="Trail reports"
+        columns={FILTER_COLUMNS}
+        rows={rows.slice((page - 1) * 10, page * 10)}
+        rowKey={(row) => row.id}
+        {...WORDING}
+        loading={loading}
+        searchLabel="Search trails"
+        search={query.search}
+        onSearchChange={(search) => ask({ ...query, search })}
+        filters={query.filters}
+        onFiltersChange={(filters) => ask({ ...query, filters })}
+        sort={query.sort}
+        onSortChange={(sort) => ask({ ...query, sort })}
+        footer="pager"
+        total={rows.length}
+        page={page}
+        onPageChange={setPage}
+        rowActions={ACTIONS}
       />
     );
   },

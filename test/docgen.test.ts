@@ -268,6 +268,15 @@ describe("the data table props table", () => {
       "loadMoreSize",
       "maxHeight",
       "footerText",
+      "searchLabel",
+      "search",
+      "defaultSearch",
+      "onSearchChange",
+      "filters",
+      "defaultFilters",
+      "onFiltersChange",
+      "noResults",
+      "filterText",
     ]);
     expect(Object.values(props).filter((prop) => prop.description === "")).toEqual([]);
     expect(props["columns"]?.type).toBe("DataTableColumn<Row>[]");
@@ -282,6 +291,9 @@ describe("the data table props table", () => {
     expect(props["footer"]?.type).toBe('"pager" | "scroll"');
     expect(props["defaultPage"]?.default).toBe("1");
     expect(props["footerText"]?.type).toBe("Partial<DataTableFooterText>");
+    // No results' and the filter panels' English words are defaults too (D-343).
+    expect(props["noResults"]?.type).toBe("Partial<DataTableNoResults>");
+    expect(props["filterText"]?.type).toBe("Partial<DataTableFilterText>");
   });
 });
 

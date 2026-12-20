@@ -126,7 +126,8 @@ baseline, not a spec (D-082).
 - [x] F14b: DataTable, wide layout: loading, empty and error states
 - [x] F14b2: DataTable, wide layout: the pager
 - [x] F14b3: DataTable, wide layout: endless scroll
-- [ ] F14c: DataTable, wide layout: search and a filter per column
+- [x] F14c: DataTable, wide layout: search, and text and checklist filters per column
+- [ ] F14c2: DataTable, wide layout: date presets and number range filters
 - [ ] F14d: DataTable, wide layout: selection, with its bar beside search
 - [ ] F14e: DataTable, wide layout: View menu, column resizing, the pinned checkbox column and saved
       settings

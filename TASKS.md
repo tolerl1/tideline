@@ -95,24 +95,33 @@ table there, after each part has covered its own pieces (D-295).
 
 - [x] Footer: pager with Rows per page (10, 20, 50; default 10) and "Previous · 1–10 of 60 · Next",
       or endless scroll (50 at a time); both counts are props (D-230)
-- [ ] From F14b3's review: under React's StrictMode in development, the effect that asks for more
+- [x] From F14b3's review: under React's StrictMode in development, the effect that asks for more
       rows runs twice on mount, so `onLoadMore` is called twice for the same offset when the first
       rows don't fill the box; guard it with a ref of the last offset asked for, and test it in
       StrictMode — `src/components/data-table/DataTable.tsx`
-- [ ] From F14b3's review: when `onLoadMore` settles before the app's new rows land, the note can read
+- [x] From F14b3's review: when `onLoadMore` settles before the app's new rows land, the note can read
       "Showing 50 of 240" for a moment before the count changes; keep "Loading more…" until then —
       `src/components/data-table/DataTable.tsx`
 
-##### F14c: search and column filters
+##### F14c: search, text and checklist filters (D-340)
 
-- [ ] Server-driven: callbacks for sort, filters, search and page; rows and total count from props;
+- [x] Server-driven: callbacks for sort, filters, search and page; rows and total count from props;
       sort, filters, search and page can be passed in (D-219)
-- [ ] A column's filter button stays enabled while the table reloads (search, filter, sort), so an
+- [x] A column's filter button stays enabled while the table reloads (search, filter, sort), so an
       open filter panel stays open while its results load (D-294)
-- [ ] A filter button per column: text contains, date presets, number range with unit, checklist
-      with counts and a search box over 6 items; accent color and summary when on; named with its
-      summary (D-223, D-254, D-259, D-262)
-- [ ] No results: EmptyState with Clear filters, which clears search and filters (D-246)
+- [x] A filter button per column: text contains, checklist with counts and a search box over 6
+      items; accent color and summary when on; named with its summary (D-223, D-254, D-259, D-262,
+      D-341, D-347)
+- [x] No results: EmptyState with Clear filters, which clears search and filters (D-246)
+
+##### F14c2: date presets and number range (D-340)
+
+- [ ] From F14c's CI: endless scroll clears a stall only when the end leaves view while the table is
+      stalled, so leaving and coming back during a pending load's half-second landing wait (D-350)
+      doesn't count, and it won't ask again until the end leaves once more. Remember the end leaving
+      view during a pending load, with its own test — `src/components/data-table/DataTable.tsx`,
+      `DataTable.browser.test.tsx`
+- [ ] A filter button per column, continued: date presets and number range with unit (D-223)
 
 ##### F14d: selection
 

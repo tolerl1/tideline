@@ -1,8 +1,9 @@
 # DataTable
 
 A data table shows many records in rows and columns, so people can sort, scan, compare and open them,
-such as reports, tasks or files. It isn't in the package yet: it ships once it has its phone layout. The app's server sorts and pages the rows: the table shows what it's
-given, in that order, and tells the app when people ask for another order.
+such as reports, tasks or files. It isn't in the package yet: it ships once it has its phone layout. The app's server sorts, searches, filters and pages the rows: the table
+shows what it's given, in that order, and tells the app when people ask for another order, a search or a
+filter.
 
 ```tsx
 import { DataTable, type DataTableColumn } from "@tolerl1/tideline";
@@ -155,6 +156,38 @@ and the table tells them the full count, so the 52nd row is "row 52 of 241" (the
 End and Down reach the last row loaded, which brings the next ones, and a focused row always stops
 below the stuck headings.
 
+## Search and filters
+
+The table never searches or filters rows itself. It tells you what people ask for, and you fetch the
+rows that match: set `loading` while they load, so the rows fade and the bar runs.
+
+- **`searchLabel`** adds a search field above the table, such as "Search trails": it's the field's name
+  and its placeholder. **`onSearchChange`** gets the text once typing pauses for 300ms, or at once on
+  Enter. Pass **`search`** to keep it yourself, such as in the address, or **`defaultSearch`** to start
+  from one.
+- **`onFiltersChange`** gives each column a filter button beside its heading, and gets every filter
+  that's on whenever one changes. Set **`filter: false`** on a column your server can't filter. Pass
+  **`filters`** to keep them yourself, or **`defaultFilters`** to start from some.
+- **`filters`** maps a column's `key` to its filter. A `text` column's is `{ contains: "gorge" }`: a
+  field that applies once typing pauses, at once on Enter, and when its panel closes. An `options`
+  column's is `{ values: ["open", "muddy"] }`: a checklist that applies each tick at once. A filter
+  that's off has no key. Date and number filters come later.
+- **`options`** are an `options` column's choices: `{ value, label?, count? }`, in the order to show.
+  Pass how many rows have each as `count`, from your server, since only it knows. Over 6 choices, the
+  checklist gets its own search field.
+- **A new search or filter** goes back to page 1 with the pager, and to the top with endless scroll.
+  The filter buttons and the search field stay usable while the rows load, so an open panel stays open.
+
+A column's filter button turns to the accent color when its filter is on, with a count of ticked choices
+or a dot, so it doesn't rely on color alone, and its name says the filter: "Filter Region, 3 selected".
+Its panel ends with Clear filter.
+
+When a search or filter matches nothing, the table says **No results**, with a Clear filters button that
+clears the search and every filter. With no search or filter on, it says No data (`empty`) instead.
+**`noResults`** replaces its `title`, `text` and `clearLabel`, and **`filterText`** replaces the panels'
+words: `filter`, `contains` and `selected` (functions that write "Filter Region", "Trail contains" and
+"3 selected"), `containsPlaceholder`, `searchOptions`, `noMatches` and `clearFilter`.
+
 ## Row actions
 
 **`rowActions`** gives each row a ⋯ button that opens a [`Menu`](menu.md) of its actions, such as
@@ -171,7 +204,8 @@ doesn't open. One shows at a time. Screen readers already read the full text, so
 ## Loading, no data and errors
 
 The table shows what's happening in place of its rows, under its headings. Every word in these states
-is yours: the table has none of its own.
+is yours: the table has none of its own, apart from No results (see Search and filters), whose English
+words you can replace.
 
 - **`loading`** says rows are on their way.
   - With no rows yet, the table shows placeholder rows. Screen readers skip them and hear
@@ -201,5 +235,7 @@ page.
 4. **Keep the ⋯ menu short.** A row's few actions go there; actions on many rows come with selection.
 5. **Say what's loading, and what's missing.** "Loading trail reports" and "No trail reports yet", not
    "Loading" and "No data".
-6. **Pass the total.** "1–10 of 60" and "Showing 50 of 240" need the number of matching rows on the
+6. **The server searches and filters.** Fetch the matching rows for each change, and pass each
+   checklist's counts.
+7. **Pass the total.** "1–10 of 60" and "Showing 50 of 240" need the number of matching rows on the
    server.

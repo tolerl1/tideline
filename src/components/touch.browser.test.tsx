@@ -237,6 +237,35 @@ const SCENES: Record<string, Scene> = {
     controls: ["Trail", "Cedar Hollow"],
     surfaces: BOTH,
   },
+  "data table filter": {
+    width: 1280,
+    draw: () => (
+      <DataTable
+        label="Trails"
+        columns={[
+          {
+            key: "status",
+            label: "Status",
+            type: "options",
+            options: [
+              { value: "open", label: "Open", count: 2 },
+              { value: "closed", label: "Closed", count: 1 },
+            ],
+          },
+        ]}
+        rows={[{ id: "cedar", status: "open" }]}
+        rowKey={(row) => row.id}
+        loadingLabel="Loading trails"
+        empty={{ title: "No trails yet" }}
+        defaultFilters={{ status: { values: ["open"] } }}
+        onFiltersChange={none}
+      />
+    ),
+    // The filter button shows its count, "1".
+    open: () => control("1").click(),
+    controls: ["1", "Open 2", "Clear filter"],
+    surfaces: ["card"],
+  },
   toast: {
     width: 1280,
     draw: () => (

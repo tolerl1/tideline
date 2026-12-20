@@ -146,6 +146,7 @@
 
 /* A selected row: the accent's soft tint beside its ticked checkbox (D-360). */
 .tl-data-table__row[aria-selected="true"] {
+  --tl-data-table-fill: var(--accent-soft);
   background-color: var(--accent-soft);
 }
 
@@ -154,6 +155,7 @@
 .tl-data-table__row[aria-selected="true"]
   :is(.tl-checkbox, .tl-button, .tl-data-table__link):focus-visible,
 .tl-data-table__bar .tl-button:focus-visible {
+  --tl-data-table-ring: var(--foreground);
   outline-color: var(--foreground);
 }
 
@@ -207,6 +209,8 @@
 }
 
 .tl-data-table__heading {
+  /* For the resize handle on its end edge. */
+  position: relative;
   border-block-end: 1px solid var(--input);
   color: var(--muted-foreground);
   font-size: var(--text-sm);
@@ -214,8 +218,126 @@
 }
 
 /* Between rows: decoration, as in List (D-308). */
-.tl-data-table__row:not(:last-child) > .tl-data-table__cell {
+.tl-data-table__row:not(:last-child) > :is(.tl-data-table__cell, .tl-data-table__filler) {
   border-block-end: 1px solid var(--border);
+}
+
+/* After a resize, an empty column takes what the columns leave of the box (D-369). */
+.tl-data-table__filler {
+  padding: 0;
+}
+
+thead .tl-data-table__filler {
+  border-block-end: 1px solid var(--input);
+}
+
+/*
+ * Pinned: the checkbox column, and the first column while the two take at most 40% of the box
+ * (D-366). Each pinned cell paints the row's fill over the card, since the rows slide under it.
+ */
+[data-pinned]:is(.tl-data-table__heading, .tl-data-table__cell) {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background-color: var(--card);
+  background-image: linear-gradient(
+    var(--tl-data-table-fill, transparent),
+    var(--tl-data-table-fill, transparent)
+  );
+}
+
+[data-type="select"] + [data-pinned]:is(.tl-data-table__heading, .tl-data-table__cell) {
+  inset-inline-start: 3rem;
+}
+
+/* Stuck headings stay over the pinned cells, and the pinned headings over both (D-333). */
+/*
+ * The row's focus ring is drawn under the pinned cells, so they draw their part of it: along the
+ * row's top and bottom, and at its start on the first cell (D-366).
+ */
+.tl-data-table__row {
+  --tl-data-table-ring: var(--ring);
+}
+
+.tl-data-table__row:focus-visible > [data-pinned]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-block: 2px solid var(--tl-data-table-ring);
+  pointer-events: none;
+}
+
+.tl-data-table__row:focus-visible > [data-pinned]:first-child::before {
+  border-inline-start: 2px solid var(--tl-data-table-ring);
+}
+
+/* The ring reaches over the line between rows, as the row's own outline does. */
+.tl-data-table__row:not(:last-child):focus-visible > [data-pinned] {
+  border-block-end-color: var(--tl-data-table-ring);
+}
+
+.tl-data-table__row:not(:last-child):focus-visible > [data-pinned]::before {
+  border-block-end-width: 1px;
+}
+
+.tl-data-table[data-scrolls] .tl-data-table__heading {
+  z-index: 2;
+}
+
+.tl-data-table[data-scrolls] .tl-data-table__heading[data-pinned] {
+  inset-block-start: 0;
+  z-index: 3;
+}
+
+/* While the table scrolls sideways, a line marks where the pinned columns end: decoration. */
+.tl-data-table[data-overflows]
+  [data-pinned="end"]:is(.tl-data-table__heading, .tl-data-table__cell)::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  border-inline-end: 1px solid var(--border);
+  pointer-events: none;
+}
+
+/*
+ * A column's resize handle, on its heading's end edge (D-224, D-369). Its line shows on the heading
+ * row's hover, and in the accent on its own hover, while dragging and on keyboard focus.
+ */
+.tl-data-table__resize {
+  position: absolute;
+  inset-block: 0.5rem;
+  inset-inline-end: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  inline-size: 0.5625rem;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.tl-data-table__resize::after {
+  content: "";
+  inline-size: 2px;
+  border-radius: 1px;
+  background-color: var(--input);
+  opacity: 0;
+  transition: opacity 100ms;
+}
+
+.tl-data-table__resize:focus {
+  outline: none;
+}
+
+.tl-data-table__resize:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+
+.tl-data-table__resize:is(:active, [data-dragging], :focus-visible)::after {
+  background-color: var(--accent);
+  opacity: 1;
 }
 
 .tl-data-table__heading[data-type="number"],
@@ -358,6 +480,24 @@
   color: var(--foreground);
 }
 
+@media (pointer: fine) and (hover: hover) {
+  thead > tr:hover .tl-data-table__resize::after {
+    opacity: 1;
+  }
+
+  .tl-data-table__resize:hover::after {
+    background-color: var(--accent);
+    opacity: 1;
+  }
+}
+
+/* No drag handle on touch screens: a keyboard still resizes, and Reset still works (D-367). */
+@media (pointer: coarse) {
+  .tl-data-table__resize {
+    pointer-events: none;
+  }
+}
+
 @media (hover: hover) {
   .tl-data-table__sort:hover {
     background-color: var(--muted);
@@ -369,6 +509,7 @@
    * not over a selected row's tint.
    */
   .tl-data-table__row:hover:not(:focus-visible, [data-paused] > *, [aria-selected="true"]) {
+    --tl-data-table-fill: var(--muted);
     background-color: var(--muted);
   }
 }
@@ -408,6 +549,7 @@
 }
 
 .tl-data-table__row[data-opens]:active {
+  --tl-data-table-fill: var(--pressed);
   background-color: var(--pressed);
 }
 
@@ -422,6 +564,7 @@
 
 /* --ring is too faint on the pressed fill, as on Menu's items. */
 .tl-data-table__row[data-opens]:focus-visible:active {
+  --tl-data-table-ring: var(--foreground);
   outline-color: var(--foreground);
 }
 
@@ -757,7 +900,8 @@
 @media (prefers-reduced-motion: reduce) {
   .tl-data-table__sort,
   .tl-data-table__row,
-  .tl-data-table__body {
+  .tl-data-table__body,
+  .tl-data-table__resize::after {
     transition: none;
   }
 
@@ -799,19 +943,73 @@
     border: 1px solid ButtonText;
   }
 
+  /* Pinned cells: the system's surface, with the row's fill where it has one. */
+  [data-pinned]:is(.tl-data-table__heading, .tl-data-table__cell) {
+    background-image: none;
+  }
+
+  .tl-data-table__row[data-opens]:active > [data-pinned] {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  /* The handle's line is a fill, which goes: the system's text color, and Highlight when it's in use. */
+  .tl-data-table__resize::after {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+
+  .tl-data-table__resize:is(:active, [data-dragging], :focus-visible)::after {
+    background-color: Highlight;
+  }
+
   /* A selected row shows by its tint, which goes: an outline instead (D-360). */
   .tl-data-table__row[aria-selected="true"] {
+    --tl-data-table-ring: Highlight;
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
 
   .tl-data-table__row[aria-selected="true"]:focus-visible {
+    --tl-data-table-ring: CanvasText;
     outline-color: CanvasText;
+  }
+
+  /* Pinned cells draw their part of that outline, and of the focus ring, in the same colors. */
+  .tl-data-table__row {
+    --tl-data-table-ring: CanvasText;
+  }
+
+  .tl-data-table__row > [data-pinned]::before {
+    forced-color-adjust: none;
+  }
+
+  .tl-data-table__row[aria-selected="true"] > [data-pinned]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-block: 2px solid var(--tl-data-table-ring);
+    pointer-events: none;
+  }
+
+  .tl-data-table__row[aria-selected="true"] > [data-pinned]:first-child::before {
+    border-inline-start: 2px solid var(--tl-data-table-ring);
+  }
+
+  .tl-data-table__row[aria-selected="true"]:not(:last-child) > [data-pinned] {
+    border-block-end-color: var(--tl-data-table-ring);
+  }
+
+  .tl-data-table__row[aria-selected="true"]:not(:last-child) > [data-pinned]::before {
+    border-block-end-width: 1px;
   }
 }
 
 @media (forced-colors: active) and (hover: hover) {
   .tl-data-table__row:hover:not(:focus-visible, [data-paused] > *, [aria-selected="true"]),
+  .tl-data-table__row:hover:not(:focus-visible, [data-paused] > *, [aria-selected="true"])
+    > [data-pinned],
   .tl-data-table__sort:hover {
     forced-color-adjust: none;
     background-color: Highlight;

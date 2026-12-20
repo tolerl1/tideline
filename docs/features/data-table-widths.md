@@ -163,11 +163,11 @@ fill from their own background, as a sticky cell would otherwise show the rows s
 
 - [x] T1: Mark F14e's doc done; `DECISIONS.md`, `TASKS.md` (the pinned entry becomes "checkbox and
       first column (D-366)"), `docs/PLAN.md`
-- [ ] T2: `widths` in the view: clean, clamp, save, report; Reset column widths in the View menu —
+- [x] T2: `widths` in the view: clean, clamp, save, report; Reset column widths in the View menu —
       `view.ts`, `ViewMenu.tsx`, `DataTable.tsx`, `DataTable.browser.test.tsx`
-- [ ] T3: The resize handle: drag, keys, fit, filler column, touch screens —
+- [x] T3: The resize handle: drag, keys, fit, filler column, touch screens —
       `DataTable.tsx`, `ColumnResize.tsx` (new), `data-table.css`, `DataTable.browser.test.tsx`
-- [ ] T4: Pinned columns and the 40% cap — `DataTable.tsx`, `data-table.css`,
+- [x] T4: Pinned columns and the 40% cap — `DataTable.tsx`, `data-table.css`,
       `DataTable.browser.test.tsx`
 - [ ] T5: The whole-table check — `DataTable.browser.test.tsx`, `touch.browser.test.tsx`,
       `forced-colors.browser.test.tsx`, `test/hover.test.ts`, `test/token-names.ts`,

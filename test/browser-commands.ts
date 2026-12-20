@@ -68,6 +68,9 @@ const releaseMouse: BrowserCommand = async ({ page }) => {
   await page.mouse.up();
 };
 
+/** Lets go where the mouse is, as at the end of a drag. */
+const liftMouse: BrowserCommand = async ({ page }) => page.mouse.up();
+
 /** For `browser.commands` in the Vitest config. */
 export const browserCommands = {
   emulateMedia,
@@ -76,6 +79,7 @@ export const browserCommands = {
   touch,
   pressMouse,
   releaseMouse,
+  liftMouse,
 };
 
 declare module "vitest/browser" {
@@ -86,5 +90,6 @@ declare module "vitest/browser" {
     touch: (x: number, y: number, hold: number) => Promise<void>;
     pressMouse: () => Promise<void>;
     releaseMouse: () => Promise<void>;
+    liftMouse: () => Promise<void>;
   }
 }

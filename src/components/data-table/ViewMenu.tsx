@@ -18,10 +18,13 @@ interface ViewMenuProps {
   text: DataTableViewText;
   onDensity: (density: DataTableDensity) => void;
   onColumn: (key: string, shown: boolean) => void;
+  /** Puts every column back to its default width; off while none has been resized. */
+  onReset: (() => void) | null;
 }
 
 /**
- * The toolbar's View button and its menu: row density, then the columns to show (D-229, D-297).
+ * The toolbar's View button and its menu: row density, Reset column widths, then the columns to
+ * show (D-229, D-297, D-370).
  * Only the column list scrolls when the menu is taller than its limit (D-363).
  *
  * @param props - The columns, the settings, their words and what a change calls.
@@ -34,6 +37,7 @@ export function ViewMenu({
   text,
   onDensity,
   onColumn,
+  onReset,
 }: ViewMenuProps): ReactNode {
   return (
     <Menu
@@ -49,6 +53,13 @@ export function ViewMenu({
             { value: "compact", label: text.compact },
           ],
           onValueChange: (value) => onDensity(value === "compact" ? "compact" : "comfortable"),
+        },
+        "separator",
+        {
+          label: text.reset,
+          icon: <Icon name="width" />,
+          disabled: onReset === null,
+          onSelect: () => onReset?.(),
         },
         "separator",
         {

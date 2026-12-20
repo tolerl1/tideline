@@ -543,7 +543,8 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
       ["solid", "shown"],
     ]);
     const row = document.querySelector<HTMLElement>("tbody tr") ?? document.body;
-    // Past View and the sort button to the row, which shows its cut-off text.
+    // Past View, the sort button and the resize handle to the row, which shows its cut-off text.
+    await userEvent.tab();
     await userEvent.tab();
     await userEvent.tab();
     await userEvent.tab();

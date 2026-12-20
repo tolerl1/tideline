@@ -94,8 +94,9 @@ scroll stall found in F14c's CI. `DataTable` stays unexported until F15 (D-300).
     "to" use `--muted-foreground` on `--card`, the message `--danger` on `--card`, and an invalid
     field the existing `--danger` border: all listed pairs. No new pair.
 
-  Test: `touch.browser.test.tsx` (date preset row, number field); filters › keeps the number row's
-  order in right-to-left text
+  Test: `DataTable.browser.test.tsx` › the filter button's look › has 44px preset rows and number
+  fields at 760px and narrower; filters › keeps the number row's order in right-to-left text;
+  `touch.browser.test.tsx` (data table date filter: the preset rows' touch and press looks)
 
 - AC-6: The endless scroll stall (from F14c's CI): a request stalls when `onLoadMore` has settled and
   its 500ms landing wait (D-350) ends with the row count unchanged. If the end left view and came back
@@ -149,9 +150,9 @@ arrow key; a list of plain buttons instead would need its own keyboard handling.
 - [ ] T1: Records — this doc, `DECISIONS.md`, `docs/PLAN.md`, `TASKS.md`,
       `docs/features/data-table-filters.md`
 - [x] T2: Endless scroll stall (AC-6) — `DataTable.tsx`, tests
-- [ ] T3: Date filter (AC-1, AC-2, AC-3b) — `Filter.tsx`, `DataTable.tsx`, `filter-text.ts`,
+- [x] T3: Date filter (AC-1, AC-2, AC-3b) — `Filter.tsx`, `DataTable.tsx`, `filter-text.ts`,
       `data-table.css`, tests
-- [ ] T4: Number filter and wording (AC-3 to AC-5) — `Filter.tsx`, `DataTable.tsx`, `typed.ts`,
+- [x] T4: Number filter and wording (AC-3 to AC-5) — `Filter.tsx`, `DataTable.tsx`, `typed.ts`,
       `filter-text.ts`, `data-table.css`, `touch.browser.test.tsx`, tests
-- [ ] T5: Story and guideline (AC-7) — `stories/components/data-table.stories.tsx`,
+- [x] T5: Story and guideline (AC-7) — `stories/components/data-table.stories.tsx`,
       `docs/guidelines/data-table.md`, `test/catalog.test.ts`, `test/guidelines.test.ts`

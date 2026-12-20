@@ -116,12 +116,12 @@ table there, after each part has covered its own pieces (D-295).
 
 ##### F14c2: date presets and number range (D-340)
 
-- [ ] From F14c's CI: endless scroll clears a stall only when the end leaves view while the table is
+- [x] From F14c's CI: endless scroll clears a stall only when the end leaves view while the table is
       stalled, so leaving and coming back during a pending load's half-second landing wait (D-350)
       doesn't count, and it won't ask again until the end leaves once more. Remember the end leaving
       view during a pending load, with its own test — `src/components/data-table/DataTable.tsx`,
       `DataTable.browser.test.tsx`
-- [ ] A filter button per column, continued: date presets and number range with unit (D-223)
+- [x] A filter button per column, continued: date presets and number range with unit (D-223)
 
 ##### F14d: selection
 

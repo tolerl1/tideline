@@ -700,3 +700,14 @@ the agent for the owner to review.
 - D-361 With the pager, the jump to page 1 after a search or filter trims the selection rather than
   clearing it, so both footers follow D-357. There's no `defaultSelected`, since the first load clears
   any selection. (agent's call)
+- D-362 F14e is two PRs: F14e the View menu (density, columns) and saved settings; F14e2 column
+  resizing, the pinned checkbox column, Reset column widths and the whole-table check. Amends D-295.
+  (user)
+- D-363 The first column can't be hidden, since it names the row. A hidden column never keeps a
+  filter, however it was hidden; a sort on a hidden column stays. The View menu's column list scrolls
+  on its own, below density (D-297). (agent's call)
+- D-364 Compact rows are 34px with 13px text, as in the reference design; View shows by default
+  and `viewMenu={false}` leaves it out. (agent's call)
+- D-365 Settings are saved in the browser under `tideline.data-table.<settingsKey>`, or kept by the
+  app through `view` and `onViewChange` so they can follow a person's account; with `view`, the table
+  doesn't touch storage. (user: both ways; agent's call: the names)

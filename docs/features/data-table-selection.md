@@ -1,6 +1,6 @@
 # DataTable, wide layout: selection (F14d)
 
-Status: in review
+Status: done
 
 ## Goal
 

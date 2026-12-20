@@ -9,6 +9,11 @@ export interface DataTableView {
   density?: DataTableDensity;
   /** The keys of the columns that are hidden. The first column always shows (D-363). */
   hidden?: string[];
+  /**
+   * Column widths in px, by column key, once someone has resized a column (D-369). A column
+   * without one takes its `width`, else 120px.
+   */
+  widths?: Record<string, number>;
 }
 
 /** The View menu's words, which the app can replace. */
@@ -21,6 +26,10 @@ export interface DataTableViewText {
   compact: string;
   /** The column list's heading. */
   columns: string;
+  /** The item that puts every column back to its default width. */
+  reset: string;
+  /** A column's resize handle's name, from the column's label. */
+  resize: (label: string) => string;
 }
 
 export const VIEW_TEXT: DataTableViewText = {
@@ -29,6 +38,8 @@ export const VIEW_TEXT: DataTableViewText = {
   comfortable: "Comfortable",
   compact: "Compact",
   columns: "Show columns",
+  reset: "Reset column widths",
+  resize: (label) => `Resize ${label} column`,
 };
 
 /** Where `settingsKey`'s settings live in `localStorage` (D-365). */
@@ -36,7 +47,8 @@ export const STORAGE_PREFIX = "tideline.data-table.";
 
 /**
  * Settings from anywhere, with anything that isn't one dropped: a density other than the two is
- * left out, so it counts as Comfortable, and `hidden` keeps only its strings.
+ * left out, so it counts as Comfortable, `hidden` keeps only its strings, and `widths` only its
+ * finite numbers. The table brings each width inside its column's limits.
  *
  * @param value - What was saved or passed.
  * @returns Clean settings.
@@ -47,11 +59,22 @@ export function cleanView(value: unknown): DataTableView {
   }
   const density: unknown = Reflect.get(value, "density");
   const hidden: unknown = Reflect.get(value, "hidden");
+  const widths: unknown = Reflect.get(value, "widths");
+  const sizes =
+    typeof widths === "object" && widths !== null && !Array.isArray(widths)
+      ? Object.fromEntries(
+          Object.entries(widths).filter(
+            (entry): entry is [string, number] =>
+              typeof entry[1] === "number" && Number.isFinite(entry[1]),
+          ),
+        )
+      : {};
   return {
     ...(density === "compact" || density === "comfortable" ? { density } : {}),
     ...(Array.isArray(hidden)
       ? { hidden: hidden.filter((key): key is string => typeof key === "string") }
       : {}),
+    ...(Object.keys(sizes).length > 0 ? { widths: sizes } : {}),
   };
 }
 

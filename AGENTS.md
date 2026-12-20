@@ -172,6 +172,12 @@ React components and usage guidelines that apps install and build on.
   focus back if it's on the page or still inside the closed popover.
 - Playwright waits for a control with `aria-disabled="true"` to be enabled: click it with
   `{ force: true }` to test that it does nothing. A paused control must still let Tab through.
+- A named control inside a `<th>` joins the column's name (Chromium even adds a separator's value):
+  name the heading with `aria-labelledby` on its label.
+- A row's outline and fill paint under `position: sticky` cells: a pinned cell draws its own part
+  of them.
+- A press on a selected row must change its tint, not swap it for the plain pressed fill, or the
+  press doesn't show.
 
 ## Owner-only steps
 

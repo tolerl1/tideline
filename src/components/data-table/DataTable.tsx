@@ -20,6 +20,7 @@ import { Menu } from "../menu/Menu.js";
 import { Checkbox } from "../selection/Checkbox.js";
 import { Skeleton } from "../skeleton/Skeleton.js";
 import { Tooltip } from "../tooltip/Tooltip.js";
+import { ColumnResize } from "./ColumnResize.js";
 import { EndNote, type MoreStatus } from "./EndNote.js";
 import {
   ColumnFilter,
@@ -326,6 +327,12 @@ const MIN_WIDTH = 120;
 const ACTIONS_WIDTH = 56;
 /** The checkbox column's width, in px: a 44px tap area (D-042). */
 const SELECT_WIDTH = 48;
+/** The least width a resized column takes, in px; the first column keeps `MIN_WIDTH` (D-369). */
+const RESIZE_MIN = 80;
+/** The most a resized column takes, in px (D-369). */
+const RESIZE_MAX = 960;
+/** The most of the box's visible width the pinned columns may take (D-366). */
+const PIN_SHARE = 0.4;
 /** How long the pointer rests on a cut-off cell before its full text shows, as Tooltip waits. */
 const HOVER_DELAY = 500;
 /** Focusing a row can scroll it into view: a scroll this soon after showing moves the tooltip. */
@@ -340,6 +347,67 @@ const PLACEHOLDER_ROWS = 6;
 const PLACEHOLDER_WIDTHS = [70, 55, 60, 48, 62];
 /** How long the hidden lines wait before speaking: a screen reader misses text there at once. */
 const ANNOUNCE_AFTER = 100;
+
+/** What the table measures for widths and pinning: the box, each heading, and the overflow. */
+interface Measured {
+  /** The box's visible width, in px; 0 before the first measure. */
+  box: number;
+  /** Each shown column's width, by key, in px. */
+  heads: Record<string, number>;
+  /** Whether the table is wider than its box. */
+  over: boolean;
+}
+
+/** Measures before the first one. */
+const UNMEASURED: Measured = { box: 0, heads: {}, over: false };
+
+/** A cell's padding at its two ends, in px. */
+function paddingOf(cell: Element): number {
+  const style = getComputedStyle(cell);
+  return parseFloat(style.paddingInlineStart) + parseFloat(style.paddingInlineEnd);
+}
+
+/**
+ * How wide a column's content wants to be: its widest cell's text and its heading's buttons, with
+ * the cell's own padding (D-370).
+ *
+ * @param heading - The column's heading cell.
+ * @param body - The table's body.
+ * @returns The width, in px.
+ */
+function fitWidth(heading: HTMLTableCellElement, body: HTMLTableSectionElement | null): number {
+  const range = document.createRange();
+  const textWidth = (node: Node): number => {
+    range.selectNodeContents(node);
+    return range.getBoundingClientRect().width;
+  };
+  const head = heading.querySelector(".tl-data-table__head");
+  const label = heading.querySelector(".tl-data-table__label");
+  let widest = 0;
+  if (head !== null && label !== null) {
+    // The heading's buttons as they are, with the label at its full width.
+    const parts = [...head.children].reduce(
+      (sum, part) => sum + part.getBoundingClientRect().width,
+      0,
+    );
+    const gaps = (head.children.length - 1) * (parseFloat(getComputedStyle(head).columnGap) || 0);
+    widest = parts + gaps - label.getBoundingClientRect().width + textWidth(label);
+    // The sort button's fill reaches into the padding by its negative margins.
+    const sort = head.firstElementChild;
+    if (sort !== null) {
+      const style = getComputedStyle(sort);
+      widest += parseFloat(style.marginInlineStart) + parseFloat(style.marginInlineEnd);
+    }
+    widest += paddingOf(heading);
+  }
+  for (const row of body?.querySelectorAll<HTMLTableRowElement>(".tl-data-table__row") ?? []) {
+    const cell = row.cells[heading.cellIndex];
+    if (cell !== undefined) {
+      widest = Math.max(widest, textWidth(cell.firstElementChild ?? cell) + paddingOf(cell));
+    }
+  }
+  return Math.ceil(widest);
+}
 
 /** What the table's body shows (D-312): No results is `results`. */
 type View = "rows" | "paused" | "placeholder" | "error" | "results" | "empty";
@@ -616,6 +684,8 @@ export function DataTable<Row>({
   ...rest
 }: DataTableProps<Row>): ReactNode {
   const hintId = useId();
+  /** The start of each heading label's id: a heading is named by its label alone. */
+  const labelId = useId();
   const bodyRef = useRef<HTMLTableSectionElement>(null);
   const tableRef = useRef<HTMLTableElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -648,6 +718,40 @@ export function DataTable<Row>({
   /** The columns drawn: every place that walks columns uses these. */
   const shownColumns = columns.filter((column) => !hidden.has(column.key));
   const viewWords = { ...VIEW_TEXT, ...viewText };
+
+  // Column widths: saved, kept or passed in with the rest of the view (D-220, D-369, D-370).
+  /** A column's least and most width when resized. */
+  const limitsOf = (key: string): [number, number] => [
+    key === firstKey ? MIN_WIDTH : RESIZE_MIN,
+    RESIZE_MAX,
+  ];
+  const clampWidth = (key: string, width: number): number => {
+    const [least, most] = limitsOf(key);
+    return Math.min(most, Math.max(least, Math.round(width)));
+  };
+  /** The saved widths of the table's own columns, inside their limits. */
+  const savedWidths: Record<string, number> = {};
+  for (const column of columns) {
+    const width = settings.widths?.[column.key];
+    if (width !== undefined) {
+      savedWidths[column.key] = clampWidth(column.key, width);
+    }
+  }
+  /** The widths while a drag is under way; they're reported when it ends. */
+  const [draft, setDraft] = useState<Record<string, number> | null>(null);
+  /** The same, for the handlers: the drag's last width is reported before React draws it. */
+  const draftRef = useRef<Record<string, number> | null>(null);
+  const changeDraft = (next: Record<string, number> | null): void => {
+    draftRef.current = next;
+    setDraft(next);
+  };
+  const widths = draft ?? savedWidths;
+  /** Once a shown column has a width of its own, every shown column has a fixed width (D-369). */
+  const custom = shownColumns.some((column) => widths[column.key] !== undefined);
+  const widthOf = (column: DataTableColumn<Row>): number | undefined =>
+    custom ? (widths[column.key] ?? column.width ?? MIN_WIDTH) : column.width;
+  const headRefs = useRef(new Map<string, HTMLTableCellElement>());
+  const [measured, setMeasured] = useState<Measured>(UNMEASURED);
   const searching = searched !== "" || Object.values(filtered).some(isFilterOn);
   const searchRef = useRef<HTMLInputElement>(null);
   /** Each text filter's way to drop its pending typing, for Clear filters. */
@@ -898,6 +1002,73 @@ export function DataTable<Row>({
     changeSettings({ ...settings, hidden: show ? others : [...others, key] });
   };
 
+  /**
+   * Every shown column's width fixed as it is now, with the hidden columns' saved widths kept: the
+   * first resize starts from this (D-369).
+   */
+  const fixedWidths = (): Record<string, number> => {
+    // Only the table's own columns: a width saved for a column it no longer has is dropped.
+    const next: Record<string, number> = { ...savedWidths };
+    for (const column of shownColumns) {
+      const now = custom
+        ? widthOf(column)
+        : headRefs.current.get(column.key)?.getBoundingClientRect().width;
+      next[column.key] = clampWidth(column.key, now ?? column.width ?? MIN_WIDTH);
+    }
+    return next;
+  };
+  const saveWidths = (next: Record<string, number>): void =>
+    changeSettings({ ...settings, widths: next });
+  /** Reset column widths: off while no column has a width of its own (D-370). */
+  const resetWidths =
+    Object.keys(savedWidths).length === 0
+      ? null
+      : (): void => {
+          const { widths: _dropped, ...others } = settings;
+          changeSettings(others);
+        };
+  /** A column's resize handle, wired to the widths (D-224, D-369, D-370). */
+  const resizer = (column: DataTableColumn<Row>): ReactNode => {
+    const { key } = column;
+    const [least, most] = limitsOf(key);
+    return (
+      <ColumnResize
+        label={viewWords.resize(column.label)}
+        width={custom ? widthOf(column) : measured.heads[key]}
+        min={least}
+        max={most}
+        onStart={() => {
+          const start = fixedWidths();
+          changeDraft(start);
+          return start[key] ?? least;
+        }}
+        onDrag={(width) => changeDraft({ ...draftRef.current, [key]: width })}
+        onEnd={() => {
+          const done = draftRef.current;
+          changeDraft(null);
+          if (done !== null) {
+            saveWidths(done);
+          }
+        }}
+        onCancel={() => changeDraft(null)}
+        onStep={(by) => {
+          const next = fixedWidths();
+          next[key] = clampWidth(key, (next[key] ?? least) + by);
+          saveWidths(next);
+        }}
+        onFit={() => {
+          const heading = headRefs.current.get(key);
+          if (heading !== undefined) {
+            saveWidths({
+              ...fixedWidths(),
+              [key]: clampWidth(key, fitWidth(heading, bodyRef.current)),
+            });
+          }
+        }}
+      />
+    );
+  };
+
   /** No results' Clear filters: the search and every filter, with nothing pending (D-246). */
   const clearAll = (): void => {
     const hadSearch = searched !== "";
@@ -1133,6 +1304,36 @@ export function DataTable<Row>({
     return () => observer.disconnect();
   }, []);
 
+  // The box's and each heading's width, for the resize handles' values and the pinning cap (D-366).
+  const shownKeys = shownColumns.map((column) => column.key).join("\n");
+  useLayoutEffect(() => {
+    const scroll = scrollRef.current;
+    const table = tableRef.current;
+    if (scroll === null || table === null) {
+      return undefined;
+    }
+    const measure = (): void => {
+      const heads: Record<string, number> = {};
+      for (const [key, heading] of headRefs.current) {
+        heads[key] = Math.round(heading.getBoundingClientRect().width);
+      }
+      const next: Measured = {
+        box: scroll.clientWidth,
+        heads,
+        over: scroll.scrollWidth > scroll.clientWidth + 1,
+      };
+      setMeasured((last) => (JSON.stringify(last) === JSON.stringify(next) ? last : next));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(scroll);
+    observer.observe(table);
+    for (const heading of headRefs.current.values()) {
+      observer.observe(heading);
+    }
+    return () => observer.disconnect();
+  }, [shownKeys]);
+
   // After every render: keep focus in the table when its element went (D-316), and read the first
   // cells' text for ⋯ names (D-317).
   useLayoutEffect(() => {
@@ -1275,10 +1476,23 @@ export function DataTable<Row>({
     }
   };
 
+  const fixedColumns = (hasActions ? ACTIONS_WIDTH : 0) + (selectable ? SELECT_WIDTH : 0);
   const minWidth =
-    shownColumns.reduce((sum, column) => sum + (column.width ?? MIN_WIDTH), 0) +
-    (hasActions ? ACTIONS_WIDTH : 0) +
-    (selectable ? SELECT_WIDTH : 0);
+    shownColumns.reduce((sum, column) => sum + (widthOf(column) ?? MIN_WIDTH), 0) + fixedColumns;
+  // Pinned: the checkbox column, and the first column while the two take at most 40% of the box's
+  // visible width (D-366).
+  const selectWidth = selectable ? SELECT_WIDTH : 0;
+  const firstWide = firstKey === undefined ? undefined : measured.heads[firstKey];
+  const pinFirst =
+    firstWide !== undefined &&
+    measured.box > 0 &&
+    selectWidth + firstWide <= PIN_SHARE * measured.box;
+  const pinnedWidth = selectWidth + (pinFirst ? firstWide : 0);
+  /** Each pinned cell's mark: `end` on the last, which draws the line while the table scrolls. */
+  const firstPin = pinFirst ? "end" : undefined;
+  const selectPin = pinFirst ? "" : "end";
+  /** After a resize, an empty column takes what the columns leave of the box (D-369). */
+  const filler = custom ? <td className="tl-data-table__filler" aria-hidden="true" /> : null;
 
   const cellOf = (
     row: Row,
@@ -1299,7 +1513,7 @@ export function DataTable<Row>({
     return content;
   };
 
-  const span = shownColumns.length + (hasActions ? 1 : 0) + (selectable ? 1 : 0);
+  const span = shownColumns.length + (hasActions ? 1 : 0) + (selectable ? 1 : 0) + (custom ? 1 : 0);
 
   /** A column's filter button, with `onFiltersChange` (D-341). */
   const filterable = (column: DataTableColumn<Row>): ReactNode => {
@@ -1319,9 +1533,16 @@ export function DataTable<Row>({
   const placeholders = (): ReactNode =>
     Array.from({ length: PLACEHOLDER_ROWS }, (_, at) => (
       <tr key={at} className="tl-data-table__placeholder" aria-hidden="true">
-        {selectable ? <td className="tl-data-table__cell" data-type="select" /> : null}
+        {selectable ? (
+          <td className="tl-data-table__cell" data-type="select" data-pinned={selectPin} />
+        ) : null}
         {shownColumns.map((column, index) => (
-          <td key={column.key} className="tl-data-table__cell" data-type={column.type ?? "text"}>
+          <td
+            key={column.key}
+            className="tl-data-table__cell"
+            data-type={column.type ?? "text"}
+            data-pinned={index === 0 ? firstPin : undefined}
+          >
             <Skeleton
               className="tl-data-table__bar-text"
               width={`${PLACEHOLDER_WIDTHS[(at + index) % PLACEHOLDER_WIDTHS.length] ?? 60}%`}
@@ -1329,6 +1550,7 @@ export function DataTable<Row>({
           </td>
         ))}
         {hasActions ? <td className="tl-data-table__cell" data-type="actions" /> : null}
+        {filler}
       </tr>
     ));
 
@@ -1386,6 +1608,8 @@ export function DataTable<Row>({
       data-footer={paging && showsRows ? "" : undefined}
       data-scrolls={scrolling ? "" : undefined}
       data-density={density === "compact" ? "compact" : undefined}
+      data-pin-first={pinFirst ? "" : undefined}
+      data-overflows={measured.over ? "" : undefined}
     >
       {!hasSearch && !barShown && !viewShown ? null : (
         <div className="tl-data-table__toolbar">
@@ -1453,6 +1677,7 @@ export function DataTable<Row>({
               text={viewWords}
               onDensity={(next) => changeSettings({ ...settings, density: next })}
               onColumn={showColumn}
+              onReset={resetWidths}
             />
           ) : null}
         </div>
@@ -1460,11 +1685,13 @@ export function DataTable<Row>({
       <div
         ref={scrollRef}
         className="tl-data-table__scroll"
-        style={
-          scrolling
+        style={{
+          // A control focused under the pinned columns scrolls clear of them (D-366).
+          scrollPaddingInlineStart: `${pinnedWidth}px`,
+          ...(scrolling
             ? { maxBlockSize: typeof maxHeight === "number" ? `${maxHeight}px` : maxHeight }
-            : undefined
-        }
+            : {}),
+        }}
       >
         <table
           ref={tableRef}
@@ -1473,22 +1700,35 @@ export function DataTable<Row>({
           aria-label={label}
           aria-busy={loading ? true : undefined}
           aria-rowcount={counted ? (paging ? count : loaded) + 1 : undefined}
-          style={{ minInlineSize: `${minWidth}px` }}
+          style={
+            custom
+              ? { inlineSize: `${minWidth}px`, minInlineSize: "100%" }
+              : { minInlineSize: `${minWidth}px` }
+          }
         >
           <colgroup>
             {selectable ? <col style={{ inlineSize: `${SELECT_WIDTH}px` }} /> : null}
-            {shownColumns.map((column) => (
-              <col
-                key={column.key}
-                style={column.width === undefined ? undefined : { inlineSize: `${column.width}px` }}
-              />
-            ))}
+            {shownColumns.map((column) => {
+              const width = widthOf(column);
+              return (
+                <col
+                  key={column.key}
+                  style={width === undefined ? undefined : { inlineSize: `${width}px` }}
+                />
+              );
+            })}
             {hasActions ? <col style={{ inlineSize: `${ACTIONS_WIDTH}px` }} /> : null}
+            {custom ? <col /> : null}
           </colgroup>
           <thead>
             <tr aria-rowindex={counted ? 1 : undefined}>
               {selectable ? (
-                <th scope="col" className="tl-data-table__heading" data-type="select">
+                <th
+                  scope="col"
+                  className="tl-data-table__heading"
+                  data-type="select"
+                  data-pinned={selectPin}
+                >
                   <Checkbox
                     ref={selectAllRef}
                     className="tl-data-table__check"
@@ -1510,15 +1750,27 @@ export function DataTable<Row>({
                   />
                 </th>
               ) : null}
-              {shownColumns.map((column) => {
+              {shownColumns.map((column, index) => {
                 const direction = sorted?.key === column.key ? sorted.direction : undefined;
+                const { key } = column;
                 return (
                   <th
-                    key={column.key}
+                    key={key}
+                    ref={(heading) => {
+                      if (heading === null) {
+                        headRefs.current.delete(key);
+                      } else {
+                        headRefs.current.set(key, heading);
+                      }
+                    }}
                     scope="col"
                     className="tl-data-table__heading"
                     data-type={column.type ?? "text"}
+                    data-pinned={index === 0 ? firstPin : undefined}
                     aria-sort={direction}
+                    // Named by the label alone: the buttons and the resize handle's width aren't
+                    // part of the column's name.
+                    aria-labelledby={`${labelId}-${index}`}
                   >
                     <div className="tl-data-table__head">
                       <button
@@ -1526,7 +1778,9 @@ export function DataTable<Row>({
                         className="tl-data-table__sort"
                         onClick={() => press(column)}
                       >
-                        <span className="tl-data-table__label">{column.label}</span>
+                        <span id={`${labelId}-${index}`} className="tl-data-table__label">
+                          {column.label}
+                        </span>
                         <Icon
                           name={
                             direction === undefined
@@ -1540,6 +1794,7 @@ export function DataTable<Row>({
                       </button>
                       {filterable(column)}
                     </div>
+                    {resizer(column)}
                   </th>
                 );
               })}
@@ -1548,6 +1803,7 @@ export function DataTable<Row>({
                   <span className="tl-visually-hidden">Actions</span>
                 </th>
               ) : null}
+              {filler}
             </tr>
           </thead>
           <tbody
@@ -1582,7 +1838,7 @@ export function DataTable<Row>({
                   onClick={(event) => onRowClick(event, row)}
                 >
                   {selectable ? (
-                    <td className="tl-data-table__cell" data-type="select">
+                    <td className="tl-data-table__cell" data-type="select" data-pinned={selectPin}>
                       <Checkbox
                         className="tl-data-table__check"
                         aria-label={selectLabel?.(row) ?? selectionWords.selectRow(rowName)}
@@ -1602,6 +1858,7 @@ export function DataTable<Row>({
                       key={column.key}
                       className="tl-data-table__cell"
                       data-type={column.type ?? "text"}
+                      data-pinned={index === 0 ? firstPin : undefined}
                     >
                       <span className="tl-data-table__text">{cellOf(row, column, index, tab)}</span>
                     </td>
@@ -1638,6 +1895,7 @@ export function DataTable<Row>({
                       />
                     </td>
                   ) : null}
+                  {filler}
                 </tr>
               );
             })}

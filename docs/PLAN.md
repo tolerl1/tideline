@@ -130,7 +130,7 @@ baseline, not a spec (D-082).
 - [x] F14c2: DataTable, wide layout: date presets and number range filters
 - [x] F14d: DataTable, wide layout: selection, with its bar beside search
 - [x] F14e: DataTable, wide layout: View menu (density, columns) and saved settings
-- [ ] F14e2: DataTable, wide layout: column resizing, the pinned checkbox column, Reset column widths
+- [x] F14e2: DataTable, wide layout: column resizing, the pinned checkbox column, Reset column widths
       and the whole-table check
 - [ ] F15: DataTable, phone layout — stacked rows, grouping, filter chips and sheet, details sheet,
       select mode, and the switch below 600px

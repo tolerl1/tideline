@@ -252,17 +252,43 @@ shape the table:
   A hidden column's filter turns off, since nothing would show it's on; a sort by it stays. A click or
   Space changes a column and keeps the menu open, and Enter changes it and closes the menu. When the
   list is long, only the columns scroll, so density stays in view.
+- **Reset column widths**, between the two, puts every column back to its default width. It's off
+  until someone resizes a column.
 
 Where the choices are kept:
 
 - **`settingsKey`**, such as `"trail-reports"`, saves them in the browser (`localStorage`) and starts
   from them next time. Give each table its own key. They stay on that device and browser.
 - **`view`** and **`onViewChange`** let you keep them yourself, such as with the person's account so
-  they follow them to other devices. A view is `{ density?, hidden? }`, with `hidden` the hidden
-  columns' keys. With `view`, the table never reads or writes browser storage.
+  they follow them to other devices. A view is `{ density?, hidden?, widths? }`, with `hidden`
+  the hidden columns' keys and `widths` each column's width in px, by key. With `view`, the table never reads or writes browser storage.
 - **`defaultView`** is where the table starts when nothing is saved and `view` isn't given.
 - **`viewMenu={false}`** leaves View out, such as for a short table with only a few columns, and
-  **`viewText`** replaces its words: `view`, `density`, `comfortable`, `compact` and `columns`.
+  **`viewText`** replaces its words: `view`, `density`, `comfortable`, `compact`, `columns`,
+  `reset`, and `resize`, which names each column's resize handle from its label ("Resize Trail
+  column").
+
+## Column widths and pinned columns
+
+Each column's heading has a handle on its end edge.
+
+- **Drag it** to make the column wider or narrower. The first resize fixes every column at the width
+  it has then, so only the one you drag changes; an empty column takes any room left over, and the
+  table scrolls sideways when the columns don't fit.
+- **With the keyboard**, Tab to the handle, after the heading's sort and filter buttons, and use the
+  Left and Right arrows (16px a press). Enter, or a double-click, fits the column to its widest text
+  and its heading.
+- A column is 80px to 960px wide; the first column is at least 120px. The checkbox and ⋯ columns keep
+  their own widths.
+- Widths are saved with the rest of the view, and a hidden column keeps its width for when it shows
+  again. A column's **`width`** is where it starts.
+- On touch screens there's no drag handle, since an edge is too small to drag with a finger: columns
+  keep their saved or default widths, and a keyboard still resizes them. In a narrow window with a
+  mouse the handle stays thin; it's the one control there without a 44px tap area.
+
+When the table scrolls sideways, the checkboxes and the first column stay in place, so you always
+know which row you're on. A line marks where they end. If the first column would take the pinned
+area past 40% of the table's visible width, only the checkboxes stay.
 
 ## Long text
 

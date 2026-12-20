@@ -1,6 +1,6 @@
 # DataTable, wide layout: View menu and saved settings (F14e)
 
-Status: in review
+Status: done
 
 ## Goal
 

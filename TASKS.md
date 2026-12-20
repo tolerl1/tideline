@@ -154,12 +154,12 @@ table there, after each part has covered its own pieces (D-295).
 
 ##### F14e2: resizing, the pinned column and the whole-table check (D-362)
 
-- [ ] Column widths saved with the other settings; View → Reset column widths, between density and the
+- [x] Column widths saved with the other settings; View → Reset column widths, between density and the
       columns (D-220, D-297)
-- [ ] Column resize by drag and arrow keys; pinned checkbox column (D-224)
-- [ ] View, row-action and filter menus and popovers: arrow keys, Escape, focus returned to their
+- [x] Column resize by drag and arrow keys; pinned checkbox and first column (D-224, D-366)
+- [x] View, row-action and filter menus and popovers: arrow keys, Escape, focus returned to their
       button (D-254)
-- [ ] 44px tap targets at 760px and narrower, hover only in `@media (hover: hover)` with a pressed
+- [x] 44px tap targets at 760px and narrower, hover only in `@media (hover: hover)` with a pressed
       look, high-contrast mode, reduced motion, contrast on `--card` and `--background` in both
       palettes and modes (D-254) — also `src/components/touch.browser.test.tsx`,
       `src/components/forced-colors.browser.test.tsx`, `test/hover.test.ts`, and

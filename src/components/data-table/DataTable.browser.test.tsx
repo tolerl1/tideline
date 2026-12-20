@@ -9,10 +9,12 @@ import { createRoot } from "react-dom/client";
 import { cdp, commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { contrast, resolveToken } from "../../../test/color.js";
+import { contrast, resolveToken, type Rgb } from "../../../test/color.js";
 import { hasTouch, isChromium, isIphone, setMedia, setTouch } from "../../../test/emulate.js";
 import {
+  composite,
   paint,
+  paintedBackground,
   parkPointer,
   sequentially,
   textContrast,
@@ -273,8 +275,8 @@ describe("the keyboard", () => {
   it("makes the rows one Tab stop, moved by Up, Down, Home and End", async () => {
     await render(between());
     query("button").focus();
-    // View, the four headings, then the rows.
-    await userEvent.keyboard("{Tab}".repeat(6));
+    // View, the four headings and their resize handles, then the rows.
+    await userEvent.keyboard("{Tab}".repeat(10));
     expect(focused()).toBe("row Cedar Hollow");
     await userEvent.keyboard("{ArrowDown}");
     expect(focused()).toBe("row Lantern Ridge");
@@ -348,8 +350,8 @@ describe("the keyboard", () => {
     expect(rowsOf().map((row) => row.tabIndex)).toEqual([0, -1]);
     await screen.rerender(between({ rows: [] }));
     query("button").focus();
-    // View, the four headings, then the rows.
-    await userEvent.keyboard("{Tab}".repeat(6));
+    // View, the four headings and their resize handles, then the rows.
+    await userEvent.keyboard("{Tab}".repeat(10));
     expect(focused()).toBe("After");
   });
 });
@@ -422,8 +424,8 @@ describe.skipIf(!isChromium)("the accessibility tree", () => {
       </>,
     );
     query("button").focus();
-    // View, the four headings, then the rows.
-    await userEvent.keyboard("{Tab}".repeat(6));
+    // View, the four headings and their resize handles, then the rows.
+    await userEvent.keyboard("{Tab}".repeat(10));
     expect(await described()).toEqual(["Up and Down move between rows."]);
     await userEvent.keyboard("{ArrowDown}{ArrowUp}");
     expect(await described()).toEqual([undefined]);
@@ -699,8 +701,8 @@ describe("long text", () => {
       </>,
     );
     query("button").focus();
-    // View, the four headings, then the rows.
-    await userEvent.keyboard("{Tab}".repeat(6));
+    // View, the four headings and their resize handles, then the rows.
+    await userEvent.keyboard("{Tab}".repeat(10));
     expect(focused()).toBe(`row ${LONG[0]!.trail}`);
     await expect.poll(tipShown).toBe(LONG[0]!.trail);
     await userEvent.keyboard("{Tab}");
@@ -719,7 +721,12 @@ describe("long text", () => {
 
   it("on keyboard focus, skips cut-off cells scrolled out of the table's box", async () => {
     const both = [{ ...LONG[0]!, region: "The Foothills above the Cedar Hollow trailhead" }];
-    const columns = [NARROW[0]!, { ...COLUMNS[1]!, width: 140 }, ...COLUMNS.slice(2)];
+    // Trail is too wide to stay pinned in a box this narrow (D-366), so it scrolls away.
+    const columns = [
+      { ...NARROW[0]!, width: 200 },
+      { ...COLUMNS[1]!, width: 140 },
+      ...COLUMNS.slice(2),
+    ];
     // The window's resize event comes a frame later, and hides any tooltip: wait it out.
     const resized = new Promise<void>((done) => {
       window.addEventListener("resize", () => done(), { once: true });
@@ -729,8 +736,8 @@ describe("long text", () => {
     await resized;
     // Tabbing past the last heading scrolls the box to its end, past the Trail column.
     query("button").focus();
-    // View, the four headings, then the rows.
-    await userEvent.keyboard("{Tab}".repeat(6));
+    // View, the four headings and their resize handles, then the rows.
+    await userEvent.keyboard("{Tab}".repeat(10));
     expect(focused()).toBe(`row ${both[0]!.trail}`);
     const trail = query(".tl-data-table__text").getBoundingClientRect();
     expect(trail.left).toBeLessThan(query(".tl-data-table__scroll").getBoundingClientRect().left);
@@ -872,8 +879,8 @@ describe("the look", () => {
       </>,
     );
     query("button").focus();
-    // View, the four headings, then the rows.
-    await userEvent.keyboard("{Tab}".repeat(6));
+    // View, the four headings and their resize handles, then the rows.
+    await userEvent.keyboard("{Tab}".repeat(10));
     await userEvent.keyboard("{Tab}");
     const link = query(".tl-data-table__link:focus-visible");
     const style = getComputedStyle(link);
@@ -4099,17 +4106,21 @@ describe("view", () => {
     const parts = [...viewList().children].map((part) =>
       part.getAttribute("role") === "separator"
         ? "—"
-        : `${part.querySelector(".tl-menu__heading")?.textContent}: ${[
-            ...part.querySelectorAll(".tl-menu__item"),
-          ]
-            .map(
-              (item) =>
-                `${item.getAttribute("role")} ${item.textContent} ${item.getAttribute("aria-checked")}${item.getAttribute("aria-disabled") === "true" ? " off" : ""}`,
-            )
-            .join(", ")}`,
+        : part.classList.contains("tl-menu__item")
+          ? `${part.getAttribute("role")} ${part.textContent}${part.getAttribute("aria-disabled") === "true" ? " off" : ""}`
+          : `${part.querySelector(".tl-menu__heading")?.textContent}: ${[
+              ...part.querySelectorAll(".tl-menu__item"),
+            ]
+              .map(
+                (item) =>
+                  `${item.getAttribute("role")} ${item.textContent} ${item.getAttribute("aria-checked")}${item.getAttribute("aria-disabled") === "true" ? " off" : ""}`,
+              )
+              .join(", ")}`,
     );
     expect(parts).toEqual([
       "Row density: menuitemradio Comfortable true, menuitemradio Compact false",
+      "—",
+      "menuitem Reset column widths off",
       "—",
       "Show columns: menuitemcheckbox Trail true off, menuitemcheckbox Region true, menuitemcheckbox Last report true, menuitemcheckbox Distance true",
     ]);
@@ -4158,17 +4169,20 @@ describe("view", () => {
           comfortable: "Roomy",
           compact: "Dense",
           columns: "Columns",
+          reset: "Even widths",
+          resize: (label) => `Width of ${label}`,
         }}
       />,
     );
     expect(viewButton().textContent).toBe("Layout");
+    expect(query(".tl-data-table__resize").getAttribute("aria-label")).toBe("Width of Trail");
     await openView();
     expect(viewList().getAttribute("aria-label")).toBe("Layout");
     expect(
       [...viewList().querySelectorAll(".tl-menu__heading, .tl-menu__item")]
-        .slice(0, 4)
+        .slice(0, 5)
         .map((each) => each.textContent),
-    ).toEqual(["Rows", "Roomy", "Dense", "Columns"]);
+    ).toEqual(["Rows", "Roomy", "Dense", "Even widths", "Columns"]);
   });
 
   it("hides and shows a column", async () => {
@@ -4337,6 +4351,34 @@ describe("view", () => {
     expect(viewButton().getBoundingClientRect().height).toBe(44);
   });
 
+  it("resets column widths", async () => {
+    await page.viewport(1000, 800);
+    await render(<Trails settingsKey={KEY} defaultView={{ density: "compact" }} />);
+    const start = columnWidths();
+    await nudge("Region", "ArrowRight", 4);
+    expect(fillerOf()).not.toBeNull();
+    await openView();
+    await userEvent.click(viewItem("Reset column widths"));
+    expect(viewOpen()).toBe(false);
+    expect(document.activeElement).toBe(viewButton());
+    expect(columnWidths()).toEqual(start);
+    expect(fillerOf()).toBeNull();
+    // Only the widths go.
+    expect(saved()).toEqual({ density: "compact" });
+  });
+
+  it("Reset is off with nothing to reset", async () => {
+    const onViewChange = vi.fn<OnView>();
+    await render(<Trails onViewChange={onViewChange} view={{ widths: { nowhere: 200 } }} />);
+    await openView();
+    const reset = viewItem("Reset column widths");
+    expect(reset.getAttribute("aria-disabled")).toBe("true");
+    expect(query(".tl-icon", reset).innerHTML).toBe(drawn("width"));
+    // Playwright waits for an aria-disabled item to be enabled: force the click.
+    await userEvent.click(reset, { force: true });
+    expect(onViewChange).not.toHaveBeenCalled();
+  });
+
   it("saves and restores settings under its key", async () => {
     const first = await render(<Trails settingsKey={KEY} />);
     await openView();
@@ -4450,5 +4492,686 @@ describe("view", () => {
       [{ density: "compact", hidden: ["region"] }],
     ]);
     expect(headingTexts()).toEqual(["Trail", "Last report", "Distance"]);
+  });
+});
+
+/** A column's resize handle, by its label. */
+const handleOf = (label: string): HTMLElement =>
+  query(`[role="separator"][aria-label="Resize ${label} column"]`);
+/** A column's heading cell, by its label. */
+const headingOf = (label: string): HTMLTableCellElement => {
+  const heading = handleOf(label).closest("th");
+  if (heading === null) {
+    throw new Error(`no heading ${label}`);
+  }
+  return heading;
+};
+const widthOf = (element: Element): number => Math.round(element.getBoundingClientRect().width);
+/** The data columns' widths, in order. */
+const columnWidths = (): number[] =>
+  [...document.querySelectorAll(".tl-data-table__resize")].map((handle) =>
+    widthOf(handle.closest("th")!),
+  );
+const fillerOf = (): HTMLElement | null => document.querySelector("thead .tl-data-table__filler");
+
+/**
+ * Presses a column's handle and drags it sideways with the real mouse.
+ *
+ * @param label - The column's label.
+ * @param by - How far to move, in px: positive is to the right.
+ * @param lift - Whether to let go at the end.
+ */
+async function drag(label: string, by: number, lift = true): Promise<void> {
+  const box = handleOf(label).getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  await commands.moveMouse(x, y);
+  await commands.pressMouse();
+  await commands.glideMouse(x + by, y);
+  if (lift) {
+    await commands.liftMouse();
+  }
+}
+
+/** Resizes a column with an arrow key, pressed this many times. */
+async function nudge(label: string, key: "ArrowLeft" | "ArrowRight", times: number): Promise<void> {
+  handleOf(label).focus();
+  await userEvent.keyboard(`{${key}}`.repeat(times));
+}
+
+/** An iPhone has no mouse, and a touch never drags a column's edge (D-367). */
+const dragsByMouse = !isIphone;
+
+/** Trails whose columns are too wide for a narrow box, so it scrolls sideways. */
+const WIDE: DataTableColumn<Trail>[] = [
+  { ...COLUMNS[0]!, width: 120 },
+  { ...COLUMNS[1]!, width: 200 },
+  { ...COLUMNS[2]!, width: 200 },
+  { ...COLUMNS[3]!, width: 200 },
+];
+
+/** Whether each row's first cell is cut off. */
+const cutOff = (): boolean[] =>
+  rowsOf().map((row) => {
+    const text = row.cells[0]!.firstElementChild!;
+    return text.scrollWidth > text.clientWidth;
+  });
+
+describe("resizing", () => {
+  beforeEach(async () => {
+    localStorage.clear();
+    await page.viewport(1000, 800);
+  });
+  afterEach(() => {
+    localStorage.clear();
+    vi.restoreAllMocks();
+  });
+
+  it.skipIf(!dragsByMouse)("drags a column wider and narrower", async () => {
+    await render(<Trails />);
+    const start = widthOf(headingOf("Region"));
+    await drag("Region", 60);
+    expect(widthOf(headingOf("Region"))).toBe(start + 60);
+    await drag("Region", -100);
+    expect(widthOf(headingOf("Region"))).toBe(start - 40);
+  });
+
+  it.skipIf(!dragsByMouse)("keeps other columns as they were", async () => {
+    await render(<Trails />);
+    const [trail, , report, distance] = columnWidths();
+    expect(fillerOf()).toBeNull();
+    await drag("Region", -60);
+    const after = columnWidths();
+    expect([after[0], after[2], after[3]]).toEqual([trail, report, distance]);
+  });
+
+  it.skipIf(!dragsByMouse)("stops at the least and most width", async () => {
+    await page.viewport(1400, 800);
+    await render(
+      <div style={{ inlineSize: "400px" }}>
+        <Trails />
+      </div>,
+    );
+    await drag("Region", -300);
+    expect(widthOf(headingOf("Region"))).toBe(80);
+    await drag("Trail", -300);
+    expect(widthOf(headingOf("Trail"))).toBe(120);
+    await drag("Region", 1000);
+    expect(widthOf(headingOf("Region"))).toBe(960);
+  });
+
+  it("fills the rest after a resize", async () => {
+    await render(<Trails rowActions={[{ label: "Rename", onSelect: () => {} }]} />);
+    await nudge("Region", "ArrowLeft", 5);
+    const filler = fillerOf()!;
+    expect(filler.getAttribute("aria-hidden")).toBe("true");
+    const box = query(".tl-data-table__scroll");
+    expect(query(".tl-data-table__table").getBoundingClientRect().width).toBe(box.clientWidth);
+    // Every row has one, with the row's line, and the table doesn't scroll sideways.
+    expect(rowsOf().every((row) => row.lastElementChild?.matches(".tl-data-table__filler"))).toBe(
+      true,
+    );
+    expect(getComputedStyle(rowsOf()[0]!.lastElementChild!).borderBottomWidth).toBe("1px");
+    expect(box.scrollWidth).toBe(box.clientWidth);
+    // Wider than the box, the table scrolls and the filler takes nothing.
+    await nudge("Region", "ArrowRight", 45);
+    expect(box.scrollWidth).toBeGreaterThan(box.clientWidth);
+    expect(widthOf(filler)).toBe(0);
+  });
+
+  it.skipIf(!dragsByMouse)("mirrors the drag in right-to-left text", async () => {
+    await render(
+      <div dir="rtl">
+        <Trails />
+      </div>,
+    );
+    const start = widthOf(headingOf("Region"));
+    await drag("Region", -50);
+    expect(widthOf(headingOf("Region"))).toBe(start + 50);
+  });
+
+  it.skipIf(!dragsByMouse)("a column shown again after a resize", async () => {
+    await render(<Trails defaultView={{ hidden: ["distance"] }} />);
+    // Room for the column that comes back.
+    await drag("Region", -150);
+    const before = columnWidths();
+    const filler = widthOf(fillerOf()!);
+    await openView();
+    await userEvent.click(viewItem("Distance"));
+    await userEvent.keyboard("{Escape}");
+    expect(columnWidths()).toEqual([...before, 120]);
+    expect(widthOf(fillerOf()!)).toBe(filler - 120);
+  });
+
+  it.skipIf(!dragsByMouse)("a cancelled drag puts the width back", async () => {
+    const onViewChange = vi.fn<OnView>();
+    await render(<Trails onViewChange={onViewChange} />);
+    const start = widthOf(headingOf("Region"));
+    await drag("Region", 50, false);
+    // The last move may not be drawn yet while the button is still down.
+    await vi.waitFor(() => expect(widthOf(headingOf("Region"))).toBe(start + 50));
+    handleOf("Region").dispatchEvent(new PointerEvent("pointercancel", { bubbles: true }));
+    await commands.liftMouse();
+    await vi.waitFor(() => expect(widthOf(headingOf("Region"))).toBe(start));
+    expect(fillerOf()).toBeNull();
+    expect(onViewChange).not.toHaveBeenCalled();
+  });
+
+  // On an iPhone a tap passes through the handle, which "no drag handle on a touch screen" covers.
+  it.skipIf(!dragsByMouse)("the handle never sorts", async () => {
+    const onSortChange = vi.fn<(sort: DataTableSort) => void>();
+    const onViewChange = vi.fn<OnView>();
+    await render(
+      <Trails onSortChange={onSortChange} onFiltersChange={() => {}} onViewChange={onViewChange} />,
+    );
+    await userEvent.click(handleOf("Region"));
+    // A click changes no width, so it fixes none either.
+    expect(onViewChange).not.toHaveBeenCalled();
+    expect(fillerOf()).toBeNull();
+    await userEvent.dblClick(handleOf("Distance"));
+    expect(onSortChange).not.toHaveBeenCalled();
+    expect(document.querySelectorAll(":popover-open")).toHaveLength(0);
+  });
+
+  it("resizes with the arrow keys", async () => {
+    const onViewChange = vi.fn<OnView>();
+    await render(<Trails onViewChange={onViewChange} />);
+    const start = widthOf(headingOf("Region"));
+    handleOf("Region").focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(widthOf(headingOf("Region"))).toBe(start + 16);
+    await userEvent.keyboard("{ArrowLeft}{ArrowLeft}");
+    expect(widthOf(headingOf("Region"))).toBe(start - 16);
+    expect(onViewChange).toHaveBeenCalledTimes(3);
+    expect(onViewChange.mock.lastCall?.[0].widths?.["region"]).toBe(start - 16);
+  });
+
+  it("swaps the arrows in right-to-left text", async () => {
+    await render(
+      <div dir="rtl">
+        <Trails />
+      </div>,
+    );
+    const start = widthOf(headingOf("Region"));
+    handleOf("Region").focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    expect(widthOf(headingOf("Region"))).toBe(start + 16);
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+    expect(widthOf(headingOf("Region"))).toBe(start - 16);
+  });
+
+  it("Enter and a double-click fit the content", async () => {
+    await render(<Trails rows={LONG} columns={NARROW} onFiltersChange={() => {}} />);
+    expect(cutOff()).toContain(true);
+    handleOf("Trail").focus();
+    await userEvent.keyboard("{Enter}");
+    expect(cutOff()).toEqual([false, false, false]);
+    // A column of short values fits its heading: the label, sort icon and filter button. With a
+    // mouse, by a double-click; an iPhone has none (D-367).
+    const before = widthOf(headingOf("Last report"));
+    if (dragsByMouse) {
+      await userEvent.dblClick(handleOf("Last report"));
+    } else {
+      handleOf("Last report").focus();
+      await userEvent.keyboard("{Enter}");
+    }
+    const heading = headingOf("Last report");
+    const label = query(".tl-data-table__label", heading);
+    expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+    // Its buttons fill it, with only the heading's padding to spare: 10px at each end, less the 6px
+    // the sort button's fill reaches into the start. Buttons are 44px wide on touch screens, so no
+    // fixed width.
+    const sort = query(".tl-data-table__sort", heading).getBoundingClientRect();
+    const filter = query(".tl-data-table__filter", heading).getBoundingClientRect();
+    const spare = heading.getBoundingClientRect().width - (filter.right - sort.left);
+    expect(spare).toBeGreaterThanOrEqual(0);
+    expect(spare).toBeLessThanOrEqual(16);
+    expect(widthOf(heading)).toBeLessThan(before);
+  });
+
+  it("names the handle with its width", async () => {
+    const screen = await render(<Trails />);
+    const handle = handleOf("Region");
+    expect([
+      handle.tabIndex,
+      handle.getAttribute("aria-orientation"),
+      handle.getAttribute("aria-valuenow"),
+      handle.getAttribute("aria-valuemin"),
+      handle.getAttribute("aria-valuemax"),
+      handleOf("Trail").getAttribute("aria-valuemin"),
+    ]).toEqual([0, "vertical", String(widthOf(headingOf("Region"))), "80", "960", "120"]);
+    // The heading's name is its label alone.
+    await expect
+      .element(screen.getByRole("columnheader", { name: "Region", exact: true }))
+      .toBeInTheDocument();
+    handle.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(handle.getAttribute("aria-valuenow")).toBe(String(widthOf(headingOf("Region"))));
+  });
+
+  it("saves widths under its key and restores them", async () => {
+    const first = await render(<Trails settingsKey={KEY} />);
+    await nudge("Region", "ArrowRight", 2);
+    const widths = columnWidths();
+    expect(saved()).toEqual({
+      widths: { trail: widths[0], region: widths[1], report: widths[2], distance: widths[3] },
+    });
+    await first.unmount();
+    const host = document.createElement("div");
+    document.body.append(host);
+    const again = createRoot(host);
+    flushSync(() => again.render(<Trails settingsKey={KEY} />));
+    expect(columnWidths()).toEqual(widths);
+    again.unmount();
+    host.remove();
+  });
+
+  it.skipIf(!dragsByMouse)("reports a drag once on release", async () => {
+    const onViewChange = vi.fn<OnView>();
+    await render(<Trails onViewChange={onViewChange} />);
+    const start = widthOf(headingOf("Distance"));
+    await drag("Distance", -40, false);
+    expect(onViewChange).not.toHaveBeenCalled();
+    await commands.liftMouse();
+    expect(onViewChange).toHaveBeenCalledTimes(1);
+    expect(onViewChange.mock.lastCall?.[0].widths?.["distance"]).toBe(start - 40);
+  });
+
+  it("follows widths in a controlled view", async () => {
+    const onViewChange = vi.fn<OnView>();
+    await render(<Trails view={{ widths: { region: 300 } }} onViewChange={onViewChange} />);
+    // The others take their width, else 120px, and the filler the rest.
+    expect(columnWidths()).toEqual([120, 300, 120, 120]);
+    expect(fillerOf()).not.toBeNull();
+    await nudge("Region", "ArrowRight", 1);
+    expect(onViewChange.mock.lastCall).toEqual([
+      { widths: { region: 316, trail: 120, report: 120, distance: 120 } },
+    ]);
+    // Only what `view` says shows.
+    expect(columnWidths()).toEqual([120, 300, 120, 120]);
+  });
+
+  it("ignores bad saved widths", async () => {
+    localStorage.setItem(
+      `tideline.data-table.${KEY}`,
+      JSON.stringify({
+        widths: { region: "wide", nowhere: 300, distance: 5, report: 5000, trail: null },
+      }),
+    );
+    const first = await render(<Trails settingsKey={KEY} />);
+    expect(columnWidths()).toEqual([120, 120, 960, 80]);
+    // The next save keeps only the table's own columns.
+    await nudge("Region", "ArrowRight", 1);
+    expect(saved()).toEqual({ widths: { trail: 120, region: 136, report: 960, distance: 80 } });
+    await first.unmount();
+    // Settings saved before widths were.
+    localStorage.setItem(`tideline.data-table.${KEY}`, JSON.stringify({ density: "compact" }));
+    await render(<Trails settingsKey={KEY} />);
+    expect(query(".tl-data-table").dataset["density"]).toBe("compact");
+    expect(fillerOf()).toBeNull();
+  });
+
+  it("keeps a hidden column's width", async () => {
+    await render(<Trails settingsKey={KEY} />);
+    await nudge("Distance", "ArrowLeft", 3);
+    const distance = widthOf(headingOf("Distance"));
+    await openView();
+    await userEvent.click(viewItem("Distance"));
+    expect(saved()).toMatchObject({ hidden: ["distance"], widths: { distance } });
+    await userEvent.click(viewItem("Distance"));
+    await userEvent.keyboard("{Escape}");
+    expect(widthOf(headingOf("Distance"))).toBe(distance);
+  });
+
+  it.skipIf(!hasTouch)("no drag handle on a touch screen", async () => {
+    await setTouch(true);
+    await render(<Trails />);
+    const handle = handleOf("Region");
+    expect(getComputedStyle(handle).pointerEvents).toBe("none");
+    expect(getComputedStyle(handle, "::after").opacity).toBe("0");
+    // A touch on the edge changes nothing.
+    const start = widthOf(headingOf("Region"));
+    const box = handle.getBoundingClientRect();
+    await commands.touch(box.left + box.width / 2, box.top + box.height / 2, 100);
+    expect(widthOf(headingOf("Region"))).toBe(start);
+  });
+
+  it.skipIf(!hasTouch)("a keyboard still resizes on a touch screen", async () => {
+    await setTouch(true);
+    await render(between());
+    const start = widthOf(headingOf("Region"));
+    query("button").focus();
+    // View, Trail's sort button and handle, then Region's.
+    await userEvent.keyboard("{Tab}".repeat(5));
+    expect(document.activeElement).toBe(handleOf("Region"));
+    expect(getComputedStyle(handleOf("Region"), "::after").opacity).toBe("1");
+    await userEvent.keyboard("{ArrowRight}");
+    expect(widthOf(headingOf("Region"))).toBe(start + 16);
+  });
+
+  it.skipIf(!dragsByMouse)("a narrow window with a mouse keeps the handle", async () => {
+    await page.viewport(760, 800);
+    await render(<Trails />);
+    expect(getComputedStyle(handleOf("Region")).pointerEvents).toBe("auto");
+    const start = widthOf(headingOf("Region"));
+    await drag("Region", 30);
+    expect(widthOf(headingOf("Region"))).toBe(start + 30);
+  });
+});
+
+/** How far an element is from the box's start edge. */
+const fromStart = (element: Element): number =>
+  Math.round(
+    element.getBoundingClientRect().left -
+      boxOf().getBoundingClientRect().left -
+      boxOf().clientLeft,
+  );
+const firstCell = (): HTMLTableCellElement => rowsOf()[0]!.cells[1]!;
+/** A cell's painted fill, with the row's fill a pinned cell paints over the card. */
+const fillOf = (cell: Element): Rgb => {
+  const image = getComputedStyle(cell).backgroundImage;
+  // The gradient's first color: everything up to its first comma outside parentheses.
+  let depth = 0;
+  let over = "";
+  for (const character of image.replace(/^linear-gradient\(/, "")) {
+    depth += character === "(" ? 1 : character === ")" ? -1 : 0;
+    if ((character === "," && depth === 0) || depth < 0) {
+      break;
+    }
+    over += character;
+  }
+  return composite([
+    `rgb(${paintedBackground(cell).join(" ")})`,
+    image === "none" ? "transparent" : over,
+  ]);
+};
+/** What's on top at an element's start, halfway down. */
+const topOf = (element: Element): Element | null => {
+  const box = element.getBoundingClientRect();
+  return document.elementFromPoint(box.left + 4, box.top + box.height / 2);
+};
+
+/** A row's checkbox, first and third cells' fills. */
+const fills = (row: HTMLTableRowElement): [Rgb, Rgb, Rgb] => [
+  fillOf(row.cells[0]!),
+  fillOf(row.cells[1]!),
+  fillOf(row.cells[3]!),
+];
+
+/** A row's ring on its two pinned cells' overlays, then its own outline's color. */
+const ringOf = (row: HTMLTableRowElement): string[] => {
+  const start = getComputedStyle(row.cells[0]!, "::before");
+  const first = getComputedStyle(row.cells[1]!, "::before");
+  return [
+    start.borderTopWidth,
+    start.borderLeftWidth,
+    start.borderTopColor,
+    first.borderTopWidth,
+    first.borderLeftWidth,
+    getComputedStyle(row).outlineColor,
+  ];
+};
+
+describe("pinned columns", () => {
+  it("pins the checkbox and first column", async () => {
+    await render(
+      <div style={{ inlineSize: "500px" }}>
+        <Selecting columns={WIDE} />
+      </div>,
+    );
+    const row = rowsOf()[0]!;
+    const second = row.cells[2]!;
+    const secondAt = fromStart(second);
+    boxOf().scrollLeft = 200;
+    await vi.waitFor(() => expect(fromStart(second)).toBe(secondAt - 200));
+    expect([fromStart(row.cells[0]!), fromStart(firstCell())]).toEqual([0, 48]);
+    expect(fromStart(query("th[data-type='select']"))).toBe(0);
+    expect(fromStart(headingOf("Trail"))).toBe(48);
+    // A line marks the pinned area's end while the table scrolls sideways.
+    expect(getComputedStyle(firstCell(), "::after").borderInlineEndWidth).toBe("1px");
+    expect(getComputedStyle(row.cells[0]!, "::after").content).toBe("none");
+  });
+
+  it("keeps the first column next to the checkboxes at any text size", async () => {
+    root.style.fontSize = "20px";
+    try {
+      await render(
+        <div style={{ inlineSize: "500px" }}>
+          <Selecting columns={WIDE} />
+        </div>,
+      );
+      boxOf().scrollLeft = 200;
+      await vi.waitFor(() => expect(fromStart(firstCell())).toBe(48));
+      expect(widthOf(rowsOf()[0]!.cells[0]!)).toBe(48);
+    } finally {
+      root.style.removeProperty("font-size");
+    }
+  });
+
+  it("pins the first column alone without checkboxes", async () => {
+    await render(
+      <div style={{ inlineSize: "400px" }}>
+        <Trails columns={WIDE} />
+      </div>,
+    );
+    boxOf().scrollLeft = 200;
+    await vi.waitFor(() => expect(fromStart(rowsOf()[0]!.cells[0]!)).toBe(0));
+    expect(fromStart(rowsOf()[0]!.cells[1]!)).toBeLessThan(120);
+  });
+
+  it("unpins the first column past 40% of the box", async () => {
+    const wideFirst = [{ ...WIDE[0]!, width: 200 }, ...WIDE.slice(1)];
+    const screen = await render(
+      <div style={{ inlineSize: "500px" }}>
+        <Selecting columns={wideFirst} />
+      </div>,
+    );
+    // 48 + 200 is more than 40% of the box: only the checkbox stays.
+    boxOf().scrollLeft = 100;
+    await vi.waitFor(() => expect(fromStart(firstCell())).toBe(-52));
+    expect(fromStart(rowsOf()[0]!.cells[0]!)).toBe(0);
+    expect(getComputedStyle(rowsOf()[0]!.cells[0]!, "::after").borderInlineEndWidth).toBe("1px");
+    // A wider box pins it again.
+    await screen.rerender(
+      <div style={{ inlineSize: "700px" }}>
+        <Selecting columns={wideFirst} />
+      </div>,
+    );
+    boxOf().scrollLeft = 100;
+    await vi.waitFor(() => expect(fromStart(firstCell())).toBe(48));
+    // So does a narrower column; with no checkboxes, it alone counts.
+    await screen.rerender(
+      <div style={{ inlineSize: "450px" }}>
+        <Trails columns={wideFirst} />
+      </div>,
+    );
+    boxOf().scrollLeft = 100;
+    await vi.waitFor(() => expect(fromStart(rowsOf()[0]!.cells[0]!)).toBe(-100));
+    handleOf("Trail").focus();
+    await userEvent.keyboard("{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}");
+    boxOf().scrollLeft = 100;
+    await vi.waitFor(() => expect(fromStart(rowsOf()[0]!.cells[0]!)).toBe(0));
+  });
+
+  it("pins to the right in right-to-left text", async () => {
+    await render(
+      <div dir="rtl" style={{ inlineSize: "500px" }}>
+        <Selecting columns={WIDE} />
+      </div>,
+    );
+    const box = boxOf();
+    const fromRight = (element: Element): number =>
+      Math.round(
+        box.getBoundingClientRect().right - box.clientLeft - element.getBoundingClientRect().right,
+      );
+    box.scrollLeft = -200;
+    await vi.waitFor(() => expect(fromRight(rowsOf()[0]!.cells[2]!)).toBeLessThan(0));
+    expect([fromRight(rowsOf()[0]!.cells[0]!), fromRight(firstCell())]).toEqual([0, 48]);
+  });
+
+  it("pinned cells match their row", async () => {
+    await render(
+      <div style={{ inlineSize: "500px" }}>
+        <Selecting columns={WIDE} selected={["t1"]} onRowOpen={() => {}} />
+      </div>,
+    );
+    boxOf().scrollLeft = 200;
+    const same = (row: HTMLTableRowElement): void => {
+      const [select, first, other] = fills(row);
+      expect([select, first]).toEqual([other, other]);
+    };
+    // Selected, at rest, hovered and pressed.
+    same(rowsOf()[0]!);
+    same(rowsOf()[1]!);
+    await whileForced(rowsOf()[1]!, ["hover"], () => same(rowsOf()[1]!));
+    await whileForced(rowsOf()[1]!, ["active"], () => same(rowsOf()[1]!));
+    expect(fills(rowsOf()[0]!)[0]).not.toEqual(fills(rowsOf()[1]!)[0]);
+    // The row's focus ring runs on over the pinned cells, in its own color.
+    rowsOf()[1]!.focus();
+    await userEvent.keyboard("{ArrowDown}{ArrowUp}");
+    const plain = ringOf(rowsOf()[1]!);
+    expect(plain).toEqual(["2px", "2px", plain[5], "2px", "0px", plain[5]]);
+    await userEvent.keyboard("{ArrowUp}");
+    const chosen = ringOf(rowsOf()[0]!);
+    expect(chosen).toEqual(["2px", "2px", chosen[5], "2px", "0px", chosen[5]]);
+    expect(chosen[5]).not.toBe(plain[5]);
+  });
+
+  it("focus scrolls clear of the pinned area", async () => {
+    await render(
+      <div style={{ inlineSize: "500px" }}>
+        <Selecting columns={WIDE} />
+      </div>,
+    );
+    boxOf().scrollLeft = boxOf().scrollWidth;
+    // Select-all, then Trail's sort button and handle, then Region's sort button.
+    checkbox("Select all rows").focus();
+    await userEvent.keyboard("{Tab}{Tab}{Tab}");
+    const sort = document.activeElement!;
+    expect(sort.textContent).toBe("Region");
+    const pinnedEnd = headingOf("Trail").getBoundingClientRect().right;
+    expect(sort.getBoundingClientRect().left).toBeGreaterThanOrEqual(pinnedEnd);
+  });
+
+  it("the corner heading stays above both ways in endless scroll", async () => {
+    await render(
+      <div style={{ inlineSize: "500px" }}>
+        <Selecting
+          columns={WIDE}
+          rows={MANY}
+          total={MANY.length}
+          footer="scroll"
+          maxHeight={200}
+          onLoadMore={() => {}}
+        />
+      </div>,
+    );
+    boxOf().scrollTop = 300;
+    boxOf().scrollLeft = 200;
+    await vi.waitFor(() =>
+      expect(topOf(query("th[data-type='select']"))?.closest("th")).toBe(
+        query("th[data-type='select']"),
+      ),
+    );
+    expect(topOf(headingOf("Trail"))?.closest("th")).toBe(headingOf("Trail"));
+    expect(topOf(headingOf("Last report"))?.closest("th")).toBe(headingOf("Last report"));
+    // A pinned body cell stays under the headings, and over the cells that scroll.
+    const below = headingOf("Trail").getBoundingClientRect().bottom;
+    const end = boxOf().getBoundingClientRect().bottom;
+    const under = rowsOf().find((row) => {
+      const { top, bottom } = row.cells[1]!.getBoundingClientRect();
+      return top > below && bottom < end;
+    })!;
+    expect(topOf(under.cells[1]!)?.closest("td")).toBe(under.cells[1]);
+  });
+});
+
+/** Every part of the wide table at once (D-254, D-295). */
+function Whole(props: Partial<DataTableProps<Trail>>): React.ReactNode {
+  return (
+    <Trails
+      columns={FILTERABLE}
+      searchLabel="Search trails"
+      onFiltersChange={() => {}}
+      selected={["t1"]}
+      selectionActions={actionsWith()}
+      rowActions={[
+        { label: "Rename", onSelect: () => {} },
+        { label: "Archive", onSelect: () => {} },
+      ]}
+      onRowOpen={() => {}}
+      footer="pager"
+      total={30}
+      {...props}
+    />
+  );
+}
+
+describe("whole table", () => {
+  it("menus and popovers move, close and give focus back", async () => {
+    await render(<Whole />);
+    // View: the arrows move between its items; Escape closes it and focus goes back.
+    viewButton().focus();
+    await userEvent.keyboard("{Enter}");
+    await vi.waitFor(() => expect(viewOpen()).toBe(true));
+    const first = document.activeElement;
+    await userEvent.keyboard("{ArrowDown}");
+    expect(document.activeElement).not.toBe(first);
+    expect(viewList().contains(document.activeElement)).toBe(true);
+    await userEvent.keyboard("{Escape}");
+    expect(viewOpen()).toBe(false);
+    expect(document.activeElement).toBe(viewButton());
+    // A row's ⋯ menu.
+    const more = query(".tl-data-table__actions .tl-button", rowsOf()[0]);
+    more.focus();
+    await userEvent.keyboard("{Enter}");
+    const menu = query(".tl-menu__list:popover-open");
+    await vi.waitFor(() => expect(document.activeElement?.textContent).toBe("Rename"));
+    await userEvent.keyboard("{ArrowDown}");
+    expect(document.activeElement?.textContent).toBe("Archive");
+    await userEvent.keyboard("{Escape}");
+    expect(menu.matches(":popover-open")).toBe(false);
+    expect(document.activeElement).toBe(more);
+    // A filter popover: the date presets move with the arrows.
+    const opener = filterButton("Last report");
+    opener.focus();
+    await userEvent.keyboard("{Enter}");
+    await vi.waitFor(() => expect(isOpen("Last report")).toBe(true));
+    const panel = panelOf("Last report");
+    expect(panel.contains(document.activeElement)).toBe(true);
+    const before = document.activeElement;
+    await userEvent.keyboard("{ArrowDown}");
+    expect(document.activeElement).not.toBe(before);
+    expect(panel.contains(document.activeElement)).toBe(true);
+    await userEvent.keyboard("{Escape}");
+    expect(isOpen("Last report")).toBe(false);
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it("stops every transition under reduced motion", async () => {
+    noMotion.remove();
+    try {
+      await render(<Whole loading />);
+      await openView();
+      /** Every part of the table, with its pseudo-elements, that still moves. */
+      const moving = (): string[] =>
+        [...query(".tl-data-table").querySelectorAll("*")].flatMap((element) =>
+          [undefined, "::before", "::after"].flatMap((pseudo) => {
+            const style = getComputedStyle(element, pseudo);
+            const moves =
+              style.transitionDuration.split(", ").some((time) => time !== "0s") ||
+              style.animationName !== "none";
+            return moves ? [`${element.className}${pseudo ?? ""}`] : [];
+          }),
+        );
+      // Something moves to begin with: the handle's line fades, the progress bar slides.
+      expect(moving()).toContain("tl-data-table__resize::after");
+      expect(moving()).toContain("tl-data-table__progress::after");
+      await setMedia({ "prefers-reduced-motion": "reduce" });
+      expect(moving()).toEqual([]);
+    } finally {
+      await setMedia({});
+      document.head.append(noMotion);
+    }
   });
 });

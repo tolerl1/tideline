@@ -1,5 +1,6 @@
 // The words of the DataTable's filters and its No results state (D-343).
 import type { ReactNode } from "react";
+import type { DataTableDatePreset } from "./Filter.js";
 
 /** The filter panels' words, in English unless the app passes its own (D-343). */
 export interface DataTableFilterText {
@@ -17,7 +18,33 @@ export interface DataTableFilterText {
   noMatches: string;
   /** The button that turns a column's filter off. */
   clearFilter: string;
+  /** A date filter's choices, in order: `any` is no filter (D-351). */
+  datePresets: Record<"any" | DataTableDatePreset, string>;
+  /** A number range's first field name, such as "Minimum distance". */
+  min: (label: string) => string;
+  /** A number range's second field name, such as "Maximum distance". */
+  max: (label: string) => string;
+  /** The first field's placeholder. */
+  minPlaceholder: string;
+  /** The second field's placeholder. */
+  maxPlaceholder: string;
+  /** The word between the two fields. */
+  rangeTo: string;
+  /** A range's summary with both ends, such as "2–8 mi". */
+  between: (min: number, max: number, unit?: string) => string;
+  /** A range's summary with only a minimum, such as "at least 5 mi". */
+  atLeast: (min: number, unit?: string) => string;
+  /** A range's summary with only a maximum, such as "up to 8 mi". */
+  upTo: (max: number, unit?: string) => string;
+  /** What a range field says when its text isn't a number. */
+  notANumber: string;
+  /** What a range says when its minimum is above its maximum. */
+  minAboveMax: string;
 }
+
+/** A number with its unit after a space, or alone. */
+const withUnit = (text: string, unit?: string): string =>
+  unit === undefined || unit === "" ? text : `${text} ${unit}`;
 
 /** The filters' English words (D-343). */
 export const FILTER_TEXT: DataTableFilterText = {
@@ -28,6 +55,22 @@ export const FILTER_TEXT: DataTableFilterText = {
   searchOptions: (label) => `Search ${label.toLowerCase()}`,
   noMatches: "No matches",
   clearFilter: "Clear filter",
+  datePresets: {
+    any: "Any time",
+    last7: "Last 7 days",
+    last14: "Last 14 days",
+    month: "This month",
+  },
+  min: (label) => `Minimum ${label.toLowerCase()}`,
+  max: (label) => `Maximum ${label.toLowerCase()}`,
+  minPlaceholder: "Min",
+  maxPlaceholder: "Max",
+  rangeTo: "to",
+  between: (min, max, unit) => withUnit(`${min}–${max}`, unit),
+  atLeast: (min, unit) => `at least ${withUnit(String(min), unit)}`,
+  upTo: (max, unit) => `up to ${withUnit(String(max), unit)}`,
+  notANumber: "Enter a number",
+  minAboveMax: "Min is more than max",
 };
 
 /** What the No results state says (D-246, D-343). */

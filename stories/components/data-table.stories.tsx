@@ -5,6 +5,8 @@ import "../../src/components/data-table/data-table.css";
 import {
   DataTable,
   type DataTableColumn,
+  type DataTableDatePreset,
+  type DataTableFilter,
   type DataTableFilters,
   type DataTableSort,
 } from "../../src/components/data-table/DataTable.js";
@@ -489,6 +491,34 @@ function has(text: string, part: string): boolean {
   return text.toLocaleLowerCase().includes(part.toLocaleLowerCase());
 }
 
+/** The made-up "today" the sample server counts dates back from, in its own time zone (D-351). */
+const TODAY = "2026-12-20";
+const DAY = 24 * 60 * 60 * 1000;
+
+/** Whether a report's date falls in a preset span, as an app's server would decide it. */
+function inPreset(date: string, preset: DataTableDatePreset): boolean {
+  if (preset === "month") {
+    return date.slice(0, 7) === TODAY.slice(0, 7);
+  }
+  const days = (Date.parse(TODAY) - Date.parse(date)) / DAY;
+  return days >= 0 && days < (preset === "last7" ? 7 : 14);
+}
+
+/** Whether a row's value passes one filter. */
+function passes(value: unknown, filter: DataTableFilter): boolean {
+  if ("contains" in filter) {
+    return has(String(value), filter.contains);
+  }
+  if ("values" in filter) {
+    return filter.values.includes(String(value));
+  }
+  if ("preset" in filter) {
+    return inPreset(String(value), filter.preset);
+  }
+  const number = Number(value);
+  return (filter.min ?? -Infinity) <= number && number <= (filter.max ?? Infinity);
+}
+
 /**
  * Searches and filters the sample rows, as an app's server would. The table itself never filters.
  *
@@ -500,10 +530,7 @@ function matching(search: string, filters: DataTableFilters): Report[] {
   return SPREAD.filter(
     (row) =>
       has(row.trail, search) &&
-      Object.entries(filters).every(([key, filter]) => {
-        const value = String(Reflect.get(row, key));
-        return "contains" in filter ? has(value, filter.contains) : filter.values.includes(value);
-      }),
+      Object.entries(filters).every(([key, filter]) => passes(Reflect.get(row, key), filter)),
   );
 }
 
@@ -530,7 +557,7 @@ const FILTER_COLUMNS: DataTableColumn<Report>[] = COLUMNS.map((column) => {
 
 /**
  * Searched, filtered and sorted on the "server": the rows fade while each new query loads. Try
- * "zzz" for No results.
+ * "zzz" for No results. Last report's presets count back from a made-up today, December 20, 2026.
  */
 export const SearchAndFilters = meta.story({
   name: "Search and filters",

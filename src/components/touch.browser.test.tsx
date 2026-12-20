@@ -266,6 +266,27 @@ const SCENES: Record<string, Scene> = {
     controls: ["1", "Open 2", "Clear filter"],
     surfaces: ["card"],
   },
+  "data table date filter": {
+    width: 1280,
+    draw: () => (
+      <DataTable
+        label="Trails"
+        columns={[{ key: "report", label: "Last report", type: "date" }]}
+        rows={[{ id: "cedar", report: "2026-12-14" }]}
+        rowKey={(row) => row.id}
+        loadingLabel="Loading trails"
+        empty={{ title: "No trails yet" }}
+        defaultFilters={{ report: { preset: "last7" } }}
+        onFiltersChange={none}
+      />
+    ),
+    open: () =>
+      control("Last report")
+        .parentElement!.querySelector<HTMLButtonElement>("button[aria-haspopup]")!
+        .click(),
+    controls: ["Any time", "Last 7 days", "Clear filter"],
+    surfaces: ["card"],
+  },
   toast: {
     width: 1280,
     draw: () => (

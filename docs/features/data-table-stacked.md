@@ -1,6 +1,6 @@
 # DataTable, phone layout: stacked rows, groups and the details sheet (F15a)
 
-Status: building
+Status: in review
 
 ## Goal
 

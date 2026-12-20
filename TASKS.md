@@ -229,6 +229,9 @@ DataTable's page (`stories/components/data-table.stories.tsx`), and a link from
 
 ## Later
 
+- [ ] The details sheet's Open link closes the sheet on a Ctrl/⌘ or middle click too, which opens a new
+      tab: keep the sheet open then — `src/components/data-table/DetailsSheet.tsx`
+
 - [ ] DataTable picks its layout from its own width: in a box that sizes to its content (a flex item
       with no width), the stacked and wide layouts could flip back and forth. Document giving the
       table a width, or measure the box's parent — `src/components/data-table/DataTable.tsx`,

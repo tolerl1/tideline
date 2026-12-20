@@ -1882,9 +1882,14 @@ describe("endless scroll", () => {
       },
     ],
   ])("offers Try again when loading more %s", async (_, fail) => {
+    // A phone's width, where Try again is tallest.
+    await page.viewport(390, 800);
     const onLoadMore = vi.fn<LoadMore>(fail);
     const screen = await render(<Trails footer="scroll" total={60} onLoadMore={onLoadMore} />);
+    const before = noteOf()!.getBoundingClientRect().height;
     await vi.waitFor(() => expect(noteText()).toBe("Couldn't load more rows."));
+    // The note keeps its height, so Try again isn't past the end people scrolled to.
+    expect(noteOf()!.getBoundingClientRect().height).toBe(before);
     expect(rowsOf()).toHaveLength(3);
     expect(tryAgain()?.textContent).toBe("Try again");
     expect(query(".tl-data-table__end > span").contains(tryAgain())).toBe(false);

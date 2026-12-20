@@ -55,7 +55,9 @@ const columns: DataTableColumn<Report>[] = [
   than 120px. Give the first column, which names the row, room for its usual text.
 - **`cell`** draws a cell, such as a formatted date or a `Badge`. Keep each cell to one line.
 
-When the columns don't fit, the table scrolls sideways in its own box, and the page doesn't. In a grid
+The table's box has the card fill on any surface, so it reads the same on a card and on the page
+background, and stuck headings hide the rows under them. When the columns don't fit, the table scrolls
+sideways in its own box, and the page doesn't. In a grid
 or flex layout, let the table's column shrink: `grid-template-columns: minmax(0, 1fr)`, or
 `min-inline-size: 0` on a flex item. Otherwise the column grows to the table's full width.
 
@@ -124,6 +126,35 @@ While the next page loads, set `loading`: the rows fade, as below, and the pager
 placeholder rows, No data or an error, it hides. Screen readers hear the new range when the page
 changes. When Previous or Next turns off on the first or last page, focus moves to the other one.
 
+## Endless scroll
+
+**`footer="scroll"`** scrolls the rows in the table's own box, with the headings stuck at its top, and
+asks for more rows as people near the end. It suits long lists people skim; the pager suits lists people
+come back to a place in. The page around the table stays put.
+
+- **`onLoadMore`** gets `{ offset, limit }` when the end comes near: the rows after the first `offset`,
+  `limit` of them. Fetch them and add them to `rows`. Keep `loading` off for this: the table asks once,
+  says "Loading more…", and waits for `rows` to grow before it asks again.
+- **`total`** is how many rows match on the server, for "Showing 50 of 240". Pass it: the table stops
+  asking when the rows reach it, and without it, the table never asks for more.
+- **`loadMoreSize`** is how many rows to ask for at a time, 50 unless you pass your own.
+- **`maxHeight`** is the box's greatest height: 28rem unless you pass your own, such as `"32rem"`, or
+  a number in px. With fewer rows, the box is only as tall as they are.
+- **Return a promise** from `onLoadMore`. If it fails, the note says "Couldn't load more rows." with a
+  Try again button, and the rows already there stay. If it brings no new rows, the table stops asking
+  until the end leaves view and comes back. Set `error` only when the whole table failed: it takes the
+  place of every row.
+- **A new sort, search or filter** is a new query: set `loading` while it runs. When it ends, the box
+  scrolls back to its top.
+- **`footerText`** replaces the note's words too: `loadingMore`; `loaded`, a function that writes
+  "Showing 50 of 240"; `everything`, which writes "That's everything · Showing 240 of 240";
+  `loadMoreFailed`; and `tryAgain`.
+
+The note below the rows hides with placeholder rows, No data or an error. Screen readers hear it change,
+and the table tells them the full count, so the 52nd row is "row 52 of 241" (the headings are row 1).
+End and Down reach the last row loaded, which brings the next ones, and a focused row always stops
+below the stuck headings.
+
 ## Row actions
 
 **`rowActions`** gives each row a ⋯ button that opens a [`Menu`](menu.md) of its actions, such as
@@ -170,4 +201,5 @@ page.
 4. **Keep the ⋯ menu short.** A row's few actions go there; actions on many rows come with selection.
 5. **Say what's loading, and what's missing.** "Loading trail reports" and "No trail reports yet", not
    "Loading" and "No data".
-6. **Pass the total.** "1–10 of 60" needs the number of matching rows on the server.
+6. **Pass the total.** "1–10 of 60" and "Showing 50 of 240" need the number of matching rows on the
+   server.

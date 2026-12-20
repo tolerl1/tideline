@@ -160,7 +160,7 @@ because it doesn't fire when the first rows don't fill the box, and it runs on e
       `src/components/data-table/`, `src/components/forced-colors.browser.test.tsx`
 - [x] T3: Asking, the end note, failure, keyboard, row counts, new queries and wording (AC-2 to AC-8)
       — `src/components/data-table/` (`DataTable.tsx`, `EndNote.tsx`, `footer-text.ts`, `Pager.tsx`)
-- [ ] T4: Story and guideline (AC-10) — `stories/components/data-table.stories.tsx`,
+- [x] T4: Story and guideline (AC-10) — `stories/components/data-table.stories.tsx`,
       `docs/guidelines/data-table.md`, `test/catalog.test.ts`, `test/guidelines.test.ts`
 
 Expected size: about 900 changed lines, half of them tests.

@@ -257,7 +257,7 @@ export const Narrow = meta.story({
   ),
 });
 
-/** On both surfaces it can sit on. */
+/** On both surfaces it can sit on: its box has the card fill on either. */
 export const Surfaces = meta.story({
   render: () => (
     <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--space-4)" }}>
@@ -401,6 +401,66 @@ export const Pager = meta.story({
         onPageChange={setPage}
         pageSize={size}
         onPageSizeChange={setSize}
+      />
+    );
+  },
+});
+
+/** 240 made-up reports for endless scroll: the sixty above, from four seasons. */
+const SEASONS: Report[] = ["Winter", "Autumn", "Summer", "Spring"].flatMap((season, at) =>
+  MANY.map((report) =>
+    Object.assign(structuredClone(report), {
+      id: `${report.id}-${at + 1}`,
+      trail: `${report.trail}, ${season}`,
+      report: `${2026 - at}${report.report.slice(4)}`,
+    }),
+  ),
+);
+
+/**
+ * Loaded on the "server", 50 at a time: scroll near the end and the next rows arrive. A new sort
+ * fades the rows, then starts again from the top.
+ */
+export const EndlessScroll = meta.story({
+  name: "Endless scroll",
+  render: () => {
+    const [sort, setSort] = useState<DataTableSort | null>({
+      key: "report",
+      direction: "descending",
+    });
+    const [loadedSort, setLoadedSort] = useState(sort);
+    const [shown, setShown] = useState(50);
+    const [loading, setLoading] = useState(false);
+    const sorted = sortedReports(loadedSort, SEASONS);
+    return (
+      <DataTable
+        label="Trail reports"
+        columns={COLUMNS}
+        rows={sorted.slice(0, shown)}
+        rowKey={(row) => row.id}
+        {...WORDING}
+        loading={loading}
+        sort={sort}
+        onSortChange={(next) => {
+          setSort(next);
+          setLoading(true);
+          setTimeout(() => {
+            setLoadedSort(next);
+            setShown(50);
+            setLoading(false);
+          }, 500);
+        }}
+        rowActions={ACTIONS}
+        footer="scroll"
+        total={sorted.length}
+        onLoadMore={async ({ offset, limit }) =>
+          new Promise((done) => {
+            setTimeout(() => {
+              setShown(offset + limit);
+              done(undefined);
+            }, 600);
+          })
+        }
       />
     );
   },

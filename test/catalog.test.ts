@@ -199,6 +199,7 @@ describe.each([
       "Surfaces",
       "RightToLeft",
       "Pager",
+      "EndlessScroll",
     ],
     [
       '(["card", "background"] as const)',
@@ -216,6 +217,8 @@ describe.each([
       "total={",
       "onPageChange=",
       "onPageSizeChange=",
+      'footer="scroll"',
+      "onLoadMore=",
     ],
   ],
   [

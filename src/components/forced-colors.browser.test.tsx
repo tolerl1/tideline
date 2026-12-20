@@ -83,6 +83,12 @@ function rowOf(item: Element): string {
     : colorsOf(item).fill;
 }
 
+/** An element's outline: style, width and painted color. */
+function outlineOf(element: Element): string[] {
+  const style = getComputedStyle(element);
+  return [style.outlineStyle, style.outlineWidth, paint(style.outlineColor).join()];
+}
+
 /** The data table's full-text tooltip, when it shows. */
 function tableTip(): Element {
   return document.querySelector(".tl-data-table__tip:popover-open") ?? document.body;
@@ -593,6 +599,29 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
     ]);
     const dot = document.querySelector(".tl-data-table__filter-dot") ?? document.body;
     expect(edge(dot)).toEqual(["solid", "shown"]);
+  });
+
+  it("a data table's selected rows have an outline, and its focused one a different one", async () => {
+    await render(
+      <DataTable
+        label="Trails"
+        columns={[{ key: "trail", label: "Trail" }]}
+        rows={[
+          { id: "cedar", trail: "Cedar Hollow" },
+          { id: "otter", trail: "Otter Bend" },
+        ]}
+        rowKey={(row) => row.id}
+        loadingLabel="Loading trails"
+        empty={{ title: "No trails yet" }}
+        selected={["cedar"]}
+        onSelectionChange={() => {}}
+      />,
+    );
+    const [chosen, other] = [...document.querySelectorAll<HTMLElement>("tbody tr")];
+    expect(outlineOf(chosen!)).toEqual(["solid", "2px", systemColor("Highlight")]);
+    expect(outlineOf(other!)[0]).toBe("none");
+    const focusedRing = await whileForced(chosen!, ["focus-visible"], () => outlineOf(chosen!));
+    expect(focusedRing).toEqual(["solid", "2px", systemColor("CanvasText")]);
   });
 
   it("a data table keeps its line under stuck headings, on a solid fill", async () => {

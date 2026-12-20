@@ -277,6 +277,11 @@ describe("the data table props table", () => {
       "onFiltersChange",
       "noResults",
       "filterText",
+      "selectionActions",
+      "selected",
+      "onSelectionChange",
+      "selectLabel",
+      "selectionText",
     ]);
     expect(Object.values(props).filter((prop) => prop.description === "")).toEqual([]);
     expect(props["columns"]?.type).toBe("DataTableColumn<Row>[]");
@@ -294,6 +299,9 @@ describe("the data table props table", () => {
     // No results' and the filter panels' English words are defaults too (D-343).
     expect(props["noResults"]?.type).toBe("Partial<DataTableNoResults>");
     expect(props["filterText"]?.type).toBe("Partial<DataTableFilterText>");
+    // Selection: the app's actions and keys, and words it can replace (D-358).
+    expect(props["selectionActions"]?.type).toBe("DataTableSelectionAction<Row>[]");
+    expect(props["selectionText"]?.type).toBe("Partial<DataTableSelectionText>");
   });
 });
 

@@ -17,6 +17,7 @@ import { EmptyState } from "../empty-state/EmptyState.js";
 import { Input } from "../field/Input.js";
 import { Icon } from "../icon/Icon.js";
 import { Menu } from "../menu/Menu.js";
+import { Checkbox } from "../selection/Checkbox.js";
 import { Skeleton } from "../skeleton/Skeleton.js";
 import { Tooltip } from "../tooltip/Tooltip.js";
 import { EndNote, type MoreStatus } from "./EndNote.js";
@@ -36,9 +37,12 @@ import {
 } from "./filter-text.js";
 import { FOOTER_TEXT, type DataTableFooterText } from "./footer-text.js";
 import { Pager } from "./Pager.js";
+import { SelectionBar } from "./SelectionBar.js";
+import { SELECTION_TEXT, type DataTableSelectionText } from "./selection-text.js";
 import { TEXT_RULES, useTyped } from "./typed.js";
 
 export type { DataTableFooterText } from "./footer-text.js";
+export type { DataTableSelectionText } from "./selection-text.js";
 export type { DataTableFilterText, DataTableNoResults } from "./filter-text.js";
 export type {
   DataTableDateFilter,
@@ -96,6 +100,18 @@ export interface DataTableRowAction<Row> {
   label: string;
   /** Called with the row, after the menu closes and focus is back on the ⋯ button. */
   onSelect: (row: Row) => void;
+  /** An icon before the label. Decorative. */
+  icon?: ReactNode;
+  /** `danger` is for actions that can't be undone, such as Delete. */
+  tone?: "danger";
+}
+
+/** One action in the bar that shows while rows are selected (D-227, D-358). */
+export interface DataTableSelectionAction<Row> {
+  /** What it does, such as "Edit". */
+  label: string;
+  /** Called with the selected rows that are shown, in the table's order. */
+  onSelect: (rows: Row[]) => void;
   /** An icon before the label. Decorative. */
   icon?: ReactNode;
   /** `danger` is for actions that can't be undone, such as Delete. */
@@ -236,6 +252,22 @@ export interface DataTableProps<Row> extends Omit<ComponentPropsWithRef<"div">, 
   noResults?: Partial<DataTableNoResults>;
   /** Replaces any of the filter panels' words, such as `{ clearFilter: "Reset" }`. */
   filterText?: Partial<DataTableFilterText>;
+  /**
+   * The bar's actions while rows are selected, such as Edit and Delete. With these or
+   * `onSelectionChange`, each row gets a checkbox (D-356).
+   */
+  selectionActions?: DataTableSelectionAction<Row>[];
+  /**
+   * The selected rows' keys, when the app keeps the selection, such as to clear it after an action
+   * (D-234). Without it, the table keeps its own.
+   */
+  selected?: readonly string[];
+  /** Called with the selected rows' keys after every change, the table's own clears included. */
+  onSelectionChange?: (keys: string[]) => void;
+  /** A row's checkbox name, if "Select" and the row's first column text isn't clear enough. */
+  selectLabel?: (row: Row) => string;
+  /** Replaces any of the selection's words, such as `{ clear: "Deselect" }`. */
+  selectionText?: Partial<DataTableSelectionText>;
 }
 
 /** The sizes Rows per page offers unless the app passes its own (D-230). */
@@ -265,6 +297,8 @@ interface Ask {
 const MIN_WIDTH = 120;
 /** The ⋯ column's width, in px. */
 const ACTIONS_WIDTH = 56;
+/** The checkbox column's width, in px: a 44px tap area (D-042). */
+const SELECT_WIDTH = 48;
 /** How long the pointer rests on a cut-off cell before its full text shows, as Tooltip waits. */
 const HOVER_DELAY = 500;
 /** Focusing a row can scroll it into view: a scroll this soon after showing moves the tooltip. */
@@ -289,7 +323,7 @@ function onesOn(filters: DataTableFilters): DataTableFilters {
 }
 
 /** Controls inside a row, which do their own thing rather than open it. */
-const CONTROLS = "a[href], button, input, select, textarea, [role='menu'], [popover]";
+const CONTROLS = "a[href], button, input, label, select, textarea, [role='menu'], [popover]";
 
 /**
  * The row's value under a key, as text.
@@ -540,6 +574,11 @@ export function DataTable<Row>({
   onFiltersChange,
   noResults,
   filterText,
+  selectionActions,
+  selected,
+  onSelectionChange,
+  selectLabel,
+  selectionText,
   className,
   ...rest
 }: DataTableProps<Row>): ReactNode {
@@ -825,6 +864,142 @@ export function DataTable<Row>({
   const opens = (onRowOpen !== undefined || rowHref !== undefined) && !paused;
   const hasActions = rowActions !== undefined && rowActions.length > 0;
 
+  // Selection (D-227, D-231 to D-234, D-249, D-356 to D-361).
+  const selectable = selectionActions !== undefined || onSelectionChange !== undefined;
+  const selectionWords = { ...SELECTION_TEXT, ...selectionText };
+  const [ownSelected, setOwnSelected] = useState<readonly string[]>([]);
+  const chosen = selected ?? ownSelected;
+  const chosenSet = new Set(chosen);
+  /** The selected rows that are shown, in the table's order: what the count and actions cover. */
+  const shownChosen = showsRows ? keys.filter((key) => chosenSet.has(key)) : [];
+  /** No results, and a load from it, keep the selection as it was, and count all of it (D-357). */
+  const keptCount = showsRows ? shownChosen.length : chosen.length;
+  const select = (next: readonly string[]): void => {
+    if (next.length === chosen.length && next.every((key) => chosenSet.has(key))) {
+      return;
+    }
+    if (selected === undefined) {
+      setOwnSelected(next);
+    }
+    onSelectionChange?.([...next]);
+  };
+  const toggle = (key: string): void =>
+    select(chosenSet.has(key) ? chosen.filter((each) => each !== key) : [...chosen, key]);
+  const allShown = keys.length > 0 && shownChosen.length === keys.length;
+  /** Select-all does nothing with no rows to select, or while they're paused (D-359). */
+  const selectAllOff = !showsRows || paused || keys.length === 0;
+  const toggleAll = (): void => {
+    const keySet = new Set(keys);
+    select(
+      allShown
+        ? chosen.filter((key) => !keySet.has(key))
+        : [...chosen, ...keys.filter((key) => !chosenSet.has(key))],
+    );
+  };
+
+  // What keeps and clears the selection (D-232, D-357, D-361). Each rule acts once, on a change.
+  const queryKey = JSON.stringify([searched, onesOn(filtered)]);
+  const seenQuery = useRef(queryKey);
+  /** The rows a new search or filter replaces: the selection is trimmed once others land. */
+  const trimFrom = useRef<readonly Row[] | null>(null);
+  const lastRows = useRef(rows);
+  const lastView = useRef<View | null>(null);
+  const pageNow = paging ? `${wanted}:${size}` : "";
+  const lastPageShown = useRef(pageNow);
+  /** Whether rows or No results have shown: a later placeholder isn't the first load. */
+  const shownBefore = useRef(false);
+  useLayoutEffect(() => {
+    const before = lastRows.current;
+    lastRows.current = rows;
+    const entered = lastView.current !== view;
+    lastView.current = view;
+    const pageMoved = lastPageShown.current !== pageNow;
+    lastPageShown.current = pageNow;
+    if (seenQuery.current !== queryKey) {
+      seenQuery.current = queryKey;
+      trimFrom.current ??= before;
+    }
+    const firstLoad = view === "placeholder" && !shownBefore.current;
+    if (view === "rows" || view === "paused" || view === "results") {
+      shownBefore.current = true;
+    }
+    if (!selectable) {
+      return;
+    }
+    if (entered && (view === "error" || view === "empty" || firstLoad)) {
+      trimFrom.current = null;
+      select([]);
+    } else if (trimFrom.current !== null && view === "rows" && rows !== trimFrom.current) {
+      // A search's or filter's rows have landed: keep only the selected ones among them. No
+      // results has no rows, so the trim waits for the next ones (D-357).
+      trimFrom.current = null;
+      select(shownChosen);
+    } else if (pageMoved && trimFrom.current === null) {
+      // A page or page size change clears it; a search's or filter's jump to page 1 trims (D-361).
+      select([]);
+    }
+  });
+
+  // Says the count after every change, the table's own included (D-254).
+  const [selectionSaid, setSelectionSaid] = useState("");
+  const saidCount = useRef(keptCount);
+  const selectedWords = selectionWords.selected;
+  const noneWords = selectionWords.noneSelected;
+  useEffect(() => {
+    if (saidCount.current === keptCount) {
+      return;
+    }
+    saidCount.current = keptCount;
+    setSelectionSaid(keptCount > 0 ? selectedWords(keptCount) : noneWords);
+  }, [keptCount, selectedWords, noneWords]);
+
+  // The bar: beside search, or on its own line when it wraps (D-227).
+  const barShown = selectable && keptCount > 0;
+  /** The actions do nothing in No results and during a reload; Clear always works (D-359). */
+  const actionsOff = !showsRows || paused;
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const slotRef = useRef<HTMLDivElement>(null);
+  const selectAllRef = useRef<HTMLInputElement>(null);
+  const [wrapped, setWrapped] = useState(false);
+  const hasSearch = searchLabel !== undefined;
+  useLayoutEffect(() => {
+    const slot = slotRef.current;
+    const toolbar = toolbarRef.current;
+    if (slot === null || toolbar === null || !hasSearch) {
+      setWrapped(false);
+      return undefined;
+    }
+    const measure = (): void => {
+      const first = toolbar.firstElementChild;
+      // Below search, not only lower: the toolbar centers its items on a line.
+      setWrapped(
+        first instanceof HTMLElement &&
+          slot.getBoundingClientRect().top >= first.getBoundingClientRect().bottom - 1,
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(toolbar);
+    observer.observe(slot);
+    return () => observer.disconnect();
+  }, [barShown, hasSearch]);
+  /** Whether focus is in the bar, so it isn't lost to the page when the bar goes. */
+  const focusInBar = useRef(false);
+  useLayoutEffect(() => {
+    if (barShown || !focusInBar.current) {
+      return;
+    }
+    focusInBar.current = false;
+    const active = document.activeElement;
+    if (active === null || active === document.body) {
+      const all = selectAllRef.current;
+      (keys.length > 0 && showsRows && all !== null
+        ? all
+        : (searchRef.current ?? tableRef.current)
+      )?.focus();
+    }
+  });
+
   useEffect(() => {
     const body = bodyRef.current;
     const tip = tipRef.current;
@@ -896,7 +1071,8 @@ export function DataTable<Row>({
       (stop ?? tableRef.current)?.focus({ preventScroll: true });
       focusInBody.current = stop !== null && stop !== undefined;
     }
-    if (!hasActions || rowActionsLabel !== undefined) {
+    const named = (hasActions && rowActionsLabel === undefined) || (selectable && !selectLabel);
+    if (!named) {
       return;
     }
     const first = columns[0];
@@ -905,7 +1081,7 @@ export function DataTable<Row>({
       const key = rowKey(row);
       if (valueOf(row, first?.key ?? "") === "") {
         const text = bodyRef.current?.querySelector(
-          `:scope > tr[data-key="${CSS.escape(key)}"] > td:first-child .tl-data-table__text`,
+          `:scope > tr[data-key="${CSS.escape(key)}"] .tl-data-table__text`,
         );
         next[key] = text?.textContent.trim() ?? "";
       }
@@ -952,6 +1128,15 @@ export function DataTable<Row>({
     if (event.key === "Enter" && paused) {
       // Paused rows don't open (D-311).
       event.preventDefault();
+      return;
+    }
+    if (event.key === " " && selectable) {
+      // Space selects the row, and never scrolls the page; paused rows ignore it (D-254, D-359).
+      event.preventDefault();
+      const key = event.currentTarget.dataset["key"];
+      if (!paused && !event.repeat && key !== undefined) {
+        toggle(key);
+      }
       return;
     }
     if (event.key === "Enter" && opens && !event.repeat) {
@@ -1021,7 +1206,8 @@ export function DataTable<Row>({
 
   const minWidth =
     columns.reduce((sum, column) => sum + (column.width ?? MIN_WIDTH), 0) +
-    (hasActions ? ACTIONS_WIDTH : 0);
+    (hasActions ? ACTIONS_WIDTH : 0) +
+    (selectable ? SELECT_WIDTH : 0);
 
   const cellOf = (
     row: Row,
@@ -1042,7 +1228,7 @@ export function DataTable<Row>({
     return content;
   };
 
-  const span = columns.length + (hasActions ? 1 : 0);
+  const span = columns.length + (hasActions ? 1 : 0) + (selectable ? 1 : 0);
 
   /** A column's filter button, with `onFiltersChange` (D-341). */
   const filterable = (column: DataTableColumn<Row>): ReactNode => {
@@ -1062,6 +1248,7 @@ export function DataTable<Row>({
   const placeholders = (): ReactNode =>
     Array.from({ length: PLACEHOLDER_ROWS }, (_, at) => (
       <tr key={at} className="tl-data-table__placeholder" aria-hidden="true">
+        {selectable ? <td className="tl-data-table__cell" data-type="select" /> : null}
         {columns.map((column, index) => (
           <td key={column.key} className="tl-data-table__cell" data-type={column.type ?? "text"}>
             <Skeleton
@@ -1128,23 +1315,62 @@ export function DataTable<Row>({
       data-footer={paging && showsRows ? "" : undefined}
       data-scrolls={scrolling ? "" : undefined}
     >
-      {searchLabel === undefined ? null : (
-        <div className="tl-data-table__toolbar">
-          <Input
-            ref={searchRef}
-            type="search"
-            icon="search"
-            aria-label={searchLabel}
-            placeholder={searchLabel}
-            className="tl-data-table__search"
-            value={typedSearch.draft}
-            onChange={(event) => typedSearch.change(event.currentTarget.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-                typedSearch.commit();
-              }
-            }}
-          />
+      {!hasSearch && !barShown ? null : (
+        <div ref={toolbarRef} className="tl-data-table__toolbar">
+          {hasSearch ? (
+            <Input
+              ref={searchRef}
+              type="search"
+              icon="search"
+              aria-label={searchLabel}
+              placeholder={searchLabel}
+              className="tl-data-table__search"
+              value={typedSearch.draft}
+              onChange={(event) => typedSearch.change(event.currentTarget.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                  typedSearch.commit();
+                }
+              }}
+            />
+          ) : null}
+          {barShown ? (
+            <div
+              ref={slotRef}
+              className="tl-data-table__bar-slot"
+              onFocus={() => {
+                focusInBar.current = true;
+              }}
+              onBlur={(event) => {
+                const from = event.target;
+                const to = event.relatedTarget;
+                if (to instanceof Node && event.currentTarget.contains(to)) {
+                  return;
+                }
+                // A button that's being taken away can blur as it goes: that's no reason to forget.
+                queueMicrotask(() => {
+                  if (from.isConnected) {
+                    focusInBar.current = false;
+                  }
+                });
+              }}
+            >
+              <SelectionBar
+                label={selectionWords.bar}
+                count={selectionWords.selected(keptCount)}
+                actions={(selectionActions ?? []).map((action) => ({
+                  label: action.label,
+                  icon: action.icon,
+                  tone: action.tone,
+                  run: () => action.onSelect(rows.filter((row) => chosenSet.has(rowKey(row)))),
+                }))}
+                off={actionsOff}
+                wrapped={wrapped}
+                clearLabel={selectionWords.clear}
+                onClear={() => select([])}
+              />
+            </div>
+          ) : null}
         </div>
       )}
       <div
@@ -1166,6 +1392,7 @@ export function DataTable<Row>({
           style={{ minInlineSize: `${minWidth}px` }}
         >
           <colgroup>
+            {selectable ? <col style={{ inlineSize: `${SELECT_WIDTH}px` }} /> : null}
             {columns.map((column) => (
               <col
                 key={column.key}
@@ -1176,6 +1403,29 @@ export function DataTable<Row>({
           </colgroup>
           <thead>
             <tr aria-rowindex={counted ? 1 : undefined}>
+              {selectable ? (
+                <th scope="col" className="tl-data-table__heading" data-type="select">
+                  <Checkbox
+                    ref={selectAllRef}
+                    className="tl-data-table__check"
+                    aria-label={
+                      paging
+                        ? selectionWords.selectPage
+                        : scrolling
+                          ? selectionWords.selectLoaded
+                          : selectionWords.selectAll
+                    }
+                    checked={allShown}
+                    indeterminate={shownChosen.length > 0 && !allShown}
+                    aria-disabled={selectAllOff ? true : undefined}
+                    onChange={() => {
+                      if (!selectAllOff) {
+                        toggleAll();
+                      }
+                    }}
+                  />
+                </th>
+              ) : null}
               {columns.map((column) => {
                 const direction = sorted?.key === column.key ? sorted.direction : undefined;
                 return (
@@ -1231,9 +1481,9 @@ export function DataTable<Row>({
               const isStop = key === stopKey;
               const tab = isStop ? 0 : -1;
               const plain = valueOf(row, columns[0]?.key ?? "");
-              const name =
-                rowActionsLabel?.(row) ??
-                `Actions for ${plain === "" ? (cellNames[key] ?? "") : plain}`.trim();
+              const rowName = plain === "" ? (cellNames[key] ?? "") : plain;
+              const name = rowActionsLabel?.(row) ?? `Actions for ${rowName}`.trim();
+              const isChosen = selectable && chosenSet.has(key);
               return (
                 <tr
                   key={key}
@@ -1243,9 +1493,26 @@ export function DataTable<Row>({
                   className="tl-data-table__row"
                   data-opens={opens ? "" : undefined}
                   aria-describedby={isStop && hinted ? hintId : undefined}
+                  aria-selected={selectable ? isChosen : undefined}
                   onKeyDown={(event) => onRowKeyDown(event, row)}
                   onClick={(event) => onRowClick(event, row)}
                 >
+                  {selectable ? (
+                    <td className="tl-data-table__cell" data-type="select">
+                      <Checkbox
+                        className="tl-data-table__check"
+                        aria-label={selectLabel?.(row) ?? selectionWords.selectRow(rowName)}
+                        checked={isChosen}
+                        tabIndex={tab}
+                        aria-disabled={paused ? true : undefined}
+                        onChange={() => {
+                          if (!paused) {
+                            toggle(key);
+                          }
+                        }}
+                      />
+                    </td>
+                  ) : null}
                   {columns.map((column, index) => (
                     <td
                       key={column.key}
@@ -1328,6 +1595,11 @@ export function DataTable<Row>({
       <span role="alert" className="tl-visually-hidden">
         {said.alert}
       </span>
+      {selectable ? (
+        <span role="status" className="tl-visually-hidden">
+          {selectionSaid}
+        </span>
+      ) : null}
       <div ref={tipRef} popover="manual" aria-hidden="true" className="tl-data-table__tip" />
     </div>
   );

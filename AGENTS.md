@@ -140,6 +140,8 @@ React components and usage guidelines that apps install and build on.
 - In WebKit, tests hover, press and focus for real (`test/states.ts`): a mouse release with no press
   closes an open menu, and a disabled button can't be hovered. What an engine can't emulate is
   named in `test/emulate.ts`; say why wherever a test is left out.
+- In WebKit, focusing a control from script after a mouse click gives it no `:focus-visible`, so a
+  forced focus ring fails: use the keyboard before a test reads focus rings.
 - WebKit can count the mouse as still down after many presses in one test: draw each thing a test
   compares on its own, then unmount it.
 - Every browser test starts with the mouse in the page's corner (`test/browser-setup.ts`): a test that

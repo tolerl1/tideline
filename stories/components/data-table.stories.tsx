@@ -5,12 +5,11 @@ import "../../src/components/data-table/data-table.css";
 import {
   DataTable,
   type DataTableColumn,
-  type DataTableDatePreset,
-  type DataTableFilter,
   type DataTableFilters,
   type DataTableSort,
 } from "../../src/components/data-table/DataTable.js";
 import { Badge, Button, Icon, SegmentedControl } from "../../src/index.js";
+import { matching as serverMatching } from "../support/sample-server.js";
 
 /** One trail's latest report. Made up. */
 interface Report {
@@ -486,52 +485,9 @@ const SPREAD: Report[] = MANY.map((report, at) =>
   Object.assign(structuredClone(report), { region: REGIONS[at % REGIONS.length] ?? "Foothills" }),
 );
 
-/** Whether a text contains a part, ignoring case. */
-function has(text: string, part: string): boolean {
-  return text.toLocaleLowerCase().includes(part.toLocaleLowerCase());
-}
-
-/** The made-up "today" the sample server counts dates back from, in its own time zone (D-351). */
-const TODAY = "2026-12-20";
-const DAY = 24 * 60 * 60 * 1000;
-
-/** Whether a report's date falls in a preset span, as an app's server would decide it. */
-function inPreset(date: string, preset: DataTableDatePreset): boolean {
-  if (preset === "month") {
-    return date.slice(0, 7) === TODAY.slice(0, 7);
-  }
-  const days = (Date.parse(TODAY) - Date.parse(date)) / DAY;
-  return days >= 0 && days < (preset === "last7" ? 7 : 14);
-}
-
-/** Whether a row's value passes one filter. */
-function passes(value: unknown, filter: DataTableFilter): boolean {
-  if ("contains" in filter) {
-    return has(String(value), filter.contains);
-  }
-  if ("values" in filter) {
-    return filter.values.includes(String(value));
-  }
-  if ("preset" in filter) {
-    return inPreset(String(value), filter.preset);
-  }
-  const number = Number(value);
-  return (filter.min ?? -Infinity) <= number && number <= (filter.max ?? Infinity);
-}
-
-/**
- * Searches and filters the sample rows, as an app's server would. The table itself never filters.
- *
- * @param search - Text the trail's name must contain.
- * @param filters - The filters that are on.
- * @returns The matching rows.
- */
+/** Searches and filters the sixty reports, as an app's server would. */
 function matching(search: string, filters: DataTableFilters): Report[] {
-  return SPREAD.filter(
-    (row) =>
-      has(row.trail, search) &&
-      Object.entries(filters).every(([key, filter]) => passes(Reflect.get(row, key), filter)),
-  );
+  return serverMatching(SPREAD, "trail", search, filters);
 }
 
 /** Each value of a column with how many rows have it, as the server would count them (D-259). */
@@ -600,6 +556,78 @@ export const SearchAndFilters = meta.story({
         onPageChange={setPage}
         rowActions={ACTIONS}
       />
+    );
+  },
+});
+
+/** The trails' names, for the Selection story's note. */
+function named(rows: Report[]): string {
+  return rows.map((row) => row.trail).join(", ");
+}
+
+/**
+ * Tick rows, or press Space on one, and the bar beside search offers the app's actions. Here Edit only
+ * says which rows it got, and Delete says so and clears the selection, as an app would after an
+ * action. Select-all covers this page; a new page clears the selection, and a search keeps only the
+ * selected rows still shown.
+ */
+export const Selection = meta.story({
+  render: () => {
+    const [query, setQuery] = useState("");
+    const [loaded, setLoaded] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [page, setPage] = useState(1);
+    const [selected, setSelected] = useState<string[]>([]);
+    const [note, setNote] = useState("Nothing done yet.");
+    const rows = matching(loaded, {});
+    return (
+      <div
+        style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--space-3)" }}
+      >
+        <DataTable
+          label="Trail reports"
+          columns={COLUMNS}
+          rows={rows.slice((page - 1) * 10, page * 10)}
+          rowKey={(row) => row.id}
+          {...WORDING}
+          loading={loading}
+          searchLabel="Search trails"
+          search={query}
+          onSearchChange={(search) => {
+            setQuery(search);
+            setLoading(true);
+            setTimeout(() => {
+              setLoaded(search);
+              setLoading(false);
+            }, 500);
+          }}
+          footer="pager"
+          total={rows.length}
+          page={page}
+          onPageChange={setPage}
+          selected={selected}
+          onSelectionChange={setSelected}
+          selectionActions={[
+            {
+              label: "Edit",
+              icon: <Icon name="edit" />,
+              onSelect: (chosen) => setNote(`Edit ${named(chosen)}`),
+            },
+            {
+              label: "Delete",
+              icon: <Icon name="trash" />,
+              tone: "danger",
+              onSelect: (chosen) => {
+                setNote(`Delete ${named(chosen)}`);
+                setSelected([]);
+              },
+            },
+          ]}
+        />
+        <p role="status" style={{ margin: 0, color: "var(--muted-foreground)" }}>
+          {note}
+        </p>
+      </div>
     );
   },
 });

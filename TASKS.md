@@ -122,22 +122,24 @@ table there, after each part has covered its own pieces (D-295).
       view during a pending load, with its own test — `src/components/data-table/DataTable.tsx`,
       `DataTable.browser.test.tsx`
 - [x] A filter button per column, continued: date presets and number range with unit (D-223)
-- [ ] From F14c2's review: a range the app sets with a number JavaScript writes with an exponent
+- [x] From F14c2's review: a range the app sets with a number JavaScript writes with an exponent
       (`1e21`, `1e-7`) shows as "Enter a number" in the panel. Write the fields without an exponent —
-      `src/components/data-table/Filter.tsx`
-- [ ] From F14c2's review: the Search and filters story's sample server (date presets, ranges) is only
-      drawn by the catalog check, not checked for the rows it keeps — `test/catalog.test.ts`
+      `src/components/data-table/Filter.tsx`, `filter-text.ts` (F14d)
+- [x] From F14c2's review: the Search and filters story's sample server (date presets, ranges) is only
+      drawn by the catalog check, not checked for the rows it keeps: moved to
+      `stories/support/sample-server.ts` and tested in `test/sample-server.test.ts` (F14d)
 
 ##### F14d: selection
 
-- [ ] Selection bar beside search ("N selected", `selectionActions`, Clear), full width when it
-      wraps, View at the right (D-227)
-- [ ] Select-all covers only rows you can see, never unloaded rows or other pages (D-231)
-- [ ] Pager page change clears the selection; endless scroll keeps it as rows load (D-232)
-- [ ] "N selected" wording, never "All N selected" (D-233)
-- [ ] Controlled selection: `selected`, `onSelectionChange` (D-234)
-- [ ] Loading, No data and Error clear the selection; No results keeps it (D-249)
-- [ ] Focusable rows: Space selects, Enter opens with `onRowOpen` or `rowHref`; a live region
+- [x] Selection bar beside search ("N selected", `selectionActions`, Clear), full width when it
+      wraps, View at the right (D-227); the toolbar's end stays free for View, which F14e adds
+- [x] Select-all covers only rows you can see, never unloaded rows or other pages (D-231)
+- [x] Pager page change clears the selection; endless scroll keeps it as rows load (D-232)
+- [x] "N selected" wording, never "All N selected" (D-233)
+- [x] Controlled selection: `selected`, `onSelectionChange` (D-234)
+- [x] Loading, No data and Error clear the selection; No results keeps it (D-249; "Loading" is the
+      first load and Try again, and a search or filter trims it, D-357)
+- [x] Focusable rows: Space selects, Enter opens with `onRowOpen` or `rowHref`; a live region
       announces the selection count and state changes (D-254)
 
 ##### F14e: View menu, resizing and saved settings

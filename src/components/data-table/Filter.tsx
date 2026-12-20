@@ -9,7 +9,7 @@ import { Popover } from "../popover/Popover.js";
 import { Checkbox } from "../selection/Checkbox.js";
 import { RadioGroup } from "../selection/RadioGroup.js";
 import { Tooltip } from "../tooltip/Tooltip.js";
-import type { DataTableFilterText } from "./filter-text.js";
+import { plainNumber, type DataTableFilterText } from "./filter-text.js";
 import { TEXT_RULES, useTyped } from "./typed.js";
 
 /** One choice in an `options` column's checklist. */
@@ -310,7 +310,7 @@ function problemOf(draft: RangeDraft): RangeProblem | null {
 /** A range's fields, as the filter says. */
 function draftOf(filter: DataTableFilter | undefined): RangeDraft {
   const { min, max } = rangeOf(filter);
-  return { min: isSet(min) ? String(min) : "", max: isSet(max) ? String(max) : "" };
+  return { min: isSet(min) ? plainNumber(min) : "", max: isSet(max) ? plainNumber(max) : "" };
 }
 
 /** The filter a valid draft stands for, or `undefined` for none. */

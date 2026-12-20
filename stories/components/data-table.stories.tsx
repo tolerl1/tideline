@@ -559,3 +559,75 @@ export const SearchAndFilters = meta.story({
     );
   },
 });
+
+/** The trails' names, for the Selection story's note. */
+function named(rows: Report[]): string {
+  return rows.map((row) => row.trail).join(", ");
+}
+
+/**
+ * Tick rows, or press Space on one, and the bar beside search offers the app's actions. Here Edit only
+ * says which rows it got, and Delete says so and clears the selection, as an app would after an
+ * action. Select-all covers this page; a new page clears the selection, and a search keeps only the
+ * selected rows still shown.
+ */
+export const Selection = meta.story({
+  render: () => {
+    const [query, setQuery] = useState("");
+    const [loaded, setLoaded] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [page, setPage] = useState(1);
+    const [selected, setSelected] = useState<string[]>([]);
+    const [note, setNote] = useState("Nothing done yet.");
+    const rows = matching(loaded, {});
+    return (
+      <div
+        style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--space-3)" }}
+      >
+        <DataTable
+          label="Trail reports"
+          columns={COLUMNS}
+          rows={rows.slice((page - 1) * 10, page * 10)}
+          rowKey={(row) => row.id}
+          {...WORDING}
+          loading={loading}
+          searchLabel="Search trails"
+          search={query}
+          onSearchChange={(search) => {
+            setQuery(search);
+            setLoading(true);
+            setTimeout(() => {
+              setLoaded(search);
+              setLoading(false);
+            }, 500);
+          }}
+          footer="pager"
+          total={rows.length}
+          page={page}
+          onPageChange={setPage}
+          selected={selected}
+          onSelectionChange={setSelected}
+          selectionActions={[
+            {
+              label: "Edit",
+              icon: <Icon name="edit" />,
+              onSelect: (chosen) => setNote(`Edit ${named(chosen)}`),
+            },
+            {
+              label: "Delete",
+              icon: <Icon name="trash" />,
+              tone: "danger",
+              onSelect: (chosen) => {
+                setNote(`Delete ${named(chosen)}`);
+                setSelected([]);
+              },
+            },
+          ]}
+        />
+        <p role="status" style={{ margin: 0, color: "var(--muted-foreground)" }}>
+          {note}
+        </p>
+      </div>
+    );
+  },
+});

@@ -94,7 +94,8 @@ The rows take one Tab stop, so people can get past a long table quickly:
 - **Tab** reaches the rows at the one used last, or the first.
 - **Up and Down** move between rows, and **Home** and **End** go to the first and last.
 - **Enter** opens the row.
-- **Tab** again reaches that row's link and ⋯ button, then leaves the table.
+- **Space** selects the row, or unselects it, when the table can select (see Selection).
+- **Tab** again reaches that row's checkbox, link and ⋯ button, then leaves the table.
 
 It's a plain table whose rows can take focus, not a grid: a grid would ask people to move cell by cell,
 and screen readers would read it less like a table. Screen readers learn the keys from a short hint on
@@ -208,6 +209,37 @@ Rename or Delete. Its name is "Actions for" and the row's first column, or **`ro
 people use a mouse, the button shows on the row under the pointer or with focus; on touch screens it
 always shows. There's no right-click menu: the ⋯ button is the one place for a row's actions.
 
+## Selection
+
+**`selectionActions`** lets people pick rows and act on them together, such as Edit or Delete: each is
+`{ label, icon?, tone?, onSelect(rows) }`, like a row action. With them, or with **`onSelectionChange`**
+alone, each row gets a checkbox before its first column, and the heading gets one that selects every row
+you can see.
+
+- **Selecting:** tick a row's checkbox, or press Space on a focused row. A click elsewhere on a row
+  opens it, if it opens, and never selects it, so selecting text or opening a row never ticks one by
+  accident. A selected row gets a soft accent tint, and an outline in high-contrast mode.
+- **Select-all** covers only the rows that are shown: this page with the pager, or the rows loaded so far
+  with endless scroll. It never selects rows on other pages or not yet loaded, and it's named to say so:
+  "Select all on this page", "Select all loaded rows" or "Select all rows".
+- **The bar** appears beside search while rows are selected: "3 selected", your actions, then Clear. If
+  it doesn't fit beside search, it takes its own line, full width. It's a toolbar: one Tab stop, with
+  the arrow keys between its buttons. An action's `onSelect` gets the selected rows that are shown, in
+  the table's order. The count never says "All 3 selected".
+- **What keeps it:** sorting, and loading more with endless scroll: 30 selected stay selected as more
+  load, and ticking 10 of those makes 40. A new search or filter keeps only the selected rows still in the results, so the count never
+  includes rows people can't see. When a search finds nothing, the selection stays as it was, but the
+  actions do nothing until rows show again; Clear still works.
+- **What clears it:** the first load, Try again, No data and an error; with the pager, a new page or page
+  size; and Clear. While the table reloads, the checkboxes and actions pause; Clear still works.
+- **`selected`** holds the selected rows' keys (from `rowKey`), when you keep the selection yourself,
+  such as to clear it after an action. Every change, the table's own included, goes through
+  `onSelectionChange`.
+- Screen readers hear the count after each change, or "No rows selected". **`selectLabel`** names a
+  row's checkbox when "Select" and its first column aren't clear enough, and **`selectionText`**
+  replaces the selection's words: `selectRow`, `selectPage`, `selectLoaded`, `selectAll`, `bar`,
+  `selected`, `noneSelected` and `clear`.
+
 ## Long text
 
 Text too long for its column ends in "…". Its full text shows in a tooltip when people rest the pointer
@@ -245,10 +277,13 @@ page.
 1. **The server sorts.** Pass the rows in the order asked for; the table only marks the heading.
 2. **One line per cell.** Long text is cut off, not wrapped, so rows stay the same height.
 3. **Name the table.** `label` is what screen readers call it, such as "Trail reports".
-4. **Keep the ⋯ menu short.** A row's few actions go there; actions on many rows come with selection.
+4. **Keep the ⋯ menu short.** A row's few actions go there; actions on many rows go in
+   `selectionActions`.
 5. **Say what's loading, and what's missing.** "Loading trail reports" and "No trail reports yet", not
    "Loading" and "No data".
 6. **The server searches and filters.** Fetch the matching rows for each change, and pass each
    checklist's counts.
 7. **Pass the total.** "1–10 of 60" and "Showing 50 of 240" need the number of matching rows on the
    server.
+8. **Act on what people see.** An action gets only the selected rows that are shown; clear the selection
+   with `selected` once it's done.

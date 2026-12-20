@@ -148,7 +148,9 @@ would tick rows by accident.
   results; only Clear keeps working. When the bar goes with focus in it, focus moves to select-all.
   (user: the actions pause; agent's call: the rest)
 - D-360 Selected rows use an `--accent-soft` fill and `aria-selected`, plus a `Highlight` outline in
-  high-contrast mode. (agent's call)
+  high-contrast mode. The color guideline names it as the one exception to "no selection with
+  `--accent-soft`", and focus rings on the tint are `--foreground`, since `--ring` falls below 3:1 on
+  it in one palette. (agent's call; user: the exception)
 - D-361 With the pager, the jump to page 1 after a search or filter trims the selection rather than
   clearing it, so both footers follow D-357. There's no `defaultSelected`, since the first load clears
   any selection. (agent's call)
@@ -165,6 +167,6 @@ would tick rows by accident.
       same files
 - [x] T5: Touch, high contrast, contrast pairs — `touch.browser.test.tsx`,
       `forced-colors.browser.test.tsx`, `test/token-names.ts`, `docs/guidelines/color.md`
-- [ ] T6: Story, catalog list, guideline, `TASKS.md` and `DECISIONS.md` —
+- [x] T6: Story, catalog list, guideline, `TASKS.md` and `DECISIONS.md` —
       `stories/components/data-table.stories.tsx`, `test/catalog.test.ts`,
       `docs/guidelines/data-table.md`

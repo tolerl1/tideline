@@ -62,6 +62,10 @@ and the rest are `--muted-foreground`. The thin `--border` line under the row is
 Don't show any other selection with `--accent`, and none with `--accent-soft`: those mark what's
 actionable and what's highlighted, which can differ from what's chosen.
 
+The one exception is a selected row in a [data table](data-table.md): it has the `--accent-soft` tint
+beside its ticked checkbox, so selected rows stand out across a wide table. Its focus rings are
+`--foreground`, since `--ring` is too faint on the tint in some palettes.
+
 ## Navigation
 
 The current page in the sidebar and the More sheet is the ink inversion, like any selection. The

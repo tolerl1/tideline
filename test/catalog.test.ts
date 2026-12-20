@@ -201,6 +201,7 @@ describe.each([
       "Pager",
       "EndlessScroll",
       "SearchAndFilters",
+      "Selection",
     ],
     [
       '(["card", "background"] as const)',
@@ -224,6 +225,8 @@ describe.each([
       "onPageSizeChange=",
       'footer="scroll"',
       "onLoadMore=",
+      "selectionActions=",
+      "onSelectionChange=",
     ],
   ],
   [

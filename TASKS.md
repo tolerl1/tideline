@@ -122,6 +122,11 @@ table there, after each part has covered its own pieces (D-295).
       view during a pending load, with its own test — `src/components/data-table/DataTable.tsx`,
       `DataTable.browser.test.tsx`
 - [x] A filter button per column, continued: date presets and number range with unit (D-223)
+- [ ] From F14c2's review: a range the app sets with a number JavaScript writes with an exponent
+      (`1e21`, `1e-7`) shows as "Enter a number" in the panel. Write the fields without an exponent —
+      `src/components/data-table/Filter.tsx`
+- [ ] From F14c2's review: the Search and filters story's sample server (date presets, ranges) is only
+      drawn by the catalog check, not checked for the rows it keeps — `test/catalog.test.ts`
 
 ##### F14d: selection
 

@@ -682,3 +682,19 @@ the agent for the owner to review.
   short summary ("Last 7 days", "2–8 mi"); their words are in `filterText`. (agent's call)
 - D-355 Endless scroll remembers that the end left view while a load was pending, so a stall after
   it ends at once and the table can ask again. (agent's call)
+- D-356 Selection is on when the app passes `selectionActions` or `onSelectionChange`. Only a row's
+  checkbox or Space selects it, never a click on the row. (agent's call)
+- D-357 Sort keeps the selection. After a search or filter, it keeps only selected rows still in the
+  results, so "N selected" never counts hidden rows. No results keeps it unchanged but turns off the
+  selection actions until rows show again. The first load and Try again clear it. Amends D-249's
+  "Loading". (user)
+- D-358 `selected` and `onSelectionChange` use row keys; `selectionActions` items are
+  `{ label, icon?, tone?, onSelect(rows) }`, like `rowActions`. (agent's call)
+- D-359 During a reload the checkboxes and the bar's actions pause (D-311), as the actions do in No
+  results; only Clear keeps working. When the bar goes with focus in it, focus moves to select-all.
+  (user: the actions pause; agent's call: the rest)
+- D-360 Selected rows use an `--accent-soft` fill and `aria-selected`, plus a `Highlight` outline in
+  high-contrast mode. (agent's call)
+- D-361 With the pager, the jump to page 1 after a search or filter trims the selection rather than
+  clearing it, so both footers follow D-357. There's no `defaultSelected`, since the first load clears
+  any selection. (agent's call)

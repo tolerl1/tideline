@@ -17,9 +17,11 @@ import { Icon } from "../icon/Icon.js";
 import { Menu } from "../menu/Menu.js";
 import { Skeleton } from "../skeleton/Skeleton.js";
 import { Tooltip } from "../tooltip/Tooltip.js";
-import { FOOTER_TEXT, Pager, type DataTableFooterText } from "./Pager.js";
+import { EndNote, type MoreStatus } from "./EndNote.js";
+import { FOOTER_TEXT, type DataTableFooterText } from "./footer-text.js";
+import { Pager } from "./Pager.js";
 
-export type { DataTableFooterText } from "./Pager.js";
+export type { DataTableFooterText } from "./footer-text.js";
 
 /** What a column holds. It sets the default sort direction, and the filter a column gets. */
 export type DataTableColumnType = "text" | "date" | "number" | "options";
@@ -93,6 +95,12 @@ export interface DataTableError {
   retryLabel: string;
 }
 
+/** What `onLoadMore` asks for: the rows after the first `offset`, `limit` of them. */
+export interface DataTableLoadMore {
+  offset: number;
+  limit: number;
+}
+
 /** Props for `DataTable`. Every native `<div>` prop is accepted too. */
 export interface DataTableProps<Row> extends Omit<ComponentPropsWithRef<"div">, "children"> {
   /** The table's name for screen readers, such as "Trail reports". */
@@ -134,11 +142,14 @@ export interface DataTableProps<Row> extends Omit<ComponentPropsWithRef<"div">, 
   error?: DataTableError | null;
   /** Called by the error state's Try again button. Load the rows again. */
   onRetry?: () => void;
-  /** `pager` adds Rows per page, Previous and Next below the rows. Leave it out to show every row. */
-  footer?: "pager";
   /**
-   * The matching rows on the server, for the pager's "1–10 of 60". Pass it: without it, the pager
-   * counts the rows it's given.
+   * `pager` adds Rows per page, Previous and Next below the rows. `scroll` scrolls the rows in the
+   * table's own box and asks for more near the end. Leave it out to show every row.
+   */
+  footer?: "pager" | "scroll";
+  /**
+   * The matching rows on the server, for "1–10 of 60" or "Showing 50 of 240". Pass it: without it,
+   * the table counts the rows it's given, so endless scroll never asks for more.
    */
   total?: number;
   /** The page shown, from 1. Pass it with `onPageChange` to keep the page yourself. */
@@ -158,12 +169,34 @@ export interface DataTableProps<Row> extends Omit<ComponentPropsWithRef<"div">, 
   pageSizes?: number[];
   /** Called with a new page size; `onPageChange(1)` follows. */
   onPageSizeChange?: (size: number) => void;
-  /** Replaces any of the pager's words, such as `{ next: "Later" }`. */
+  /**
+   * Endless scroll: called near the end for the next rows. Add them to `rows`, keeping `loading` off:
+   * `loading` is for a new query. Return a promise, and if it fails the table offers Try again.
+   */
+  onLoadMore?: (request: DataTableLoadMore) => Promise<unknown> | void;
+  /** How many rows endless scroll asks for at a time. */
+  loadMoreSize?: number;
+  /** Endless scroll: the box's greatest height, such as `"32rem"`; a number is px. */
+  maxHeight?: number | string;
+  /** Replaces any of the footers' words, such as `{ next: "Later" }`. */
   footerText?: Partial<DataTableFooterText>;
 }
 
 /** The sizes Rows per page offers unless the app passes its own (D-230). */
 const PAGE_SIZES = [10, 20, 50];
+/** How many rows endless scroll asks for at a time (D-230, D-337). */
+const LOAD_MORE_SIZE = 50;
+/** Endless scroll's box height unless the app passes its own (D-333). */
+const MAX_HEIGHT = "28rem";
+/** How near the box's bottom the end comes before the table asks for more, in px (D-334). */
+const NEAR_END = 88;
+
+/** A request for more rows: what it asked from, how it stands, and which request it is. */
+interface Ask {
+  offset: number;
+  status: "waiting" | "failed" | "stalled";
+  id: number;
+}
 
 /** A column without a width is never narrower than this, in px (D-304). */
 const MIN_WIDTH = 120;
@@ -426,6 +459,9 @@ export function DataTable<Row>({
   defaultPageSize,
   pageSizes = PAGE_SIZES,
   onPageSizeChange,
+  onLoadMore,
+  loadMoreSize = LOAD_MORE_SIZE,
+  maxHeight = MAX_HEIGHT,
   footerText,
   className,
   ...rest
@@ -494,6 +530,106 @@ export function DataTable<Row>({
   }, [paging, loading, wanted, lastPage, page, onPageChange]);
   const showsRows = view === "rows" || paused;
 
+  // Endless scroll (D-333 to D-339).
+  const scrolling = footer === "scroll";
+  const loaded = Math.max(total ?? rows.length, rows.length);
+  const noteRef = useRef<HTMLDivElement>(null);
+  const [ask, setAsk] = useState<Ask | null>(null);
+  const [near, setNear] = useState(false);
+  /** Bumped to watch the note afresh, after the box scrolls back to its top. */
+  const [watch, setWatch] = useState(0);
+  const asks = useRef(0);
+  /** A request stands until the rows change length (D-334). */
+  const asking = ask !== null && ask.offset === rows.length ? ask : null;
+  const moreStatus: MoreStatus =
+    rows.length >= loaded
+      ? "idle"
+      : asking?.status === "waiting"
+        ? "waiting"
+        : asking?.status === "failed"
+          ? "failed"
+          : "idle";
+  const askForMore = (): void => {
+    asks.current += 1;
+    const id = asks.current;
+    const offset = rows.length;
+    const settle = (status: "failed" | "stalled"): void =>
+      setAsk((now) => (now?.id === id ? { ...now, status } : now));
+    setAsk({ offset, status: "waiting", id });
+    try {
+      const result = onLoadMore?.({ offset, limit: loadMoreSize });
+      // Settled with the rows unchanged: stop until the end comes back into view (D-334).
+      void result?.then(
+        () => settle("stalled"),
+        () => settle("failed"),
+      );
+    } catch {
+      settle("failed");
+    }
+  };
+  const canAsk =
+    scrolling &&
+    near &&
+    view === "rows" &&
+    rows.length < loaded &&
+    asking === null &&
+    onLoadMore !== undefined;
+  useEffect(() => {
+    if (canAsk) {
+      askForMore();
+    }
+  });
+  // The end leaving view ends a stall, so it can ask again when it's back (D-334).
+  useEffect(() => {
+    if (!near && asking?.status === "stalled") {
+      setAsk(null);
+    }
+  }, [near, asking?.status]);
+  // Watches the note: the end is near when it's within NEAR_END px of the box's bottom.
+  const noteShown = scrolling && showsRows;
+  useEffect(() => {
+    const note = noteRef.current;
+    const scroll = scrollRef.current;
+    if (!noteShown || note === null || scroll === null) {
+      setNear(false);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => setNear(entries.some((entry) => entry.isIntersecting)),
+      { root: scroll, rootMargin: `0px 0px ${NEAR_END}px 0px` },
+    );
+    observer.observe(note);
+    return () => observer.disconnect();
+  }, [noteShown, watch]);
+  // A load with `loading` on brings a new query's rows: back to the top, with no request standing
+  // (D-339). A load-more never sets `loading`, so it keeps its place.
+  const wasLoading = useRef(loading);
+  useLayoutEffect(() => {
+    if (wasLoading.current && !loading && scrolling) {
+      scrollRef.current?.scrollTo({ top: 0 });
+      asks.current += 1;
+      setAsk(null);
+      // What was near the end before isn't now: ask the browser again.
+      setNear(false);
+      setWatch((now) => now + 1);
+    }
+    wasLoading.current = loading;
+  }, [loading, scrolling]);
+  /** Try again: focus on it moves to the last row as it goes, never to the page (AC-4). */
+  const retry = (button: HTMLButtonElement): void => {
+    if (document.activeElement === button) {
+      const last = bodyRef.current?.querySelector<HTMLElement>(":scope > tr:last-child");
+      if (last?.dataset["key"] !== undefined) {
+        setUsedKey(last.dataset["key"]);
+        last.focus({ preventScroll: true });
+      }
+    }
+    askForMore();
+  };
+  /** The full count for screen readers, with either footer (D-338). */
+  const counted = footer !== undefined && showsRows;
+  const firstIndex = paging ? (shownPage - 1) * size : 0;
+
   const shown = sort === undefined ? ownSort : sort;
   const sorted = columns.some((column) => column.key === shown?.key) ? shown : null;
   const keys = rows.map(rowKey);
@@ -546,11 +682,18 @@ export function DataTable<Row>({
     if (scroll === null) {
       return undefined;
     }
-    const measure = (): void =>
+    const head = tableRef.current?.tHead ?? null;
+    const measure = (): void => {
       scroll.style.setProperty("--tl-data-table-box", `${scroll.clientWidth}px`);
+      // Room kept above a focused row, so the stuck headings never cover it (D-333).
+      scroll.style.setProperty("--tl-data-table-head", `${head?.offsetHeight ?? 0}px`);
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(scroll);
+    if (head !== null) {
+      observer.observe(head);
+    }
     return () => observer.disconnect();
   }, []);
 
@@ -764,14 +907,24 @@ export function DataTable<Row>({
       {...rest}
       className={withClass("tl-data-table", className)}
       data-footer={paging && showsRows ? "" : undefined}
+      data-scrolls={scrolling ? "" : undefined}
     >
-      <div ref={scrollRef} className="tl-data-table__scroll">
+      <div
+        ref={scrollRef}
+        className="tl-data-table__scroll"
+        style={
+          scrolling
+            ? { maxBlockSize: typeof maxHeight === "number" ? `${maxHeight}px` : maxHeight }
+            : undefined
+        }
+      >
         <table
           ref={tableRef}
           tabIndex={-1}
           className="tl-data-table__table"
           aria-label={label}
           aria-busy={loading ? true : undefined}
+          aria-rowcount={counted ? (paging ? count : loaded) + 1 : undefined}
           style={{ minInlineSize: `${minWidth}px` }}
         >
           <colgroup>
@@ -784,7 +937,7 @@ export function DataTable<Row>({
             {hasActions ? <col style={{ inlineSize: `${ACTIONS_WIDTH}px` }} /> : null}
           </colgroup>
           <thead>
-            <tr>
+            <tr aria-rowindex={counted ? 1 : undefined}>
               {columns.map((column) => {
                 const direction = sorted?.key === column.key ? sorted.direction : undefined;
                 return (
@@ -844,6 +997,7 @@ export function DataTable<Row>({
                 <tr
                   key={key}
                   data-key={key}
+                  aria-rowindex={counted ? firstIndex + at + 2 : undefined}
                   tabIndex={tab}
                   className="tl-data-table__row"
                   data-opens={opens ? "" : undefined}
@@ -897,6 +1051,17 @@ export function DataTable<Row>({
             })}
           </tbody>
         </table>
+        {/* After the rows, inside the box; hidden in every state but a later load (D-248). */}
+        {noteShown ? (
+          <EndNote
+            ref={noteRef}
+            shown={rows.length}
+            total={loaded}
+            status={moreStatus}
+            text={{ ...FOOTER_TEXT, ...footerText }}
+            onRetry={retry}
+          />
+        ) : null}
       </div>
       {/* Below the box, so it doesn't scroll sideways with the columns; hidden in every state (D-248). */}
       {paging && showsRows ? (

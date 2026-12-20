@@ -623,3 +623,20 @@ the agent for the owner to review.
   page"; their chevrons flip in right-to-left text. (agent's call)
 - D-331 The range is in a polite live region that follows `page` at once. When Previous or Next turns
   off with focus, focus moves to the other one, or to Rows per page. (agent's call)
+- D-332 The table's box always has the `--card` fill, pager or not, so stuck headings match on any
+  surface. (user)
+- D-333 `footer="scroll"` scrolls the rows in a box no taller than `maxHeight`, 28rem by default; a
+  focused row stays clear of the stuck headings. (agent's call)
+- D-334 The table asks for more when the end comes within 88px of view, once per new batch, and
+  never past `total`, while loading or in a state. A load that brings nothing stops it until the end
+  comes back into view. (agent's call)
+- D-335 `onLoadMore` may return a promise: if it fails or throws, the note offers Try again and the
+  rows stay; `error` still replaces the whole table. (agent's call)
+- D-336 The end note says "Loading more…", "Showing 50 of 240" or "That's everything · Showing 240 of
+  240", in a polite live region, with words the app can replace. (agent's call)
+- D-337 `loadMoreSize` sets how many rows to ask for, 50 by default (D-230). (agent's call)
+- D-338 With a footer, the table gives screen readers the full count (`aria-rowcount`,
+  `aria-rowindex`). (agent's call)
+- D-339 A load-more is `onLoadMore` alone, with `loading` off. When a load with `loading` on
+  finishes, the rows count as replaced (a new query): the box scrolls back to its top and a wait or
+  failure clears. No comparing row counts or first rows. (user)

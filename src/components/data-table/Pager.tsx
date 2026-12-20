@@ -4,35 +4,7 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Button } from "../button/Button.js";
 import { Icon } from "../icon/Icon.js";
 import { Menu } from "../menu/Menu.js";
-
-/** The pager's words, in English unless the app passes its own (D-318). */
-export interface DataTableFooterText {
-  /** Names the pager for screen readers. */
-  pages: string;
-  /** The label before the page size. */
-  rowsPerPage: string;
-  /** The Previous button's text. */
-  previous: string;
-  /** The Next button's text. */
-  next: string;
-  /** The Previous button's name for screen readers. */
-  previousPage: string;
-  /** The Next button's name for screen readers. */
-  nextPage: string;
-  /** Which rows show, such as "1–10 of 60". */
-  range: (from: number, to: number, total: number) => string;
-}
-
-/** The pager's English words (D-318). */
-export const FOOTER_TEXT: DataTableFooterText = {
-  pages: "Pages",
-  rowsPerPage: "Rows per page",
-  previous: "Previous",
-  next: "Next",
-  previousPage: "Previous page",
-  nextPage: "Next page",
-  range: (from, to, total) => `${from}–${to} of ${total}`,
-};
+import type { DataTableFooterText } from "./footer-text.js";
 
 /** Props for `Pager`. */
 interface PagerProps {

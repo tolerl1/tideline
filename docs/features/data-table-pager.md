@@ -1,6 +1,6 @@
 # DataTable, wide layout: the pager, and a steady Storybook page (F14b2)
 
-Status: in review
+Status: done
 
 ## Goal
 

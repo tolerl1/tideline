@@ -399,6 +399,23 @@ describe("the data table guideline", () => {
       expect(text).toContain(phrase);
     }
   });
+
+  it("explains endless scroll: asking for more, the total, the height, failures and the words", () => {
+    for (const phrase of [
+      '**`footer="scroll"`**',
+      "**`onLoadMore`** gets `{ offset, limit }`",
+      "Keep `loading` off for this",
+      "without it, the table never asks for more",
+      "**`loadMoreSize`**",
+      "**`maxHeight`** is the box's greatest height",
+      "**Return a promise** from `onLoadMore`",
+      "When it ends, the box scrolls back to its top.",
+      "`loadMoreFailed`; and `tryAgain`",
+      "The table's box has the card fill on any surface",
+    ]) {
+      expect(text).toContain(phrase);
+    }
+  });
 });
 
 describe("the popover guideline", () => {

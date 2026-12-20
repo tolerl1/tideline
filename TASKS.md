@@ -93,8 +93,15 @@ table there, after each part has covered its own pieces (D-295).
 
 ##### F14b3: endless scroll
 
-- [ ] Footer: pager with Rows per page (10, 20, 50; default 10) and "Previous · 1–10 of 60 · Next",
+- [x] Footer: pager with Rows per page (10, 20, 50; default 10) and "Previous · 1–10 of 60 · Next",
       or endless scroll (50 at a time); both counts are props (D-230)
+- [ ] From F14b3's review: under React's StrictMode in development, the effect that asks for more
+      rows runs twice on mount, so `onLoadMore` is called twice for the same offset when the first
+      rows don't fill the box; guard it with a ref of the last offset asked for, and test it in
+      StrictMode — `src/components/data-table/DataTable.tsx`
+- [ ] From F14b3's review: when `onLoadMore` settles before the app's new rows land, the note can read
+      "Showing 50 of 240" for a moment before the count changes; keep "Loading more…" until then —
+      `src/components/data-table/DataTable.tsx`
 
 ##### F14c: search and column filters
 

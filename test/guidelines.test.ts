@@ -374,7 +374,7 @@ describe("the data table guideline", () => {
       "**`rowKeysHint`**",
       "There's no right-click menu",
       "One shows at a time",
-      "Every word in these states is yours: the table has none of its own.",
+      "Every word in these states is yours: the table has none of its own, apart from No results",
       "The faded rows are paused",
       "Focus stays where it was, the arrow keys still move between rows",
       "**`loadingLabel`**",
@@ -395,6 +395,26 @@ describe("the data table guideline", () => {
       "the table asks for the last page",
       "**`footerText`** replaces any of the pager's words",
       "With placeholder rows, No data or an error, it hides.",
+    ]) {
+      expect(text).toContain(phrase);
+    }
+  });
+
+  it("explains search and filters: the props, their shape, page 1, No results and the words", () => {
+    for (const phrase of [
+      "**`searchLabel`** adds a search field above the table",
+      "once typing pauses for 300ms, or at once on Enter",
+      "Pass **`search`** to keep it yourself",
+      "**`onFiltersChange`** gives each column a filter button",
+      "Set **`filter: false`** on a column",
+      '`{ contains: "gorge" }`',
+      '`{ values: ["open", "muddy"] }`',
+      "**`options`** are an `options` column's choices: `{ value, label?, count? }`",
+      "goes back to page 1 with the pager, and to the top with endless scroll",
+      "so it doesn't rely on color alone",
+      "the table says **No results**, with a Clear filters button",
+      "**`noResults`** replaces its `title`, `text` and `clearLabel`",
+      "`containsPlaceholder`, `searchOptions`, `noMatches` and `clearFilter`",
     ]) {
       expect(text).toContain(phrase);
     }

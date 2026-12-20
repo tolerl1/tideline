@@ -181,5 +181,5 @@ click for every change, and the wide table already fades its rows while results 
       `data-table.css`, `touch.browser.test.tsx`, `forced-colors.browser.test.tsx`,
       `test/hover.test.ts`
 - [x] T5: No results (AC-7) — `DataTable.tsx`, tests
-- [ ] T6: Story and guideline (AC-11) — `stories/components/data-table.stories.tsx`,
+- [x] T6: Story and guideline (AC-11) — `stories/components/data-table.stories.tsx`,
       `docs/guidelines/data-table.md`, `test/catalog.test.ts`, `test/guidelines.test.ts`

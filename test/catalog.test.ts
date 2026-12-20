@@ -200,6 +200,7 @@ describe.each([
       "RightToLeft",
       "Pager",
       "EndlessScroll",
+      "SearchAndFilters",
     ],
     [
       '(["card", "background"] as const)',
@@ -213,6 +214,10 @@ describe.each([
       "empty={{",
       "retryLabel:",
       "onRetry=",
+      "searchLabel=",
+      "onSearchChange=",
+      "onFiltersChange=",
+      "CHOICES[column.key]",
       'footer="pager"',
       "total={",
       "onPageChange=",

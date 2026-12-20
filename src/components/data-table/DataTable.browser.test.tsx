@@ -1712,6 +1712,22 @@ async function scrollBox(top: number): Promise<void> {
   await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
 }
 const toEnd = async (): Promise<void> => scrollBox(boxOf().scrollHeight);
+/** Waits until the browser reports the end note out of the table's near-the-end range. */
+async function endLeft(): Promise<void> {
+  await new Promise<void>((done) => {
+    const watcher = new IntersectionObserver(
+      (entries) => {
+        if (entries.every((entry) => !entry.isIntersecting)) {
+          watcher.disconnect();
+          done();
+        }
+      },
+      { root: boxOf(), rootMargin: "0px 0px 88px 0px" },
+    );
+    watcher.observe(noteOf()!);
+  });
+  await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+}
 /** A short wait, for a request that mustn't come. */
 const settle = async (): Promise<void> => new Promise((done) => setTimeout(done, 150));
 
@@ -1872,8 +1888,10 @@ describe("endless scroll", () => {
     await vi.waitFor(() => expect(noteText()).toBe("Showing 50 of 240"));
     await settle();
     expect(onLoadMore).toHaveBeenCalledTimes(1);
-    // The end leaves view and comes back: it asks again.
+    // The end leaves view and comes back: it asks again. Wait until the browser has said it left,
+    // or a busy machine can scroll back before it notices.
     await scrollBox(0);
+    await endLeft();
     await toEnd();
     await vi.waitFor(() => expect(onLoadMore).toHaveBeenCalledTimes(2));
   });

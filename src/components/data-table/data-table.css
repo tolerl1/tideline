@@ -11,7 +11,7 @@
   line-height: var(--leading-normal);
 }
 
-/* Above the table: the search field (D-344); F14d's selection bar and F14e's View join it. */
+/* Above the table: the search field (D-344), the selection bar (D-227); F14e's View joins them. */
 .tl-data-table__toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -23,6 +23,127 @@
 .tl-data-table__toolbar > .tl-input-group {
   inline-size: 15rem;
   max-inline-size: 100%;
+}
+
+/*
+ * The bar's place takes the rest of its line, so where it wraps is decided by the bar's own width
+ * alone; the bar fills it only once it has its own line (D-227).
+ */
+.tl-data-table__bar-slot {
+  flex: 1 0 auto;
+  max-inline-size: 100%;
+}
+
+/* While rows are selected: "N selected", the app's actions, then Clear, on the accent's soft tint. */
+.tl-data-table__bar {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  max-inline-size: 100%;
+  padding-block: 0.1875rem;
+  padding-inline: 0.75rem 0.25rem;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  background-color: var(--accent-soft);
+}
+
+.tl-data-table__bar[data-wrapped] {
+  display: flex;
+  inline-size: 100%;
+}
+
+.tl-data-table__bar-count {
+  margin-inline-end: var(--space-1);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Clear ends the bar. */
+.tl-data-table__bar-clear.tl-button {
+  margin-inline-start: auto;
+}
+
+/* The actions sit on --card, so their text is read against it, not the tint. */
+.tl-data-table__bar-button.tl-button[data-variant="outline"] {
+  background-color: var(--card);
+}
+
+.tl-data-table__bar-button.tl-button[data-tone="danger"] {
+  color: var(--danger);
+}
+
+/*
+ * Hover and press show as a --danger edge on the same --card fill, as Menu's danger items do: a
+ * stronger fill would take the label below 4.5:1.
+ */
+@media (hover: hover) {
+  .tl-data-table__bar-button.tl-button[data-tone="danger"]:hover:not([aria-disabled="true"]) {
+    border-color: var(--danger);
+    background-color: var(--card);
+  }
+}
+
+.tl-data-table__bar-button.tl-button.tl-button[data-tone="danger"]:active:not(
+    [aria-disabled="true"]
+  ) {
+  border-color: var(--danger);
+  background-color: var(--card);
+}
+
+/* In No results and during a reload the actions do nothing (D-357, D-359): faded, with no hover or press. */
+.tl-data-table__bar-button.tl-button[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .tl-data-table__bar .tl-button.tl-button[aria-disabled="true"]:hover {
+    background-color: var(--card);
+  }
+}
+
+.tl-data-table__bar .tl-button.tl-button[aria-disabled="true"]:active {
+  background-color: var(--card);
+}
+
+/* The checkbox column: the checkbox's own label fills the cell, so the whole cell ticks it. */
+.tl-data-table__heading[data-type="select"],
+.tl-data-table__cell[data-type="select"] {
+  padding: 0;
+  text-align: center;
+}
+
+.tl-data-table__heading[data-type="select"] > .tl-selection,
+.tl-data-table__cell[data-type="select"] > .tl-selection {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 2.75rem;
+  padding: 0;
+}
+
+/* Select-all with no rows to select, or paused: faded, as a disabled checkbox is. */
+.tl-data-table__heading[data-type="select"] > .tl-selection:has(> [aria-disabled="true"]) {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* A selected row: the accent's soft tint beside its ticked checkbox (D-360). */
+.tl-data-table__row[aria-selected="true"] {
+  background-color: var(--accent-soft);
+}
+
+/* --ring is too faint on the tint in some palettes: focus rings on it are --foreground instead. */
+.tl-data-table__row[aria-selected="true"]:focus-visible,
+.tl-data-table__row[aria-selected="true"]
+  :is(.tl-checkbox, .tl-button, .tl-data-table__link):focus-visible,
+.tl-data-table__bar .tl-button:focus-visible {
+  outline-color: var(--foreground);
 }
 
 /* The edge is a UI boundary, at 3:1 (D-308); the table scrolls sideways inside it, never the page. */
@@ -232,8 +353,11 @@
     color: var(--foreground);
   }
 
-  /* A fill to follow a wide row across; not under the focus ring, which needs the plain surface. */
-  .tl-data-table__row:hover:not(:focus-visible, [data-paused] > *) {
+  /*
+   * A fill to follow a wide row across; not under the focus ring, which needs the plain surface, and
+   * not over a selected row's tint.
+   */
+  .tl-data-table__row:hover:not(:focus-visible, [data-paused] > *, [aria-selected="true"]) {
     background-color: var(--muted);
   }
 }
@@ -663,10 +787,20 @@
   .tl-data-table__filter.tl-button[data-on] {
     border: 1px solid ButtonText;
   }
+
+  /* A selected row shows by its tint, which goes: an outline instead (D-360). */
+  .tl-data-table__row[aria-selected="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .tl-data-table__row[aria-selected="true"]:focus-visible {
+    outline-color: CanvasText;
+  }
 }
 
 @media (forced-colors: active) and (hover: hover) {
-  .tl-data-table__row:hover:not(:focus-visible, [data-paused] > *),
+  .tl-data-table__row:hover:not(:focus-visible, [data-paused] > *, [aria-selected="true"]),
   .tl-data-table__sort:hover {
     forced-color-adjust: none;
     background-color: Highlight;

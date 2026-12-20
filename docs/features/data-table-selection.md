@@ -158,12 +158,12 @@ would tick rows by accident.
 - [x] T1: Mark F14c2's doc done; F14c2's follow-ups (exponent, sample server moved to
       `stories/support/sample-server.ts` with a node test) — `Filter.tsx`,
       `DataTable.browser.test.tsx`, `stories/components/data-table.stories.tsx`, `test/`
-- [ ] T2: Checkbox column, select-all, Space, `aria-selected`, controlled selection, live region —
+- [x] T2: Checkbox column, select-all, Space, `aria-selected`, controlled selection, live region —
       `DataTable.tsx`, `data-table.css`, `DataTable.browser.test.tsx`
-- [ ] T3: Selection bar, actions, Clear, wrapping, focus — same files
-- [ ] T4: Keep and clear rules (sort, search, filter, No results, states, pager, load more, pause) —
+- [x] T3: Selection bar, actions, Clear, wrapping, focus — same files
+- [x] T4: Keep and clear rules (sort, search, filter, No results, states, pager, load more, pause) —
       same files
-- [ ] T5: Touch, high contrast, contrast pairs — `touch.browser.test.tsx`,
+- [x] T5: Touch, high contrast, contrast pairs — `touch.browser.test.tsx`,
       `forced-colors.browser.test.tsx`, `test/token-names.ts`, `docs/guidelines/color.md`
 - [ ] T6: Story, catalog list, guideline, `TASKS.md` and `DECISIONS.md` —
       `stories/components/data-table.stories.tsx`, `test/catalog.test.ts`,

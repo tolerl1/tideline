@@ -237,6 +237,26 @@ const SCENES: Record<string, Scene> = {
     controls: ["Trail", "Cedar Hollow"],
     surfaces: BOTH,
   },
+  "data table selection": {
+    width: 1280,
+    draw: () => (
+      <DataTable
+        label="Trails"
+        columns={[{ key: "trail", label: "Trail" }]}
+        rows={[{ id: "cedar", trail: "Cedar Hollow" }]}
+        rowKey={(row) => row.id}
+        loadingLabel="Loading trails"
+        empty={{ title: "No trails yet" }}
+        selected={["cedar"]}
+        selectionActions={[
+          { label: "Edit", onSelect: none },
+          { label: "Delete", tone: "danger", onSelect: none },
+        ]}
+      />
+    ),
+    controls: ["Edit", "Delete", "Clear"],
+    surfaces: BOTH,
+  },
   "data table filter": {
     width: 1280,
     draw: () => (

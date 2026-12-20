@@ -3,7 +3,7 @@
 import "../../tokens.css";
 import "../../components.css";
 import "./data-table.css";
-import { StrictMode } from "react";
+import { StrictMode, useState } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { cdp, commands, page, userEvent } from "vitest/browser";
@@ -3364,5 +3364,678 @@ describe("the filter button's look", () => {
     const row = query(".tl-data-table__number-range", range).getBoundingClientRect();
     expect(row.left).toBeGreaterThanOrEqual(box.left);
     expect(row.right).toBeLessThanOrEqual(box.right);
+  });
+});
+
+type OnSelection = NonNullable<DataTableProps<Trail>["onSelectionChange"]>;
+type OnAction = (rows: Trail[]) => void;
+
+/** Edit and Delete, as an app's selection actions. */
+function actionsWith(onEdit: OnAction = () => {}, onDelete: OnAction = () => {}) {
+  return [
+    { label: "Edit", onSelect: onEdit },
+    { label: "Delete", tone: "danger" as const, onSelect: onDelete },
+  ];
+}
+
+/** A table that can select, with any other props. */
+function Selecting(props: Partial<DataTableProps<Trail>>): React.ReactNode {
+  return <Trails selectionActions={actionsWith()} {...props} />;
+}
+
+/**
+ * A table whose made-up server searches trail names: the rows fade while each search loads, then the
+ * matching ones land, as a new array.
+ */
+function Searching(props: Partial<DataTableProps<Trail>>): React.ReactNode {
+  const [rows, setRows] = useState<readonly Trail[]>(TRAILS);
+  const [loading, setLoading] = useState(false);
+  return (
+    <Selecting
+      searchLabel="Search trails"
+      rows={rows}
+      loading={loading}
+      onSearchChange={(text) => {
+        setLoading(true);
+        setTimeout(() => {
+          setRows(TRAILS.filter((trail) => has(trail.trail, text)));
+          setLoading(false);
+        }, 30);
+      }}
+      {...props}
+    />
+  );
+}
+
+function has(text: string, part: string): boolean {
+  return text.toLowerCase().includes(part.toLowerCase());
+}
+
+/** A checkbox by its name. */
+function checkbox(name: string): HTMLInputElement {
+  const found = document.querySelector<HTMLInputElement>(
+    `input[type="checkbox"][aria-label="${CSS.escape(name)}"]`,
+  );
+  if (found === null) {
+    throw new Error(`no checkbox ${name}`);
+  }
+  return found;
+}
+const selectAllBox = (): HTMLInputElement => {
+  const found = document.querySelector<HTMLInputElement>(
+    '.tl-data-table__heading[data-type="select"] input',
+  );
+  if (found === null) {
+    throw new Error("no select-all checkbox");
+  }
+  return found;
+};
+/** A checkbox's label, its tap area. */
+const labelOf = (box: HTMLInputElement): Element => box.closest("label")!;
+
+/** An app that keeps the selection and clears it after Edit. */
+function ClearsAfterEdit(): React.ReactNode {
+  const [chosen, setChosen] = useState<string[]>(["t2"]);
+  return (
+    <Selecting
+      selected={chosen}
+      onSelectionChange={setChosen}
+      selectionActions={actionsWith(() => setChosen([]))}
+    />
+  );
+}
+
+/** An app that keeps the selection, with the made-up server's search. */
+function KeepsSelection(): React.ReactNode {
+  const [chosen, setChosen] = useState<string[]>([]);
+  return <Searching selected={chosen} onSelectionChange={setChosen} />;
+}
+const selectCells = (): Element[] => [...document.querySelectorAll('[data-type="select"]')];
+const bar = (): HTMLElement | null => document.querySelector('[role="toolbar"]');
+const barCount = (): string | undefined =>
+  bar()?.querySelector(".tl-data-table__bar-count")?.textContent;
+const barButtons = (): HTMLButtonElement[] => [
+  ...(bar()?.querySelectorAll<HTMLButtonElement>("button") ?? []),
+];
+const barButton = (label: string): HTMLButtonElement => {
+  const found = barButtons().find((each) => each.textContent === label);
+  if (found === undefined) {
+    throw new Error(`no ${label} in the bar`);
+  }
+  return found;
+};
+/** The selected rows' keys, as the rows say. */
+const selectedKeys = (): (string | undefined)[] =>
+  rowsOf()
+    .filter((row) => row.getAttribute("aria-selected") === "true")
+    .map((row) => row.dataset["key"]);
+/** What the selection's live region says. */
+const selectionSaid = (): string =>
+  [...document.querySelectorAll('.tl-data-table > [role="status"]')].at(-1)?.textContent ?? "";
+/** Types in the search field and waits past the typing pause and the server. */
+async function searchFor(text: string): Promise<void> {
+  const field = searchField()!;
+  await userEvent.clear(field);
+  if (text !== "") {
+    await userEvent.type(field, text);
+  }
+  await userEvent.keyboard("{Enter}");
+}
+
+describe("selection", () => {
+  it("shows checkboxes only with selectionActions or onSelectionChange", async () => {
+    const screen = await render(<Trails />);
+    expect(selectCells()).toHaveLength(0);
+    expect(document.querySelectorAll("tbody input")).toHaveLength(0);
+    await screen.rerender(<Trails selectionActions={actionsWith()} />);
+    // The heading and a cell per row, before the first column.
+    expect(selectCells()).toHaveLength(4);
+    expect(rowsOf()[0]!.cells[0]!.dataset["type"]).toBe("select");
+    expect(query("th").dataset["type"]).toBe("select");
+    await screen.rerender(<Trails onSelectionChange={() => {}} />);
+    expect(selectCells()).toHaveLength(4);
+    expect(rowsOf().every((row) => row.hasAttribute("aria-selected"))).toBe(true);
+  });
+
+  it("names each row's checkbox", async () => {
+    const screen = await render(<Selecting />);
+    expect(
+      [...document.querySelectorAll("tbody input")].map((box) => box.getAttribute("aria-label")),
+    ).toEqual(["Select Cedar Hollow", "Select Lantern Ridge", "Select Otter Bend"]);
+    // The app's own name, or its own words.
+    await screen.rerender(<Selecting selectLabel={(row) => `Pick ${row.id}`} />);
+    expect(checkbox("Pick t2").checked).toBe(false);
+    await screen.rerender(<Selecting selectionText={{ selectRow: (name) => `Choose ${name}` }} />);
+    expect(checkbox("Choose Otter Bend").checked).toBe(false);
+    // A first column drawn with `cell`: the cell's text, as the ⋯ button's name falls back to it.
+    await screen.rerender(
+      <Selecting columns={[{ key: "name", label: "Trail", cell: (row) => <b>{row.trail}</b> }]} />,
+    );
+    await vi.waitFor(() => expect(checkbox("Select Lantern Ridge").checked).toBe(false));
+  });
+
+  it("names the select-all checkbox for its footer", async () => {
+    const screen = await render(<Selecting />);
+    expect(selectAllBox().getAttribute("aria-label")).toBe("Select all rows");
+    await screen.rerender(<Selecting footer="pager" total={30} />);
+    expect(selectAllBox().getAttribute("aria-label")).toBe("Select all on this page");
+    await screen.rerender(<Selecting footer="scroll" total={30} />);
+    expect(selectAllBox().getAttribute("aria-label")).toBe("Select all loaded rows");
+    await screen.rerender(
+      <Selecting footer="scroll" total={30} selectionText={{ selectLoaded: "Select these" }} />,
+    );
+    expect(selectAllBox().getAttribute("aria-label")).toBe("Select these");
+  });
+
+  it("ticks or mixes the select-all checkbox", async () => {
+    await render(<Selecting />);
+    const state = (): string =>
+      selectAllBox().indeterminate ? "mixed" : String(selectAllBox().checked);
+    expect(state()).toBe("false");
+    await userEvent.click(checkbox("Select Lantern Ridge"));
+    expect(state()).toBe("mixed");
+    await userEvent.click(checkbox("Select Cedar Hollow"));
+    await userEvent.click(checkbox("Select Otter Bend"));
+    expect(state()).toBe("true");
+    await userEvent.click(selectAllBox());
+    expect(state()).toBe("false");
+    expect(selectedKeys()).toEqual([]);
+  });
+
+  it("leaves select-all unticked and doing nothing with no rows", async () => {
+    const onSelectionChange = vi.fn<OnSelection>();
+    await render(<Selecting rows={[]} onSelectionChange={onSelectionChange} />);
+    expect(selectAllBox().checked).toBe(false);
+    expect(selectAllBox().getAttribute("aria-disabled")).toBe("true");
+    await userEvent.click(selectAllBox(), { force: true });
+    expect(selectAllBox().checked).toBe(false);
+    expect(onSelectionChange).not.toHaveBeenCalled();
+  });
+
+  it("a checkbox or Space adds and removes a row", async () => {
+    const onSelectionChange = vi.fn<OnSelection>();
+    await render(
+      <>
+        <Selecting onSelectionChange={onSelectionChange} />
+        <div style={{ blockSize: "3000px" }} />
+      </>,
+    );
+    await userEvent.click(checkbox("Select Cedar Hollow"));
+    expect(selectedKeys()).toEqual(["t1"]);
+    rowNamed("Lantern Ridge").focus();
+    const scrolled = window.scrollY;
+    await userEvent.keyboard(" ");
+    expect(selectedKeys()).toEqual(["t1", "t2"]);
+    await userEvent.keyboard(" ");
+    expect(selectedKeys()).toEqual(["t1"]);
+    // Space never scrolls the page.
+    expect(window.scrollY).toBe(scrolled);
+    await userEvent.click(checkbox("Select Cedar Hollow"));
+    expect(onSelectionChange.mock.calls).toEqual([[["t1"]], [["t1", "t2"]], [["t1"]], [[]]]);
+  });
+
+  it("a click on a row doesn't select it, and a click on its checkbox doesn't open it", async () => {
+    const onRowOpen = vi.fn<(row: Trail) => void>();
+    await render(<Selecting onRowOpen={onRowOpen} />);
+    await userEvent.click(rowNamed("Otter Bend").cells[2]!);
+    expect(onRowOpen.mock.calls.map(([row]) => row.id)).toEqual(["t3"]);
+    expect(selectedKeys()).toEqual([]);
+    await userEvent.click(checkbox("Select Otter Bend"));
+    // Anywhere in the checkbox's cell ticks it.
+    const cell = rowNamed("Cedar Hollow").cells[0]!.getBoundingClientRect();
+    await userEvent.click(rowNamed("Cedar Hollow").cells[0]!, {
+      position: { x: 2, y: cell.height - 2 },
+    });
+    expect(selectedKeys()).toEqual(["t1", "t3"]);
+    expect(onRowOpen).toHaveBeenCalledTimes(1);
+  });
+
+  it("select-all covers only the rows given", async () => {
+    const onSelectionChange = vi.fn<OnSelection>();
+    const onEdit = vi.fn<OnAction>();
+    const screen = await render(
+      <Selecting
+        selectionActions={actionsWith(onEdit)}
+        selected={["gone"]}
+        onSelectionChange={onSelectionChange}
+      />,
+    );
+    // A key for a row that isn't here is never counted.
+    expect(bar()).toBeNull();
+    await userEvent.click(selectAllBox());
+    expect(onSelectionChange.mock.calls).toEqual([[["gone", "t1", "t2", "t3"]]]);
+    await screen.rerender(
+      <Selecting
+        selectionActions={actionsWith(onEdit)}
+        selected={["gone", "t1", "t2", "t3"]}
+        onSelectionChange={onSelectionChange}
+      />,
+    );
+    expect(barCount()).toBe("3 selected");
+    await userEvent.click(barButton("Edit"));
+    expect(onEdit.mock.calls.map(([rows]) => rows.map((row) => row.id))).toEqual([
+      ["t1", "t2", "t3"],
+    ]);
+    await userEvent.click(selectAllBox());
+    expect(onSelectionChange.mock.calls.at(-1)).toEqual([["gone"]]);
+  });
+
+  it("marks selected rows", async () => {
+    await render(<Selecting />);
+    await userEvent.click(checkbox("Select Lantern Ridge"));
+    expect(rowsOf().map((row) => row.getAttribute("aria-selected"))).toEqual([
+      "false",
+      "true",
+      "false",
+    ]);
+    expect(paint(getComputedStyle(rowNamed("Lantern Ridge")).backgroundColor)).toEqual(
+      resolveToken("accent-soft"),
+    );
+    expect(getComputedStyle(rowNamed("Otter Bend")).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    // Hover keeps the tint, rather than the hover fill.
+    const hovered = await whileForced(rowNamed("Lantern Ridge"), ["hover"], () =>
+      paint(getComputedStyle(rowNamed("Lantern Ridge")).backgroundColor),
+    );
+    expect(hovered).toEqual(resolveToken("accent-soft"));
+  });
+
+  it.each(combinations)(
+    "keeps text and focus rings readable on the selection's tint in %s, %s",
+    async (palette, theme) => {
+      root.dataset["palette"] = palette;
+      root.dataset["theme"] = theme;
+      await render(<Selecting rowActions={[{ label: "Rename", onSelect: () => {} }]} />);
+      await userEvent.click(checkbox("Select Cedar Hollow"));
+      const row = rowNamed("Cedar Hollow");
+      const tint = paint(getComputedStyle(row).backgroundColor);
+      const ringOn = async (element: HTMLElement): Promise<number> =>
+        whileForced(element, ["focus-visible"], () =>
+          contrast(paint(getComputedStyle(element).outlineColor), tint),
+        );
+      expect(contrast(paint(getComputedStyle(row.cells[1]!).color), tint)).toBeGreaterThanOrEqual(
+        4.5,
+      );
+      // Focused, hovered and focused: the row's ring, and its checkbox's and ⋯ button's.
+      expect(await ringOn(row)).toBeGreaterThanOrEqual(3);
+      expect(await ringOn(checkbox("Select Cedar Hollow"))).toBeGreaterThanOrEqual(3);
+      expect(await ringOn(row.querySelector<HTMLElement>(".tl-button")!)).toBeGreaterThanOrEqual(3);
+      const hoveredRing = await whileForced(row, ["hover", "focus-visible"], () =>
+        contrast(
+          paint(getComputedStyle(row).outlineColor),
+          paint(getComputedStyle(row).backgroundColor),
+        ),
+      );
+      expect(hoveredRing).toBeGreaterThanOrEqual(3);
+      // The bar: its count on the tint, its buttons' text, and their rings on the tint.
+      const barTint = paint(getComputedStyle(bar()!).backgroundColor);
+      expect(
+        contrast(paint(getComputedStyle(query(".tl-data-table__bar-count")).color), barTint),
+      ).toBeGreaterThanOrEqual(4.5);
+      for (const each of barButtons()) {
+        expect(textContrast(each)).toBeGreaterThanOrEqual(4.5);
+        // oxlint-disable-next-line no-await-in-loop -- one forced state at a time
+        const ring = await whileForced(each, ["focus-visible"], () =>
+          paint(getComputedStyle(each).outlineColor),
+        );
+        expect(contrast(ring, barTint)).toBeGreaterThanOrEqual(3);
+      }
+    },
+  );
+
+  it("shows the bar with its count, actions and Clear", async () => {
+    const screen = await render(<Selecting searchLabel="Search trails" />);
+    expect(bar()).toBeNull();
+    await userEvent.click(checkbox("Select Cedar Hollow"));
+    await userEvent.click(checkbox("Select Otter Bend"));
+    expect(bar()!.getAttribute("aria-label")).toBe("Selected rows");
+    expect(barCount()).toBe("2 selected");
+    expect(barButtons().map((each) => each.textContent)).toEqual(["Edit", "Delete", "Clear"]);
+    expect(barButton("Delete").dataset["tone"]).toBe("danger");
+    expect(paint(getComputedStyle(barButton("Delete")).color)).toEqual(resolveToken("danger"));
+    // After search, in the toolbar.
+    expect(
+      searchField()!.compareDocumentPosition(bar()!) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    // One Tab stop; the arrow keys move between its buttons.
+    expect(barButtons().map((each) => each.tabIndex)).toEqual([0, -1, -1]);
+    barButton("Edit").focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(focused()).toBe("Delete");
+    await userEvent.keyboard("{End}");
+    expect(focused()).toBe("Clear");
+    await userEvent.keyboard("{ArrowRight}");
+    expect(focused()).toBe("Edit");
+    await userEvent.keyboard("{ArrowLeft}");
+    expect(focused()).toBe("Clear");
+    expect(barButtons().map((each) => each.tabIndex)).toEqual([-1, -1, 0]);
+    // Its words are the app's to change.
+    await screen.rerender(
+      <Selecting
+        searchLabel="Search trails"
+        selectionText={{ selected: (count) => `${count} picked`, clear: "Deselect", bar: "Picked" }}
+      />,
+    );
+    expect([
+      bar()!.getAttribute("aria-label"),
+      barCount(),
+      barButtons().at(-1)?.textContent,
+    ]).toEqual(["Picked", "2 picked", "Deselect"]);
+    // Without search, it shows alone above the table.
+    await screen.rerender(<Selecting />);
+    expect(searchField()).toBeNull();
+    expect(barCount()).toBe("2 selected");
+    expect(bar()!.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      query("table").getBoundingClientRect().top,
+    );
+  });
+
+  it("an action gets the selected rows, in the table's order", async () => {
+    const onDelete = vi.fn<OnAction>();
+    await render(<Selecting selectionActions={actionsWith(undefined, onDelete)} />);
+    await userEvent.click(checkbox("Select Otter Bend"));
+    await userEvent.click(checkbox("Select Cedar Hollow"));
+    await userEvent.click(barButton("Delete"));
+    expect(onDelete.mock.calls.map(([rows]) => rows.map((row) => row.id))).toEqual([["t1", "t3"]]);
+    // The selection stays until the app or Clear empties it.
+    expect(selectedKeys()).toEqual(["t1", "t3"]);
+  });
+
+  it("Clear empties the selection and moves focus", async () => {
+    await render(<Searching />);
+    await userEvent.click(checkbox("Select Cedar Hollow"));
+    await userEvent.click(barButton("Clear"));
+    expect(selectedKeys()).toEqual([]);
+    expect(bar()).toBeNull();
+    expect(focused()).toBe("Select all rows");
+    // With no rows to select, to search instead.
+    await userEvent.click(checkbox("Select Lantern Ridge"));
+    await searchFor("zzz");
+    await vi.waitFor(() => expect(document.querySelector(".tl-data-table__state")).not.toBeNull());
+    expect(barCount()).toBe("1 selected");
+    await userEvent.click(barButton("Clear"));
+    expect(bar()).toBeNull();
+    expect(focused()).toBe("Search trails");
+  });
+
+  it("moves focus to select-all when the app clears the selection after an action", async () => {
+    await render(<ClearsAfterEdit />);
+    await userEvent.click(barButton("Edit"));
+    expect(bar()).toBeNull();
+    expect(focused()).toBe("Select all rows");
+  });
+
+  it("the bar spans the full width when it wraps", async () => {
+    const screen = await render(
+      <div style={{ inlineSize: "900px" }}>
+        <Selecting searchLabel="Search trails" />
+      </div>,
+    );
+    await userEvent.click(checkbox("Select Cedar Hollow"));
+    const toolbar = query(".tl-data-table__toolbar").getBoundingClientRect();
+    const search = query(".tl-data-table__toolbar > .tl-input-group").getBoundingClientRect();
+    // Beside search, as wide as its content.
+    expect(bar()!.getBoundingClientRect().top).toBeLessThan(search.bottom);
+    expect(bar()!.getBoundingClientRect().width).toBeLessThan(toolbar.width / 2);
+    expect(bar()!.hasAttribute("data-wrapped")).toBe(false);
+    await screen.rerender(
+      <div style={{ inlineSize: "340px" }}>
+        <Selecting searchLabel="Search trails" />
+      </div>,
+    );
+    await vi.waitFor(() => expect(bar()!.hasAttribute("data-wrapped")).toBe(true));
+    const narrow = query(".tl-data-table__toolbar").getBoundingClientRect();
+    const box = bar()!.getBoundingClientRect();
+    expect(box.top).toBeGreaterThan(
+      query(".tl-data-table__toolbar > .tl-input-group").getBoundingClientRect().bottom - 1,
+    );
+    expect([box.left, box.width]).toEqual([narrow.left, narrow.width]);
+    // Back beside search when there's room again.
+    await screen.rerender(
+      <div style={{ inlineSize: "900px" }}>
+        <Selecting searchLabel="Search trails" />
+      </div>,
+    );
+    await vi.waitFor(() => expect(bar()!.hasAttribute("data-wrapped")).toBe(false));
+  });
+
+  it("puts the checkbox column at the start in right-to-left text, and wraps the bar the same way", async () => {
+    await render(
+      <div dir="rtl" style={{ inlineSize: "340px" }}>
+        <Selecting searchLabel="Search trails" />
+      </div>,
+    );
+    const row = rowNamed("Cedar Hollow");
+    expect(row.cells[0]!.getBoundingClientRect().left).toBeGreaterThan(
+      row.cells[1]!.getBoundingClientRect().left,
+    );
+    await userEvent.click(checkbox("Select Cedar Hollow"));
+    await vi.waitFor(() => expect(bar()!.hasAttribute("data-wrapped")).toBe(true));
+    const toolbar = query(".tl-data-table__toolbar").getBoundingClientRect();
+    expect(bar()!.getBoundingClientRect().width).toBe(toolbar.width);
+    // Clear still ends the bar: at its left.
+    expect(barButton("Clear").getBoundingClientRect().left).toBeLessThan(
+      query(".tl-data-table__bar-count").getBoundingClientRect().left,
+    );
+  });
+
+  it("sorting keeps the selection", async () => {
+    const screen = await render(<Selecting />);
+    await userEvent.click(checkbox("Select Lantern Ridge"));
+    await userEvent.click(checkbox("Select Otter Bend"));
+    await userEvent.click(query(".tl-data-table__sort"));
+    // The app's server sends the rows in a new order, and the table reloads.
+    await screen.rerender(<Selecting rows={TRAILS} loading />);
+    await screen.rerender(<Selecting rows={TRAILS.toReversed()} />);
+    expect(selectedKeys()).toEqual(["t3", "t2"]);
+    expect(barCount()).toBe("2 selected");
+  });
+
+  it("loading more keeps it", async () => {
+    const more: Trail[] = TRAILS.map((trail) => ({ ...trail, id: `${trail.id}b` }));
+    const screen = await render(<Selecting footer="scroll" total={6} />);
+    await userEvent.click(selectAllBox());
+    await screen.rerender(<Selecting footer="scroll" total={6} rows={[...TRAILS, ...more]} />);
+    expect(selectedKeys()).toEqual(["t1", "t2", "t3"]);
+    expect(barCount()).toBe("3 selected");
+    expect(selectAllBox().indeterminate).toBe(true);
+    await userEvent.click(checkbox("Select Lantern Ridge"));
+    expect(barCount()).toBe("2 selected");
+  });
+
+  it("a new search keeps only rows still shown", async () => {
+    const onSelectionChange = vi.fn<OnSelection>();
+    await render(<Searching onSelectionChange={onSelectionChange} />);
+    await userEvent.click(selectAllBox());
+    // Cedar Hollow and Otter Bend have an "o"; Lantern Ridge doesn't.
+    await searchFor("o");
+    await vi.waitFor(() => expect(rowsOf()).toHaveLength(2));
+    expect(selectedKeys()).toEqual(["t1", "t3"]);
+    expect(barCount()).toBe("2 selected");
+    expect(onSelectionChange.mock.calls.at(-1)).toEqual([["t1", "t3"]]);
+    // Lantern Ridge doesn't come back selected.
+    await searchFor("");
+    await vi.waitFor(() => expect(rowsOf()).toHaveLength(3));
+    expect(selectedKeys()).toEqual(["t1", "t3"]);
+  });
+
+  it("a search from page 3 trims instead of clearing", async () => {
+    const onSelectionChange = vi.fn<OnSelection>();
+    const onPageChange = vi.fn<(page: number) => void>();
+    await render(
+      <Searching
+        footer="pager"
+        total={30}
+        defaultPage={3}
+        onPageChange={onPageChange}
+        onSelectionChange={onSelectionChange}
+      />,
+    );
+    await userEvent.click(checkbox("Select Cedar Hollow"));
+    await userEvent.click(checkbox("Select Lantern Ridge"));
+    await searchFor("o");
+    await vi.waitFor(() => expect(rowsOf()).toHaveLength(2));
+    expect(onPageChange.mock.calls).toEqual([[1]]);
+    expect(selectedKeys()).toEqual(["t1"]);
+    expect(onSelectionChange.mock.calls).toEqual([[["t1"]], [["t1", "t2"]], [["t1"]]]);
+  });
+
+  it("No results keeps it, turns off actions, and the round trip keeps the rows that return", async () => {
+    const onEdit = vi.fn<OnAction>();
+    await render(<Searching selectionActions={actionsWith(onEdit)} />);
+    await userEvent.click(checkbox("Select Cedar Hollow"));
+    await userEvent.click(checkbox("Select Lantern Ridge"));
+    await searchFor("zzz");
+    await vi.waitFor(() => expect(document.querySelector(".tl-data-table__state")).not.toBeNull());
+    expect(barCount()).toBe("2 selected");
+    expect(barButton("Edit").getAttribute("aria-disabled")).toBe("true");
+    expect(barButton("Delete").getAttribute("aria-disabled")).toBe("true");
+    expect(barButton("Clear").hasAttribute("aria-disabled")).toBe(false);
+    // Playwright waits for a control with aria-disabled to be enabled: press it anyway.
+    await userEvent.click(barButton("Edit"), { force: true });
+    expect(onEdit).not.toHaveBeenCalled();
+    // Back to every trail: both come back selected.
+    await searchFor("");
+    await vi.waitFor(() => expect(rowsOf()).toHaveLength(3));
+    expect(selectedKeys()).toEqual(["t1", "t2"]);
+    expect(barButton("Edit").hasAttribute("aria-disabled")).toBe(false);
+    await userEvent.click(barButton("Edit"));
+    expect(onEdit.mock.calls.map(([rows]) => rows.map((row) => row.id))).toEqual([["t1", "t2"]]);
+  });
+
+  it("Try again, No data and Error clear it", async () => {
+    const onSelectionChange = vi.fn<OnSelection>();
+    const props = { onSelectionChange, onRetry: () => {} };
+    const error = { title: "Couldn't load trails", retryLabel: "Try again" };
+    const screen = await render(<Selecting {...props} />);
+    await userEvent.click(checkbox("Select Cedar Hollow"));
+    await screen.rerender(<Selecting {...props} error={error} />);
+    expect(onSelectionChange.mock.calls.at(-1)).toEqual([[]]);
+    // Try again: placeholders, then the rows, with nothing selected.
+    await screen.rerender(<Selecting {...props} error={error} loading />);
+    await screen.rerender(<Selecting {...props} />);
+    expect(selectedKeys()).toEqual([]);
+    expect(bar()).toBeNull();
+    await userEvent.click(checkbox("Select Otter Bend"));
+    await screen.rerender(<Selecting {...props} rows={[]} />);
+    expect(onSelectionChange.mock.calls.at(-1)).toEqual([[]]);
+    await screen.rerender(<Selecting {...props} />);
+    expect(selectedKeys()).toEqual([]);
+  });
+
+  it("the first load clears a controlled selection", async () => {
+    const onSelectionChange = vi.fn<OnSelection>();
+    await render(
+      <Selecting rows={[]} loading selected={["t1"]} onSelectionChange={onSelectionChange} />,
+    );
+    expect(onSelectionChange.mock.calls).toEqual([[[]]]);
+  });
+
+  it("a page or page size change clears it", async () => {
+    const onSelectionChange = vi.fn<OnSelection>();
+    const props = { footer: "pager" as const, total: 30, onSelectionChange };
+    const screen = await render(<Selecting {...props} />);
+    await userEvent.click(checkbox("Select Cedar Hollow"));
+    await userEvent.click(button("Next page"));
+    expect(onSelectionChange.mock.calls.at(-1)).toEqual([[]]);
+    expect(selectedKeys()).toEqual([]);
+    await userEvent.click(checkbox("Select Otter Bend"));
+    await userEvent.click(sizeButton());
+    await userEvent.click(page.getByRole("menuitemradio", { name: "20" }));
+    expect(selectedKeys()).toEqual([]);
+    // A page change from the app, such as Back.
+    await screen.rerender(<Selecting {...props} page={2} />);
+    await userEvent.click(checkbox("Select Otter Bend"));
+    await screen.rerender(<Selecting {...props} page={1} />);
+    expect(selectedKeys()).toEqual([]);
+    expect(onSelectionChange.mock.calls.at(-1)).toEqual([[]]);
+  });
+
+  it("paused checkboxes do nothing", async () => {
+    const onSelectionChange = vi.fn<OnSelection>();
+    const screen = await render(<Selecting onSelectionChange={onSelectionChange} />);
+    await userEvent.click(checkbox("Select Cedar Hollow"));
+    await screen.rerender(<Selecting onSelectionChange={onSelectionChange} loading />);
+    expect(checkbox("Select Lantern Ridge").getAttribute("aria-disabled")).toBe("true");
+    expect(selectAllBox().getAttribute("aria-disabled")).toBe("true");
+    await userEvent.click(checkbox("Select Lantern Ridge"), { force: true });
+    await userEvent.click(selectAllBox(), { force: true });
+    rowNamed("Otter Bend").focus();
+    await userEvent.keyboard(" ");
+    expect(selectedKeys()).toEqual(["t1"]);
+    expect(checkbox("Select Lantern Ridge").checked).toBe(false);
+    expect(onSelectionChange.mock.calls).toEqual([[["t1"]]]);
+  });
+
+  it("an action can't run during a reload", async () => {
+    const onEdit = vi.fn<OnAction>();
+    const onSelectionChange = vi.fn<OnSelection>();
+    const props = { selectionActions: actionsWith(onEdit), onSelectionChange };
+    const screen = await render(<Selecting {...props} />);
+    await userEvent.click(checkbox("Select Cedar Hollow"));
+    await screen.rerender(<Selecting {...props} loading />);
+    expect(barButton("Edit").getAttribute("aria-disabled")).toBe("true");
+    await userEvent.click(barButton("Edit"), { force: true });
+    barButton("Edit").focus();
+    await userEvent.keyboard("{Enter}");
+    expect(onEdit).not.toHaveBeenCalled();
+    // Clear still works.
+    await userEvent.click(barButton("Clear"));
+    expect(onSelectionChange.mock.calls.at(-1)).toEqual([[]]);
+    expect(bar()).toBeNull();
+  });
+
+  it("follows a controlled selection", async () => {
+    const onSelectionChange = vi.fn<OnSelection>();
+    const screen = await render(
+      <Selecting selected={["t2"]} onSelectionChange={onSelectionChange} />,
+    );
+    expect(selectedKeys()).toEqual(["t2"]);
+    await userEvent.click(checkbox("Select Cedar Hollow"));
+    expect(onSelectionChange.mock.calls).toEqual([[["t2", "t1"]]]);
+    // Only what `selected` says shows.
+    expect(selectedKeys()).toEqual(["t2"]);
+    expect(checkbox("Select Cedar Hollow").checked).toBe(false);
+    await screen.rerender(
+      <Selecting selected={["t2", "t1"]} onSelectionChange={onSelectionChange} />,
+    );
+    expect(selectedKeys()).toEqual(["t1", "t2"]);
+  });
+
+  it("reports clearing and trimming to the app", async () => {
+    await render(<KeepsSelection />);
+    await userEvent.click(selectAllBox());
+    await searchFor("o");
+    await vi.waitFor(() => expect(rowsOf()).toHaveLength(2));
+    await searchFor("");
+    await vi.waitFor(() => expect(rowsOf()).toHaveLength(3));
+    // The app's own selection was trimmed, so Lantern Ridge stays unselected.
+    expect(selectedKeys()).toEqual(["t1", "t3"]);
+  });
+
+  it("announces the count, also after a trim or a clear", async () => {
+    await render(<Searching />);
+    expect(selectionSaid()).toBe("");
+    await userEvent.click(checkbox("Select Cedar Hollow"));
+    await vi.waitFor(() => expect(selectionSaid()).toBe("1 selected"));
+    await userEvent.click(checkbox("Select Lantern Ridge"));
+    await vi.waitFor(() => expect(selectionSaid()).toBe("2 selected"));
+    await searchFor("o");
+    await vi.waitFor(() => expect(selectionSaid()).toBe("1 selected"));
+    await userEvent.click(barButton("Clear"));
+    await vi.waitFor(() => expect(selectionSaid()).toBe("No rows selected"));
+    // Outside the table, which is busy while it loads.
+    expect(
+      document.querySelector('.tl-data-table > [role="status"]:last-of-type')!.closest("table"),
+    ).toBeNull();
+  });
+
+  it("has 44px checkboxes and bar buttons at 760px and narrower", async () => {
+    await page.viewport(760, 800);
+    await render(<Selecting />);
+    await userEvent.click(checkbox("Select Cedar Hollow"));
+    expect(sizeOf(labelOf(selectAllBox()))).toEqual([48, 44]);
+    expect(sizeOf(labelOf(checkbox("Select Otter Bend")))[1]).toBeGreaterThanOrEqual(44);
+    expect(sizeOf(labelOf(checkbox("Select Otter Bend")))[0]).toBe(48);
+    expect(barButtons().map((each) => each.getBoundingClientRect().height)).toEqual([44, 44, 44]);
   });
 });

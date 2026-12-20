@@ -106,7 +106,6 @@ export interface DataTableRowAction<Row> {
   tone?: "danger";
 }
 
-/** What `renderLink` gets. Spread all of it onto your router's link. */
 /** One action in the bar that shows while rows are selected (D-227, D-358). */
 export interface DataTableSelectionAction<Row> {
   /** What it does, such as "Edit". */
@@ -119,6 +118,7 @@ export interface DataTableSelectionAction<Row> {
   tone?: "danger";
 }
 
+/** What `renderLink` gets. Spread all of it onto your router's link. */
 export interface DataTableLinkProps {
   href: string;
   className: string;

@@ -3645,8 +3645,10 @@ describe("selection", () => {
       root.dataset["palette"] = palette;
       root.dataset["theme"] = theme;
       await render(<Selecting rowActions={[{ label: "Rename", onSelect: () => {} }]} />);
-      await userEvent.click(checkbox("Select Cedar Hollow"));
+      // With the keyboard: after a click, WebKit gives focus no visible ring.
       const row = rowNamed("Cedar Hollow");
+      row.focus();
+      await userEvent.keyboard(" ");
       const tint = paint(getComputedStyle(row).backgroundColor);
       const ringOn = async (element: HTMLElement): Promise<number> =>
         whileForced(element, ["focus-visible"], () =>
@@ -3819,15 +3821,19 @@ describe("selection", () => {
   });
 
   it("sorting keeps the selection", async () => {
-    const screen = await render(<Selecting />);
-    await userEvent.click(checkbox("Select Lantern Ridge"));
-    await userEvent.click(checkbox("Select Otter Bend"));
+    const onSelectionChange = vi.fn<OnSelection>();
+    const props = { selected: ["t2", "t3"], onSelectionChange };
+    const screen = await render(<Selecting {...props} />);
     await userEvent.click(query(".tl-data-table__sort"));
-    // The app's server sends the rows in a new order, and the table reloads.
-    await screen.rerender(<Selecting rows={TRAILS} loading />);
-    await screen.rerender(<Selecting rows={TRAILS.toReversed()} />);
+    // The app's server sends the rows in a new order, and the table reloads. Otter Bend has moved to
+    // another page: it isn't counted, but it isn't trimmed either.
+    await screen.rerender(<Selecting {...props} loading />);
+    await screen.rerender(<Selecting {...props} rows={TRAILS.toReversed().slice(1)} />);
+    expect(selectedKeys()).toEqual(["t2"]);
+    expect(barCount()).toBe("1 selected");
+    await screen.rerender(<Selecting {...props} rows={TRAILS.toReversed()} />);
     expect(selectedKeys()).toEqual(["t3", "t2"]);
-    expect(barCount()).toBe("2 selected");
+    expect(onSelectionChange).not.toHaveBeenCalled();
   });
 
   it("loading more keeps it", async () => {

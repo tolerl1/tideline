@@ -123,9 +123,9 @@ Selection is a set of row keys (`rowKey`, D-304), kept by the table or passed in
 and the bar are drawn only when the app asks for selection. Trimming after a search or filter waits
 for the new rows: the table marks a pending trim when the search or filters change, and trims once
 `loading` is off and `rows` is a new, non-empty array (so apps that don't set `loading` work too); an
-empty one is No results, which keeps the trim pending. Sort never trims. The bar sits in the existing toolbar, which is now drawn when there's search or selection; a
-ResizeObserver marks it wrapped when it drops below search, like the reference mockup's behavior. The
-alternative, selecting by clicking a row, lost: rows that open would conflict, and text selection
+empty one is No results, which keeps the trim pending. Sort never trims. The bar sits in the existing
+toolbar, which is now drawn when there's search or selection; a ResizeObserver marks it wrapped when
+it drops below search. The alternative, selecting by clicking a row, lost: rows that open would conflict, and text selection
 would tick rows by accident.
 
 ## Out of scope

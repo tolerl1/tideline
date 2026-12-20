@@ -1899,6 +1899,30 @@ describe("endless scroll", () => {
     await vi.waitFor(() => expect(onLoadMore).toHaveBeenCalledTimes(2));
   });
 
+  it("asks again after a stall when the end left and came back during the load", async () => {
+    let finish: (() => void) | undefined;
+    const onLoadMore = vi.fn<LoadMore>(
+      async () =>
+        new Promise<void>((done) => {
+          finish = done;
+        }),
+    );
+    await render(
+      <Trails footer="scroll" rows={MANY.slice(0, 50)} total={240} onLoadMore={onLoadMore} />,
+    );
+    await toEnd();
+    await vi.waitFor(() => expect(onLoadMore).toHaveBeenCalledTimes(1));
+    // While the load stands, the end leaves view and comes back.
+    await scrollBox(0);
+    await endLeft();
+    await toEnd();
+    // The load settles and brings nothing: once the landing wait ends, the end is near, so it asks
+    // again without having to leave once more.
+    finish?.();
+    await vi.waitFor(() => expect(onLoadMore).toHaveBeenCalledTimes(2));
+    expect(onLoadMore.mock.lastCall).toEqual([{ offset: 50, limit: 50 }]);
+  });
+
   it("says what's loaded, and when that's everything", async () => {
     const screen = await render(<Trails footer="scroll" rows={MANY.slice(0, 50)} total={240} />);
     const note = noteOf()!;

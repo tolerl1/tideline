@@ -103,8 +103,8 @@ scroll stall found in F14c's CI. `DataTable` stays unexported until F15 (D-300).
   (D-355). If the end stayed in view throughout, the table still waits for it to leave and come back
   before asking again, and the end leaving and coming back after the stall still asks again (D-334). A
   promise that never settles is outside this fix. Test: endless scroll › asks again after a stall when
-  the end left and came back during the load; › doesn't ask again after a stall while the end stays
-  in view; › asks again when the end leaves and comes back after a stall
+  the end left and came back during the load; › doesn't ask again for a load that brought nothing
+  (the end staying in view, then leaving and coming back after the stall)
 
 - AC-7: Storybook and docs:
   - The "Search and filters" story's stand-in server also filters Reported by preset (against a fixed
@@ -148,7 +148,7 @@ arrow key; a list of plain buttons instead would need its own keyboard handling.
 
 - [ ] T1: Records — this doc, `DECISIONS.md`, `docs/PLAN.md`, `TASKS.md`,
       `docs/features/data-table-filters.md`
-- [ ] T2: Endless scroll stall (AC-6) — `DataTable.tsx`, tests
+- [x] T2: Endless scroll stall (AC-6) — `DataTable.tsx`, tests
 - [ ] T3: Date filter (AC-1, AC-2, AC-3b) — `Filter.tsx`, `DataTable.tsx`, `filter-text.ts`,
       `data-table.css`, tests
 - [ ] T4: Number filter and wording (AC-3 to AC-5) — `Filter.tsx`, `DataTable.tsx`, `typed.ts`,

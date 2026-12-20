@@ -253,6 +253,8 @@ interface Ask {
   offset: number;
   status: "waiting" | "failed" | "stalled";
   id: number;
+  /** Whether the end has left view since the table asked: then a stall ends at once (D-355). */
+  left?: boolean;
 }
 
 /** A column without a width is never narrower than this, in px (D-304). */
@@ -688,12 +690,17 @@ export function DataTable<Row>({
       askForMore();
     }
   });
-  // The end leaving view ends a stall, so it can ask again when it's back (D-334).
+  // The end leaving view ends a stall, so it can ask again when it's back (D-334). Leaving while the
+  // request stands counts too, so coming back before it stalls doesn't need another leave (D-355).
+  const stalled = asking?.status === "stalled";
+  const left = asking?.left === true;
   useEffect(() => {
-    if (!near && asking?.status === "stalled") {
+    if (stalled && (!near || left)) {
       setAsk(null);
+    } else if (!near && !left && asking?.status === "waiting") {
+      setAsk((now) => (now === null ? now : { ...now, left: true }));
     }
-  }, [near, asking?.status]);
+  }, [near, stalled, left, asking?.status]);
   // Watches the note: the end is near when it's within NEAR_END px of the box's bottom.
   const noteShown = scrolling && showsRows;
   useEffect(() => {

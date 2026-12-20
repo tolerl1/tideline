@@ -110,24 +110,54 @@ const ACTIONS = [
  * Sorts the sample rows, as an app's server would. The table itself never reorders rows.
  *
  * @param sort - The order to put them in.
+ * @param reports - The rows to sort.
  * @returns The rows in that order.
  */
-function sortedReports(sort: DataTableSort | null): Report[] {
+function sortedReports(sort: DataTableSort | null, reports: Report[] = REPORTS): Report[] {
   if (sort === null) {
-    return REPORTS;
+    return reports;
   }
   const flip = sort.direction === "ascending" ? 1 : -1;
   const valueOf = (row: Report): string | number => {
     const value: unknown = Reflect.get(row, sort.key);
     return typeof value === "number" ? value : String(value);
   };
-  return REPORTS.toSorted((a, b) => {
+  return reports.toSorted((a, b) => {
     const [x, y] = [valueOf(a), valueOf(b)];
     const order =
       typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y));
     return order * flip;
   });
 }
+
+/** Sixty made-up reports for the pager: twelve trails, five ways each. */
+const MANY: Report[] = [
+  "Cedar Hollow",
+  "Lantern Ridge",
+  "Otter Bend",
+  "Fern Gully",
+  "Granite Steps",
+  "Heron Marsh",
+  "Juniper Flats",
+  "Kestrel Point",
+  "Maple Run",
+  "Quarry Rim",
+  "Sandpiper Shore",
+  "Willow Creek",
+].flatMap((name, at) =>
+  ["Loop", "Spur", "Overlook", "Connector", "Trail"].map((kind, way) => {
+    const index = at * 5 + way;
+    return {
+      id: `m${index + 1}`,
+      trail: `${name} ${kind}`,
+      region: ["Foothills", "North Ridge", "River Valley", "Coast"][index % 4] ?? "Foothills",
+      difficulty: ["Easy", "Moderate", "Hard"][index % 3] ?? "Easy",
+      status: ["Open", "Open", "Muddy", "Closed"][index % 4] ?? "Open",
+      report: `2026-${index % 2 === 0 ? "11" : "12"}-${String((index % 28) + 1).padStart(2, "0")}`,
+      distance: Math.round(((index * 7) % 90) + 10) / 10,
+    };
+  }),
+);
 
 const meta = preview.meta({
   title: "Data display/DataTable",
@@ -335,6 +365,43 @@ export const States = meta.story({
           rowActions={ACTIONS}
         />
       </div>
+    );
+  },
+});
+
+/**
+ * Paged on the "server": Rows per page, Previous and Next ask for another page, and a new sort goes
+ * back to page 1. The table shows the rows it's given and never slices them.
+ */
+export const Pager = meta.story({
+  render: () => {
+    const [sort, setSort] = useState<DataTableSort | null>({
+      key: "report",
+      direction: "descending",
+    });
+    const [page, setPage] = useState(1);
+    const [size, setSize] = useState(10);
+    const sorted = sortedReports(sort, MANY);
+    return (
+      <DataTable
+        label="Trail reports"
+        columns={COLUMNS}
+        rows={sorted.slice((page - 1) * size, page * size)}
+        rowKey={(row) => row.id}
+        {...WORDING}
+        sort={sort}
+        onSortChange={(next) => {
+          setSort(next);
+          setPage(1);
+        }}
+        rowActions={ACTIONS}
+        footer="pager"
+        total={sorted.length}
+        page={page}
+        onPageChange={setPage}
+        pageSize={size}
+        onPageSizeChange={setSize}
+      />
     );
   },
 });

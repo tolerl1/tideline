@@ -609,3 +609,17 @@ the agent for the owner to review.
   the real boundary, with no main-only environment for now. (user)
 - D-325 Every run writes what it did, or why it didn't, to its summary page, and a run with nothing to
   release succeeds. (agent's call)
+- D-326 F14b2 is the pager and the flaky check's fix; endless scroll is F14b3, so D-310 and D-319
+  now belong to F14b3. Amends D-309. (user)
+- D-327 Each toolbar change in the docs-page checks waits for Storybook's rebuild of the page, and a
+  catalog check runs the DataTable page with the browser slowed 8×. Replaces the "finish drawing
+  first" guess; the States story keeps its switch. (user, amending the approved AC-1)
+- D-328 With no `footer`, the table shows all its rows and no footer. (agent's call)
+- D-329 The pager's `page` and `pageSize` are controlled or kept, and a new size goes back to page
+  1. `total` is the number of matching rows on the server. Past the last page, the table asks for
+     the last page. (agent's call)
+- D-330 The footer is a group named "Pages", inside the table's edge below a light line, and wraps
+  in a narrow container. Previous and Next show those words and are named "Previous page" and "Next
+  page"; their chevrons flip in right-to-left text. (agent's call)
+- D-331 The range is in a polite live region that follows `page` at once. When Previous or Next turns
+  off with focus, focus moves to the other one, or to Rows per page. (agent's call)

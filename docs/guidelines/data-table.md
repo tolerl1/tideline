@@ -21,6 +21,10 @@ const columns: DataTableColumn<Report>[] = [
   rowKey={(row) => row.id}
   sort={sort}
   onSortChange={fetchSorted}
+  footer="pager"
+  total={matching}
+  page={page}
+  onPageChange={fetchPage}
   rowHref={(row) => `/trails/${row.id}`}
   rowActions={[{ label: "Rename", onSelect: rename }]}
   loading={isLoading}
@@ -94,6 +98,32 @@ and screen readers would read it less like a table. Screen readers learn the key
 the row that has the Tab stop: "Up and Down move between rows." It's read when people Tab to the rows,
 and dropped after the first arrow key. Change its words with **`rowKeysHint`**.
 
+## Pager
+
+**`footer="pager"`** adds Rows per page, Previous and Next below the rows, with the rows shown: "1–10
+of 60". Like sorting, paging is the server's: the table never slices `rows`. When people ask for
+another page, fetch it and pass its rows in. Without `footer`, there's no pager and every row you pass
+shows.
+
+- **`total`** is how many rows match on the server, for "of 60". Pass it: without it, the pager counts
+  the rows it's given.
+- **`page`** (from 1) and **`pageSize`** are the page shown and its size, when the app keeps them, such
+  as in the page's address. **`defaultPage`** and **`defaultPageSize`** are where to start when it
+  doesn't.
+- **`onPageChange`** gets the page to show, and **`onPageSizeChange`** the new size. A new size goes back
+  to page 1, and so should a new sort.
+- **`pageSizes`** are the sizes Rows per page offers: 10, 20 and 50 unless you pass your own.
+- If the total shrinks while people are on a later page, such as after a filter, the table asks for the
+  last page, so nobody is left on an empty one with no way back.
+- **`footerText`** replaces any of the pager's words, which are English unless you pass your own:
+  `rowsPerPage`; `previous` and `next`, and their names for screen readers, `previousPage` ("Previous
+  page") and `nextPage`; `pages`, the pager's own name; and `range`, a function that writes "1–10 of
+  60".
+
+While the next page loads, set `loading`: the rows fade, as below, and the pager stays. With
+placeholder rows, No data or an error, it hides. Screen readers hear the new range when the page
+changes. When Previous or Next turns off on the first or last page, focus moves to the other one.
+
 ## Row actions
 
 **`rowActions`** gives each row a ⋯ button that opens a [`Menu`](menu.md) of its actions, such as
@@ -109,8 +139,8 @@ doesn't open. One shows at a time. Screen readers already read the full text, so
 
 ## Loading, no data and errors
 
-The table shows what's happening in place of its rows, under its headings. Every word is yours: the
-table has none of its own.
+The table shows what's happening in place of its rows, under its headings. Every word in these states
+is yours: the table has none of its own.
 
 - **`loading`** says rows are on their way.
   - With no rows yet, the table shows placeholder rows. Screen readers skip them and hear
@@ -140,3 +170,4 @@ page.
 4. **Keep the ⋯ menu short.** A row's few actions go there; actions on many rows come with selection.
 5. **Say what's loading, and what's missing.** "Loading trail reports" and "No trail reports yet", not
    "Loading" and "No data".
+6. **Pass the total.** "1–10 of 60" needs the number of matching rows on the server.

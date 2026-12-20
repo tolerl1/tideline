@@ -1,6 +1,6 @@
 # Release on demand
 
-Status: in review
+Status: done
 
 ## Goal
 

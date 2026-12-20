@@ -1,5 +1,6 @@
 // Emulates a device's settings in whichever engine the tests run. What an engine can't do is named
-// here, so a test that needs it can say so with `it.skipIf(...)`.
+// here, so a test that needs it can say so with `it.skipIf(...)`. The catalog checks slow the
+// CPU through Chromium's DevTools, which WebKit doesn't have (test/catalog/docs-pages.check.ts).
 import { cdp, commands, page, server } from "vitest/browser";
 import type { MediaFeatures } from "./browser-commands.js";
 

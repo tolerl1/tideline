@@ -615,12 +615,16 @@ it("a press shows at once, then fades out, without any fade under reduced motion
         {["buttons", "chips", "tabs and rows", "toast", "data table"].map((name) => (
           <div key={name}>{SCENES[name]?.draw()}</div>
         ))}
+        {/* Room to scroll the last controls up from under the toast. */}
+        <div style={{ blockSize: "50vh" }} />
       </>,
     );
     expect(fades.map(duration)).toEqual(fades.map(() => "0.15s"));
-    const pressed = await sequentially(fades, async (text) =>
-      whileForced(control(text), ["active"], () => duration(text)),
-    );
+    const pressed = await sequentially(fades, async (text) => {
+      // WebKit presses for real: keep the control clear of the toast fixed along the bottom.
+      control(text).scrollIntoView({ block: "center" });
+      return whileForced(control(text), ["active"], () => duration(text));
+    });
     expect(pressed).toEqual(fades.map(() => "0s"));
     await setMedia({ "prefers-reduced-motion": "reduce" });
     expect(fades.map(duration)).toEqual(fades.map(() => "0s"));

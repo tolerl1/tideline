@@ -4294,7 +4294,8 @@ describe("view", () => {
     expect(viewItem("Comfortable").getBoundingClientRect().top).toBeGreaterThanOrEqual(listBox.top);
   });
 
-  it("compact rows are shorter with smaller text", async () => {
+  // Desktop sizes: on a phone, Compact rows keep 44px (tested below).
+  it.skipIf(isIphone)("compact rows are shorter with smaller text", async () => {
     await render(<Trails rowActions={[{ label: "Rename", onSelect: () => {} }]} />);
     const heading = query("th").getBoundingClientRect().height;
     expect(rowsOf()[0]!.getBoundingClientRect().height).toBe(44);

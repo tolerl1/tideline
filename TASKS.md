@@ -51,7 +51,7 @@ Files: `src/components/data-table/` (`DataTable.tsx`, `data-table.css`,
 order changes, and the component table in `README.md`. Sample content: made-up trail reports (Trail,
 Region, Difficulty, Status, Last report, Distance in miles).
 
-Each part ticks its own entries; the last two entries in F14e are checked again across the whole
+Each part ticks its own entries; the last two entries in F14e2 are checked again across the whole
 table there, after each part has covered its own pieces (D-295).
 
 ##### F14a: the table, sort, long text, opening rows and the row ⋯ menu
@@ -142,16 +142,21 @@ table there, after each part has covered its own pieces (D-295).
 - [x] Focusable rows: Space selects, Enter opens with `onRowOpen` or `rowHref`; a live region
       announces the selection count and state changes (D-254)
 
-##### F14e: View menu, resizing and saved settings
+##### F14e: View menu and saved settings (D-362)
 
-- [ ] Column widths, hidden columns and density saved per person under an app's key; View → Reset
-      column widths (D-220)
+- [x] Hidden columns and density saved per person under an app's key, or kept by the app (D-220,
+      D-365)
+- [x] View menu: columns (checkbox items), density (radio items); Compact keeps 44px tap areas
+      (D-229, D-258, D-363, D-364)
+- [x] The View menu is taller than a menu's usual limit (just under half the screen): density stays
+      in view and only the column list scrolls (D-297) — `src/components/data-table/`,
+      `src/components/menu/menu.css`
+
+##### F14e2: resizing, the pinned column and the whole-table check (D-362)
+
+- [ ] Column widths saved with the other settings; View → Reset column widths, between density and the
+      columns (D-220, D-297)
 - [ ] Column resize by drag and arrow keys; pinned checkbox column (D-224)
-- [ ] View menu: columns (checkbox items), density (radio items), Reset column widths; Compact keeps
-      44px tap areas (D-229, D-258)
-- [ ] The View menu is taller than a menu's usual limit (just under half the screen), so on an 800px
-      screen Reset column widths scrolls out of sight: let it fit, or move Reset to the top —
-      `src/components/data-table/`, `src/components/menu/menu.css`
 - [ ] View, row-action and filter menus and popovers: arrow keys, Escape, focus returned to their
       button (D-254)
 - [ ] 44px tap targets at 760px and narrower, hover only in `@media (hover: hover)` with a pressed

@@ -202,6 +202,7 @@ describe.each([
       "EndlessScroll",
       "SearchAndFilters",
       "Selection",
+      "ViewAndSettings",
     ],
     [
       '(["card", "background"] as const)',
@@ -227,6 +228,8 @@ describe.each([
       "onLoadMore=",
       "selectionActions=",
       "onSelectionChange=",
+      "settingsKey=",
+      "onViewChange=",
     ],
   ],
   [

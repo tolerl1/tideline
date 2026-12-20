@@ -11,16 +11,27 @@
   line-height: var(--leading-normal);
 }
 
-/* Above the table: the search field (D-344), the selection bar (D-227); F14e's View joins them. */
+/*
+ * Above the table: the search field (D-344) and the selection bar (D-227), which wrap in their own
+ * part, then View at the end of the first line, where it stays when the bar wraps (D-229).
+ */
 .tl-data-table__toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
   gap: var(--space-2);
   margin-block-end: var(--space-3);
 }
 
-.tl-data-table__toolbar > .tl-input-group {
+.tl-data-table__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.tl-data-table__tools > .tl-input-group {
   inline-size: 15rem;
   max-inline-size: 100%;
 }
@@ -805,5 +816,43 @@
     forced-color-adjust: none;
     background-color: Highlight;
     color: HighlightText;
+  }
+}
+
+/*
+ * The View menu: when it's taller than a menu may be, density stays in view and only the column
+ * list, last, scrolls (D-297, D-363).
+ */
+.tl-data-table__view .tl-menu__list:popover-open {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tl-data-table__view .tl-menu__group {
+  flex: none;
+}
+
+.tl-data-table__view .tl-menu__group:last-child {
+  flex: 0 1 auto;
+  min-block-size: 0;
+  overflow: hidden auto;
+}
+
+/*
+ * Compact: smaller cell text, and shorter rows where tap targets may be small; on phones and touch
+ * screens rows stay tall enough for 44px tap areas (D-258, D-364). Headings, toolbar and footer stay.
+ */
+.tl-data-table[data-density="compact"] .tl-data-table__cell {
+  font-size: 0.8125rem;
+}
+
+@media (min-width: 761px) and (not (pointer: coarse)) {
+  .tl-data-table[data-density="compact"] .tl-data-table__cell {
+    block-size: 2.125rem;
+  }
+
+  .tl-data-table[data-density="compact"] .tl-data-table__cell[data-type="select"] > .tl-selection {
+    min-block-size: 2.125rem;
   }
 }

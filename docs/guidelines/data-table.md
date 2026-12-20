@@ -240,6 +240,30 @@ you can see.
   replaces the selection's words: `selectRow`, `selectPage`, `selectLoaded`, `selectAll`, `bar`,
   `selected`, `noneSelected` and `clear`.
 
+## View and saved settings
+
+A **View** button ends the toolbar, and stays at the end of its first line. Its menu lets each person
+shape the table:
+
+- **Row density:** Comfortable, or Compact for shorter rows and smaller text, to see more at once. On
+  phones and touch screens Compact rows keep their height, so every control in them is still a 44px
+  tap target; only the text gets smaller.
+- **Show columns:** a checkbox item per column. The first column names each row, so it always shows.
+  A hidden column's filter turns off, since nothing would show it's on; a sort by it stays. A click or
+  Space changes a column and keeps the menu open, and Enter changes it and closes the menu. When the
+  list is long, only the columns scroll, so density stays in view.
+
+Where the choices are kept:
+
+- **`settingsKey`**, such as `"trail-reports"`, saves them in the browser (`localStorage`) and starts
+  from them next time. Give each table its own key. They stay on that device and browser.
+- **`view`** and **`onViewChange`** let you keep them yourself, such as with the person's account so
+  they follow them to other devices. A view is `{ density?, hidden? }`, with `hidden` the hidden
+  columns' keys. With `view`, the table never reads or writes browser storage.
+- **`defaultView`** is where the table starts when nothing is saved and `view` isn't given.
+- **`viewMenu={false}`** leaves View out, such as for a short table with only a few columns, and
+  **`viewText`** replaces its words: `view`, `density`, `comfortable`, `compact` and `columns`.
+
 ## Long text
 
 Text too long for its column ends in "…". Its full text shows in a tooltip when people rest the pointer

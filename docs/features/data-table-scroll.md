@@ -1,6 +1,6 @@
 # DataTable, wide layout: endless scroll (F14b3)
 
-Status: building
+Status: in review
 
 ## Goal
 
@@ -124,7 +124,7 @@ inside the box, stuck to its start edge like the state message. An `Intersection
 rooted at the box with an 88px bottom margin, says when the end is near; one effect asks when it's
 near and nothing blocks it. The wording moves from `Pager.tsx` into a shared `footer-text.ts`.
 
-Alternative: a `scroll` event comparing `scrollTop` with `scrollHeight`, as the mockup does. It lost
+Alternative: a `scroll` event comparing `scrollTop` with `scrollHeight`. It lost
 because it doesn't fire when the first rows don't fill the box, and it runs on every scroll.
 
 ## Out of scope

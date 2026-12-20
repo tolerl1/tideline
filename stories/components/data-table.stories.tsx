@@ -5,12 +5,11 @@ import "../../src/components/data-table/data-table.css";
 import {
   DataTable,
   type DataTableColumn,
-  type DataTableDatePreset,
-  type DataTableFilter,
   type DataTableFilters,
   type DataTableSort,
 } from "../../src/components/data-table/DataTable.js";
 import { Badge, Button, Icon, SegmentedControl } from "../../src/index.js";
+import { matching as serverMatching } from "../support/sample-server.js";
 
 /** One trail's latest report. Made up. */
 interface Report {
@@ -486,52 +485,9 @@ const SPREAD: Report[] = MANY.map((report, at) =>
   Object.assign(structuredClone(report), { region: REGIONS[at % REGIONS.length] ?? "Foothills" }),
 );
 
-/** Whether a text contains a part, ignoring case. */
-function has(text: string, part: string): boolean {
-  return text.toLocaleLowerCase().includes(part.toLocaleLowerCase());
-}
-
-/** The made-up "today" the sample server counts dates back from, in its own time zone (D-351). */
-const TODAY = "2026-12-20";
-const DAY = 24 * 60 * 60 * 1000;
-
-/** Whether a report's date falls in a preset span, as an app's server would decide it. */
-function inPreset(date: string, preset: DataTableDatePreset): boolean {
-  if (preset === "month") {
-    return date.slice(0, 7) === TODAY.slice(0, 7);
-  }
-  const days = (Date.parse(TODAY) - Date.parse(date)) / DAY;
-  return days >= 0 && days < (preset === "last7" ? 7 : 14);
-}
-
-/** Whether a row's value passes one filter. */
-function passes(value: unknown, filter: DataTableFilter): boolean {
-  if ("contains" in filter) {
-    return has(String(value), filter.contains);
-  }
-  if ("values" in filter) {
-    return filter.values.includes(String(value));
-  }
-  if ("preset" in filter) {
-    return inPreset(String(value), filter.preset);
-  }
-  const number = Number(value);
-  return (filter.min ?? -Infinity) <= number && number <= (filter.max ?? Infinity);
-}
-
-/**
- * Searches and filters the sample rows, as an app's server would. The table itself never filters.
- *
- * @param search - Text the trail's name must contain.
- * @param filters - The filters that are on.
- * @returns The matching rows.
- */
+/** Searches and filters the sixty reports, as an app's server would. */
 function matching(search: string, filters: DataTableFilters): Report[] {
-  return SPREAD.filter(
-    (row) =>
-      has(row.trail, search) &&
-      Object.entries(filters).every(([key, filter]) => passes(Reflect.get(row, key), filter)),
-  );
+  return serverMatching(SPREAD, "trail", search, filters);
 }
 
 /** Each value of a column with how many rows have it, as the server would count them (D-259). */

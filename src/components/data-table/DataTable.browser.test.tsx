@@ -2930,6 +2930,21 @@ describe("filters", () => {
     expect(rangeIn(own)[1].getAttribute("aria-invalid")).toBe("true");
   });
 
+  it("writes an app's range without an exponent", async () => {
+    await render(<Filtered filters={{ distance: { min: 1e-7, max: 1e21 } }} />);
+    expect(filterButton("Distance").getAttribute("aria-label")).toBe(
+      "Filter Distance, 0.0000001–1000000000000000000000 mi",
+    );
+    const panel = await openFilter("Distance");
+    expect(rangeIn(panel).map((field) => field.value)).toEqual([
+      "0.0000001",
+      "1000000000000000000000",
+    ]);
+    await pause();
+    expect(messageIn(panel).textContent).toBe("");
+    expect(rangeIn(panel)[0].hasAttribute("aria-invalid")).toBe(false);
+  });
+
   it("closing an invalid range puts back the filter that's on, valid half and all", async () => {
     const onFiltersChange = vi.fn<OnFilters>();
     await render(

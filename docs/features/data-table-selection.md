@@ -109,7 +109,7 @@ F14c2's two review follow-ups. `DataTable` stays unexported until F15 (D-300).
   - The Search and filters story's sample server is tested for the rows it keeps: date presets, ranges
     and options.
 
-  Test: filters › writes an app's range without an exponent; `test/sample-reports.test.ts`
+  Test: filters › writes an app's range without an exponent; `test/sample-server.test.ts`
 
 - AC-9: Storybook and docs: a Selection story on DataTable's page (controlled, with Edit and Delete
   actions that only show a note), the catalog check's list updated, and a Selection section in
@@ -155,8 +155,8 @@ would tick rows by accident.
 
 ## Tasks
 
-- [ ] T1: Mark F14c2's doc done; F14c2's follow-ups (exponent, sample server moved to
-      `stories/support/sample-reports.ts` with a node test) — `Filter.tsx`,
+- [x] T1: Mark F14c2's doc done; F14c2's follow-ups (exponent, sample server moved to
+      `stories/support/sample-server.ts` with a node test) — `Filter.tsx`,
       `DataTable.browser.test.tsx`, `stories/components/data-table.stories.tsx`, `test/`
 - [ ] T2: Checkbox column, select-all, Space, `aria-selected`, controlled selection, live region —
       `DataTable.tsx`, `data-table.css`, `DataTable.browser.test.tsx`

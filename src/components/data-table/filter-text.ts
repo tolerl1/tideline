@@ -42,6 +42,17 @@ export interface DataTableFilterText {
   minAboveMax: string;
 }
 
+/**
+ * A number as plain decimal text, never with an exponent (`1e21` is "1000000000000000000000"), so
+ * a range field reads it back as a number.
+ */
+export function plainNumber(value: number): string {
+  const text = String(value);
+  return /e/i.test(text)
+    ? value.toLocaleString("en-US", { useGrouping: false, maximumFractionDigits: 100 })
+    : text;
+}
+
 /** A number with its unit after a space, or alone. */
 const withUnit = (text: string, unit?: string): string =>
   unit === undefined || unit === "" ? text : `${text} ${unit}`;
@@ -66,9 +77,9 @@ export const FILTER_TEXT: DataTableFilterText = {
   minPlaceholder: "Min",
   maxPlaceholder: "Max",
   rangeTo: "to",
-  between: (min, max, unit) => withUnit(`${min}–${max}`, unit),
-  atLeast: (min, unit) => `at least ${withUnit(String(min), unit)}`,
-  upTo: (max, unit) => `up to ${withUnit(String(max), unit)}`,
+  between: (min, max, unit) => withUnit(`${plainNumber(min)}–${plainNumber(max)}`, unit),
+  atLeast: (min, unit) => `at least ${withUnit(plainNumber(min), unit)}`,
+  upTo: (max, unit) => `up to ${withUnit(plainNumber(max), unit)}`,
   notANumber: "Enter a number",
   minAboveMax: "Min is more than max",
 };

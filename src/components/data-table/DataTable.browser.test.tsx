@@ -1885,6 +1885,9 @@ describe("endless scroll", () => {
       <Trails footer="scroll" rows={MANY.slice(0, 50)} total={240} onLoadMore={onLoadMore} />,
     );
     await toEnd();
+    // The note says this before the table asks too: wait for the ask, its wait, and then the stall.
+    await vi.waitFor(() => expect(onLoadMore).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(noteText()).toBe("Loading more…"));
     await vi.waitFor(() => expect(noteText()).toBe("Showing 50 of 240"));
     await settle();
     expect(onLoadMore).toHaveBeenCalledTimes(1);

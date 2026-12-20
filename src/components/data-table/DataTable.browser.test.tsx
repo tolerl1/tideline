@@ -2161,6 +2161,19 @@ const inputIn = (panel: HTMLElement): HTMLInputElement => {
   }
   return field;
 };
+/** Puts text in a field as typing does, at once: React hears an input event. */
+function typeAtOnce(field: HTMLInputElement, text: string): void {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(field, text);
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+}
+/** Waits, a frame at a time, until something is true, for up to 300 frames. */
+async function framesUntil(done: () => boolean): Promise<void> {
+  for (let frame = 0; frame < 300 && !done(); frame += 1) {
+    // oxlint-disable-next-line no-await-in-loop -- each frame waits for the last
+    await new Promise((next) => requestAnimationFrame(next));
+  }
+  expect(done()).toBe(true);
+}
 /** Waits past the typing pause. */
 const pause = async (): Promise<void> => new Promise((done) => setTimeout(done, 400));
 
@@ -2389,8 +2402,9 @@ describe("filters", () => {
       <Filtered
         rows={[]}
         searchLabel="Search trails"
-        defaultSearch="x"
-        defaultFilters={{ trail: { contains: "gor" } }}
+        // Kept by an app that hasn't applied the clear yet, so only the table can drop the typing.
+        search="x"
+        filters={{ trail: { contains: "gor" } }}
         onFiltersChange={onFiltersChange}
         onSearchChange={onSearchChange}
       />,
@@ -2399,20 +2413,25 @@ describe("filters", () => {
     await userEvent.type(query("input", panel), "g");
     await userEvent.keyboard("{Escape}");
     onFiltersChange.mockClear();
-    // Pending again: search typing, and the filter reopened and typed in.
-    await userEvent.type(searchField()!, "y");
-    await openFilter("Trail");
-    await userEvent.type(query("input", panelOf("Trail")), "e");
-    await userEvent.click(query(".tl-data-table__state .tl-button"));
-    await pause();
-    // The press outside closes the panel, and closing reports its text (D-349). WebKit closes it
-    // before the click, so that report comes first; Chromium closes it after, with nothing left to
-    // report. Either way, the last word is the clear, and nothing follows it.
-    expect(onFiltersChange.mock.lastCall).toEqual([{}]);
+    // The pause runs out only when the test says so, however slow the browser is. Vitest's own
+    // clicks and typing move a fake clock on by the real time they take, so these act on the page
+    // directly.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      // Pending again: search typing, and the filter reopened and typed in.
+      typeAtOnce(searchField()!, "xy");
+      filterButton("Trail").click();
+      await framesUntil(() => isOpen("Trail"));
+      typeAtOnce(inputIn(panelOf("Trail")), "gorge");
+      // A click from script: the open panel stays open, with its typing still waiting.
+      query(".tl-data-table__state .tl-button").click();
+      await framesUntil(() => searchField()!.value === "");
+      vi.advanceTimersByTime(1000);
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(onFiltersChange.mock.calls).toEqual([[{}]]);
     expect(onSearchChange.mock.calls).toEqual([[""]]);
-    const reports = onFiltersChange.mock.calls.length;
-    await pause();
-    expect(onFiltersChange).toHaveBeenCalledTimes(reports);
     expect(searchField()!.value).toBe("");
   });
 

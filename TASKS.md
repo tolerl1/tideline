@@ -197,6 +197,8 @@ Files: as F14, plus the phone parts in `src/components/data-table/`.
       (D-254)
 - [ ] Phone rows and bar: tap targets, pressed looks, high-contrast mode, reduced motion, contrast
       (D-254)
+- [ ] F15d: a selection kept from the wide layout must show in select mode or be cleared, never stay
+      hidden (D-381)
 
 #### F16: Patterns
 

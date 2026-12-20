@@ -1,6 +1,6 @@
 # DataTable, wide layout: endless scroll (F14b3)
 
-Status: in review
+Status: done
 
 ## Goal
 

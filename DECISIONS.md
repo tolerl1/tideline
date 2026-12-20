@@ -640,3 +640,29 @@ the agent for the owner to review.
 - D-339 A load-more is `onLoadMore` alone, with `loading` off. When a load with `loading` on
   finishes, the rows count as replaced (a new query): the box scrolls back to its top and a wait or
   failure clears. No comparing row counts or first rows. (user)
+- D-340 F14c is two PRs: F14c search, No results, the filter buttons, the text and checklist filters,
+  and F14b3's two follow-ups; F14c2 date presets and number range. (user)
+- D-341 Filter buttons show only when the app passes `onFiltersChange`; a column opts out with
+  `filter: false`, and an `options` column needs its `options`. Amends D-223's "every column". (user)
+- D-342 Filters apply as you go: typed text after a 300ms pause (Enter at once), a tick at once. The
+  panel stays open while the results load. (user)
+- D-343 No results and the filter panels' words have English defaults the app can replace, like
+  D-318. Amends D-250. With no rows, No results shows when a search or filter is on, No data
+  otherwise, and the footer hides in No results too. (user)
+- D-344 Search shows with `searchLabel`, its name and placeholder; `search` is controlled or kept;
+  typing reports after 300ms, Enter at once. (agent's call)
+- D-345 `filters` maps a column key to its filter: text `{ contains }`, options `{ values }`. An empty
+  filter is dropped. Controlled or kept from `defaultFilters`. (agent's call)
+- D-346 A new search or filter goes back to page 1 with the pager, and to the top of endless scroll,
+  whether or not the app sets `loading`. (agent's call)
+- D-347 The filter button is a ghost icon button after the sort button: `--accent-soft` fill and
+  `--accent-text` when on, plus a count for options or a dot for text, so the state isn't shown by
+  color alone; named with its summary. The dot is a deliberate difference from the mockup (D-082).
+  (agent's call)
+- D-348 The checklist uses Checkbox with its count at the end, and a search field over 6 options; a
+  panel whose filter is on ends with Clear filter. (agent's call)
+- D-349 Closing a text panel reports its pending text at once; Enter reports and closes. A typed
+  field takes the app's value only when it differs from the last one reported, and clearing or
+  unmounting cancels a pending report. (agent's call)
+- D-350 After `onLoadMore` settles, the note says "Loading more…" for up to 500ms more, until the rows
+  land; StrictMode's second run asks nothing. (agent's call)

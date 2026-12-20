@@ -668,3 +668,17 @@ the agent for the owner to review.
   land. New rows move the end, so the table asks the browser again where it is before asking for
   more; it no longer asks again at once when rows land. StrictMode's second run asks nothing, since
   the end is never near on mount, so it needs no guard. (agent's call)
+- D-351 A date filter reports a preset name, `{ preset: "last7" | "last14" | "month" }`, never dates:
+  the server works out the dates in its own time zone, and a saved address keeps its meaning. Any time
+  is no filter; an unknown preset stays on until cleared. (user)
+- D-352 The date filter is a RadioGroup that applies each choice at once and stays open, as the
+  checklist does. A deliberate difference from the mockup, which closes on a pick (D-082). (agent's
+  call, told to the user)
+- D-353 A number filter is `{ min?, max? }` as numbers: Min to Max fields with the unit after them,
+  reported after the typing pause like text. A number is plain decimal text; 0 counts. Text that isn't
+  a number, or a Min above the Max, shows a message in a live region once typing pauses and reports
+  nothing; closing then drops the whole draft. (agent's call, told to the user)
+- D-354 Date and number filters mark their button with the dot, as text does, and are named with a
+  short summary ("Last 7 days", "2–8 mi"); their words are in `filterText`. (agent's call)
+- D-355 Endless scroll remembers that the end left view while a load was pending, so a stall after
+  it ends at once and the table can ask again. (agent's call)

@@ -165,40 +165,53 @@ table there, after each part has covered its own pieces (D-295).
       `src/components/forced-colors.browser.test.tsx`, `test/hover.test.ts`, and
       `test/token-names.ts` with `docs/guidelines/color.md` for new contrast pairs
 
-#### F15: DataTable, phone layout
+#### F15: DataTable, phone layout (D-371)
 
 Files: as F14, plus the phone parts in `src/components/data-table/`.
 
-- [ ] One component; its layout follows its container's width, with 600px as the switch (D-218)
-- [ ] Export `DataTable` and its types from `src/index.ts`, bundle `data-table.css` in
-      `components.css`, add it to the README's component table, and drop the Storybook page's "In
-      progress" note, the guideline's "isn't in the package yet" line and the checks' exceptions
-      (D-300)
-- [ ] The phone layout and behavior below 600px of container width (D-218)
-- [ ] Stacked rows: primary line, secondary line (date · region), trailing value, optional `icon`
-      (D-235)
-- [ ] `groupBy` date or status with headings; date grouping keeps date order (D-236)
-- [ ] Search field with a filter button and a badge counting filters (`Input` `icon` and `end` with
-      `InputButton`, D-279); active filters as chips whose ✕ removes them (D-237)
+##### F15a: the switch, stacked rows, groups, the details sheet and states
+
+- [x] One component; its layout follows its container's width, with 600px as the switch (D-218,
+      D-374)
+- [x] Stacked rows: primary line, secondary line (date · region), trailing value, optional `icon`
+      (D-235, D-372)
+- [x] `groupBy` date or status with headings; date grouping keeps date order (D-236, D-376, D-384)
+- [x] Tapping a row opens a details sheet with its fields and row actions (D-239, D-373)
+- [x] Phone states (D-243 to D-250)
+- [x] Details sheet: Escape, focus taken, kept and returned (D-254, D-383)
+- [x] Phone rows: tap targets, pressed looks, high-contrast mode, reduced motion, contrast (D-254)
+
+##### F15b: the phone footers and search's clear button
+
+- [ ] Footer: pager row, capsule or endless scroll (the default) (D-242)
 - [ ] tideline's own 44px clear button in the search field, the same in every browser, in place of the
       browser's own (D-281)
+
+##### F15c: the filter button, chips and the filter sheet
+
+- [ ] Search field with a filter button and a badge counting filters (`Input` `icon` and `end` with
+      `InputButton`, D-279); active filters as chips whose ✕ removes them (D-237)
 - [ ] Filter sheet: Sort first, then each filter, search in long lists, Clear all, Apply; changes wait
       for Apply, then the loading look runs; closing without Apply drops them (D-238)
-- [ ] Tapping a row opens a details sheet with its fields and row actions (D-239)
+- [ ] Filter sheet: arrow keys, Escape, focus taken, kept and returned (D-254)
+
+##### F15d: select mode, then the export and the whole phone check
+
 - [ ] Select mode: Select button or long press (500ms, cancelled past 8px), square checkboxes, a bar
       in place of search (visible-rows checkbox, "Select all" or "N selected", Actions ▾, ✕ ends and
       clears), Actions as a ⋯ named "Actions" when the count crowds it, and a tap outside the menu
       only closes it (D-240)
 - [ ] Search and filter first, then select: the bar covers search and filters (D-241)
-- [ ] Footer: pager row, capsule or endless scroll (the default) (D-242)
 - [ ] Selection rules on phones (D-231 to D-234)
-- [ ] Phone states (D-243 to D-250)
-- [ ] Actions menu, filter sheet and details sheet: arrow keys, Escape, focus taken, kept and returned
-      (D-254)
-- [ ] Phone rows and bar: tap targets, pressed looks, high-contrast mode, reduced motion, contrast
-      (D-254)
-- [ ] F15d: a selection kept from the wide layout must show in select mode or be cleared, never stay
+- [ ] A selection kept from the wide layout must show in select mode or be cleared, never stay
       hidden (D-381)
+- [ ] Actions menu: arrow keys, Escape, focus taken, kept and returned (D-254)
+- [ ] Phone bar: tap targets, pressed looks, high-contrast mode, reduced motion, contrast (D-254)
+- [ ] The phone layout and behavior below 600px, checked whole (D-218)
+- [ ] Export `DataTable` and its types from `src/index.ts`, bundle `data-table.css` in
+      `components.css`, add it to the README's component table, and drop the Storybook page's "In
+      progress" note, the guideline's "isn't in the package yet" line and the checks' exceptions
+      (D-300)
 
 #### F16: Patterns
 
@@ -215,6 +228,11 @@ DataTable's page (`stories/components/data-table.stories.tsx`), and a link from
       right-click menus, swipe actions) out of every PR (D-253)
 
 ## Later
+
+- [ ] DataTable picks its layout from its own width: in a box that sizes to its content (a flex item
+      with no width), the stacked and wide layouts could flip back and forth. Document giving the
+      table a width, or measure the box's parent — `src/components/data-table/DataTable.tsx`,
+      `docs/guidelines/data-table.md`
 
 - [ ] InputButton's "no transition under reduced motion" test can't fail while the button has no
       transition: give the fill a short one with a reduced-motion rule, or drop the test —

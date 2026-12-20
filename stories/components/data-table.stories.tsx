@@ -243,10 +243,13 @@ export const OpenAndActions = meta.story({
   },
 });
 
-/** A narrow space: the table scrolls sideways in its own box, and long text ends in "…". */
+/**
+ * A narrow space, but wider than 600px: the table scrolls sideways in its own box, and long text ends
+ * in "…". Narrower, its rows stack (see Stacked layout).
+ */
 export const Narrow = meta.story({
   render: () => (
-    <div style={{ maxInlineSize: "22rem" }}>
+    <div style={{ maxInlineSize: "38rem" }}>
       <DataTable
         label="Trail reports"
         columns={COLUMNS}
@@ -257,6 +260,82 @@ export const Narrow = meta.story({
       />
     </div>
   ),
+});
+
+/** The Stacked layout story's group choices. */
+const GROUPS = ["none", "report", "status"] as const;
+type Grouping = (typeof GROUPS)[number];
+const isGrouping = (value: string): value is Grouping => GROUPS.some((group) => group === value);
+/** The server sorts by the group's column first (D-376); each choice's order. */
+const GROUP_SORTS: Record<Grouping, DataTableSort | null> = {
+  none: null,
+  report: { key: "report", direction: "descending" },
+  status: { key: "status", direction: "ascending" },
+};
+/** A decorative icon for each status. */
+const STATUS_ICONS: Record<string, "check" | "close" | "alert"> = {
+  Open: "check",
+  Closed: "close",
+};
+
+/**
+ * In a box 600px wide or narrower, rows stack: the trail, then region and difficulty, and the
+ * distance at the end. Tap a row for all its fields and actions. Group by a column, and add an icon.
+ */
+export const StackedLayout = meta.story({
+  name: "Stacked layout",
+  render: () => {
+    const [groupBy, setGroupBy] = useState<Grouping>("report");
+    const [icons, setIcons] = useState("off");
+    const [opened, setOpened] = useState("Nothing opened yet.");
+    const sort = GROUP_SORTS[groupBy];
+    return (
+      <div style={{ display: "grid", gap: "var(--space-3)", maxInlineSize: "24rem" }}>
+        <SegmentedControl
+          legend="Group by"
+          value={groupBy}
+          onChange={(value) => isGrouping(value) && setGroupBy(value)}
+          options={[
+            { value: "none", label: "None" },
+            { value: "report", label: "Last report" },
+            { value: "status", label: "Status" },
+          ]}
+        />
+        <SegmentedControl
+          legend="Icon"
+          value={icons}
+          onChange={setIcons}
+          options={[
+            { value: "off", label: "Off" },
+            { value: "on", label: "On" },
+          ]}
+        />
+        <DataTable
+          label="Trail reports"
+          columns={COLUMNS}
+          rows={sortedReports(sort, MANY.slice(0, 20))}
+          rowKey={(row) => row.id}
+          {...WORDING}
+          sort={sort}
+          {...(groupBy === "none" ? {} : { groupBy })}
+          stacked={{
+            secondary: ["region", "difficulty"],
+            ...(icons === "on"
+              ? { icon: (row: Report) => <Icon name={STATUS_ICONS[row.status] ?? "alert"} /> }
+              : {}),
+          }}
+          onRowOpen={(row) => setOpened(`Opened ${row.trail}`)}
+          rowActions={ACTIONS}
+          footer="scroll"
+          total={20}
+          maxHeight="26rem"
+        />
+        <p role="status" style={{ margin: 0, color: "var(--muted-foreground)" }}>
+          {opened}
+        </p>
+      </div>
+    );
+  },
 });
 
 /** On both surfaces it can sit on: its box has the card fill on either. */

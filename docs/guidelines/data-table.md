@@ -232,6 +232,9 @@ you can see.
   actions do nothing until rows show again; Clear still works.
 - **What clears it:** the first load, Try again, No data and an error; with the pager, a new page or page
   size; and Clear. While the table reloads, the checkboxes and actions pause; Clear still works.
+- **On phones,** in the stacked layout (see On phones), the checkboxes and the bar aren't drawn yet: a
+  selection made in the wide layout stays, unseen, and nothing can act on it there. The phone's own
+  select mode comes next.
 - **`selected`** holds the selected rows' keys (from `rowKey`), when you keep the selection yourself,
   such as to clear it after an action. Every change, the table's own included, goes through
   `onSelectionChange`.
@@ -290,6 +293,37 @@ When the table scrolls sideways, the checkboxes and the first column stay in pla
 know which row you're on. A line marks where they end. If the first column would take the pinned
 area past 40% of the table's visible width, only the checkboxes stay.
 
+## On phones
+
+In a box 600px wide or narrower, whatever the window's width, the rows stack: each row is one button
+with its name, a second line, a value at its end and an optional icon. The table picks the layout from
+its own width before it first draws, and follows it as it changes; keyboard focus, sort, search,
+filters, the page and the selection stay as they were. The phone's View menu, filters and select mode
+come in the next parts; for now the stacked layout has search, the pager or endless scroll, and the
+states.
+
+- **`stacked`** chooses what each row shows, by column key: `primary` (the first column unless set),
+  `secondary` (a list, joined by " · "; the next two columns unless set), `trailing` (the first number
+  column unless set) and `icon(row)`, a decorative icon. Every column counts here, even one hidden in
+  the View menu, and values use each column's `cell`. A key that isn't a column is skipped.
+- **`groupBy`** puts rows under headings by a column's key, such as a date or a status. A date column
+  groups by day: Today, Yesterday, then the day, from a `Date`, a time in ms or an ISO date. Other
+  columns group by their value; an empty value, or a date that can't be read, goes under Other. The
+  table never reorders rows, so sort by that column on the server first: a heading shows again
+  whenever the value changes. Groups show only while the table is sorted by that column, or not
+  sorted; sorted by another, the rows show without headings. The group's column stays out of the
+  default second line, since its heading says it. Screen readers hear each group as its own list, named by
+  its heading, and the heading stays at the top of the box while its group scrolls.
+- **A tap** on a row, or Enter or Space on it, opens a details sheet: the row's name as its title, its
+  value large, then every other column's label and value, in full. Its buttons are Open, when the row
+  opens (`onRowOpen`, or a link to `rowHref`), then the row's actions, then Close. An action closes
+  the sheet and runs once focus is back on the row, so an app's own confirmation opens from there.
+  During a reload, Open and the actions pause; if the row goes, or the table widens, the sheet closes.
+- **`stackedText`** replaces the stacked layout's words: `today`, `yesterday`, `day(date, thisYear)`,
+  `other`, `open` and `close`.
+
+Rows are one Tab stop, as in the table: Up, Down, Home and End move between them, across groups.
+
 ## Long text
 
 Text too long for its column ends in "…". Its full text shows in a tooltip when people rest the pointer
@@ -335,5 +369,7 @@ page.
    checklist's counts.
 7. **Pass the total.** "1–10 of 60" and "Showing 50 of 240" need the number of matching rows on the
    server.
-8. **Act on what people see.** An action gets only the selected rows that are shown; clear the selection
+8. **Group what the server sorted.** Pass rows sorted by the `groupBy` column, so each heading shows
+   once.
+9. **Act on what people see.** An action gets only the selected rows that are shown; clear the selection
    with `selected` once it's done.

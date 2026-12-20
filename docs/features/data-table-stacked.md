@@ -26,10 +26,10 @@ unexported until F15d (D-300).
   - The stacked layout shows no View menu, column filters or checkboxes until F15b to F15d add the
     phone's own (D-378); `groupBy` and `stacked` do nothing in the wide layout.
 
-  Test: `DataTable.browser.test.tsx` › stacked layout › switches at 600px of box width; › draws the
-  right layout in the first frame; › draws the table while the box has no width; › follows the box,
-  not the window; › keeps focus on the row across a switch; › keeps the selection across a switch; ›
-  leaves out View, filters and checkboxes
+  Test: `StackedLayout.browser.test.tsx` › the switch › switches at 600px of box width; › draws the right layout in the first
+  frame; › draws the table while the box has no width; › follows the box, not the window; › keeps
+  focus on the row across a switch; › keeps the selection across a switch; › leaves out View, filters
+  and checkboxes
 
 - AC-2: Stacked rows (D-235, D-372):
   - Each row shows a primary line, a secondary line, a trailing value at the end, and an optional
@@ -46,9 +46,10 @@ unexported until F15d (D-300).
   - Values are drawn with each column's `cell`, as in the table, or its plain value. Each line is
     one line, ending in "…" when it doesn't fit; empty secondary parts are skipped.
 
-  Test: stacked layout › shows the default lines; › uses hidden columns too; › has no trailing value
-  without a number column; › takes the lines from `stacked`; › shows an icon; › cuts long lines with
-  an ellipsis; › skips empty parts; › ignores unknown keys in `stacked`
+  Test: `StackedLayout.browser.test.tsx` › stacked rows › shows the default lines; › uses hidden columns too; › has no trailing
+  value without a number column; › takes the lines from `stacked`, with each column's cell; › shows an
+  icon, hidden from screen readers; › cuts long lines with an ellipsis; › skips empty parts; ›
+  ignores unknown keys in `stacked`
 
 - AC-3: Groups (D-236, D-376):
   - Groups show only while the table is sorted by the `groupBy` column or has no sort; sorted by
@@ -67,11 +68,11 @@ unexported until F15d (D-300).
     of that group's rows named by the heading. The heading sticks to the top of the
     scrolling box while its group is in view.
 
-  Test: stacked layout › groups by a column's value; › shows no groups while sorted by another
-  column; › repeats a heading for rows out of order; ›
-  groups dates by day (a `Date`, ms and an ISO string, either side of midnight, with the clock fixed
-  by `vi.setSystemTime` and dates built in local time); › puts unreadable dates under Other; ›
-  ignores an unknown groupBy key; › names each group by its heading; › sticks the heading while its
+  Test: `StackedLayout.browser.test.tsx` › groups › groups by a column's value, each a list named by its heading; › leaves the
+  group's column out of the default second line; › repeats a heading for rows out of order; › shows
+  no groups while sorted by another column (D-384); › groups dates by day: a Date, a time in ms and an
+  ISO string, either side of midnight (clock fixed with `vi.setSystemTime`); › puts unreadable dates
+  and empty values under Other; › ignores an unknown groupBy key; › sticks the heading while its
   group scrolls
 
 - AC-4: The details sheet (D-239, D-373, D-377):
@@ -91,10 +92,13 @@ unexported until F15d (D-300).
     the box widens past 600px while it's open, the sheet closes and focus goes to the same row in
     the table (D-383).
 
-  Test: stacked layout › opens the details sheet on tap, Enter and Space; › shows every field; ›
-  Open calls onRowOpen; › Open is a link with rowHref; › runs a row action after closing; › Escape
-  and Close give focus back to the row; › paused rows don't open; › pauses an open sheet's buttons
-  during a load; › closes the sheet when its row goes; › closes the sheet on a switch to the table
+  Test: `StackedLayout.browser.test.tsx` › the details sheet › opens on a click, Enter and Space; › shows every other field,
+  and the trailing value large; › Open calls onRowOpen after the sheet closes, with focus back on the
+  row; › Open is a link with rowHref, drawn by renderLink; › runs a row action after closing, keeping
+  its tone; › Escape and Close give focus back to the row; › paused rows don't open; › pauses an open
+  sheet's buttons during a load, and shows the row's newest values; › closes the sheet when its row
+  goes, with focus on the Tab-stop row; › closes the sheet on a switch to the table, with focus on the
+  same row
 
 - AC-5: Keyboard and screen readers (D-254, D-298, D-307, D-375):
   - The rows are in a list named by `label` (with nested group lists, AC-3); each row's Tab stop is a
@@ -106,8 +110,9 @@ unexported until F15d (D-300).
     across groups would tell screen readers the wrong position in the list they're in. During a later load the list is `aria-busy` and rows are
     `aria-disabled`.
 
-  Test: stacked layout › rows are one Tab stop with arrow keys; › moves across groups; › gives the
-  full count; › names the list and its rows
+  Test: `StackedLayout.browser.test.tsx` › keyboard and screen readers › rows are one Tab stop, with arrow keys and the hint; ›
+  moves across groups; › gives the full count with a footer, and each group's own with groups; ›
+  names the list and its rows, and marks a later load
 
 - AC-6: States in the stacked layout (D-243 to D-250):
   - A first load shows six placeholder rows (two `Skeleton` bars and an end bar), hidden from screen
@@ -117,8 +122,9 @@ unexported until F15d (D-300).
   - The pager and endless scroll work as in the table until F15b gives them their phone looks:
     endless scroll asks for more as the end of the rows' box nears.
 
-  Test: stacked layout › shows placeholder rows on a first load; › dims rows during a later load; ›
-  shows No data, No results and Error; › loads more as the end nears; › pages with the pager
+  Test: `StackedLayout.browser.test.tsx` › states › shows placeholder rows on a first load, hidden from screen readers; › dims
+  rows during a later load, with the progress bar; › shows No data, No results and Error; › loads
+  more as the end nears; › pages with the pager
 
 - AC-7: Touch, looks and contrast (D-042, D-089, D-145, D-254):
   - Rows are at least 62px tall and full width, and the sheet's buttons are `Button`s at the large
@@ -131,10 +137,12 @@ unexported until F15d (D-300).
   - The secondary line and the group heading's text are `--muted-foreground` on `--card` and on the
     heading's `--secondary` fill: pairs already checked at 4.5:1.
 
-  Test: `touch.browser.test.tsx` › data table stacked rows and details sheet;
-  `forced-colors.browser.test.tsx` › data table stacked rows and details sheet;
-  `DataTable.browser.test.tsx` › stacked layout › focus rings and contrast in both palettes and
-  modes; `test/hover.test.ts` (existing rules)
+  Test: `touch.browser.test.tsx` › the whole data table › stacked rows and the details sheet have
+  44px tap areas, and the "data table stacked rows" and "data table details sheet" scenes (hover,
+  press, tap flash, press contrast in both palettes and modes); `forced-colors.browser.test.tsx` › a
+  data table's stacked rows mark hover and press, and keep their ring and group heading's edge;
+  `StackedLayout.browser.test.tsx` › looks in each palette and mode › focus rings and contrast; `test/hover.test.ts`
+  (existing rules)
 
 - AC-8: Docs: DataTable's Storybook page has a "Stacked layout" story in a narrow box, with
   `groupBy` and `icon` choices, and `docs/guidelines/data-table.md` has a "On phones" section on the
@@ -197,11 +205,11 @@ restyling `<tr>`s as cards leaves screen readers announcing a one-column table.
 Size: about 1,600 to 2,000 lines with tests, like F14's parts. If it runs well past that, T3 (the
 details sheet) and its tests move to their own PR, F15a2.
 
-- [ ] T1: The switch and stacked rows, with `stacked`, keyboard and states — `DataTable.tsx`,
+- [x] T1: The switch and stacked rows, with `stacked`, keyboard and states — `DataTable.tsx`,
       `StackedRows.tsx`, `stacked-text.ts`, `data-table.css`, `DataTable.browser.test.tsx`
-- [ ] T2: Groups — `StackedRows.tsx`, `data-table.css`, tests
-- [ ] T3: The details sheet — `DetailsSheet.tsx`, `DataTable.tsx`, tests
-- [ ] T4: Touch, high contrast, motion, and existing narrow tests moved into a 640px box —
+- [x] T2: Groups — `StackedRows.tsx`, `data-table.css`, tests
+- [x] T3: The details sheet — `DetailsSheet.tsx`, `DataTable.tsx`, tests
+- [x] T4: Touch, high contrast, motion, and existing narrow tests moved into a 640px box —
       `touch.browser.test.tsx`, `forced-colors.browser.test.tsx`, `DataTable.browser.test.tsx`
-- [ ] T5: Story, guideline, `TASKS.md` (entries moved to F15b to F15d per D-263), `DECISIONS.md` —
+- [x] T5: Story, guideline, `TASKS.md` (entries moved to F15b to F15d per D-263), `DECISIONS.md` —
       `stories/components/data-table.stories.tsx`, `docs/guidelines/data-table.md`

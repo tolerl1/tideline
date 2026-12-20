@@ -420,6 +420,21 @@ describe("the data table guideline", () => {
     }
   });
 
+  it("explains date and number filters: presets, ranges, the server's time zone and the words", () => {
+    for (const phrase of [
+      '`{ preset: "last7" }`, `"last14"` or `"month"`',
+      'your server works out what "the last 7 days" and "this month"',
+      "in its own time zone",
+      "`{ min: 2, max: 8 }`, with an end left out for no limit, and 0 counting as a value",
+      "shows a short message and applies nothing until it's fixed",
+      "`datePresets`",
+      "`notANumber` and `minAboveMax`",
+    ]) {
+      expect(text).toContain(phrase);
+    }
+    expect(text).not.toContain("Date and number filters come later");
+  });
+
   it("explains endless scroll: asking for more, the total, the height, failures and the words", () => {
     for (const phrase of [
       '**`footer="scroll"`**',

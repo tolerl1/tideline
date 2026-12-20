@@ -116,12 +116,17 @@ table there, after each part has covered its own pieces (D-295).
 
 ##### F14c2: date presets and number range (D-340)
 
-- [ ] From F14c's CI: endless scroll clears a stall only when the end leaves view while the table is
+- [x] From F14c's CI: endless scroll clears a stall only when the end leaves view while the table is
       stalled, so leaving and coming back during a pending load's half-second landing wait (D-350)
       doesn't count, and it won't ask again until the end leaves once more. Remember the end leaving
       view during a pending load, with its own test — `src/components/data-table/DataTable.tsx`,
       `DataTable.browser.test.tsx`
-- [ ] A filter button per column, continued: date presets and number range with unit (D-223)
+- [x] A filter button per column, continued: date presets and number range with unit (D-223)
+- [ ] From F14c2's review: a range the app sets with a number JavaScript writes with an exponent
+      (`1e21`, `1e-7`) shows as "Enter a number" in the panel. Write the fields without an exponent —
+      `src/components/data-table/Filter.tsx`
+- [ ] From F14c2's review: the Search and filters story's sample server (date presets, ranges) is only
+      drawn by the catalog check, not checked for the rows it keeps — `test/catalog.test.ts`
 
 ##### F14d: selection
 

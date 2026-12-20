@@ -23,6 +23,7 @@ import { Icon, type IconName } from "../icon/Icon.js";
 import {
   DataTable,
   type DataTableColumn,
+  type DataTableFilters,
   type DataTableProps,
   type DataTableSort,
 } from "./DataTable.js";
@@ -1899,6 +1900,30 @@ describe("endless scroll", () => {
     await vi.waitFor(() => expect(onLoadMore).toHaveBeenCalledTimes(2));
   });
 
+  it("asks again after a stall when the end left and came back during the load", async () => {
+    let finish: (() => void) | undefined;
+    const onLoadMore = vi.fn<LoadMore>(
+      async () =>
+        new Promise<void>((done) => {
+          finish = done;
+        }),
+    );
+    await render(
+      <Trails footer="scroll" rows={MANY.slice(0, 50)} total={240} onLoadMore={onLoadMore} />,
+    );
+    await toEnd();
+    await vi.waitFor(() => expect(onLoadMore).toHaveBeenCalledTimes(1));
+    // While the load stands, the end leaves view and comes back.
+    await scrollBox(0);
+    await endLeft();
+    await toEnd();
+    // The load settles and brings nothing: once the landing wait ends, the end is near, so it asks
+    // again without having to leave once more.
+    finish?.();
+    await vi.waitFor(() => expect(onLoadMore).toHaveBeenCalledTimes(2));
+    expect(onLoadMore.mock.lastCall).toEqual([{ offset: 50, limit: 50 }]);
+  });
+
   it("says what's loaded, and when that's everything", async () => {
     const screen = await render(<Trails footer="scroll" rows={MANY.slice(0, 50)} total={240} />);
     const note = noteOf()!;
@@ -2245,16 +2270,57 @@ describe("search", () => {
   });
 });
 
+/** A radio or checkbox in a panel, by its text. */
+const choiceIn = (panel: HTMLElement, label: string): HTMLInputElement => {
+  const row = [...panel.querySelectorAll(".tl-selection")].find(
+    (each) => each.textContent.trim() === label,
+  );
+  const input = row?.querySelector<HTMLInputElement>("input");
+  if (input === undefined || input === null) {
+    throw new Error(`no choice ${label}`);
+  }
+  return input;
+};
+/** The chosen preset's text, or `null` with none chosen. */
+const chosenIn = (panel: HTMLElement): string | null =>
+  panel.querySelector("input:checked")?.closest(".tl-selection")?.textContent.trim() ?? null;
+/** A number panel's Min and Max fields. */
+const rangeIn = (panel: HTMLElement): [HTMLInputElement, HTMLInputElement] => {
+  const [min, max] = panel.querySelectorAll<HTMLInputElement>(".tl-data-table__number-field");
+  if (min === undefined || max === undefined) {
+    throw new Error("no range");
+  }
+  return [min, max];
+};
+/** A filter button's name. */
+const buttonName = (column: string): string | null =>
+  filterButton(column).getAttribute("aria-label");
+/** What describes a field, as text. */
+const describes = (field: HTMLInputElement): string[] =>
+  (field.getAttribute("aria-describedby") ?? "")
+    .split(" ")
+    .map((id) => document.getElementById(id)?.textContent ?? id);
+const messageIn = (panel: HTMLElement): HTMLElement =>
+  query(".tl-data-table__number-message", panel);
+/** Filters as an app might pass them from an address, with a preset the table doesn't know. */
+function oldAddress(): DataTableFilters {
+  const filters: DataTableFilters = {};
+  Reflect.set(filters, "report", { preset: "last30" });
+  return filters;
+}
+
 describe("filters", () => {
   it("shows a button per filterable column only with onFiltersChange", async () => {
     const screen = await render(<Trails columns={FILTERABLE} />);
     expect(filterButtons()).toHaveLength(0);
     await screen.rerender(<Filtered />);
-    // Trail (text), Region and Status (options); date and number come later (F14c2).
+    // Trail (text), Region and Status (options), Last report (date) and Distance (number).
     expect(filterButtons().map((trigger) => trigger.getAttribute("aria-label"))).toEqual([
       "Filter Trail",
       "Filter Region",
       "Filter Status",
+      "Filter Last report",
+      "Filter Distance",
     ]);
     // After the sort trigger, in the same heading.
     const heading = filterButton("Region").closest("th")!;
@@ -2281,7 +2347,13 @@ describe("filters", () => {
     const screen = await render(<Filtered filters={{}} />);
     const names = (): (string | null)[] =>
       filterButtons().map((trigger) => trigger.getAttribute("aria-label"));
-    expect(names()).toEqual(["Filter Trail", "Filter Region", "Filter Status"]);
+    expect(names()).toEqual([
+      "Filter Trail",
+      "Filter Region",
+      "Filter Status",
+      "Filter Last report",
+      "Filter Distance",
+    ]);
     expect(filterButtons().some((trigger) => trigger.hasAttribute("data-on"))).toBe(false);
     await screen.rerender(
       <Filtered
@@ -2296,8 +2368,10 @@ describe("filters", () => {
       "Filter Trail, “gorge”",
       "Filter Region, 3 selected",
       "Filter Status, Muddy",
+      "Filter Last report",
+      "Filter Distance",
     ]);
-    expect(filterButtons().every((trigger) => trigger.hasAttribute("data-on"))).toBe(true);
+    expect(filterButtons().filter((trigger) => trigger.hasAttribute("data-on"))).toHaveLength(3);
     // A mark that isn't color: a dot for text, the count for options.
     expect(filterButton("Trail").querySelector(".tl-data-table__filter-dot")).not.toBeNull();
     expect(filterButton("Region").querySelector(".tl-data-table__filter-count")?.textContent).toBe(
@@ -2587,6 +2661,480 @@ describe("filters", () => {
     expect(tryAgain()).toBeNull();
   });
 
+  it("gives date and number columns a button", async () => {
+    const screen = await render(<Filtered />);
+    expect(filterButton("Last report").getAttribute("aria-haspopup")).toBe("dialog");
+    expect(filterButton("Distance").getAttribute("aria-label")).toBe("Filter Distance");
+    await screen.rerender(
+      <Filtered
+        columns={[
+          { key: "report", label: "Last report", type: "date", filter: false },
+          { key: "distance", label: "Distance", type: "number", filter: false },
+        ]}
+      />,
+    );
+    expect(filterButtons()).toHaveLength(0);
+  });
+
+  it("names a date or number button with its summary, and marks it with a dot", async () => {
+    const screen = await render(
+      <Filtered filters={{ report: { preset: "last7" }, distance: { min: 2, max: 8 } }} />,
+    );
+    expect(buttonName("Last report")).toBe("Filter Last report, Last 7 days");
+    expect(buttonName("Distance")).toBe("Filter Distance, 2–8 mi");
+    for (const column of ["Last report", "Distance"]) {
+      expect(filterButton(column).hasAttribute("data-on")).toBe(true);
+      expect(filterButton(column).querySelector(".tl-data-table__filter-dot")).not.toBeNull();
+      expect(filterButton(column).querySelector(".tl-data-table__filter-count")).toBeNull();
+    }
+    await screen.rerender(
+      <Filtered filters={{ report: { preset: "month" }, distance: { min: 5 } }} />,
+    );
+    expect(buttonName("Last report")).toBe("Filter Last report, This month");
+    expect(buttonName("Distance")).toBe("Filter Distance, at least 5 mi");
+    await screen.rerender(
+      <Filtered filters={{ report: { preset: "last14" }, distance: { max: 8 } }} />,
+    );
+    expect(buttonName("Last report")).toBe("Filter Last report, Last 14 days");
+    expect(buttonName("Distance")).toBe("Filter Distance, up to 8 mi");
+    // 0 is a value; with no unit, the numbers stand alone.
+    await screen.rerender(
+      <Filtered
+        columns={[{ key: "distance", label: "Distance", type: "number" }]}
+        filters={{ distance: { min: 0, max: 8 } }}
+      />,
+    );
+    expect(buttonName("Distance")).toBe("Filter Distance, 0–8");
+  });
+
+  it("the date filter reports each choice at once and stays open", async () => {
+    const onFiltersChange = vi.fn<OnFilters>();
+    const others = { status: { values: ["open"] } };
+    await render(<Filtered defaultFilters={others} onFiltersChange={onFiltersChange} />);
+    const panel = await openFilter("Last report");
+    expect(choices(panel)).toEqual(["Any time", "Last 7 days", "Last 14 days", "This month"]);
+    expect(chosenIn(panel)).toBe("Any time");
+    expect(document.activeElement).toBe(choiceIn(panel, "Any time"));
+    // A group named by the column, its legend hidden.
+    const group = query("[role='radiogroup']", panel);
+    expect(query(`#${CSS.escape(group.getAttribute("aria-labelledby") ?? "")}`).textContent).toBe(
+      "Last report",
+    );
+    await userEvent.click(choiceIn(panel, "Last 7 days"));
+    expect(onFiltersChange.mock.calls).toEqual([[{ ...others, report: { preset: "last7" } }]]);
+    expect(isOpen("Last report")).toBe(true);
+    // The arrow keys move the choice, each reported, and the panel stays open.
+    await userEvent.keyboard("{ArrowDown}");
+    expect(onFiltersChange.mock.lastCall).toEqual([{ ...others, report: { preset: "last14" } }]);
+    await userEvent.keyboard("{ArrowDown}");
+    expect(onFiltersChange.mock.lastCall).toEqual([{ ...others, report: { preset: "month" } }]);
+    expect(isOpen("Last report")).toBe(true);
+    expect(chosenIn(panel)).toBe("This month");
+    await userEvent.keyboard("{Escape}");
+    expect(isOpen("Last report")).toBe(false);
+    expect(document.activeElement).toBe(filterButton("Last report"));
+    expect(onFiltersChange).toHaveBeenCalledTimes(3);
+  });
+
+  it("Any time removes the date filter", async () => {
+    const onFiltersChange = vi.fn<OnFilters>();
+    await render(
+      <Filtered
+        defaultFilters={{ report: { preset: "month" }, status: { values: ["open"] } }}
+        onFiltersChange={onFiltersChange}
+      />,
+    );
+    const panel = await openFilter("Last report");
+    expect(document.activeElement).toBe(choiceIn(panel, "This month"));
+    await userEvent.click(choiceIn(panel, "Any time"));
+    expect(onFiltersChange.mock.calls).toEqual([[{ status: { values: ["open"] } }]]);
+    expect(filterButton("Last report").hasAttribute("data-on")).toBe(false);
+  });
+
+  it("the date filter follows the app's value", async () => {
+    const onFiltersChange = vi.fn<OnFilters>();
+    const screen = await render(
+      <Filtered filters={{ report: { preset: "last14" } }} onFiltersChange={onFiltersChange} />,
+    );
+    const panel = await openFilter("Last report");
+    expect(chosenIn(panel)).toBe("Last 14 days");
+    // Kept by the app: nothing changes until it says so.
+    await userEvent.click(choiceIn(panel, "This month"));
+    expect(onFiltersChange.mock.calls).toEqual([[{ report: { preset: "month" } }]]);
+    expect(chosenIn(panel)).toBe("Last 14 days");
+    await screen.rerender(<Filtered filters={{}} onFiltersChange={onFiltersChange} />);
+    expect(chosenIn(panel)).toBe("Any time");
+  });
+
+  it("an unknown preset can be cleared", async () => {
+    const onFiltersChange = vi.fn<OnFilters>();
+    const screen = await render(
+      <Filtered filters={oldAddress()} onFiltersChange={onFiltersChange} />,
+    );
+    expect(filterButton("Last report").getAttribute("aria-label")).toBe(
+      "Filter Last report, last30",
+    );
+    expect(filterButton("Last report").hasAttribute("data-on")).toBe(true);
+    const panel = await openFilter("Last report");
+    expect(chosenIn(panel)).toBeNull();
+    await userEvent.click(choiceIn(panel, "Any time"));
+    expect(onFiltersChange.mock.calls).toEqual([[{}]]);
+    await screen.rerender(<Filtered filters={oldAddress()} onFiltersChange={onFiltersChange} />);
+    await userEvent.click(query(".tl-data-table__clear-filter", panel));
+    expect(onFiltersChange.mock.calls).toEqual([[{}], [{}]]);
+  });
+
+  it("the number filter reports after a pause, at once on Enter, and on close", async () => {
+    const onFiltersChange = vi.fn<OnFilters>();
+    const others = { status: { values: ["open"] } };
+    await render(<Filtered defaultFilters={others} onFiltersChange={onFiltersChange} />);
+    const panel = await openFilter("Distance");
+    const [min, max] = rangeIn(panel);
+    expect(document.activeElement).toBe(min);
+    expect([min.getAttribute("aria-label"), max.getAttribute("aria-label")]).toEqual([
+      "Minimum distance",
+      "Maximum distance",
+    ]);
+    expect([min.placeholder, max.placeholder]).toEqual(["Min", "Max"]);
+    // A number keypad on phones.
+    expect([min.inputMode, max.inputMode]).toEqual(["decimal", "decimal"]);
+    expect(query(".tl-data-table__number-range", panel).textContent).toBe("tomi");
+    // The unit describes each field.
+    expect([describes(min), describes(max)]).toEqual([["mi"], ["mi"]]);
+    await userEvent.type(min, "2");
+    expect(onFiltersChange).not.toHaveBeenCalled();
+    await vi.waitFor(() =>
+      expect(onFiltersChange.mock.calls).toEqual([[{ ...others, distance: { min: 2 } }]]),
+    );
+    await userEvent.type(max, "8{Enter}");
+    expect(onFiltersChange.mock.lastCall).toEqual([{ ...others, distance: { min: 2, max: 8 } }]);
+    expect(isOpen("Distance")).toBe(false);
+    // Closing with Escape reports what's pending at once.
+    await openFilter("Distance");
+    await userEvent.type(rangeIn(panel)[1], "0");
+    await userEvent.keyboard("{Escape}");
+    expect(onFiltersChange.mock.lastCall).toEqual([{ ...others, distance: { min: 2, max: 80 } }]);
+    await pause();
+    expect(onFiltersChange).toHaveBeenCalledTimes(3);
+  });
+
+  it("Enter closes the number panel with focus on its button", async () => {
+    const onFiltersChange = vi.fn<OnFilters>();
+    await render(<Filtered onFiltersChange={onFiltersChange} />);
+    const panel = await openFilter("Distance");
+    await userEvent.type(rangeIn(panel)[0], "5{Enter}");
+    expect(onFiltersChange.mock.calls).toEqual([[{ distance: { min: 5 } }]]);
+    expect(isOpen("Distance")).toBe(false);
+    expect(document.activeElement).toBe(filterButton("Distance"));
+  });
+
+  it("an empty range removes the filter, and 0 counts", async () => {
+    const onFiltersChange = vi.fn<OnFilters>();
+    const others = { status: { values: ["open"] } };
+    await render(
+      <Filtered
+        defaultFilters={{ ...others, distance: { min: 2 } }}
+        onFiltersChange={onFiltersChange}
+      />,
+    );
+    const panel = await openFilter("Distance");
+    const [min, max] = rangeIn(panel);
+    expect([min.value, max.value]).toEqual(["2", ""]);
+    await userEvent.type(min, "{Backspace}{Enter}");
+    expect(onFiltersChange.mock.calls).toEqual([[others]]);
+    await openFilter("Distance");
+    await userEvent.type(min, "0{Enter}");
+    expect(onFiltersChange.mock.lastCall).toEqual([{ ...others, distance: { min: 0 } }]);
+    expect(filterButton("Distance").getAttribute("aria-label")).toBe(
+      "Filter Distance, at least 0 mi",
+    );
+  });
+
+  it("tells numbers from other text", async () => {
+    const onFiltersChange = vi.fn<OnFilters>();
+    await render(<Filtered onFiltersChange={onFiltersChange} />);
+    const numbers: [string, number][] = [
+      ["5", 5],
+      ["-3", -3],
+      ["2.5", 2.5],
+      [".5", 0.5],
+      ["0", 0],
+      [" 7 ", 7],
+    ];
+    for (const [text, value] of numbers) {
+      // oxlint-disable-next-line no-await-in-loop -- one field, one value at a time
+      const panel = await openFilter("Distance");
+      // oxlint-disable-next-line no-await-in-loop -- as above
+      await userEvent.fill(rangeIn(panel)[0], text);
+      // oxlint-disable-next-line no-await-in-loop -- as above
+      await userEvent.keyboard("{Enter}");
+      expect(isOpen("Distance")).toBe(false);
+      expect(onFiltersChange.mock.lastCall).toEqual([{ distance: { min: value } }]);
+    }
+    onFiltersChange.mockClear();
+    const panel = await openFilter("Distance");
+    for (const text of ["-", "1e3", "0x10", "Infinity", "5 mi", "9".repeat(400)]) {
+      // oxlint-disable-next-line no-await-in-loop -- one value at a time
+      await userEvent.fill(rangeIn(panel)[0], text);
+      // oxlint-disable-next-line no-await-in-loop -- as above
+      await userEvent.keyboard("{Enter}");
+      expect(isOpen("Distance")).toBe(true);
+      expect(messageIn(panel).textContent).toBe("Enter a number");
+    }
+    expect(onFiltersChange).not.toHaveBeenCalled();
+  });
+
+  it("says what's wrong with a range, for screen readers too, and reports nothing", async () => {
+    const onFiltersChange = vi.fn<OnFilters>();
+    const screen = await render(<Filtered onFiltersChange={onFiltersChange} />);
+    const panel = await openFilter("Distance");
+    const [min, max] = rangeIn(panel);
+    const message = messageIn(panel);
+    // Always there, so screen readers hear it appear.
+    expect(message.getAttribute("aria-live")).toBe("polite");
+    expect(paint(getComputedStyle(message).color)).toEqual(resolveToken("danger"));
+    await userEvent.type(min, "-");
+    // Not on each keystroke: only once typing pauses.
+    expect(message.textContent).toBe("");
+    expect(min.hasAttribute("aria-invalid")).toBe(false);
+    await vi.waitFor(() => expect(message.textContent).toBe("Enter a number"));
+    expect(min.getAttribute("aria-invalid")).toBe("true");
+    expect(max.hasAttribute("aria-invalid")).toBe(false);
+    expect(describes(min)).toEqual(["mi", "Enter a number"]);
+    expect(describes(max)).toEqual(["mi"]);
+    // Fixed: it goes at once.
+    await userEvent.fill(min, "9");
+    expect(message.textContent).toBe("");
+    expect(min.hasAttribute("aria-invalid")).toBe(false);
+    await userEvent.type(max, "3");
+    await vi.waitFor(() => expect(message.textContent).toBe("Min is more than max"));
+    expect([min.getAttribute("aria-invalid"), max.getAttribute("aria-invalid")]).toEqual([
+      "true",
+      "true",
+    ]);
+    await userEvent.keyboard("{Enter}");
+    expect(isOpen("Distance")).toBe(true);
+    expect(onFiltersChange).not.toHaveBeenCalled();
+    await userEvent.type(max, "0");
+    expect(message.textContent).toBe("");
+    await vi.waitFor(() =>
+      expect(onFiltersChange.mock.calls).toEqual([[{ distance: { min: 9, max: 30 } }]]),
+    );
+    await screen.unmount();
+    // The app's own range, with Min above Max: shown as given, and marked at once.
+    await render(<Filtered filters={{ distance: { min: 9, max: 3 } }} />);
+    expect(filterButton("Distance").getAttribute("aria-label")).toBe("Filter Distance, 9–3 mi");
+    const own = await openFilter("Distance");
+    expect(rangeIn(own).map((field) => field.value)).toEqual(["9", "3"]);
+    expect(messageIn(own).textContent).toBe("Min is more than max");
+    expect(rangeIn(own)[1].getAttribute("aria-invalid")).toBe("true");
+  });
+
+  it("closing an invalid range puts back the filter that's on, valid half and all", async () => {
+    const onFiltersChange = vi.fn<OnFilters>();
+    await render(
+      <Filtered
+        defaultFilters={{ distance: { min: 2, max: 8 } }}
+        onFiltersChange={onFiltersChange}
+      />,
+    );
+    const panel = await openFilter("Distance");
+    await userEvent.fill(rangeIn(panel)[0], "5");
+    await userEvent.fill(rangeIn(panel)[1], "x");
+    await userEvent.keyboard("{Escape}");
+    expect(isOpen("Distance")).toBe(false);
+    await pause();
+    expect(onFiltersChange).not.toHaveBeenCalled();
+    await openFilter("Distance");
+    expect(rangeIn(panel).map((field) => field.value)).toEqual(["2", "8"]);
+    expect(messageIn(panel).textContent).toBe("");
+    expect(rangeIn(panel)[1].hasAttribute("aria-invalid")).toBe(false);
+  });
+
+  it("keeps typing made while its last range comes back", async () => {
+    const onFiltersChange = vi.fn<OnFilters>();
+    const screen = await render(<Filtered filters={{}} onFiltersChange={onFiltersChange} />);
+    const panel = await openFilter("Distance");
+    await userEvent.type(rangeIn(panel)[0], "2");
+    await vi.waitFor(() => expect(onFiltersChange).toHaveBeenCalledTimes(1));
+    await userEvent.type(rangeIn(panel)[0], "5");
+    await screen.rerender(
+      <Filtered filters={{ distance: { min: 2 } }} onFiltersChange={onFiltersChange} />,
+    );
+    expect(rangeIn(panel)[0].value).toBe("25");
+    // A new range from the app does replace it.
+    await screen.rerender(
+      <Filtered filters={{ distance: { max: 6 } }} onFiltersChange={onFiltersChange} />,
+    );
+    expect(rangeIn(panel).map((field) => field.value)).toEqual(["", "6"]);
+  });
+
+  it("Clear filters inside the pause doesn't bring the old range back", async () => {
+    const onFiltersChange = vi.fn<OnFilters>();
+    await render(
+      <Filtered
+        rows={[]}
+        // Kept by an app that hasn't applied the clear yet, so only the table can drop the typing.
+        filters={{ distance: { min: 2 } }}
+        onFiltersChange={onFiltersChange}
+      />,
+    );
+    await openFilter("Distance");
+    // The pause runs out only when the test says so (see the text filter's test).
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      typeAtOnce(rangeIn(panelOf("Distance"))[0], "25");
+      query(".tl-data-table__state .tl-button").click();
+      await framesUntil(() => rangeIn(panelOf("Distance"))[0].value === "");
+      vi.advanceTimersByTime(1000);
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(onFiltersChange.mock.calls).toEqual([[{}]]);
+  });
+
+  it("unmounting inside the pause reports nothing", async () => {
+    const onFiltersChange = vi.fn<OnFilters>();
+    const screen = await render(<Filtered onFiltersChange={onFiltersChange} />);
+    const panel = await openFilter("Distance");
+    await userEvent.type(rangeIn(panel)[0], "4");
+    await screen.unmount();
+    await pause();
+    expect(onFiltersChange).not.toHaveBeenCalled();
+  });
+
+  it("keeps the number row's order in right-to-left text", async () => {
+    await render(
+      <div dir="rtl">
+        <Filtered />
+      </div>,
+    );
+    const panel = await openFilter("Distance");
+    const [min, max] = rangeIn(panel);
+    const [to, unit] = panel.querySelectorAll(".tl-data-table__number-word");
+    const lefts = [min, to!, max, unit!].map((part) => part.getBoundingClientRect());
+    // From the right: Min, "to", Max, the unit, all on one row inside the panel.
+    for (let at = 1; at < lefts.length; at += 1) {
+      expect(lefts[at]!.right).toBeLessThanOrEqual(lefts[at - 1]!.left + 1);
+      expect(
+        Math.abs(lefts[at]!.top + lefts[at]!.height / 2 - (lefts[0]!.top + lefts[0]!.height / 2)),
+      ).toBeLessThan(2);
+    }
+    const box = panel.getBoundingClientRect();
+    expect(lefts[3]!.left).toBeGreaterThanOrEqual(box.left);
+    expect(lefts[0]!.right).toBeLessThanOrEqual(box.right);
+  });
+
+  it("a date or number filter shows No results and Clear filters clears it", async () => {
+    const onFiltersChange = vi.fn<OnFilters>();
+    const screen = await render(
+      <Filtered
+        rows={[]}
+        filters={{ report: { preset: "last7" } }}
+        onFiltersChange={onFiltersChange}
+      />,
+    );
+    expect(bodyShows()).toBe("results No results");
+    await userEvent.click(query(".tl-data-table__state .tl-button"));
+    expect(onFiltersChange.mock.calls).toEqual([[{}]]);
+    await screen.rerender(
+      <Filtered rows={[]} filters={{ distance: { max: 1 } }} onFiltersChange={onFiltersChange} />,
+    );
+    expect(bodyShows()).toBe("results No results");
+    await userEvent.click(query(".tl-data-table__state .tl-button"));
+    expect(onFiltersChange.mock.calls).toEqual([[{}], [{}]]);
+    // An empty range is off: No data.
+    await screen.rerender(
+      <Filtered rows={[]} filters={{ distance: {} }} onFiltersChange={onFiltersChange} />,
+    );
+    expect(bodyShows()).toBe("empty No trails yet");
+  });
+
+  it("a new date or number filter goes back to page 1", async () => {
+    const onPageChange = vi.fn<(page: number) => void>();
+    await render(<Filtered footer="pager" total={60} page={3} onPageChange={onPageChange} />);
+    const dates = await openFilter("Last report");
+    await userEvent.click(choiceIn(dates, "Last 7 days"));
+    expect(onPageChange.mock.calls).toEqual([[1]]);
+    await userEvent.keyboard("{Escape}");
+    const range = await openFilter("Distance");
+    await userEvent.type(rangeIn(range)[0], "3{Enter}");
+    expect(onPageChange.mock.calls).toEqual([[1], [1]]);
+  });
+
+  it("drops an empty range", async () => {
+    const onFiltersChange = vi.fn<OnFilters>();
+    await render(
+      <Filtered
+        filters={{
+          distance: {},
+          trail: { contains: "" },
+          report: { preset: "last7" },
+          rating: { min: Number.NaN },
+        }}
+        onFiltersChange={onFiltersChange}
+      />,
+    );
+    expect(filterButton("Distance").hasAttribute("data-on")).toBe(false);
+    const panel = await openFilter("Status");
+    await userEvent.click(tickBox(panel, "Open"));
+    expect(onFiltersChange.mock.calls).toEqual([
+      [{ report: { preset: "last7" }, status: { values: ["open"] } }],
+    ]);
+  });
+
+  it("takes its words from filterText (date and number words)", async () => {
+    await render(
+      <Filtered
+        defaultFilters={{ report: { preset: "last7" }, distance: { min: 2, max: 8 } }}
+        filterText={{
+          datePresets: {
+            any: "Jederzeit",
+            last7: "Letzte 7 Tage",
+            last14: "Letzte 14 Tage",
+            month: "Dieser Monat",
+          },
+          min: (label) => `${label} ab`,
+          max: (label) => `${label} bis`,
+          minPlaceholder: "Ab",
+          maxPlaceholder: "Bis",
+          rangeTo: "bis",
+          between: (min, max, unit) => `${min} bis ${max} ${unit ?? ""}`,
+          atLeast: (min, unit) => `ab ${min} ${unit ?? ""}`,
+          upTo: (max, unit) => `bis ${max} ${unit ?? ""}`,
+          notANumber: "Keine Zahl",
+          minAboveMax: "Ab ist größer als bis",
+        }}
+      />,
+    );
+    expect(filterButton("Last report").getAttribute("aria-label")).toBe(
+      "Filter Last report, Letzte 7 Tage",
+    );
+    expect(filterButton("Distance").getAttribute("aria-label")).toBe("Filter Distance, 2 bis 8 mi");
+    const dates = await openFilter("Last report");
+    expect(choices(dates)).toEqual([
+      "Jederzeit",
+      "Letzte 7 Tage",
+      "Letzte 14 Tage",
+      "Dieser Monat",
+    ]);
+    await userEvent.keyboard("{Escape}");
+    const range = await openFilter("Distance");
+    const [min, max] = rangeIn(range);
+    expect([min.getAttribute("aria-label"), max.getAttribute("aria-label")]).toEqual([
+      "Distance ab",
+      "Distance bis",
+    ]);
+    expect([min.placeholder, max.placeholder]).toEqual(["Ab", "Bis"]);
+    expect(query(".tl-data-table__number-word", range).textContent).toBe("bis");
+    await userEvent.fill(min, "x");
+    await userEvent.keyboard("{Enter}");
+    expect(messageIn(range).textContent).toBe("Keine Zahl");
+    await userEvent.fill(min, "9");
+    await userEvent.keyboard("{Enter}");
+    expect(messageIn(range).textContent).toBe("Ab ist größer als bis");
+  });
+
   it("takes its words from filterText", async () => {
     await render(
       <Filtered
@@ -2782,5 +3330,24 @@ describe("the filter button's look", () => {
     const panel = await openFilter("Status");
     expect(query(".tl-selection", panel).getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
     expect(query(".tl-data-table__clear-filter", panel).getBoundingClientRect().height).toBe(44);
+  });
+
+  it("has 44px preset rows and number fields at 760px and narrower", async () => {
+    await page.viewport(760, 800);
+    await render(<Filtered />);
+    const dates = await openFilter("Last report");
+    for (const row of dates.querySelectorAll(".tl-selection")) {
+      expect(row.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    }
+    await userEvent.keyboard("{Escape}");
+    const range = await openFilter("Distance");
+    for (const field of rangeIn(range)) {
+      expect(field.getBoundingClientRect().height).toBe(44);
+    }
+    // The row fits the panel.
+    const box = range.getBoundingClientRect();
+    const row = query(".tl-data-table__number-range", range).getBoundingClientRect();
+    expect(row.left).toBeGreaterThanOrEqual(box.left);
+    expect(row.right).toBeLessThanOrEqual(box.right);
   });
 });

@@ -1,14 +1,16 @@
 // A DataTable column's filter: its button beside the heading, and the panel it opens, with the
-// text or checklist filter (D-223, D-262, D-341 to D-349). The app's server filters (D-219).
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+// text, checklist, date or number filter (D-223, D-262, D-341 to D-354). The app's server filters
+// (D-219).
+import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Button } from "../button/Button.js";
 import { Input } from "../field/Input.js";
 import { Icon } from "../icon/Icon.js";
 import { Popover } from "../popover/Popover.js";
 import { Checkbox } from "../selection/Checkbox.js";
+import { RadioGroup } from "../selection/RadioGroup.js";
 import { Tooltip } from "../tooltip/Tooltip.js";
 import type { DataTableFilterText } from "./filter-text.js";
-import { useTyped } from "./typed.js";
+import { TEXT_RULES, useTyped } from "./typed.js";
 
 /** One choice in an `options` column's checklist. */
 export interface DataTableOption {
@@ -30,8 +32,26 @@ export interface DataTableOptionsFilter {
   values: string[];
 }
 
+/** A date filter's presets; the app's server works out their dates in its own time zone (D-351). */
+export type DataTableDatePreset = "last7" | "last14" | "month";
+
+/** A date column's filter: rows in a preset span of time (D-351). */
+export interface DataTableDateFilter {
+  preset: DataTableDatePreset;
+}
+
+/** A number column's filter: rows from `min` to `max`, either one left out for no limit (D-353). */
+export interface DataTableNumberFilter {
+  min?: number;
+  max?: number;
+}
+
 /** One column's filter (D-345). */
-export type DataTableFilter = DataTableTextFilter | DataTableOptionsFilter;
+export type DataTableFilter =
+  | DataTableTextFilter
+  | DataTableOptionsFilter
+  | DataTableDateFilter
+  | DataTableNumberFilter;
 
 /** The filters that are on, by column key. A column with no key has none. */
 export type DataTableFilters = Record<string, DataTableFilter>;
@@ -39,12 +59,44 @@ export type DataTableFilters = Record<string, DataTableFilter>;
 /** Over this many choices, a checklist gets a search field (D-223). */
 const SEARCH_OVER = 6;
 
+/** The date presets, in order (D-223, D-351). */
+const PRESETS: readonly DataTableDatePreset[] = ["last7", "last14", "month"];
+
+/** Whether a range end is set: a finite number, 0 included. */
+const isSet = (end: unknown): end is number => typeof end === "number" && Number.isFinite(end);
+
+/**
+ * Whether a filter is on: text with something in it, a ticked choice, a preset, or a range with an
+ * end. Anything else, `{}` included, is off and dropped (D-345).
+ *
+ * @returns Whether the filter narrows the rows.
+ */
+export function isFilterOn(filter: DataTableFilter | undefined): boolean {
+  if (filter === undefined) {
+    return false;
+  }
+  if ("contains" in filter) {
+    return filter.contains !== "";
+  }
+  if ("values" in filter) {
+    return filter.values.length > 0;
+  }
+  if ("preset" in filter) {
+    // From the app, perhaps from an address: checked as given.
+    const preset: unknown = filter.preset;
+    return typeof preset === "string" && preset !== "";
+  }
+  return isSet(filter.min) || isSet(filter.max);
+}
+
 /** What a column's filter needs from its column. */
 export interface FilterColumn {
   key: string;
   label: string;
-  type: "text" | "options";
+  type: "text" | "options" | "date" | "number";
   options: DataTableOption[];
+  /** A number column's unit, such as "mi". */
+  unit?: string | undefined;
 }
 
 /** Props for `ColumnFilter`. */
@@ -69,6 +121,25 @@ function containsOf(filter: DataTableFilter | undefined): string {
   return filter !== undefined && "contains" in filter ? filter.contains : "";
 }
 
+/** The preset of a date filter, as given, if that's what it is. */
+function presetOf(filter: DataTableFilter | undefined): string {
+  return filter !== undefined && "preset" in filter && typeof filter.preset === "string"
+    ? filter.preset
+    : "";
+}
+
+/** The ends of a number filter, if that's what it is. */
+function rangeOf(filter: DataTableFilter | undefined): DataTableNumberFilter {
+  if (filter === undefined || "contains" in filter || "values" in filter || "preset" in filter) {
+    return {};
+  }
+  return filter;
+}
+
+/** Whether a text is a preset the table knows. */
+const isPreset = (preset: string): preset is DataTableDatePreset =>
+  (PRESETS as readonly string[]).includes(preset);
+
 /**
  * A short summary of a column's filter, for its button's name: the text in quotes, the one choice,
  * or how many.
@@ -83,6 +154,17 @@ function summaryOf(
   if (column.type === "text") {
     const contains = containsOf(filter);
     return contains === "" ? "" : `“${contains}”`;
+  }
+  if (column.type === "date") {
+    const preset = presetOf(filter);
+    return isPreset(preset) ? text.datePresets[preset] : preset;
+  }
+  if (column.type === "number") {
+    const { min, max } = rangeOf(filter);
+    if (isSet(min)) {
+      return isSet(max) ? text.between(min, max, column.unit) : text.atLeast(min, column.unit);
+    }
+    return isSet(max) ? text.upTo(max, column.unit) : "";
   }
   const values = valuesOf(filter);
   if (values.length === 1) {
@@ -109,8 +191,10 @@ function TextPanel({
   close: () => void;
 }): ReactNode {
   const field = useRef<HTMLInputElement>(null);
-  const typed = useTyped(containsOf(filter), (contains) =>
-    onChange(contains === "" ? undefined : { contains }),
+  const typed = useTyped(
+    containsOf(filter),
+    (contains) => onChange(contains === "" ? undefined : { contains }),
+    TEXT_RULES,
   );
   const typedRef = useRef(typed);
   useEffect(() => {
@@ -152,6 +236,205 @@ function TextPanel({
         }
       }}
     />
+  );
+}
+
+/** The date filter: a choice of presets, each reported at once; the panel stays open (D-352). */
+function DatePanel({ column, filter, onChange, text }: ColumnFilterProps): ReactNode {
+  const preset = presetOf(filter);
+  // An unknown preset, such as from an old address, chooses nothing, so Any time can clear it.
+  const chosen = preset === "" ? "any" : isPreset(preset) ? preset : undefined;
+  return (
+    <RadioGroup
+      legend={column.label}
+      legendHidden
+      className="tl-data-table__presets"
+      options={(["any", ...PRESETS] as const).map((value) => ({
+        value,
+        label: text.datePresets[value],
+      }))}
+      {...(chosen === undefined ? {} : { value: chosen })}
+      onChange={(value) => onChange(isPreset(value) ? { preset: value } : undefined)}
+    />
+  );
+}
+
+/** A number range's two fields, as typed. */
+interface RangeDraft {
+  min: string;
+  max: string;
+}
+
+/** Plain decimal text: an optional minus, digits and at most one point (D-353). */
+const DECIMAL = /^-?(?:\d+\.?\d*|\.\d+)$/;
+
+/**
+ * A range field's number.
+ *
+ * @returns The number, `null` for an empty field, or `NaN` for text that isn't a number.
+ */
+function numberIn(text: string): number | null {
+  const trimmed = text.trim();
+  if (trimmed === "") {
+    return null;
+  }
+  const value = DECIMAL.test(trimmed) ? Number(trimmed) : Number.NaN;
+  return Number.isFinite(value) ? value : Number.NaN;
+}
+
+/** What's wrong with a range, and which fields it marks. */
+interface RangeProblem {
+  message: "notANumber" | "minAboveMax";
+  min: boolean;
+  max: boolean;
+}
+
+/**
+ * What's wrong with a range draft, if anything.
+ *
+ * @returns The problem, or `null` when it can be reported.
+ */
+function problemOf(draft: RangeDraft): RangeProblem | null {
+  const min = numberIn(draft.min);
+  const max = numberIn(draft.max);
+  const badMin = Number.isNaN(min);
+  const badMax = Number.isNaN(max);
+  if (badMin || badMax) {
+    return { message: "notANumber", min: badMin, max: badMax };
+  }
+  return min !== null && max !== null && min > max
+    ? { message: "minAboveMax", min: true, max: true }
+    : null;
+}
+
+/** A range's fields, as the filter says. */
+function draftOf(filter: DataTableFilter | undefined): RangeDraft {
+  const { min, max } = rangeOf(filter);
+  return { min: isSet(min) ? String(min) : "", max: isSet(max) ? String(max) : "" };
+}
+
+/** The filter a valid draft stands for, or `undefined` for none. */
+function rangeFilter(draft: RangeDraft): DataTableNumberFilter | undefined {
+  const min = numberIn(draft.min);
+  const max = numberIn(draft.max);
+  if (min === null && max === null) {
+    return undefined;
+  }
+  return { ...(min === null ? {} : { min }), ...(max === null ? {} : { max }) };
+}
+
+const rangeKey = (draft: RangeDraft): string => `${draft.min}\u0000${draft.max}`;
+
+/**
+ * The number filter: Min to Max, reported once typing pauses, at once on Enter (which also closes
+ * the panel) and when the panel closes. A range that isn't valid says why and reports nothing; closing
+ * then puts back the filter that's on (D-353).
+ */
+function NumberPanel({
+  column,
+  filter,
+  onChange,
+  text,
+  drop,
+  close,
+}: ColumnFilterProps & {
+  drop: RefObject<(() => void) | null>;
+  close: () => void;
+}): ReactNode {
+  const base = useId();
+  const unitId = `${base}-unit`;
+  const messageId = `${base}-message`;
+  const row = useRef<HTMLDivElement>(null);
+  const value = draftOf(filter);
+  /** The problem found when typing last settled; it goes as soon as the text is fixed. */
+  const [settled, setSettled] = useState<RangeProblem | null>(null);
+  const typed = useTyped<RangeDraft>(value, (draft) => onChange(rangeFilter(draft)), {
+    key: rangeKey,
+    valid: (draft) => problemOf(draft) === null,
+    settled: (draft) => setSettled(problemOf(draft)),
+  });
+  const typedRef = useRef(typed);
+  const filterRef = useRef(filter);
+  useEffect(() => {
+    typedRef.current = typed;
+    filterRef.current = filter;
+  });
+  // The app's own range shows its problem at once, such as a Min above the Max.
+  const problem = rangeKey(typed.draft) === rangeKey(value) ? problemOf(value) : settled;
+
+  // Closing the panel reports what's pending at once, or puts back the filter that's on.
+  useEffect(() => {
+    const panel = row.current?.closest(".tl-popover__panel");
+    const onToggle = (event: Event): void => {
+      if (event.target === panel && event instanceof ToggleEvent && event.newState === "closed") {
+        if (!typedRef.current.commit()) {
+          typedRef.current.reset(draftOf(filterRef.current));
+          setSettled(null);
+        }
+      }
+    };
+    panel?.addEventListener("toggle", onToggle);
+    return () => panel?.removeEventListener("toggle", onToggle);
+  }, []);
+
+  useEffect(() => {
+    drop.current = () => {
+      typedRef.current.reset({ min: "", max: "" });
+      setSettled(null);
+    };
+    return () => {
+      drop.current = null;
+    };
+  }, [drop]);
+
+  const field = (end: "min" | "max"): ReactNode => (
+    <Input
+      inputMode="decimal"
+      autoComplete="off"
+      aria-label={end === "min" ? text.min(column.label) : text.max(column.label)}
+      placeholder={end === "min" ? text.minPlaceholder : text.maxPlaceholder}
+      value={typed.draft[end]}
+      aria-invalid={problem?.[end] === true ? true : undefined}
+      aria-describedby={
+        [column.unit === undefined ? "" : unitId, problem?.[end] === true ? messageId : ""]
+          .filter(Boolean)
+          .join(" ") || undefined
+      }
+      className="tl-data-table__number-field"
+      onChange={(event) => {
+        const draft = { ...typed.draft, [end]: event.currentTarget.value };
+        typed.change(draft);
+        if (problemOf(draft) === null) {
+          setSettled(null);
+        }
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+          event.preventDefault();
+          if (typed.commit()) {
+            close();
+          }
+        }
+      }}
+    />
+  );
+
+  return (
+    <>
+      <div ref={row} className="tl-data-table__number-range">
+        {field("min")}
+        <span className="tl-data-table__number-word">{text.rangeTo}</span>
+        {field("max")}
+        {column.unit === undefined ? null : (
+          <span id={unitId} className="tl-data-table__number-word">
+            {column.unit}
+          </span>
+        )}
+      </div>
+      <p id={messageId} className="tl-data-table__number-message" aria-live="polite">
+        {problem === null ? null : text[problem.message]}
+      </p>
+    </>
   );
 }
 
@@ -222,7 +505,7 @@ export function ColumnFilter(props: ColumnFilterProps): ReactNode {
   const on = summary !== "";
   const name = on ? `${text.filter(column.label)}, ${summary}` : text.filter(column.label);
   const count = column.type === "options" && on ? valuesOf(filter).length : 0;
-  /** Drops the text panel's pending typing, so a cleared filter's old text never comes back. */
+  /** Drops a typed panel's pending typing, so a cleared filter's old text never comes back. */
   const drop = useRef<(() => void) | null>(null);
   useEffect(() => {
     register(column.key, () => drop.current?.());
@@ -269,6 +552,10 @@ export function ColumnFilter(props: ColumnFilterProps): ReactNode {
         <div className="tl-data-table__filter-panel">
           {column.type === "text" ? (
             <TextPanel {...props} drop={drop} close={close} />
+          ) : column.type === "number" ? (
+            <NumberPanel {...props} drop={drop} close={close} />
+          ) : column.type === "date" ? (
+            <DatePanel {...props} />
           ) : (
             <ChecklistPanel {...props} />
           )}
@@ -295,8 +582,7 @@ export function ColumnFilter(props: ColumnFilterProps): ReactNode {
 }
 
 /**
- * Whether a column gets a filter, and what it needs (D-341). `date` and `number` columns get theirs
- * in F14c2.
+ * Whether a column gets a filter, and what it needs (D-341).
  *
  * @returns The column's filter shape, or `null` for none.
  */
@@ -304,6 +590,7 @@ export function filterColumn(column: {
   key: string;
   label: string;
   type?: string | undefined;
+  unit?: string | undefined;
   filter?: boolean | undefined;
   options?: DataTableOption[] | undefined;
 }): FilterColumn | null {
@@ -311,8 +598,11 @@ export function filterColumn(column: {
     return null;
   }
   const type = column.type ?? "text";
-  if (type === "text") {
+  if (type === "text" || type === "date") {
     return { key: column.key, label: column.label, type, options: [] };
+  }
+  if (type === "number") {
+    return { key: column.key, label: column.label, type, options: [], unit: column.unit };
   }
   if (type === "options" && column.options !== undefined && column.options.length > 0) {
     return { key: column.key, label: column.label, type, options: column.options };

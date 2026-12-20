@@ -23,6 +23,7 @@ import { EndNote, type MoreStatus } from "./EndNote.js";
 import {
   ColumnFilter,
   filterColumn,
+  isFilterOn,
   type DataTableFilter,
   type DataTableFilters,
   type DataTableOption,
@@ -35,13 +36,16 @@ import {
 } from "./filter-text.js";
 import { FOOTER_TEXT, type DataTableFooterText } from "./footer-text.js";
 import { Pager } from "./Pager.js";
-import { useTyped } from "./typed.js";
+import { TEXT_RULES, useTyped } from "./typed.js";
 
 export type { DataTableFooterText } from "./footer-text.js";
 export type { DataTableFilterText, DataTableNoResults } from "./filter-text.js";
 export type {
+  DataTableDateFilter,
+  DataTableDatePreset,
   DataTableFilter,
   DataTableFilters,
+  DataTableNumberFilter,
   DataTableOption,
   DataTableOptionsFilter,
   DataTableTextFilter,
@@ -253,6 +257,8 @@ interface Ask {
   offset: number;
   status: "waiting" | "failed" | "stalled";
   id: number;
+  /** Whether the end has left view since the table asked: then a stall ends at once (D-355). */
+  left?: boolean;
 }
 
 /** A column without a width is never narrower than this, in px (D-304). */
@@ -277,17 +283,9 @@ const ANNOUNCE_AFTER = 100;
 /** What the table's body shows (D-312): No results is `results`. */
 type View = "rows" | "paused" | "placeholder" | "error" | "results" | "empty";
 
-/** Whether a filter is on. */
-function isOn(filter: DataTableFilter | undefined): boolean {
-  if (filter === undefined) {
-    return false;
-  }
-  return "contains" in filter ? filter.contains !== "" : filter.values.length > 0;
-}
-
 /** The filters with the ones that are off dropped (D-345). */
 function onesOn(filters: DataTableFilters): DataTableFilters {
-  return Object.fromEntries(Object.entries(filters).filter(([, filter]) => isOn(filter)));
+  return Object.fromEntries(Object.entries(filters).filter(([, filter]) => isFilterOn(filter)));
 }
 
 /** Controls inside a row, which do their own thing rather than open it. */
@@ -564,7 +562,7 @@ export function DataTable<Row>({
   const [ownFilters, setOwnFilters] = useState(defaultFilters);
   const searched = search ?? ownSearch;
   const filtered = filters ?? ownFilters;
-  const searching = searched !== "" || Object.values(filtered).some(isOn);
+  const searching = searched !== "" || Object.values(filtered).some(isFilterOn);
   const searchRef = useRef<HTMLInputElement>(null);
   /** Each text filter's way to drop its pending typing, for Clear filters. */
   const drops = useRef(new Map<string, () => void>());
@@ -688,12 +686,17 @@ export function DataTable<Row>({
       askForMore();
     }
   });
-  // The end leaving view ends a stall, so it can ask again when it's back (D-334).
+  // The end leaving view ends a stall, so it can ask again when it's back (D-334). Leaving while the
+  // request stands counts too, so coming back before it stalls doesn't need another leave (D-355).
+  const stalled = asking?.status === "stalled";
+  const left = asking?.left === true;
   useEffect(() => {
-    if (!near && asking?.status === "stalled") {
+    if (stalled && (!near || left)) {
       setAsk(null);
+    } else if (!near && !left && asking?.status === "waiting") {
+      setAsk((now) => (now === null ? now : { ...now, left: true }));
     }
-  }, [near, asking?.status]);
+  }, [near, stalled, left, asking?.status]);
   // Watches the note: the end is near when it's within NEAR_END px of the box's bottom.
   const noteShown = scrolling && showsRows;
   useEffect(() => {
@@ -757,13 +760,17 @@ export function DataTable<Row>({
       setWatch((now) => now + 1);
     }
   };
-  const typedSearch = useTyped(searched, (text) => {
-    if (search === undefined) {
-      setOwnSearch(text);
-    }
-    onSearchChange?.(text);
-    startOver();
-  });
+  const typedSearch = useTyped(
+    searched,
+    (text) => {
+      if (search === undefined) {
+        setOwnSearch(text);
+      }
+      onSearchChange?.(text);
+      startOver();
+    },
+    TEXT_RULES,
+  );
   const changeFilters = (next: DataTableFilters): void => {
     const on = onesOn(next);
     if (filters === undefined) {
@@ -784,7 +791,7 @@ export function DataTable<Row>({
   /** No results' Clear filters: the search and every filter, with nothing pending (D-246). */
   const clearAll = (): void => {
     const hadSearch = searched !== "";
-    const hadFilters = Object.values(filtered).some(isOn);
+    const hadFilters = Object.values(filtered).some(isFilterOn);
     typedSearch.reset("");
     for (const drop of drops.current.values()) {
       drop();

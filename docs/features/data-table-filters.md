@@ -1,6 +1,6 @@
 # DataTable, wide layout: search and filters (F14c)
 
-Status: in review
+Status: done
 
 ## Goal
 

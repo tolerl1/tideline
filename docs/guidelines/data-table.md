@@ -171,7 +171,16 @@ rows that match: set `loading` while they load, so the rows fade and the bar run
 - **`filters`** maps a column's `key` to its filter. A `text` column's is `{ contains: "gorge" }`: a
   field that applies once typing pauses, at once on Enter, and when its panel closes. An `options`
   column's is `{ values: ["open", "muddy"] }`: a checklist that applies each tick at once. A filter
-  that's off has no key. Date and number filters come later.
+  that's off has no key.
+- **A `date` column's** filter is a choice of Any time, Last 7 days, Last 14 days and This month, each
+  applied at once: `{ preset: "last7" }`, `"last14"` or `"month"`, and no key for Any time. The table
+  sends the preset's name, never dates: your server works out what "the last 7 days" and "this month"
+  are in its own time zone, and a saved address keeps meaning the same span. A preset the table
+  doesn't know, such as from an old address, stays on until someone clears it.
+- **A `number` column's** filter is a range, Min to Max, followed by the column's `unit`:
+  `{ min: 2, max: 8 }`, with an end left out for no limit, and 0 counting as a value. It applies once
+  typing pauses, like text. Plain decimal numbers only ("2.5", "-3"); other text, or a Min above the
+  Max, shows a short message and applies nothing until it's fixed.
 - **`options`** are an `options` column's choices: `{ value, label?, count? }`, in the order to show.
   Pass how many rows have each as `count`, from your server, since only it knows. Over 6 choices, the
   checklist gets its own search field.
@@ -179,14 +188,18 @@ rows that match: set `loading` while they load, so the rows fade and the bar run
   The filter buttons and the search field stay usable while the rows load, so an open panel stays open.
 
 A column's filter button turns to the accent color when its filter is on, with a count of ticked choices
-or a dot, so it doesn't rely on color alone, and its name says the filter: "Filter Region, 3 selected".
+or a dot, so it doesn't rely on color alone, and its name says the filter: "Filter Region, 3 selected",
+"Filter Last report, Last 7 days" or "Filter Distance, 2–8 mi".
 Its panel ends with Clear filter.
 
 When a search or filter matches nothing, the table says **No results**, with a Clear filters button that
 clears the search and every filter. With no search or filter on, it says No data (`empty`) instead.
 **`noResults`** replaces its `title`, `text` and `clearLabel`, and **`filterText`** replaces the panels'
 words: `filter`, `contains` and `selected` (functions that write "Filter Region", "Trail contains" and
-"3 selected"), `containsPlaceholder`, `searchOptions`, `noMatches` and `clearFilter`.
+"3 selected"), `containsPlaceholder`, `searchOptions`, `noMatches` and `clearFilter`; for dates,
+`datePresets` (all four names); and for ranges, `min` and `max` (the fields' names), `minPlaceholder`,
+`maxPlaceholder`, `rangeTo`, the summaries `between`, `atLeast` and `upTo` ("2–8 mi", "at least 5 mi",
+"up to 8 mi"), `notANumber` and `minAboveMax`.
 
 ## Row actions
 

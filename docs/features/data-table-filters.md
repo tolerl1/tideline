@@ -122,6 +122,10 @@ the two endless-scroll follow-ups from F14b3's review. `DataTable` stays unexpor
   - Under React's StrictMode, the first rows that don't fill the box ask `onLoadMore` once.
   - When `onLoadMore`'s promise settles before the new rows land, the note keeps "Loading more…" for
     up to 500ms, until the rows change length; then it stops as before (D-334, D-350).
+  - When new rows land, the table asks only once the browser says the new end is near, not at once.
+    (Found while testing the point above.)
+  - The StrictMode case didn't happen: the end is never near on mount, so the test passes without a
+    change and stays to keep it so.
 
   Test: endless scroll › asks once under StrictMode; › keeps "Loading more…" until the rows land
 
@@ -170,7 +174,7 @@ click for every change, and the wide table already fades its rows while results 
 
 - [x] T1: Records — this doc, `DECISIONS.md`, `docs/PLAN.md`, `TASKS.md`,
       `docs/features/data-table-scroll.md`
-- [ ] T2: Endless scroll follow-ups (AC-10) — `src/components/data-table/DataTable.tsx`, tests
+- [x] T2: Endless scroll follow-ups (AC-10) — `src/components/data-table/DataTable.tsx`, tests
 - [ ] T3: Search and the toolbar (AC-1) — `DataTable.tsx`, `data-table.css`, tests
 - [ ] T4: Filter buttons, text and checklist panels, Clear filter, wording, a new query's start
       (AC-2 to AC-6, AC-8, AC-9) — `DataTable.tsx`, new `Filter.tsx`, `filter-text.ts`,

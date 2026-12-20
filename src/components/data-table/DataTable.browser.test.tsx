@@ -3,6 +3,7 @@
 import "../../tokens.css";
 import "../../components.css";
 import "./data-table.css";
+import { StrictMode } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { cdp, commands, page, userEvent } from "vitest/browser";
@@ -1802,6 +1803,36 @@ describe("endless scroll", () => {
     );
     await vi.waitFor(() => expect(onLoadMore).toHaveBeenCalledTimes(2));
     expect(onLoadMore.mock.lastCall).toEqual([{ offset: 6, limit: 50 }]);
+  });
+
+  it("asks once under StrictMode", async () => {
+    const onLoadMore = vi.fn<LoadMore>();
+    await render(
+      <StrictMode>
+        <Trails footer="scroll" total={60} onLoadMore={onLoadMore} />
+      </StrictMode>,
+    );
+    await vi.waitFor(() => expect(onLoadMore).toHaveBeenCalled());
+    await settle();
+    expect(onLoadMore.mock.calls).toEqual([[{ offset: 3, limit: 50 }]]);
+  });
+
+  it('keeps "Loading more…" until the rows land', async () => {
+    const onLoadMore = vi.fn<LoadMore>(async () => {});
+    const props = { footer: "scroll", total: 240, onLoadMore } as const;
+    const screen = await render(<Trails {...props} rows={MANY.slice(0, 50)} />);
+    await toEnd();
+    await vi.waitFor(() => expect(onLoadMore).toHaveBeenCalledTimes(1));
+    // The promise has settled, but the app's rows haven't landed yet.
+    await settle();
+    expect(noteText()).toBe("Loading more…");
+    await screen.rerender(<Trails {...props} rows={MANY.slice(0, 100)} />);
+    expect(noteText()).toBe("Showing 100 of 240");
+    // The end is far now: it doesn't ask again until it's near.
+    await settle();
+    expect(onLoadMore).toHaveBeenCalledTimes(1);
+    // A load that brings nothing stops after the wait ("doesn't ask again for a load that brought
+    // nothing").
   });
 
   it("stops at the total, or the rows given when the total shrinks", async () => {

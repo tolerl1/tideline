@@ -190,6 +190,11 @@ const LOAD_MORE_SIZE = 50;
 const MAX_HEIGHT = "28rem";
 /** How near the box's bottom the end comes before the table asks for more, in px (D-334). */
 const NEAR_END = 88;
+/**
+ * How long "Loading more…" stays after `onLoadMore` settles, for the app's rows to land (D-350). A
+ * request that brought nothing stops only after this.
+ */
+const LAND_WAIT = 500;
 
 /** A request for more rows: what it asked from, how it stands, and which request it is. */
 interface Ask {
@@ -535,10 +540,18 @@ export function DataTable<Row>({
   const loaded = Math.max(total ?? rows.length, rows.length);
   const noteRef = useRef<HTMLDivElement>(null);
   const [ask, setAsk] = useState<Ask | null>(null);
-  const [near, setNear] = useState(false);
+  /**
+   * How many rows there were when the browser last said the end was near, or `null` when it isn't.
+   * New rows move the end, so an older reading doesn't count (D-350).
+   */
+  const [nearAt, setNearAt] = useState<number | null>(null);
+  const near = nearAt === rows.length;
+  /** The row count, for the observer's readings. */
+  const rowCount = useRef(rows.length);
   /** Bumped to watch the note afresh, after the box scrolls back to its top. */
   const [watch, setWatch] = useState(0);
   const asks = useRef(0);
+
   /** A request stands until the rows change length (D-334). */
   const asking = ask !== null && ask.offset === rows.length ? ask : null;
   const moreStatus: MoreStatus =
@@ -558,9 +571,10 @@ export function DataTable<Row>({
     setAsk({ offset, status: "waiting", id });
     try {
       const result = onLoadMore?.({ offset, limit: loadMoreSize });
-      // Settled with the rows unchanged: stop until the end comes back into view (D-334).
+      // Settled: the app's rows may land a moment later, so keep waiting a little (D-350). Still
+      // unchanged then: stop until the end comes back into view (D-334).
       void result?.then(
-        () => settle("stalled"),
+        () => window.setTimeout(() => settle("stalled"), LAND_WAIT),
         () => settle("failed"),
       );
     } catch {
@@ -574,6 +588,8 @@ export function DataTable<Row>({
     rows.length < loaded &&
     asking === null &&
     onLoadMore !== undefined;
+  // Only after the browser says the end is near, which is never on mount: so StrictMode's second run
+  // of this asks nothing either.
   useEffect(() => {
     if (canAsk) {
       askForMore();
@@ -591,16 +607,25 @@ export function DataTable<Row>({
     const note = noteRef.current;
     const scroll = scrollRef.current;
     if (!noteShown || note === null || scroll === null) {
-      setNear(false);
+      setNearAt(null);
       return undefined;
     }
     const observer = new IntersectionObserver(
-      (entries) => setNear(entries.some((entry) => entry.isIntersecting)),
+      (entries) =>
+        setNearAt(entries.some((entry) => entry.isIntersecting) ? rowCount.current : null),
       { root: scroll, rootMargin: `0px 0px ${NEAR_END}px 0px` },
     );
     observer.observe(note);
     return () => observer.disconnect();
   }, [noteShown, watch]);
+  // New rows move the end: ask the browser again where it is, rather than ask for more at once
+  // (D-350).
+  useLayoutEffect(() => {
+    if (rowCount.current !== rows.length) {
+      rowCount.current = rows.length;
+      setWatch((now) => now + 1);
+    }
+  }, [rows.length]);
   // A load with `loading` on brings a new query's rows: back to the top, with no request standing
   // (D-339). A load-more never sets `loading`, so it keeps its place.
   const wasLoading = useRef(loading);
@@ -610,7 +635,7 @@ export function DataTable<Row>({
       asks.current += 1;
       setAsk(null);
       // What was near the end before isn't now: ask the browser again.
-      setNear(false);
+      setNearAt(null);
       setWatch((now) => now + 1);
     }
     wasLoading.current = loading;

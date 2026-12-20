@@ -665,4 +665,6 @@ the agent for the owner to review.
   field takes the app's value only when it differs from the last one reported, and clearing or
   unmounting cancels a pending report. (agent's call)
 - D-350 After `onLoadMore` settles, the note says "Loading more…" for up to 500ms more, until the rows
-  land; StrictMode's second run asks nothing. (agent's call)
+  land. New rows move the end, so the table asks the browser again where it is before asking for
+  more; it no longer asks again at once when rows land. StrictMode's second run asks nothing, since
+  the end is never near on mount, so it needs no guard. (agent's call)

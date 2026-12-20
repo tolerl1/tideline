@@ -2387,8 +2387,14 @@ describe("filters", () => {
     await userEvent.type(query("input", panelOf("Trail")), "e");
     await userEvent.click(query(".tl-data-table__state .tl-button"));
     await pause();
-    expect(onFiltersChange.mock.calls).toEqual([[{}]]);
+    // The press outside closes the panel, and closing reports its text (D-349). WebKit closes it
+    // before the click, so that report comes first; Chromium closes it after, with nothing left to
+    // report. Either way, the last word is the clear, and nothing follows it.
+    expect(onFiltersChange.mock.lastCall).toEqual([{}]);
     expect(onSearchChange.mock.calls).toEqual([[""]]);
+    const reports = onFiltersChange.mock.calls.length;
+    await pause();
+    expect(onFiltersChange).toHaveBeenCalledTimes(reports);
     expect(searchField()!.value).toBe("");
   });
 
@@ -2727,7 +2733,8 @@ describe("the filter button's look", () => {
 
   it("is 28px square, and 44px at 760px and narrower, with 44px checklist rows and Clear filter", async () => {
     await render(<Filtered defaultFilters={{ status: { values: ["open"] } }} />);
-    expect(sizeOf(filterButton("Trail"))).toEqual([28, 28]);
+    // On a touch screen it's 44px at any width.
+    expect(sizeOf(filterButton("Trail"))).toEqual(isIphone ? [44, 44] : [28, 28]);
     await page.viewport(760, 800);
     expect(sizeOf(filterButton("Trail"))).toEqual([44, 44]);
     expect(sizeOf(filterButton("Status"))[1]).toBe(44);

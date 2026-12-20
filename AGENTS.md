@@ -144,6 +144,8 @@ React components and usage guidelines that apps install and build on.
   forced focus ring fails: use the keyboard before a test reads focus rings.
 - WebKit can count the mouse as still down after many presses in one test: draw each thing a test
   compares on its own, then unmount it.
+- In WebKit a real press lands on whatever is on top: a test page with a fixed toast needs room to
+  scroll each control clear of it, or a control pushed to the screen's foot is covered.
 - Every browser test starts with the mouse in the page's corner (`test/browser-setup.ts`): a test that
   needs it elsewhere moves it there itself.
 - A story in its own frame (`inline: false`) sends its default palette and mode back to the docs

@@ -46,8 +46,8 @@ export function ColumnResize({
   onStep,
   onFit,
 }: ColumnResizeProps): ReactNode {
-  /** The drag under way: where it started and the width then, or `null`. */
-  const drag = useRef<{ x: number; width: number; sign: number } | null>(null);
+  /** The drag under way: where it started, the width then, and whether it changed, or `null`. */
+  const drag = useRef<{ x: number; width: number; sign: number; moved: boolean } | null>(null);
   return (
     // A focusable separator is the ARIA way to move a boundary: it isn't an interactive element in
     // HTML, so the lint rule doesn't know it.
@@ -70,20 +70,35 @@ export function ColumnResize({
         const handle = event.currentTarget;
         handle.setPointerCapture(event.pointerId);
         handle.dataset["dragging"] = "";
-        drag.current = { x: event.clientX, width: onStart(), sign: rtl(handle) ? -1 : 1 };
+        drag.current = {
+          x: event.clientX,
+          width: onStart(),
+          sign: rtl(handle) ? -1 : 1,
+          moved: false,
+        };
       }}
       onPointerMove={(event) => {
         const now = drag.current;
         if (now !== null) {
-          const next = Math.round(now.width + (event.clientX - now.x) * now.sign);
-          onDrag(Math.min(max, Math.max(min, next)));
+          const next = Math.min(
+            max,
+            Math.max(min, Math.round(now.width + (event.clientX - now.x) * now.sign)),
+          );
+          now.moved ||= next !== now.width;
+          onDrag(next);
         }
       }}
       onPointerUp={(event) => {
-        if (drag.current !== null) {
+        const done = drag.current;
+        if (done !== null) {
           drag.current = null;
           delete event.currentTarget.dataset["dragging"];
-          onEnd();
+          // A press with no change, such as a click, saves nothing and fixes no widths.
+          if (done.moved) {
+            onEnd();
+          } else {
+            onCancel();
+          }
         }
       }}
       onPointerCancel={(event) => {

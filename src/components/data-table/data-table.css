@@ -246,11 +246,11 @@ thead .tl-data-table__filler {
   );
 }
 
+/* After the checkbox column, whose width is fixed in px (48px), whatever the text size. */
 [data-type="select"] + [data-pinned]:is(.tl-data-table__heading, .tl-data-table__cell) {
-  inset-inline-start: 3rem;
+  inset-inline-start: 48px;
 }
 
-/* Stuck headings stay over the pinned cells, and the pinned headings over both (D-333). */
 /*
  * The row's focus ring is drawn under the pinned cells, so they draw their part of it: along the
  * row's top and bottom, and at its start on the first cell (D-366).
@@ -280,6 +280,7 @@ thead .tl-data-table__filler {
   border-block-end-width: 1px;
 }
 
+/* Stuck headings stay over the pinned cells, and the pinned headings over both (D-333). */
 .tl-data-table[data-scrolls] .tl-data-table__heading {
   z-index: 2;
 }

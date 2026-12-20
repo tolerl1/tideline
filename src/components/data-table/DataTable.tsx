@@ -1007,7 +1007,8 @@ export function DataTable<Row>({
    * first resize starts from this (D-369).
    */
   const fixedWidths = (): Record<string, number> => {
-    const next: Record<string, number> = { ...settings.widths, ...savedWidths };
+    // Only the table's own columns: a width saved for a column it no longer has is dropped.
+    const next: Record<string, number> = { ...savedWidths };
     for (const column of shownColumns) {
       const now = custom
         ? widthOf(column)

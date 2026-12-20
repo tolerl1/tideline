@@ -4648,7 +4648,8 @@ describe("resizing", () => {
     await render(<Trails onViewChange={onViewChange} />);
     const start = widthOf(headingOf("Region"));
     await drag("Region", 50, false);
-    expect(widthOf(headingOf("Region"))).toBe(start + 50);
+    // The last move may not be drawn yet while the button is still down.
+    await vi.waitFor(() => expect(widthOf(headingOf("Region"))).toBe(start + 50));
     handleOf("Region").dispatchEvent(new PointerEvent("pointercancel", { bubbles: true }));
     await commands.liftMouse();
     await vi.waitFor(() => expect(widthOf(headingOf("Region"))).toBe(start));
@@ -4659,8 +4660,14 @@ describe("resizing", () => {
   // On an iPhone a tap passes through the handle, which "no drag handle on a touch screen" covers.
   it.skipIf(!dragsByMouse)("the handle never sorts", async () => {
     const onSortChange = vi.fn<(sort: DataTableSort) => void>();
-    await render(<Trails onSortChange={onSortChange} onFiltersChange={() => {}} />);
+    const onViewChange = vi.fn<OnView>();
+    await render(
+      <Trails onSortChange={onSortChange} onFiltersChange={() => {}} onViewChange={onViewChange} />,
+    );
     await userEvent.click(handleOf("Region"));
+    // A click changes no width, so it fixes none either.
+    expect(onViewChange).not.toHaveBeenCalled();
+    expect(fillerOf()).toBeNull();
     await userEvent.dblClick(handleOf("Distance"));
     expect(onSortChange).not.toHaveBeenCalled();
     expect(document.querySelectorAll(":popover-open")).toHaveLength(0);
@@ -4783,6 +4790,9 @@ describe("resizing", () => {
     );
     const first = await render(<Trails settingsKey={KEY} />);
     expect(columnWidths()).toEqual([120, 120, 960, 80]);
+    // The next save keeps only the table's own columns.
+    await nudge("Region", "ArrowRight", 1);
+    expect(saved()).toEqual({ widths: { trail: 120, region: 136, report: 960, distance: 80 } });
     await first.unmount();
     // Settings saved before widths were.
     localStorage.setItem(`tideline.data-table.${KEY}`, JSON.stringify({ density: "compact" }));
@@ -4910,6 +4920,22 @@ describe("pinned columns", () => {
     // A line marks the pinned area's end while the table scrolls sideways.
     expect(getComputedStyle(firstCell(), "::after").borderInlineEndWidth).toBe("1px");
     expect(getComputedStyle(row.cells[0]!, "::after").content).toBe("none");
+  });
+
+  it("keeps the first column next to the checkboxes at any text size", async () => {
+    root.style.fontSize = "20px";
+    try {
+      await render(
+        <div style={{ inlineSize: "500px" }}>
+          <Selecting columns={WIDE} />
+        </div>,
+      );
+      boxOf().scrollLeft = 200;
+      await vi.waitFor(() => expect(fromStart(firstCell())).toBe(48));
+      expect(widthOf(rowsOf()[0]!.cells[0]!)).toBe(48);
+    } finally {
+      root.style.removeProperty("font-size");
+    }
   });
 
   it("pins the first column alone without checkboxes", async () => {

@@ -906,3 +906,5 @@ the agent for the owner to review.
   even in a fallback. Tried in Chromium 159 and WebKit 27.2; caniuse gives Chrome 157, Safari 27 and
   Firefox 162. Older ones use the property's default, which MDN gives as the same behavior; none was
   tried. (agent's call)
+- D-437 Two more flaky tests, found by the component fixes' CI run, get their own `test:` PR, merged
+  before that one. (user)

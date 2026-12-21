@@ -210,10 +210,11 @@ describe("delete", () => {
     [
       "a second delete",
       async (screen: Screen) => {
-        await userEvent.click(screen.getByRole("button", { name: "Actions for Fern Gully" }));
-        await userEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
+        // Two rows, so its toast has its own words: the first one's "Trail deleted" is still showing.
+        await tick(screen, "Fern Gully", "Granite Steps");
+        await userEvent.click(barButton(screen, "Delete"));
         await userEvent.click((await confirmation(screen)).getByRole("button", { name: "Delete" }));
-        await expect.poll(toastText).toBe("Trail deleted");
+        await expect.poll(toastText).toBe("2 trails deleted");
       },
     ],
     [

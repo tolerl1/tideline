@@ -283,3 +283,6 @@ DataTable's page (`stories/components/data-table.stories.tsx`), a link from
 - [ ] Reword "main has moved on" now that nothing runs on a push (D-322): "start a new run to release
       its newer commit", not "the newer commit's run covers this one", and assert the full text —
       `scripts/release-plan.mjs`, `scripts/release-publish.mjs`, `test/release.test.ts`
+- [ ] The example check still waits for the fake server with `expect.poll`'s one second in places, such as
+      `toastSays`, the search and `rowsLoaded`: allow for its round trips there too —
+      `test/catalog/example.check.ts`

@@ -5,7 +5,10 @@ import { withClass } from "../class-name.js";
 export interface ToastAction {
   /** The button's label. */
   label: ReactNode;
-  /** Called when the button is pressed; the toast is dismissed right after. */
+  /**
+   * Called when the button is pressed; the toast is dismissed right after. If it leaves focus on the
+   * button, focus goes back to where it was before it came to the toast.
+   */
   onAction: () => void;
 }
 
@@ -62,6 +65,8 @@ export function Toast({
       setFocused(false);
     }
   }, [message]);
+  // Where focus came from when it entered the bar, to give it back after the action (D-425).
+  const cameFrom = useRef<HTMLElement | null>(null);
   const dismiss = useRef(onDismiss);
   dismiss.current = onDismiss;
   const remaining = useRef(duration);
@@ -93,7 +98,13 @@ export function Toast({
           className="tl-toast__bar"
           onPointerEnter={() => setHovered(true)}
           onPointerLeave={() => setHovered(false)}
-          onFocus={() => setFocused(true)}
+          onFocus={(event) => {
+            const from = event.relatedTarget;
+            if (!event.currentTarget.contains(from)) {
+              cameFrom.current = from instanceof HTMLElement ? from : null;
+            }
+            setFocused(true);
+          }}
           onBlur={(event) => {
             if (!event.currentTarget.contains(event.relatedTarget)) {
               setFocused(false);
@@ -105,8 +116,15 @@ export function Toast({
             <button
               type="button"
               className="tl-toast__action"
-              onClick={() => {
+              onClick={(event) => {
+                const button = event.currentTarget;
                 action.onAction();
+                // The button goes with the toast: unless the action moved focus itself, give it
+                // back to where it came from, if that's still on the page.
+                const from = cameFrom.current;
+                if (document.activeElement === button && from?.isConnected === true) {
+                  from.focus({ preventScroll: true });
+                }
                 dismiss.current();
               }}
             >

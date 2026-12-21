@@ -24,6 +24,9 @@ setMessage({ text: "Photo moved to Archive", action: { label: "Undo", onAction: 
 - **`action`** (`{ label, onAction }`) adds one button. Pressing it calls `onAction`, then
   `onDismiss`. Don't put anything in a toast that people must act on: it disappears. Anything
   important belongs on the page or in a sheet.
+- **Focus after the action:** the button goes with the toast, so if `onAction` leaves focus on it,
+  focus goes back to where it was before it came to the toast, if that's still on the page. An action
+  that moves focus itself, such as View opening a sheet, keeps it there.
 - **Toasts sit behind open sheets.** Show the toast after the sheet closes.
 
 ## Position

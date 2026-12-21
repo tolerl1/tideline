@@ -335,6 +335,70 @@ describe("Toast", () => {
     await vi.waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1), SLOW);
   });
 
+  it("gives focus back to where it came from after its action, from the keyboard", async () => {
+    const screen = await render(
+      <>
+        <input aria-label="Name" />
+        <Messages initial={MOVED} duration={60_000} />
+      </>,
+    );
+    await userEvent.click(screen.getByRole("textbox", { name: "Name" }));
+    // Tab to Move more, then on to Undo, and press it.
+    await userEvent.keyboard("{Tab}{Tab}");
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Undo" }).element());
+    await userEvent.keyboard("{Enter}");
+    await expect.element(screen.getByText("Photo moved to Archive")).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Move more" }).element(),
+    );
+  });
+
+  it("leaves focus where its action put it", async () => {
+    function Moves(): React.ReactNode {
+      const [message, setMessage] = useState<ToastMessage | null>({
+        text: "Photo moved to Archive",
+        action: { label: "View", onAction: () => document.getElementById("archive")?.focus() },
+      });
+      return (
+        <>
+          <input aria-label="Name" />
+          <input aria-label="Archive" id="archive" />
+          <Toast message={message} duration={60_000} onDismiss={() => setMessage(null)} />
+        </>
+      );
+    }
+    const screen = await render(<Moves />);
+    await userEvent.click(screen.getByRole("textbox", { name: "Name" }));
+    await userEvent.keyboard("{Tab}{Tab}");
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "View" }).element());
+    await userEvent.keyboard("{Enter}");
+    await expect.element(screen.getByRole("button", { name: "View" })).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Archive" }).element());
+  });
+
+  it("doesn't move focus when where it came from has gone", async () => {
+    function Gone(): React.ReactNode {
+      const [shown, setShown] = useState(true);
+      const [message, setMessage] = useState<ToastMessage | null>(MOVED);
+      return (
+        <>
+          {shown ? <input aria-label="Name" onBlur={() => setShown(false)} /> : null}
+          <Toast message={message} duration={60_000} onDismiss={() => setMessage(null)} />
+          <input aria-label="Other" />
+        </>
+      );
+    }
+    const screen = await render(<Gone />);
+    await userEvent.click(screen.getByRole("textbox", { name: "Name" }));
+    await userEvent.keyboard("{Tab}");
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Undo" }).element());
+    // The name field went when focus left it.
+    expect(screen.getByRole("textbox", { name: "Name" }).query()).toBeNull();
+    await userEvent.keyboard("{Enter}");
+    await expect.element(screen.getByRole("button", { name: "Undo" })).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(document.body);
+  });
+
   it("pauses while focus is inside it", async () => {
     const onDismiss = vi.fn<() => void>();
     const screen = await render(<Messages initial={MOVED} duration={2000} onDismiss={onDismiss} />);

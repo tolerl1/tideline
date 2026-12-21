@@ -20,7 +20,7 @@ import {
 import { PALETTES, THEMES } from "../tokens/palettes.js";
 import { Button, type ButtonVariant } from "./button/Button.js";
 import { ChoiceChip } from "./chips/ChoiceChip.js";
-import { DataTable } from "./data-table/DataTable.js";
+import { DataTable, type DataTableProps } from "./data-table/DataTable.js";
 import { PickerChip } from "./chips/PickerChip.js";
 import { SegmentedControl } from "./chips/SegmentedControl.js";
 import { Input } from "./field/Input.js";
@@ -64,9 +64,13 @@ function control(text: string): HTMLElement {
       all.find((element) => element.closest("[popover]:not(:popover-open)") === null) ?? all[0]
     );
   };
-  // A heading row has its sort button's text; a table row is found by its first cell's.
+  // A heading row has its sort button's text; a table row is found by its first cell's; an
+  // icon-only button by its name.
   const found =
     withText("button, a, label") ??
+    [...document.querySelectorAll<HTMLButtonElement>("button[aria-label]")].find(
+      (button) => button.textContent.trim() === "" && button.getAttribute("aria-label") === text,
+    ) ??
     [...document.querySelectorAll<HTMLTableRowElement>("tbody tr")].find(
       (row) =>
         row.cells[row.cells[0]?.querySelector("input") === null ? 0 : 1]?.textContent.trim() ===
@@ -124,7 +128,10 @@ function WholeTable(): React.ReactNode {
 }
 
 /** A one-column table in a phone's box, so its rows stack, with row actions and a pager. */
-function StackedTable(): React.ReactNode {
+function StackedTable({
+  footer = "pager",
+  ...rest
+}: Partial<DataTableProps<{ id: string; trail: string }>>): React.ReactNode {
   return (
     <DataTable
       label="Trails"
@@ -142,8 +149,9 @@ function StackedTable(): React.ReactNode {
         { label: "Rename", onSelect: none },
         { label: "Delete", tone: "danger", onSelect: none },
       ]}
-      footer="pager"
+      footer={footer}
       total={30}
+      {...rest}
     />
   );
 }
@@ -414,6 +422,19 @@ const SCENES: Record<string, Scene> = {
     open: () => control("Cedar Hollow").click(),
     controls: ["Open", "Rename", "Delete", "Close"],
     surfaces: ["card"],
+  },
+  // The phone's pager row and capsule (D-389, D-390).
+  "data table phone pager row": {
+    width: 400,
+    draw: () => <StackedTable />,
+    controls: ["Next page"],
+    surfaces: BOTH,
+  },
+  "data table capsule": {
+    width: 400,
+    draw: () => <StackedTable footer={{ wide: "pager", phone: "capsule" }} />,
+    controls: ["Next page"],
+    surfaces: BOTH,
   },
   // Every part of the wide table at once (D-254, D-295).
   "whole data table": {
@@ -731,6 +752,31 @@ describe("the whole data table", () => {
     await expect.poll(() => sheetButtons().length).toBe(4);
     const buttons = sheetButtons();
     expect(buttons.filter((button) => button.getBoundingClientRect().height < 44)).toEqual([]);
+  });
+
+  it("stacked footers and the clear button have 44px tap areas", async () => {
+    await page.viewport(400, 900);
+    const screen = await render(<StackedTable defaultSearch="cedar" />);
+    expect(document.querySelector("[data-look='row']")).not.toBeNull();
+    expect(control("Clear search").getBoundingClientRect().height).toBe(44);
+    expect(tooSmall()).toEqual([]);
+    await screen.rerender(
+      <StackedTable defaultSearch="cedar" footer={{ wide: "pager", phone: "capsule" }} />,
+    );
+    expect(document.querySelector("[data-look='capsule']")).not.toBeNull();
+    expect(tooSmall()).toEqual([]);
+    // Endless scroll's Try again, after more rows couldn't load.
+    await screen.rerender(
+      <StackedTable
+        footer="scroll"
+        maxHeight={100}
+        onLoadMore={async () => Promise.reject(new Error("offline"))}
+      />,
+    );
+    const box = document.querySelector(".tl-data-table__scroll") ?? document.body;
+    box.scrollTop = box.scrollHeight;
+    await expect.poll(() => document.querySelector(".tl-data-table__end button")).not.toBeNull();
+    expect(tooSmall()).toEqual([]);
   });
 
   // An iPhone can't hover, and has no drag handle to press (D-367).

@@ -227,6 +227,42 @@ describe("with a keyboard", () => {
     expect(isOpen()).toBe(false);
   });
 
+  it("shows when a closing popover gives focus back to its element, without an error", async () => {
+    // A popover hands focus back while it's still closing, when the browser refuses to open
+    // another one: the tooltip must wait for it to finish rather than throw.
+    await render(
+      <>
+        <More />
+        <div popover="auto" data-testid="panel">
+          <input aria-label="Inside" />
+        </div>
+      </>,
+    );
+    const button = query("button");
+    const panel = query('[data-testid="panel"]');
+    await userEvent.tab();
+    expect(isOpen()).toBe(true);
+    // Opened from the focused button, so closing it gives focus back there.
+    panel.showPopover();
+    query('input[aria-label="Inside"]').focus();
+    expect(isOpen()).toBe(false);
+    const errors: string[] = [];
+    const onError = (event: ErrorEvent): void => {
+      errors.push(event.message);
+      event.preventDefault();
+    };
+    window.addEventListener("error", onError);
+    try {
+      panel.hidePopover();
+      expect(document.activeElement).toBe(button);
+      await wait(50);
+      expect(errors).toEqual([]);
+      await expect.poll(isOpen).toBe(true);
+    } finally {
+      window.removeEventListener("error", onError);
+    }
+  });
+
   it("hides on Escape and keeps focus, until focus comes back", async () => {
     await render(<More />);
     await userEvent.tab();

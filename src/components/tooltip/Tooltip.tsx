@@ -103,11 +103,26 @@ function run(anchor: HTMLElement, tip: HTMLElement): () => void {
   const isBlocked = (): boolean =>
     anchor.querySelector(':scope > :is(:disabled, [aria-expanded="true"])') !== null;
 
-  const show = (): void => {
+  const show = (again = true): void => {
     if (isOpen() || isBlocked()) {
       return;
     }
-    tip.showPopover();
+    try {
+      tip.showPopover();
+    } catch (error) {
+      // A popover that's closing gives focus back before it has finished, and until then the
+      // browser refuses to open another: try once more when it's done, if still wanted.
+      if (!again || !(error instanceof DOMException && error.name === "InvalidStateError")) {
+        throw error;
+      }
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (hovered || focused) {
+          show(false);
+        }
+      });
+      return;
+    }
     shownAt = performance.now();
     if (!anchored) {
       placeBeside(anchor, tip);
@@ -135,7 +150,7 @@ function run(anchor: HTMLElement, tip: HTMLElement): () => void {
     if (event.pointerType !== "touch") {
       hovered = true;
       window.clearTimeout(timer);
-      timer = window.setTimeout(show, HOVER_DELAY);
+      timer = window.setTimeout(() => show(), HOVER_DELAY);
     }
   };
   const onLeave = (): void => {

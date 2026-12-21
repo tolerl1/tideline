@@ -1,11 +1,12 @@
 /**
- * An in-page stand-in for an app's server: it searches, filters, sorts and pages the made-up tasks
- * after a short delay, so the table's loading states show. The table itself never does this work.
+ * An in-page stand-in for an app's server: it searches, filters, sorts and pages the made-up tasks,
+ * sums them up for the overview and saves new ones, after a short delay so loading states show.
+ * The table itself never does this work.
  */
 import type { DataTableFilter, DataTableFilters, DataTableSort } from "@tolerl1/tideline";
-import { PROJECTS, STATUSES, TODAY, sampleTasks, type Task } from "./tasks";
+import { PROJECTS, STATUSES, TODAY, dayFrom, sampleTasks, type Priority, type Task } from "./tasks";
 
-/** What the page asks the server for. */
+/** What the task list asks the server for. */
 export interface TaskQuery {
   search: string;
   filters: DataTableFilters;
@@ -20,21 +21,49 @@ export interface TaskPage {
   total: number;
 }
 
-/** How many tasks have each value of a column, for the filter checklists, and the hours left. */
+/** How many tasks have each value of a column, for the filter checklists. */
 export interface Counts {
   project: { value: string; count: number }[];
   status: { value: string; count: number }[];
+}
+
+/** The overview's figures, for one project or all of them. */
+export interface Summary {
+  open: number;
+  done: number;
+  blocked: number;
   hoursLeft: number;
+  /** Hours of tasks due this week, and how many of them are done. */
+  weekHours: number;
+  weekHoursDone: number;
+  thisWeek: Task[];
+  nextWeek: Task[];
+}
+
+/** A new task, as the form sends it. */
+export interface NewTask {
+  title: string;
+  notes: string;
+  project: string;
+  priority: Priority;
+  due: string;
 }
 
 const DAY = 24 * 60 * 60 * 1000;
 let tasks = sampleTasks();
+let added = 0;
 /** Called when the next request has failed, so the page's switch can turn itself off. */
 let failNext: (() => void) | null = null;
 
-/** Waits 300–600 ms, like a network round trip. */
-function delay(): Promise<void> {
-  return new Promise((done) => setTimeout(done, 300 + Math.random() * 300));
+/** Waits 300–600 ms, like a network round trip, and fails if asked to. */
+async function roundTrip(): Promise<void> {
+  await new Promise((done) => setTimeout(done, 300 + Math.random() * 300));
+  if (failNext !== null) {
+    const failed = failNext;
+    failNext = null;
+    failed();
+    throw new Error("The server didn't answer.");
+  }
 }
 
 /** Whether a value passes one filter. Date presets count back from the made-up today. */
@@ -69,7 +98,7 @@ function compare(a: Task, b: Task, sort: DataTableSort): number {
 }
 
 /**
- * Makes the next request fail, to show the table's error state, or stops that.
+ * Makes the next request fail, to show error states, or stops that.
  *
  * @param onFailed - Called once that request has failed; `null` stops it.
  */
@@ -79,13 +108,7 @@ export function failNextRequest(onFailed: (() => void) | null): void {
 
 /** Fetches one page of tasks that match a query. */
 export async function fetchTasks(query: TaskQuery): Promise<TaskPage> {
-  await delay();
-  if (failNext !== null) {
-    const failed = failNext;
-    failNext = null;
-    failed();
-    throw new Error("The server didn't answer.");
-  }
+  await roundTrip();
   const matches = tasks.filter(
     (task) =>
       passes(task.title, { contains: query.search }) &&
@@ -98,19 +121,58 @@ export async function fetchTasks(query: TaskQuery): Promise<TaskPage> {
   return { rows: sorted.slice(query.offset, query.offset + query.limit), total: sorted.length };
 }
 
-/** Counts every task by project and status. */
-export function fetchCounts(): Counts {
-  const count = (key: "project" | "status", values: readonly string[]) =>
-    values.map((value) => ({ value, count: tasks.filter((task) => task[key] === value).length }));
-  const hoursLeft = tasks
-    .filter((task) => task.status !== "Done")
-    .reduce((sum, task) => sum + task.estimate, 0);
-  return { project: count("project", PROJECTS), status: count("status", STATUSES), hoursLeft };
+/** How many tasks have each of a column's values. */
+function countBy(key: "project" | "status", values: readonly string[]) {
+  return values.map((value) => ({
+    value,
+    count: tasks.filter((task) => task[key] === value).length,
+  }));
+}
+
+/** The hours a list of tasks should take. */
+function hoursOf(list: Task[]): number {
+  return list.reduce((sum, task) => sum + task.estimate, 0);
+}
+
+/** Counts every task by project and status, for the filter checklists. */
+export function taskCounts(): Counts {
+  return { project: countBy("project", PROJECTS), status: countBy("status", STATUSES) };
+}
+
+/** Sums up the tasks of one project, or all with `null`. */
+export async function fetchSummary(project: string | null): Promise<Summary> {
+  await roundTrip();
+  const mine = tasks.filter((task) => project === null || task.project === project);
+  const open = mine.filter((task) => task.status !== "Done");
+  const due = (from: number, to: number) =>
+    open
+      .filter((task) => task.due >= dayFrom(from) && task.due <= dayFrom(to))
+      .toSorted((a, b) => a.due.localeCompare(b.due));
+  const week = mine.filter((task) => task.due >= dayFrom(0) && task.due <= dayFrom(6));
+  return {
+    open: open.length,
+    done: mine.length - open.length,
+    blocked: open.filter((task) => task.status === "Blocked").length,
+    hoursLeft: hoursOf(open),
+    weekHours: hoursOf(week),
+    weekHoursDone: hoursOf(week.filter((task) => task.status === "Done")),
+    thisWeek: due(0, 6),
+    nextWeek: due(7, 13),
+  };
+}
+
+/** Saves a new task, to do. */
+export async function addTask(task: NewTask): Promise<Task> {
+  await roundTrip();
+  added += 1;
+  const saved: Task = { ...task, id: `new-${added}`, status: "To do", estimate: 1 };
+  tasks = [saved, ...tasks];
+  return saved;
 }
 
 /** Marks tasks done. */
 export async function markDone(ids: readonly string[]): Promise<void> {
-  await delay();
+  await roundTrip();
   tasks = tasks.map((task) =>
     ids.includes(task.id) ? Object.assign({}, task, { status: "Done" }) : task,
   );

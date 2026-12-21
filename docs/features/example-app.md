@@ -124,7 +124,7 @@ the built example under the sub-path and drives it in Chromium and WebKit.
 - [x] T2: build and install scripts — `scripts/build-example.mjs`, `package.json` (`build-example`,
       `example:install`, `check`), `.oxlintrc.json`, `examples/basic/.oxlintrc.json`,
       `test/example.test.ts`, `test/repo.test.ts`
-- [ ] T3: the three sections and the shell — `examples/basic/src/`, `test/example.test.ts` (every
+- [x] T3: the three sections and the shell — `examples/basic/src/`, `test/example.test.ts` (every
       component)
 - [ ] T4: browser checks — `test/catalog/example.check.ts`, `example-break.check.ts`
 - [ ] T5: CI and Pages — `.github/workflows/ci.yml`, `pages.yml`, `test/ci.test.ts`, `test/pages.test.ts`

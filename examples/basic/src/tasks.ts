@@ -6,6 +6,8 @@ export interface Task {
   title: string;
   project: string;
   status: Status;
+  priority: Priority;
+  notes: string;
   /** The due date, `YYYY-MM-DD`. */
   due: string;
   /** Hours the task should take. */
@@ -14,6 +16,9 @@ export interface Task {
 
 export const STATUSES = ["To do", "In progress", "Blocked", "Done"] as const;
 export type Status = (typeof STATUSES)[number];
+
+export const PRIORITIES = ["Low", "Normal", "High"] as const;
+export type Priority = (typeof PRIORITIES)[number];
 
 export const PROJECTS = [
   "Website refresh",
@@ -59,7 +64,7 @@ const THINGS = [
 const DAY = 24 * 60 * 60 * 1000;
 
 /** A date `days` after `TODAY` (negative for before), as `YYYY-MM-DD`. */
-function dayFrom(days: number): string {
+export function dayFrom(days: number): string {
   return new Date(Date.parse(TODAY) + days * DAY).toISOString().slice(0, 10);
 }
 
@@ -72,5 +77,7 @@ export function sampleTasks(): Task[] {
     status: STATUSES[(at * 5) % STATUSES.length] ?? "To do",
     due: dayFrom(((at * 11) % 45) - 25),
     estimate: [0.5, 1, 2, 3, 5, 8][(at * 13) % 6] ?? 1,
+    priority: PRIORITIES[at % PRIORITIES.length] ?? "Normal",
+    notes: "",
   }));
 }

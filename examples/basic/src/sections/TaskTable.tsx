@@ -7,9 +7,10 @@ import {
   type DataTableSort,
 } from "@tolerl1/tideline";
 import { useEffect, useRef, useState } from "react";
-import { latestOnly } from "./latest";
-import { fetchTasks, markDone, type Counts } from "./server";
-import type { Task } from "./tasks";
+import type { Shell } from "../App";
+import { latestOnly } from "../latest";
+import { fetchTasks, markDone, taskCounts, type Counts } from "../server";
+import type { Task } from "../tasks";
 
 /** Only the latest query's answer lands, so typing quickly never shows an older result. */
 const fetchLatest = latestOnly(fetchTasks);
@@ -37,15 +38,12 @@ function columnsFor(counts: Counts): DataTableColumn<Task>[] {
 }
 
 interface TaskTableProps {
-  counts: Counts;
-  /** Changes when the tasks change on the server, so the table loads them again. */
-  version: number;
-  /** Called after tasks change here, such as being marked done. */
-  onChanged: (note: string) => void;
+  shell: Shell;
 }
 
 /** The task table, loading its rows from the in-page server as an app would from its own. */
-export function TaskTable({ counts, version, onChanged }: TaskTableProps) {
+export function TaskTable({ shell }: TaskTableProps) {
+  const { version } = shell;
   const [query, setQuery] = useState<Query>({
     search: "",
     filters: {},
@@ -88,9 +86,17 @@ export function TaskTable({ counts, version, onChanged }: TaskTableProps) {
   };
 
   const finish = async (keys: readonly string[]): Promise<void> => {
-    await markDone(keys);
+    try {
+      await markDone(keys);
+    } catch {
+      shell.notify({ text: "The tasks weren't saved. Try again in a moment." });
+      return;
+    }
     setSelected([]);
-    onChanged(keys.length === 1 ? "Marked 1 task done." : `Marked ${keys.length} tasks done.`);
+    shell.changed();
+    shell.notify({
+      text: keys.length === 1 ? "Marked 1 task done." : `Marked ${keys.length} tasks done.`,
+    });
   };
 
   return (
@@ -109,7 +115,8 @@ export function TaskTable({ counts, version, onChanged }: TaskTableProps) {
       />
       <DataTable
         label="Tasks"
-        columns={columnsFor(counts)}
+        // The checklists' counts come from the server too; they change only with the tasks.
+        columns={columnsFor(taskCounts())}
         rows={rows}
         rowKey={(task) => task.id}
         loading={loading}

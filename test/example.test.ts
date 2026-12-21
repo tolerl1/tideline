@@ -80,6 +80,24 @@ describe("the example's way to tideline", () => {
   });
 });
 
+/** Every component the package exports: its value exports from src/components/. */
+const components = [
+  ...read("src/index.ts").matchAll(/^export \{([^}]+)\} from "\.\/components\//gm),
+]
+  .flatMap(([, names]) => names?.split(",") ?? [])
+  .map((name) => name.trim())
+  .filter(Boolean);
+
+describe("the example's components", () => {
+  it("uses every exported component, so a new one fails this until the example shows it", () => {
+    const code = globSync("src/**/*.tsx", { cwd: example })
+      .map((file) => readFileSync(join(example, file), "utf8"))
+      .join("\n");
+    expect(components.length).toBeGreaterThan(30);
+    expect(components.filter((name) => !new RegExp(`<${name}[\\s/>]`).test(code))).toEqual([]);
+  });
+});
+
 describe("the example's dependencies", () => {
   it("are pinned exactly, with the root's React, TypeScript and type versions", () => {
     const all = { ...exampleManifest.dependencies, ...exampleManifest.devDependencies };

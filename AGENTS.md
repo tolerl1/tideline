@@ -165,6 +165,10 @@ React components and usage guidelines that apps install and build on.
   `beforeEach`, never once for a whole file (D-430).
 - A mock call is recorded before React draws what follows from it: wait for the text on the page, don't
   read it once after waiting for the call.
+- Waiting for text the page may already show, such as a second toast with the first one's words, waits for
+  nothing: give the second its own words, such as another count.
+- The example's fake server takes up to 600ms an answer, and `expect.poll` gives up after a second in the
+  catalog checks: wait for its answer with `rowsShow` or `ROUND_TRIPS` (`test/catalog/example.check.ts`).
 - A story in its own frame (`inline: false`) sends its default palette and mode back to the docs
   page, so previews are inline.
 - Storybook reloads a page whose toolbar changes while a story is still rendering, which loses the

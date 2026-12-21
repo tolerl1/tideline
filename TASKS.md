@@ -247,6 +247,9 @@ DataTable's page (`stories/components/data-table.stories.tsx`), a link from
 
 - [ ] Chromium warns that `position-visibility: anchors-visible` is deprecated (use `anchor-visible`):
       check which engines support the new value before switching — `src/components/tooltip/tooltip.css`
+- [ ] Flaky on CI: Toast's "styles the action: 40px…" read 44px (the phone size) at desktop width once
+      (PR #57's `ci`, passed on a rerun); the test before it sets a phone viewport, so wait for the
+      desktop width to apply before measuring — `src/components/toast/Toast.browser.test.tsx`
 - [ ] Flaky under load: DataTable's "endless scroll › asks for the next rows near the end" failed once in
       a full `pnpm check` ("Showing 50 of 240" where "Loading more…" was expected) and passed 5 of 5
       alone. Two List look tests ("match the reference rows…", "show a title link in ink…") failed

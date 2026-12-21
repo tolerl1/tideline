@@ -880,3 +880,12 @@ the agent for the owner to review.
   call: the details)
 - D-425 After its action, a Toast gives focus back to where it came from, if that's still on the page
   and the action didn't move focus itself. (agent's call)
+- D-426 F16b's edit form is a drawer (`placement="end"`) on wide screens and a bottom sheet at 600px
+  and narrower, with the same fields for one row or many. (user)
+- D-427 In the delete pattern, Undo brings rows back unselected. The guideline lets the app either
+  hold the server call until the toast goes, or restore on Undo; the stories hold it. (agent's call)
+- D-428 In bulk edit, "Mixed" is an empty Input with a "Mixed" placeholder, or a Select's first option
+  "Mixed" shown only while the rows differ; leaving it as is saves nothing for that field. (agent's
+  call)
+- D-429 The edit form starts with the hint "Only the fields you change are saved. "Mixed" means the
+  rows have different values." when it edits two or more rows. (user)

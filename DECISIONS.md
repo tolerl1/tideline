@@ -848,3 +848,6 @@ the agent for the owner to review.
   parent. (agent's call)
 - D-411 DataTable's page stays in the Data display folder (D-180), and the guide to choosing a control
   says when to use it instead of a `List` (D-213). (user)
+- D-412 A Tooltip refused because another popover is still closing tries once more on the next task,
+  if it's still wanted; a separate fix PR before the example app (user: a separate PR, with a test
+  that fails every time; agent's call: the retry).

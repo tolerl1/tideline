@@ -245,33 +245,12 @@ DataTable's page (`stories/components/data-table.stories.tsx`), a link from
 
 ## Later
 
-- [ ] Chromium warns that `position-visibility: anchors-visible` is deprecated (use `anchor-visible`):
-      check which engines support the new value before switching — `src/components/tooltip/tooltip.css`
-- [ ] The patterns story carries out a held delete as soon as an edit is saved, but the edit's toast
-      replaces the delete's 300ms later: for that moment Undo does nothing. Dismiss the delete's toast
-      when it's carried out — `stories/support/table-patterns.tsx`
-- [ ] The select-mode bar clears its swallowed outside tap on any pointer's cancel; clear it only
-      for the pointer that pressed — `src/components/data-table/DataTable.tsx`
-- [ ] A chip's pending focus move stays set when the app doesn't drop that filter; clear it when the
-      chip keys change and the chip is still there, or focus leaves the chips —
-      `src/components/data-table/FilterChips.tsx`
-- [ ] `Input` counts two end buttons only in a fragment: say so in `end`'s doc comment or the input
-      guideline — `src/components/field/Input.tsx`, `docs/guidelines/input.md`
 - [ ] The high-contrast chips test falls back to `document.body` for a missing chip or row: throw
       instead — `src/components/forced-colors.browser.test.tsx`
-
-- [ ] The details sheet's Open link closes the sheet on a Ctrl/⌘ or middle click too, which opens a new
-      tab: keep the sheet open then — `src/components/data-table/DetailsSheet.tsx`
 
 - [ ] InputButton's "no transition under reduced motion" test can't fail while the button has no
       transition: give the fill a short one with a reduced-motion rule, or drop the test —
       `src/components/field/field.css`, `InputButton.browser.test.tsx`
-- [ ] `Input end={true}` adds the end padding with nothing in it: treat `true` as empty —
-      `src/components/field/Input.tsx`
-
-- [ ] Reword the comment on an end sheet's focus move: it runs only when focus is on the × (or there's
-      no header) — `src/components/sheet/Sheet.tsx`
-
 - [ ] Make the high-contrast menu test fail when a box or check mark is missing, instead of reading the
       row, and check the radio check mark's color at rest too —
       `src/components/forced-colors.browser.test.tsx`

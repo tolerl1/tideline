@@ -104,9 +104,9 @@ export function Sheet({
     if (open && !element.open) {
       element.showModal();
       if (element.dataset["placement"] === "end") {
-        // The browser focuses the first control, which is the ×. Start on the first control in
-        // the content or actions instead, such as a form's first field, or on the panel itself,
-        // so the ×'s tooltip doesn't open and the first Escape closes the sheet (D-277).
+        // Runs only when the browser put focus on the × in the header, or there's no header. Start on
+        // the first control in the content or actions instead, such as a form's first field, or on the
+        // panel itself, so the ×'s tooltip doesn't open and the first Escape closes the sheet (D-277).
         // A field the app focused itself, with `autoFocus`, keeps focus.
         if (
           element.querySelector(".tl-sheet__header")?.contains(document.activeElement) !== false

@@ -1534,24 +1534,32 @@ export function DataTable<Row>({
     if (!selecting || root === null) {
       return undefined;
     }
-    let swallow = false;
+    /** The pointer whose click to swallow. */
+    let swallow: number | null = null;
     const onDown = (event: globalThis.PointerEvent): void => {
+      // A second finger never clicks, so it doesn't replace the first.
+      if (!event.isPrimary) {
+        return;
+      }
       const menu = root.querySelector(".tl-data-table__select-menu");
       const target = event.target;
-      swallow =
+      const outside =
         menu?.querySelector(".tl-menu__list:popover-open") != null &&
         target instanceof Node &&
         root.contains(target) &&
         !menu.contains(target);
+      swallow = outside ? event.pointerId : null;
     };
     // A press that turns into a scroll sends no click: forget it, so a later key's click isn't lost.
-    const onCancel = (): void => {
-      swallow = false;
+    const onCancel = (event: globalThis.PointerEvent): void => {
+      if (event.pointerId === swallow) {
+        swallow = null;
+      }
     };
     const onClick = (event: globalThis.MouseEvent): void => {
       // Only a pointer's click: Enter or Space gives a click with no count.
-      if (swallow && event.detail > 0) {
-        swallow = false;
+      if (swallow !== null && event.detail > 0) {
+        swallow = null;
         event.preventDefault();
         event.stopPropagation();
       }

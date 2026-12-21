@@ -1,6 +1,6 @@
 # Steady browser tests
 
-Status: in review
+Status: done
 
 ## Goal
 

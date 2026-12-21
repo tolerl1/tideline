@@ -356,8 +356,12 @@ export function TrailPatterns({
   const save = (changes: Changes): void => {
     const ids = (editing ?? []).map((row) => row.id);
     setEditing(null);
-    // A new toast replaces a delete's Undo: carry that delete out first.
-    finishDelete();
+    // The edit's toast will replace a delete's Undo: carry that delete out now, and take its toast
+    // away with it, so there's never an Undo that does nothing.
+    if (pending.current !== null) {
+      finishDelete();
+      setMessage(null);
+    }
     if (Object.keys(changes).length === 0) {
       setMessage({ text: "Nothing changed" });
       return;

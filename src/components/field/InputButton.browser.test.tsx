@@ -2,7 +2,7 @@
 // wiring in a Field, and contrast.
 import "../../tokens.css";
 import "../../components.css";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -132,6 +132,69 @@ describe("a plain Input", () => {
       "tl-control tl-input mine",
       "q",
     ]);
+  });
+});
+
+/** A field whose clear button is there only while it has text. */
+function Clearable(): React.ReactNode {
+  const [value, setValue] = useState("");
+  return (
+    <Input
+      aria-label="Name"
+      value={value}
+      onChange={(event) => setValue(event.target.value)}
+      end={
+        <>
+          {value === "" ? null : (
+            <InputButton icon="close" label="Clear" onClick={() => setValue("")} />
+          )}
+        </>
+      }
+    />
+  );
+}
+
+describe("an end with nothing in it", () => {
+  it.each([
+    ["true", true],
+    ["an empty string", ""],
+    ["an empty list", []],
+    ["an empty fragment", <></>],
+    ["a fragment with its button left out", <>{null}</>],
+  ])("adds no padding: %s", async (_, end) => {
+    const screen = await render(
+      <>
+        <Input aria-label="Plain" />
+        <Input aria-label="Empty" end={end} />
+        <Input aria-label="Icon only" icon="search" />
+        <Input aria-label="Icon and empty" icon="search" end={end} />
+      </>,
+    );
+    const paddings = (name: string): string[] => {
+      const style = getComputedStyle(screen.getByRole("textbox", { name }).element());
+      return [style.paddingInlineStart, style.paddingInlineEnd];
+    };
+    expect(paddings("Empty")).toEqual(paddings("Plain"));
+    expect(paddings("Icon and empty")).toEqual(paddings("Icon only"));
+    expect(document.querySelector(".tl-input__end")).toBeNull();
+  });
+
+  it("keeps the field, its focus and its text as its button comes and goes", async () => {
+    const screen = await render(<Clearable />);
+    const input = screen.getByRole("textbox").element();
+    if (!(input instanceof HTMLInputElement)) {
+      throw new Error("no field");
+    }
+    const empty = getComputedStyle(input).paddingInlineEnd;
+    input.focus();
+    await userEvent.keyboard("Cedar");
+    expect(input.isConnected).toBe(true);
+    expect(document.activeElement).toBe(input);
+    expect(input.value).toBe("Cedar");
+    expect(getComputedStyle(input).paddingInlineEnd).toBe("44px");
+    await userEvent.keyboard("{Backspace}".repeat(5));
+    expect(document.activeElement).toBe(input);
+    expect(getComputedStyle(input).paddingInlineEnd).toBe(empty);
   });
 });
 

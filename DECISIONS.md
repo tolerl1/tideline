@@ -896,5 +896,15 @@ the agent for the owner to review.
   environment (D-324) and a server snapshot for `useTheme` stay listed. (user)
 - D-432 Finished entries leave the Later list. Exporting the breakpoints to JS is dropped: nothing in
   the theme runtime needs them. (agent's call)
+- D-433 A click on the details sheet's Open link with Ctrl, ⌘, Shift or Alt held keeps the sheet open,
+  since it opens elsewhere: the same keys the wide table's rows already leave alone. (agent's call)
+- D-434 An `Input` whose `end` holds nothing keeps its wrapper and drops only the padding: without the
+  wrapper React would draw the field afresh, and it would lose focus. (agent's call)
+- D-435 A chip's tap gives it focus, in Safari too, and its focus move is forgotten once focus leaves
+  it. (agent's call)
+- D-436 Tooltip uses only `position-visibility: anchor-visible`: Chromium warns about the old spelling
+  even in a fallback. Tried in Chromium 159 and WebKit 27.2; caniuse gives Chrome 157, Safari 27 and
+  Firefox 162. Older ones use the property's default, which MDN gives as the same behavior; none was
+  tried. (agent's call)
 - D-437 Two more flaky tests, found by the component fixes' CI run, get their own `test:` PR, merged
   before that one. (user)

@@ -2,7 +2,7 @@
 import "../../tokens.css";
 import "../../components.css";
 import { useState } from "react";
-import { commands, page, userEvent } from "vitest/browser";
+import { cdp, commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveToken } from "../../../test/color.js";
@@ -759,4 +759,29 @@ it("hides when its element is disabled while it shows", async () => {
   expect(isOpen()).toBe(true);
   query("input").click();
   await expect.poll(isOpen).toBe(false);
+});
+
+// Only Chromium warns, and only its DevTools can read the page's log.
+describe.skipIf(!isChromium)("the browser's log", () => {
+  it("has no warning about position-visibility", async () => {
+    const said: string[] = [];
+    cdp().on("Log.entryAdded", ({ entry }: { entry: { text: string } }) => {
+      if (entry.text.includes("position-visibility")) {
+        said.push(entry.text);
+      }
+    });
+    // This sends everything logged so far, from when the stylesheets loaded.
+    await cdp().send("Log.enable");
+    await render(<More />);
+    query("button").focus();
+    await wait(200);
+    expect(said).toEqual([]);
+    // The log does hear one, from a rule with the old spelling.
+    const old = document.createElement("style");
+    old.textContent = ".old { position-visibility: anchors-visible; }";
+    document.head.append(old);
+    await expect.poll(() => said.length).toBe(1);
+    old.remove();
+    await cdp().send("Log.disable");
+  });
 });

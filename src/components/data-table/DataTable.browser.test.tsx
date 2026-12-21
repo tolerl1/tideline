@@ -1841,7 +1841,8 @@ describe("endless scroll", () => {
     expect(onLoadMore).not.toHaveBeenCalled();
     await toEnd();
     await vi.waitFor(() => expect(onLoadMore.mock.calls).toEqual([[{ offset: 50, limit: 50 }]]));
-    expect(noteText()).toBe("Loading more…");
+    // The table asks, then says so on its next render: a busy machine can look between the two.
+    await vi.waitFor(() => expect(noteText()).toBe("Loading more…"));
   });
 
   it("asks at once when the rows don't fill the box", async () => {

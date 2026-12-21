@@ -889,3 +889,10 @@ the agent for the owner to review.
   call)
 - D-429 The edit form starts with the hint "Only the fields you change are saved. "Mixed" means the
   rows have different values." when it edits two or more rows. (user)
+- D-430 Touch, media features and safe areas are set back before every browser test, in the shared
+  setup rather than in each file, so no file can pass its device on to the next. (agent's call)
+- D-431 The Later list is cleared in four PRs: the flaky tests, component fixes, tests that could pass
+  without proving anything, and the release script's messages. Preparing for Storybook 12, the release
+  environment (D-324) and a server snapshot for `useTheme` stay listed. (user)
+- D-432 Finished entries leave the Later list. Exporting the breakpoints to JS is dropped: nothing in
+  the theme runtime needs them. (agent's call)

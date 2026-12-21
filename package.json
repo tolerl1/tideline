@@ -39,9 +39,11 @@
     "test:iphone": "TIDELINE_BROWSER=iphone vitest run --project browser",
     "test:catalog": "vitest run --config vitest.catalog.config.ts",
     "test:catalog:webkit": "TIDELINE_BROWSER=webkit vitest run --config vitest.catalog.config.ts",
-    "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run build && pnpm run build-storybook && pnpm run test && pnpm run test:catalog",
+    "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run build && pnpm run build-storybook && pnpm run build-example && pnpm run test && pnpm run test:catalog",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build --quiet -o storybook-static"
+    "build-storybook": "storybook build --quiet -o storybook-static",
+    "build-example": "node scripts/build-example.mjs",
+    "example:install": "node scripts/build-example.mjs install"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.3.0"

@@ -11,7 +11,7 @@
     "node": true,
     "es2024": true
   },
-  "ignorePatterns": ["dist", "node_modules", "storybook-static"],
+  "ignorePatterns": ["dist", "node_modules", "storybook-static", "examples"],
   "rules": {
     "import/no-unassigned-import": [
       "error",

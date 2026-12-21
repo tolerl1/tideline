@@ -1,0 +1,26 @@
+{
+  "name": "tideline-example-basic",
+  "private": true,
+  "description": "A small app that uses tideline the way an outside app does: from its packed package.",
+  "type": "module",
+  "scripts": {
+    "predev": "node scripts/copy-theme-boot.mjs",
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "prebuild": "node scripts/copy-theme-boot.mjs",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@tolerl1/tideline": "file:./.tideline",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.3"
+  }
+}

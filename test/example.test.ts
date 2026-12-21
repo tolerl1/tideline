@@ -1,0 +1,264 @@
+// Guards the example app in examples/basic: how it gets tideline, its pins, and its build script.
+// The build itself, and the page it makes, are checked in test/catalog/ after `pnpm build-example`.
+import { spawnSync } from "node:child_process";
+import {
+  chmodSync,
+  copyFileSync,
+  globSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { isDeepStrictEqual } from "node:util";
+import { delimiter, join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { latestOnly } from "../examples/basic/src/latest.js";
+
+const root = join(import.meta.dirname, "..");
+const example = join(root, "examples", "basic");
+const read = (path: string): string => readFileSync(join(root, path), "utf8");
+
+interface Manifest {
+  dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
+  peerDependencies?: Record<string, string>;
+  exports?: Record<string, unknown>;
+}
+const parse = (path: string): Manifest => JSON.parse(read(path));
+const rootManifest = parse("package.json");
+const exampleManifest = parse("examples/basic/package.json");
+
+/** Every place the example's own code names a module: imports, CSS @imports and resolves. */
+function specifiers(): { file: string; specifier: string }[] {
+  const files = globSync(["src/**/*.{ts,tsx,css}", "scripts/**/*.mjs", "*.ts", "index.html"], {
+    cwd: example,
+  });
+  return files.flatMap((file) =>
+    [
+      ...readFileSync(join(example, file), "utf8").matchAll(
+        /(?:from|import|@import|resolve\()\s*\(?\s*["']([^"']+)["']|\bsrc="([^"]+)"|\bhref="([^"]+)"/g,
+      ),
+    ].map((match) => ({ file, specifier: match[1] ?? match[2] ?? match[3] ?? "" })),
+  );
+}
+
+/** The packages a lockfile entry lists under a field, with their versions. */
+function listed(text: string, field: string): Record<string, string> {
+  const section = new RegExp(`\\n {4}${field}:\\n((?: {6}.+\\n?)+)`).exec(text)?.[1] ?? "";
+  return Object.fromEntries(
+    [...section.matchAll(/^ {6}'?([^':]+)'?: (\S+)$/gm)].map(([, name = "", version = ""]) => [
+      name,
+      version.replace(/^'|'$/g, "").replace(/\(.*$/, ""),
+    ]),
+  );
+}
+
+describe("the example's way to tideline", () => {
+  it("imports only the package's public exports, never its source or build folders", () => {
+    const found = specifiers();
+    const tideline = found.filter(({ specifier }) => specifier.startsWith("@tolerl1/tideline"));
+    expect(tideline.length).toBeGreaterThan(3);
+    const exported = new Set(
+      Object.keys(rootManifest.exports ?? {}).map((key) => key.replace(/^\./, "@tolerl1/tideline")),
+    );
+    expect(tideline.filter(({ specifier }) => !exported.has(specifier))).toEqual([]);
+    // Nothing reaches outside the example, or into the unpacked copy, by a path.
+    expect(
+      found.filter(({ specifier }) =>
+        /^\.\.\/\.\.|(^|\/)(src\/(tokens|components|theme)|dist|\.tideline)\//.test(specifier),
+      ),
+    ).toEqual([]);
+  });
+
+  it("depends on tideline only as the unpacked packed package", () => {
+    expect(exampleManifest.dependencies?.["@tolerl1/tideline"]).toBe("file:./.tideline");
+    expect(exampleManifest.devDependencies?.["@tolerl1/tideline"]).toBeUndefined();
+    expect(read(".gitignore")).toMatch(/^examples\/basic\/\.tideline\/$/m);
+    expect(read(".gitignore")).toMatch(/^examples\/basic\/public\/theme-boot\.js$/m);
+  });
+});
+
+describe("the example's dependencies", () => {
+  it("are pinned exactly, with the root's React, TypeScript and type versions", () => {
+    const all = { ...exampleManifest.dependencies, ...exampleManifest.devDependencies };
+    const pinned = Object.entries(all).filter(([name]) => name !== "@tolerl1/tideline");
+    expect(pinned.length).toBeGreaterThan(4);
+    expect(pinned.filter(([, version]) => !/^\d+\.\d+\.\d+$/.test(version))).toEqual([]);
+    const shared = [
+      "react",
+      "react-dom",
+      "typescript",
+      "@types/react",
+      "@types/react-dom",
+      "@types/node",
+    ];
+    const rootDev = rootManifest.devDependencies ?? {};
+    expect(Object.fromEntries(shared.map((name) => [name, all[name]]))).toEqual(
+      Object.fromEntries(shared.map((name) => [name, rootDev[name]])),
+    );
+    expect(all["vite"]).toBeDefined();
+  });
+
+  it("refuse package versions public for less than 7 days", () => {
+    expect(read("examples/basic/pnpm-workspace.yaml")).toMatch(/^minimumReleaseAge: 10080$/m);
+  });
+
+  it("match tideline's own in the example's lockfile, or say how to refresh it", () => {
+    const lock = read("examples/basic/pnpm-lock.yaml");
+    const block = (heading: string): string => {
+      const start = lock.indexOf(`\n  ${heading}\n`);
+      expect(start).toBeGreaterThan(-1);
+      const rest = lock.slice(start + 1);
+      const end = rest.slice(1).search(/\n\n|\n {2}\S/);
+      return end === -1 ? rest : rest.slice(0, end + 1);
+    };
+    const hint = "The example's lockfile is out of date: run `pnpm example:install` and commit it.";
+    const resolution = block("'@tolerl1/tideline@file:.tideline':");
+    const peers = listed(resolution, "peerDependencies");
+    const snapshot = /\n {2}'@tolerl1\/tideline@file:\.tideline\(.*\n(?: {4}.*\n?)+/.exec(
+      lock,
+    )?.[0];
+    const installed = listed(snapshot ?? "", "dependencies");
+    const wanted = rootManifest.dependencies ?? {};
+    const found = {
+      peers,
+      dependencies: Object.fromEntries(Object.keys(wanted).map((name) => [name, installed[name]])),
+    };
+    // Says how to fix it, since the diff alone doesn't.
+    if (!isDeepStrictEqual(found, { peers: rootManifest.peerDependencies, dependencies: wanted })) {
+      throw new Error(`${hint}\n${JSON.stringify(found)}`);
+    }
+    expect(Object.keys(found.dependencies).length).toBeGreaterThan(0);
+  });
+});
+
+describe("the example's fake server", () => {
+  it("drops stale answers: only the latest call's result arrives", async () => {
+    const answers: Array<(value: string) => void> = [];
+    const call = latestOnly(
+      async (label: string) =>
+        new Promise<string>((resolve) => {
+          answers.push((value) => resolve(`${label}: ${value}`));
+        }),
+    );
+    const settled: string[] = [];
+    void call("first").then((value) => settled.push(value));
+    const second = call("second").then((value) => settled.push(value));
+    answers[1]?.("answer");
+    answers[0]?.("late answer");
+    await second;
+    await new Promise((done) => setTimeout(done, 10));
+    expect(settled).toEqual(["second: answer"]);
+  });
+
+  it("drops a stale failure too, and passes on the latest one", async () => {
+    const fails: Array<(error: Error) => void> = [];
+    const call = latestOnly(
+      async () =>
+        new Promise<string>((_, reject) => {
+          fails.push(reject);
+        }),
+    );
+    const seen: string[] = [];
+    void call().catch(() => seen.push("first"));
+    const second = call().catch(() => seen.push("second"));
+    fails[0]?.(new Error("old"));
+    fails[1]?.(new Error("new"));
+    await second;
+    await new Promise((done) => setTimeout(done, 10));
+    expect(seen).toEqual(["second"]);
+  });
+});
+
+/**
+ * Runs a copy of the build script in a stand-in repo, with stand-in `pnpm` and `tar` that log their
+ * calls and fail on the call whose words contain `failOn`.
+ */
+function runBuildScript(
+  args: string[],
+  failOn = "",
+): { status: number | null; calls: string[]; stderr: string } {
+  const dir = mkdtempSync(join(tmpdir(), "tideline-example-script-"));
+  const bin = join(dir, "bin");
+  const repo = join(dir, "repo");
+  const log = join(dir, "log");
+  mkdirSync(bin);
+  mkdirSync(join(repo, "scripts"), { recursive: true });
+  mkdirSync(join(repo, "examples", "basic"), { recursive: true });
+  copyFileSync(
+    join(root, "scripts", "build-example.mjs"),
+    join(repo, "scripts", "build-example.mjs"),
+  );
+  writeFileSync(log, "");
+  const standIn = (name: string, body: string): void => {
+    const file = join(bin, name);
+    const fail = failOn === "" ? "" : `case "$line" in *"${failOn}"*) exit 3;; esac`;
+    writeFileSync(
+      file,
+      `#!/bin/sh\nline="${name} $* @ $(basename "$PWD")"\necho "$line" >> "${log}"\n${fail}\n${body}\n`,
+    );
+    chmodSync(file, 0o755);
+  };
+  // `pnpm pack --pack-destination <dir>` leaves an archive there.
+  standIn("pnpm", `if [ "$1" = pack ]; then touch "$3/tolerl1-tideline-0.0.0.tgz"; fi`);
+  standIn("tar", "");
+  const { status, stderr } = spawnSync(
+    "node",
+    [join(repo, "scripts", "build-example.mjs"), ...args],
+    {
+      encoding: "utf8",
+      env: { ...process.env, PATH: `${bin}${delimiter}${process.env["PATH"]}` },
+    },
+  );
+  const calls = readFileSync(log, "utf8")
+    .trim()
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => line.replace(/\/\S*tideline-example-\w+/g, "<tmp>"));
+  return { status, calls, stderr };
+}
+
+describe("scripts/build-example.mjs", () => {
+  it("builds, packs, unpacks, installs from the lockfile, lints, type-checks and builds, in order", () => {
+    const { status, calls } = runBuildScript([]);
+    expect(status).toBe(0);
+    expect(calls).toEqual([
+      "pnpm run build @ repo",
+      "pnpm pack --pack-destination <tmp> @ repo",
+      expect.stringMatching(
+        /^tar -xzf <tmp>\/tolerl1-tideline-0\.0\.0\.tgz -C \S+\/examples\/basic\/\.tideline --strip-components=1 @ repo$/,
+      ),
+      "pnpm install --frozen-lockfile @ basic",
+      "pnpm exec oxlint -c examples/basic/.oxlintrc.json --type-aware --deny-warnings examples/basic @ repo",
+      "pnpm run typecheck @ basic",
+      "pnpm run build @ basic",
+    ]);
+  });
+
+  it.each([
+    ["the package build", "run build @ repo", 1],
+    ["the pack", "pack", 2],
+    ["the unpacking", "tar", 3],
+    ["the install", "install --frozen-lockfile", 4],
+    ["the lint", "oxlint", 5],
+    ["the type check", "typecheck", 6],
+    ["the example's build", "run build @ basic", 7],
+  ])("stops at %s when it fails", (_, failOn, calls) => {
+    const result = runBuildScript([], failOn);
+    expect(result.status).not.toBe(0);
+    expect(result.calls).toHaveLength(calls);
+  });
+
+  it("names the refresh command when the frozen install fails", () => {
+    const { stderr } = runBuildScript([], "install --frozen-lockfile");
+    expect(stderr).toContain("pnpm example:install");
+  });
+
+  it("refreshes the lockfile with a plain install, and builds nothing after it, with install", () => {
+    const { status, calls } = runBuildScript(["install"]);
+    expect(status).toBe(0);
+    expect(calls.slice(3)).toEqual(["pnpm install @ basic"]);
+  });
+});

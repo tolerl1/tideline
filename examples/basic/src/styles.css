@@ -1,0 +1,57 @@
+/* tideline's stylesheets, from the package's public exports, then the page's own layout. */
+@import "@tolerl1/tideline/fonts.css";
+@import "@tolerl1/tideline/tokens.css";
+@import "@tolerl1/tideline/components.css";
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+.example-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) var(--space-12);
+}
+
+.example-header h1 {
+  margin: 0 0 var(--space-1);
+}
+
+.example-header p,
+.example-note {
+  margin: 0;
+  color: var(--muted-foreground);
+}
+
+.example-note:empty {
+  display: none;
+}
+
+.example-table,
+.example-settings,
+.example-theme {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.example-settings {
+  justify-items: start;
+}
+
+@media (min-width: 761px) {
+  .example-theme {
+    grid-template-columns: minmax(0, 16rem) auto;
+    align-items: end;
+  }
+}
+
+.example-table > fieldset {
+  justify-self: start;
+}

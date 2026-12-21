@@ -101,9 +101,9 @@ the README tells apps to, and `index.html` names it relatively (`%BASE_URL%`), s
 ## Tasks
 
 - [x] T0: feature doc, decisions, plan
-- [ ] T1: the example app — `examples/basic/` (`package.json`, `pnpm-lock.yaml`,
+- [x] T1: the example app — `examples/basic/` (`package.json`, `pnpm-lock.yaml`,
       `pnpm-workspace.yaml`, `tsconfig.json`, `vite.config.ts`, `index.html`, `src/`), `.gitignore`
-- [ ] T2: build and install scripts — `scripts/build-example.mjs`, `package.json` (`build-example`,
+- [x] T2: build and install scripts — `scripts/build-example.mjs`, `package.json` (`build-example`,
       `example:install`, `check`), `.oxfmtrc.json`, `.oxlintrc.json`, `test/example.test.ts`,
       `test/repo.test.ts`
 - [ ] T3: browser checks — `test/catalog/example.check.ts`, `example-break.check.ts`

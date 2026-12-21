@@ -160,3 +160,7 @@ vite.config.ts.timestamp-*
 
 # Storybook build output
 storybook-static/
+
+# The example app: the unpacked package it installs, and the boot script it copies (D-414)
+examples/basic/.tideline/
+examples/basic/public/theme-boot.js

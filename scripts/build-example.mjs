@@ -1,4 +1,4 @@
-// Builds examples/basic the way an outside app would get tideline: from the packed package (D-414).
+// Builds examples/basic the way an outside app would get tideline: from the packed package (D-415).
 //
 //   node scripts/build-example.mjs           build, pack, install from the lockfile, lint, type-check, build
 //   node scripts/build-example.mjs install   build, pack and install, refreshing the example's lockfile

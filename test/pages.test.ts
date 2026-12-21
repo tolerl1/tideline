@@ -17,7 +17,7 @@ function job(name: string): string {
 }
 
 describe("the Pages workflow", () => {
-  it("runs only on pushes to main that touch Storybook files, or by hand", () => {
+  it("runs only on pushes to main that touch Storybook or example files, or by hand", () => {
     const on = workflow.slice(workflow.indexOf("\non:\n"), workflow.indexOf("\npermissions:"));
     const paths = [...on.matchAll(/^ {6}- "(.+)"$/gm)].map(([, path]) => path);
     expect(paths).toEqual([
@@ -29,6 +29,8 @@ describe("the Pages workflow", () => {
       "test/token-names.ts",
       "package.json",
       "pnpm-lock.yaml",
+      "examples/**",
+      "scripts/build-example.mjs",
       ".github/workflows/pages.yml",
     ]);
     expect(on).toMatch(/push:\n {4}branches: \[main\]/);
@@ -37,8 +39,8 @@ describe("the Pages workflow", () => {
   });
 
   it("names its jobs so neither is mistaken for CI's build check", () => {
-    expect(job("build")).toMatch(/^ {4}name: build storybook$/m);
-    expect(job("deploy")).toMatch(/^ {4}name: deploy storybook$/m);
+    expect(job("build")).toMatch(/^ {4}name: build pages$/m);
+    expect(job("deploy")).toMatch(/^ {4}name: deploy pages$/m);
   });
 
   it("is read-only except for the deploy job", () => {
@@ -55,8 +57,14 @@ describe("the Pages workflow", () => {
     expect(uses.filter((action) => !/@[\da-f]{40}$/.test(action))).toEqual([]);
   });
 
-  it("publishes the Storybook build", () => {
-    expect(job("build")).toMatch(/run: pnpm run build-storybook/);
+  it("publishes the Storybook build, with the example app at example/", () => {
+    const runs = [...job("build").matchAll(/^ {6}- run: (.+)$/gm)].map(([, command]) => command);
+    expect(runs).toEqual([
+      "pnpm install --frozen-lockfile",
+      "pnpm run build-storybook",
+      "pnpm run build-example",
+      "cp -R examples/basic/dist storybook-static/example",
+    ]);
     expect(job("build")).toMatch(/path: storybook-static/);
   });
 });

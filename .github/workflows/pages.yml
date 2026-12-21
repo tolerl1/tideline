@@ -1,4 +1,5 @@
-# Publishes Storybook to GitHub Pages, only when something it shows changes.
+# Publishes Storybook to GitHub Pages, with the example app at example/, only when something they
+# show changes.
 name: Pages
 
 on:
@@ -13,6 +14,8 @@ on:
       - "test/token-names.ts"
       - "package.json"
       - "pnpm-lock.yaml"
+      - "examples/**"
+      - "scripts/build-example.mjs"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -25,7 +28,7 @@ concurrency:
 
 jobs:
   build:
-    name: build storybook
+    name: build pages
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -39,12 +42,15 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build-storybook
+      # The example app, from the packed package, at /tideline/example/ (D-418).
+      - run: pnpm run build-example
+      - run: cp -R examples/basic/dist storybook-static/example
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: storybook-static
 
   deploy:
-    name: deploy storybook
+    name: deploy pages
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10

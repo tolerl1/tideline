@@ -1,4 +1,4 @@
-# The example is its own pnpm project, outside the repo's root install (D-413).
+# The example is its own pnpm project, outside the repo's root install (D-414).
 
 # Dependency cooldown: never install a version public for less than 7 days (in minutes).
 minimumReleaseAge: 10080

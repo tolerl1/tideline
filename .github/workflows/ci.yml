@@ -41,6 +41,8 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm build
+      # The example app, built from the packed package as an outside app would (D-415).
+      - run: pnpm build-example
       - run: pnpm build-storybook
       - run: pnpm test:catalog
       - run: pnpm test:catalog:webkit

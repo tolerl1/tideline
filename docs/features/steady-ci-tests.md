@@ -1,6 +1,6 @@
 # Steady CI tests
 
-Status: building
+Status: in review
 
 ## Goal
 

@@ -193,6 +193,8 @@ Files: as F14, plus the phone parts in `src/components/data-table/`.
 
 - [ ] Search field with a filter button and a badge counting filters (`Input` `icon` and `end` with
       `InputButton`, D-279); active filters as chips whose ✕ removes them (D-237)
+- [ ] The filter button shares the search field's `end` with F15b's clear button (D-391): Input's end
+      padding must fit both — `src/components/field/field.css`
 - [ ] Filter sheet: Sort first, then each filter, search in long lists, Clear all, Apply; changes wait
       for Apply, then the loading look runs; closing without Apply drops them (D-238)
 - [ ] Filter sheet: arrow keys, Escape, focus taken, kept and returned (D-254)

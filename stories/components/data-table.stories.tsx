@@ -278,9 +278,15 @@ const STATUS_ICONS: Record<string, "check" | "close" | "alert"> = {
   Closed: "close",
 };
 
+/** The Stacked layout story's footer choices: the phone's pager row, capsule or endless scroll. */
+const FOOTERS = ["scroll", "pager", "capsule"] as const;
+type PhoneFooter = (typeof FOOTERS)[number];
+const isFooter = (value: string): value is PhoneFooter => FOOTERS.some((each) => each === value);
+
 /**
  * In a box 600px wide or narrower, rows stack: the trail, then region and difficulty, and the
- * distance at the end. Tap a row for all its fields and actions. Group by a column, and add an icon.
+ * distance at the end. Tap a row for all its fields and actions. Group by a column, add an icon, pick
+ * the phone's footer, and search: the × clears it.
  */
 export const StackedLayout = meta.story({
   name: "Stacked layout",
@@ -288,7 +294,17 @@ export const StackedLayout = meta.story({
     const [groupBy, setGroupBy] = useState<Grouping>("report");
     const [icons, setIcons] = useState("off");
     const [opened, setOpened] = useState("Nothing opened yet.");
+    const [footer, setFooter] = useState<PhoneFooter>("scroll");
+    const [search, setSearch] = useState("");
+    const [shownPage, setShownPage] = useState(1);
+    const [shown, setShown] = useState(10);
     const sort = GROUP_SORTS[groupBy];
+    // The "server": the matching reports in order, then a page of them or the rows loaded so far.
+    const found = sortedReports(sort, serverMatching(MANY, "trail", search, {}));
+    const rows =
+      footer === "scroll"
+        ? found.slice(0, shown)
+        : found.slice((shownPage - 1) * 10, shownPage * 10);
     return (
       <div style={{ display: "grid", gap: "var(--space-3)", maxInlineSize: "24rem" }}>
         <SegmentedControl
@@ -310,10 +326,26 @@ export const StackedLayout = meta.story({
             { value: "on", label: "On" },
           ]}
         />
+        <SegmentedControl
+          legend="Footer"
+          value={footer}
+          onChange={(value) => {
+            if (isFooter(value)) {
+              setFooter(value);
+              setShownPage(1);
+              setShown(10);
+            }
+          }}
+          options={[
+            { value: "scroll", label: "Scroll" },
+            { value: "pager", label: "Pager row" },
+            { value: "capsule", label: "Capsule" },
+          ]}
+        />
         <DataTable
           label="Trail reports"
           columns={COLUMNS}
-          rows={sortedReports(sort, MANY.slice(0, 20))}
+          rows={rows}
           rowKey={(row) => row.id}
           {...WORDING}
           sort={sort}
@@ -326,8 +358,19 @@ export const StackedLayout = meta.story({
           }}
           onRowOpen={(row) => setOpened(`Opened ${row.trail}`)}
           rowActions={ACTIONS}
-          footer="scroll"
-          total={20}
+          searchLabel="Search trails"
+          search={search}
+          onSearchChange={(next) => {
+            setSearch(next);
+            setShownPage(1);
+            setShown(10);
+          }}
+          footer={footer === "scroll" ? "scroll" : { wide: "pager", phone: footer }}
+          total={found.length}
+          page={shownPage}
+          onPageChange={setShownPage}
+          loadMoreSize={10}
+          onLoadMore={({ offset, limit }) => setShown(offset + limit)}
           maxHeight="26rem"
         />
         <p role="status" style={{ margin: 0, color: "var(--muted-foreground)" }}>

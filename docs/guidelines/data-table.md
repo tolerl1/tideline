@@ -121,8 +121,8 @@ shows.
   last page, so nobody is left on an empty one with no way back.
 - **`footerText`** replaces any of the pager's words, which are English unless you pass your own:
   `rowsPerPage`; `previous` and `next`, and their names for screen readers, `previousPage` ("Previous
-  page") and `nextPage`; `pages`, the pager's own name; and `range`, a function that writes "1–10 of
-  60".
+  page") and `nextPage`; `pages`, the pager's own name; `range`, a function that writes "1–10 of
+  60"; and `pageOf`, which writes the phone capsule's "2 of 6".
 
 While the next page loads, set `loading`: the rows fade, as below, and the pager stays. With
 placeholder rows, No data or an error, it hides. Screen readers hear the new range when the page
@@ -165,7 +165,9 @@ rows that match: set `loading` while they load, so the rows fade and the bar run
 - **`searchLabel`** adds a search field above the table, such as "Search trails": it's the field's name
   and its placeholder. **`onSearchChange`** gets the text once typing pauses for 300ms, or at once on
   Enter. Pass **`search`** to keep it yourself, such as in the address, or **`defaultSearch`** to start
-  from one.
+  from one. While it has text, a × at its end clears it and reports the empty search at once, as
+  Escape does; it's the same in every browser, in place of the browser's own. Its name is
+  `clearSearch` in `filterText`.
 - **`onFiltersChange`** gives each column a filter button beside its heading, and gets every filter
   that's on whenever one changes. Set **`filter: false`** on a column your server can't filter. Pass
   **`filters`** to keep them yourself, or **`defaultFilters`** to start from some.
@@ -298,9 +300,8 @@ area past 40% of the table's visible width, only the checkboxes stay.
 In a box 600px wide or narrower, whatever the window's width, the rows stack: each row is one button
 with its name, a second line, a value at its end and an optional icon. The table picks the layout from
 its own width before it first draws, and follows it as it changes; keyboard focus, sort, search,
-filters, the page and the selection stay as they were. The phone's View menu, filters and select mode
-come in the next parts; for now the stacked layout has search, the pager or endless scroll, and the
-states.
+filters, the page and the selection stay as they were. The phone's filters and select mode come in
+the next parts; for now the stacked layout has search, its own footers, and the states.
 
 - **`stacked`** chooses what each row shows, by column key: `primary` (the first column unless set),
   `secondary` (a list, joined by " · "; the next two columns unless set), `trailing` (the first number
@@ -321,6 +322,34 @@ states.
   During a reload, Open and the actions pause; if the row goes, or the table widens, the sheet closes.
 - **`stackedText`** replaces the stacked layout's words: `today`, `yesterday`, `day(date, thisYear)`,
   `other`, `open` and `close`.
+- **Footers.** `footer="pager"` is a slim row on phones: the range ("11–20 of 60"), then round 44px
+  Previous and Next, with no Rows per page (the page size stays as set). `footer="scroll"` scrolls
+  as in the table. To pick one per layout, pass `footer={{ wide, phone }}`: `wide` is `"pager"` or
+  `"scroll"`, and `phone` is `"pager"`, `"capsule"` or `"scroll"`. The capsule is a floating pill,
+  ‹ 2 of 6 ›: it stays 12px above the foot of the page, or of the box that scrolls around the
+  table, while the rows run past it, and rests below the last row at the end. Every footer hides
+  with placeholder rows, No data, No results and an error.
+- **Endless scroll suits phones best**: people scroll anyway, and there are no small buttons to
+  aim for. Pair it with a pager on wide screens, as in the example below.
+  Without `footer`, every row you pass shows in both layouts.
+- **`onFooterChange`** is called when the layout switches and that changes how rows load, from
+  pages to scroll or back, with `"pager"` or `"scroll"`. The table goes back to page 1 and to its
+  top: set `loading`, set `page` to 1 if you keep it, and load the first page or the first rows.
+  Until they come, the rows already there fade. The pager row and capsule page the same way as the
+  wide pager, so a switch between them keeps the page and calls nothing. Until the table has
+  measured its box, it counts as wide, so load your first rows for `wide`: if the box turns out
+  narrow and the phone loads another way, `onFooterChange` asks for the phone's before anything
+  shows.
+
+  ```tsx
+  <DataTable
+    footer={{ wide: "pager", phone: "scroll" }}
+    onFooterChange={(loading) => {
+      setPage(1);
+      reload(loading); // the first page, or the first rows to scroll
+    }}
+  />
+  ```
 
 Rows are one Tab stop, as in the table: Up, Down, Home and End move between them, across groups.
 

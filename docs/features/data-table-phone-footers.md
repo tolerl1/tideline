@@ -169,5 +169,5 @@ to `phone: "capsule"`: one prop says everything about footers (user).
       `DataTable.browser.test.tsx`
 - [x] T5: Touch, high contrast, hover rules — `touch.browser.test.tsx`,
       `forced-colors.browser.test.tsx`
-- [ ] T6: Story, guideline, `TASKS.md`, `DECISIONS.md` — `stories/components/data-table.stories.tsx`,
+- [x] T6: Story, guideline, `TASKS.md`, `DECISIONS.md` — `stories/components/data-table.stories.tsx`,
       `docs/guidelines/data-table.md`

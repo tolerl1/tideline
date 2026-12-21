@@ -125,7 +125,7 @@ after, in a later PR; it lost because it ships a layout that hasn't been checked
 
 - [x] T1: Mark F15d's doc done, tick F15e in `docs/PLAN.md`, decisions in `DECISIONS.md`, and close
       the TASKS.md "Later" entry on the table's width (with T5)
-- [ ] T2: The whole phone table: keyboard, motion, 320px fit — `StackedLayout.browser.test.tsx`, and
+- [x] T2: The whole phone table: keyboard, motion, 320px fit — `StackedLayout.browser.test.tsx`, and
       fixes in `src/components/data-table/` if they fail
 - [ ] T3: Touch and high contrast — `touch.browser.test.tsx`, `forced-colors.browser.test.tsx`,
       `test/hover.test.ts` if new rules

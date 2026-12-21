@@ -44,6 +44,7 @@ import {
 import { FOOTER_TEXT, type DataTableFooterText } from "./footer-text.js";
 import { Pager } from "./Pager.js";
 import { SelectionBar } from "./SelectionBar.js";
+import { SelectModeBar } from "./SelectModeBar.js";
 import { SELECTION_TEXT, type DataTableSelectionText } from "./selection-text.js";
 import { TEXT_RULES, useTyped } from "./typed.js";
 import {
@@ -1353,15 +1354,26 @@ export function DataTable<Row>({
   const selectable = selectionActions !== undefined || onSelectionChange !== undefined;
   const selectionWords = { ...SELECTION_TEXT, ...selectionText };
   const [ownSelected, setOwnSelected] = useState<readonly string[]>([]);
+  /** Phone select mode, asked for (D-240); it shows only while stacked. */
+  const [selectMode, setSelectMode] = useState(false);
   const chosen = selected ?? ownSelected;
   const chosenSet = new Set(chosen);
   /** The selected rows that are shown, in the table's order: what the count and actions cover. */
   const shownChosen = showsRows ? keys.filter((key) => chosenSet.has(key)) : [];
   /** No results, and a load from it, keep the selection as it was, and count all of it (D-357). */
   const keptCount = showsRows ? shownChosen.length : chosen.length;
-  const select = (next: readonly string[]): void => {
+  /** Whether the person's own ticks emptied the selection, so select mode stays on (D-402). */
+  const emptiedByPerson = useRef(false);
+  /**
+   * Changes the selection. `person` marks the person's own ticks, select-all and page changes, as
+   * against the table's clears and trims.
+   */
+  const select = (next: readonly string[], person = false): void => {
     if (next.length === chosen.length && next.every((key) => chosenSet.has(key))) {
       return;
+    }
+    if (person) {
+      emptiedByPerson.current = next.length === 0;
     }
     if (selected === undefined) {
       setOwnSelected(next);
@@ -1369,7 +1381,7 @@ export function DataTable<Row>({
     onSelectionChange?.([...next]);
   };
   const toggle = (key: string): void =>
-    select(chosenSet.has(key) ? chosen.filter((each) => each !== key) : [...chosen, key]);
+    select(chosenSet.has(key) ? chosen.filter((each) => each !== key) : [...chosen, key], true);
   const allShown = keys.length > 0 && shownChosen.length === keys.length;
   /** Select-all does nothing with no rows to select, or while they're paused (D-359). */
   const selectAllOff = !showsRows || paused || keys.length === 0;
@@ -1379,6 +1391,7 @@ export function DataTable<Row>({
       allShown
         ? chosen.filter((key) => !keySet.has(key))
         : [...chosen, ...keys.filter((key) => !chosenSet.has(key))],
+      true,
     );
   };
 
@@ -1437,6 +1450,8 @@ export function DataTable<Row>({
     if (entered && (view === "error" || view === "empty" || firstLoad)) {
       trimFrom.current = null;
       select([]);
+      // Nothing to pick: select mode ends too (D-402).
+      setSelectMode(false);
     } else if (trimFrom.current !== null && view === "rows" && rows !== trimFrom.current) {
       // A search's or filter's rows have landed: keep only the selected ones among them. No
       // results has no rows, so the trim waits for the next ones (D-357).
@@ -1444,9 +1459,112 @@ export function DataTable<Row>({
       select(shownChosen);
     } else if (pageMoved && trimFrom.current === null) {
       // A page or page size change clears it; a search's or filter's jump to page 1 trims (D-361).
-      select([]);
+      // It's the person's own move: select mode stays, to keep picking on the new page (D-402).
+      select([], true);
     }
   });
+
+  // Phone select mode (D-240 to D-241, D-401 to D-407): only while stacked.
+  const selecting = stacked && selectable && selectMode;
+  // A selection the person can't see starts it, so it shows; turning wide ends it (D-403).
+  useLayoutEffect(() => {
+    if (!stacked) {
+      if (selectMode) {
+        setSelectMode(false);
+      }
+    } else if (selectable && !selectMode && keptCount > 0) {
+      setSelectMode(true);
+    }
+  });
+  // Emptied by anything but the person's own ticks, such as the app after an action, it ends (D-402).
+  const lastChosen = useRef(chosen.length);
+  useLayoutEffect(() => {
+    const before = lastChosen.current;
+    lastChosen.current = chosen.length;
+    if (before === chosen.length) {
+      return;
+    }
+    const mine = emptiedByPerson.current;
+    emptiedByPerson.current = false;
+    if (before > 0 && chosen.length === 0 && !mine) {
+      setSelectMode(false);
+    }
+  });
+
+  const selectButtonRef = useRef<HTMLButtonElement>(null);
+  const barCheckRef = useRef<HTMLInputElement>(null);
+  /** Select gives focus to the bar's checkbox once it draws (D-406). */
+  const focusBar = useRef(false);
+  /** Whether focus is in the select-mode bar, so it goes to Select when the bar does. */
+  const focusInSelectBar = useRef(false);
+  const startSelecting = (key?: string): void => {
+    setSelectMode(true);
+    if (key !== undefined && !chosenSet.has(key)) {
+      select([...chosen, key], true);
+    }
+  };
+  /** ✕: ends select mode and empties the selection (D-240). */
+  const stopSelecting = (): void => {
+    select([], true);
+    setSelectMode(false);
+  };
+  /** A row's tap or Space in select mode, or Space and a long press outside it (D-405). */
+  const pick = (key: string): void => (selecting ? toggle(key) : startSelecting(key));
+  useLayoutEffect(() => {
+    if (selecting && focusBar.current) {
+      focusBar.current = false;
+      barCheckRef.current?.focus();
+    }
+    if (!selecting && focusInSelectBar.current) {
+      focusInSelectBar.current = false;
+      const active = document.activeElement;
+      if (active === null || active === document.body) {
+        (
+          selectButtonRef.current ??
+          selectAllRef.current ??
+          searchRef.current ??
+          tableRef.current
+        )?.focus();
+      }
+    }
+  });
+  // A tap outside the open Actions menu only closes it: it never ticks a row (D-240, D-407).
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!selecting || root === null) {
+      return undefined;
+    }
+    let swallow = false;
+    const onDown = (event: globalThis.PointerEvent): void => {
+      const menu = root.querySelector(".tl-data-table__select-menu");
+      const target = event.target;
+      swallow =
+        menu?.querySelector(".tl-menu__list:popover-open") != null &&
+        target instanceof Node &&
+        root.contains(target) &&
+        !menu.contains(target);
+    };
+    // A press that turns into a scroll sends no click: forget it, so a later key's click isn't lost.
+    const onCancel = (): void => {
+      swallow = false;
+    };
+    const onClick = (event: globalThis.MouseEvent): void => {
+      // Only a pointer's click: Enter or Space gives a click with no count.
+      if (swallow && event.detail > 0) {
+        swallow = false;
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    document.addEventListener("pointerdown", onDown, true);
+    document.addEventListener("click", onClick, true);
+    document.addEventListener("pointercancel", onCancel, true);
+    return () => {
+      document.removeEventListener("pointercancel", onCancel, true);
+      document.removeEventListener("pointerdown", onDown, true);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, [selecting]);
 
   // Says the count after every change, the table's own included (D-254).
   const [selectionSaid, setSelectionSaid] = useState("");
@@ -1722,9 +1840,9 @@ export function DataTable<Row>({
 
   const onRowClick = (event: MouseEvent<HTMLTableRowElement>, row: Row): void => {
     const onControl = event.target instanceof Element && event.target.closest(CONTROLS) !== null;
-    const selecting = window.getSelection()?.isCollapsed === false;
+    const textSelected = window.getSelection()?.isCollapsed === false;
     const held = event.ctrlKey || event.metaKey || event.shiftKey || event.altKey;
-    if (opens && !onControl && !selecting && !held) {
+    if (opens && !onControl && !textSelected && !held) {
       open(row, event.currentTarget);
     }
   };
@@ -1907,7 +2025,63 @@ export function DataTable<Row>({
       {!hasSearch && !stacked && !barShown && !viewShown ? null : (
         <div className="tl-data-table__toolbar">
           <div ref={toolbarRef} className="tl-data-table__tools">
-            {hasSearch ? (
+            {selecting ? (
+              <div
+                className="tl-data-table__select-slot"
+                onFocus={() => {
+                  focusInSelectBar.current = true;
+                }}
+                onBlur={(event) => {
+                  const from = event.target;
+                  const to = event.relatedTarget;
+                  if (to instanceof Node && event.currentTarget.contains(to)) {
+                    return;
+                  }
+                  // A control that's being taken away can blur as it goes: that's no reason to forget.
+                  queueMicrotask(() => {
+                    if (from.isConnected) {
+                      focusInSelectBar.current = false;
+                    }
+                  });
+                }}
+              >
+                <SelectModeBar
+                  label={selectionWords.bar}
+                  checkbox={{
+                    ref: barCheckRef,
+                    label: paging
+                      ? selectionWords.selectPage
+                      : scrolling
+                        ? selectionWords.selectLoaded
+                        : selectionWords.selectAll,
+                    checked: allShown,
+                    mixed: shownChosen.length > 0 && !allShown,
+                    off: selectAllOff,
+                    onToggle: toggleAll,
+                  }}
+                  count={
+                    keptCount === 0
+                      ? selectionWords.selectAllShort
+                      : selectionWords.selected(keptCount)
+                  }
+                  actions={
+                    selectionActions === undefined || selectionActions.length === 0
+                      ? null
+                      : selectionActions.map((action) => ({
+                          label: action.label,
+                          ...(action.icon === undefined ? {} : { icon: action.icon }),
+                          ...(action.tone === undefined ? {} : { tone: action.tone }),
+                          onSelect: () =>
+                            action.onSelect(rows.filter((row) => chosenSet.has(rowKey(row)))),
+                        }))
+                  }
+                  actionsLabel={selectionWords.actions}
+                  actionsOff={actionsOff || keptCount === 0}
+                  stopLabel={selectionWords.stop}
+                  onStop={stopSelecting}
+                />
+              </div>
+            ) : hasSearch ? (
               <Input
                 ref={searchRef}
                 type="search"
@@ -1948,6 +2122,23 @@ export function DataTable<Row>({
               />
             ) : stacked ? (
               sheetButton
+            ) : null}
+            {stacked && selectable && !selecting ? (
+              <Button
+                ref={selectButtonRef}
+                variant="ghost"
+                className="tl-data-table__select-button"
+                // With no rows to pick, it does nothing (D-404).
+                aria-disabled={showsRows ? undefined : true}
+                onClick={() => {
+                  if (showsRows) {
+                    focusBar.current = true;
+                    startSelecting();
+                  }
+                }}
+              >
+                {selectionWords.start}
+              </Button>
             ) : null}
             {/* The phone's own selection comes with select mode (D-381). */}
             {barShown && !stacked ? (
@@ -2001,7 +2192,7 @@ export function DataTable<Row>({
           ) : null}
         </div>
       )}
-      {stacked ? (
+      {stacked && !selecting ? (
         <FilterChips
           chips={chips}
           label={filterWords.chipsLabel}
@@ -2032,6 +2223,10 @@ export function DataTable<Row>({
               hintId={hintId}
               hinted={hinted}
               paused={paused}
+              selectable={selectable}
+              selecting={selecting}
+              chosen={chosenSet}
+              onPick={pick}
               busy={loading}
               count={counted && groups === null ? (paging ? count : loaded) : null}
               firstIndex={firstIndex}

@@ -165,7 +165,7 @@ table there, after each part has covered its own pieces (D-295).
       `src/components/forced-colors.browser.test.tsx`, `test/hover.test.ts`, and
       `test/token-names.ts` with `docs/guidelines/color.md` for new contrast pairs
 
-#### F15: DataTable, phone layout (D-371)
+#### F15: DataTable, phone layout (D-371, D-401)
 
 Files: as F14, plus the phone parts in `src/components/data-table/`.
 
@@ -199,18 +199,21 @@ Files: as F14, plus the phone parts in `src/components/data-table/`.
       for Apply, then the loading look runs; closing without Apply drops them (D-238)
 - [x] Filter sheet: arrow keys, Escape, focus taken, kept and returned (D-254)
 
-##### F15d: select mode, then the export and the whole phone check
+##### F15d: select mode (D-401)
 
-- [ ] Select mode: Select button or long press (500ms, cancelled past 8px), square checkboxes, a bar
+- [x] Select mode: Select button or long press (500ms, cancelled past 8px), square checkboxes, a bar
       in place of search (visible-rows checkbox, "Select all" or "N selected", Actions ▾, ✕ ends and
       clears), Actions as a ⋯ named "Actions" when the count crowds it, and a tap outside the menu
       only closes it (D-240)
-- [ ] Search and filter first, then select: the bar covers search and filters (D-241)
-- [ ] Selection rules on phones (D-231 to D-234)
-- [ ] A selection kept from the wide layout must show in select mode or be cleared, never stay
-      hidden (D-381)
-- [ ] Actions menu: arrow keys, Escape, focus taken, kept and returned (D-254)
-- [ ] Phone bar: tap targets, pressed looks, high-contrast mode, reduced motion, contrast (D-254)
+- [x] Search and filter first, then select: the bar covers search and filters (D-241)
+- [x] Selection rules on phones (D-231 to D-234)
+- [x] A selection kept from the wide layout must show in select mode or be cleared, never stay
+      hidden (D-381): it shows (D-403)
+- [x] Actions menu: arrow keys, Escape, focus taken, kept and returned (D-254)
+- [x] Phone bar: tap targets, pressed looks, high-contrast mode, reduced motion, contrast (D-254)
+
+##### F15e: the export and the whole phone check (D-401)
+
 - [ ] The phone layout and behavior below 600px, checked whole (D-218)
 - [ ] Export `DataTable` and its types from `src/index.ts`, bundle `data-table.css` in
       `components.css`, add it to the README's component table, and drop the Storybook page's "In
@@ -233,6 +236,8 @@ DataTable's page (`stories/components/data-table.stories.tsx`), and a link from
 
 ## Later
 
+- [ ] The select-mode bar clears its swallowed outside tap on any pointer's cancel; clear it only
+      for the pointer that pressed — `src/components/data-table/DataTable.tsx`
 - [ ] A chip's pending focus move stays set when the app doesn't drop that filter; clear it when the
       chip keys change and the chip is still there, or focus leaves the chips —
       `src/components/data-table/FilterChips.tsx`

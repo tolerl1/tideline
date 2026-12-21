@@ -237,16 +237,15 @@ you can see.
   actions do nothing until rows show again; Clear still works.
 - **What clears it:** the first load, Try again, No data and an error; with the pager, a new page or page
   size; and Clear. While the table reloads, the checkboxes and actions pause; Clear still works.
-- **On phones,** in the stacked layout (see On phones), the checkboxes and the bar aren't drawn yet: a
-  selection made in the wide layout stays, unseen, and nothing can act on it there. The phone's own
-  select mode comes next.
+- **On phones,** in the stacked layout, selecting has its own mode: see Select mode under On phones.
 - **`selected`** holds the selected rows' keys (from `rowKey`), when you keep the selection yourself,
   such as to clear it after an action. Every change, the table's own included, goes through
   `onSelectionChange`.
 - Screen readers hear the count after each change, or "No rows selected". **`selectLabel`** names a
   row's checkbox when "Select" and its first column aren't clear enough, and **`selectionText`**
   replaces the selection's words: `selectRow`, `selectPage`, `selectLoaded`, `selectAll`, `bar`,
-  `selected`, `noneSelected` and `clear`.
+  `selected`, `noneSelected` and `clear`, and on phones `start` ("Select"), `stop` ("Stop selecting"),
+  `actions` ("Actions") and `selectAllShort` ("Select all").
 
 ## View and saved settings
 
@@ -303,8 +302,8 @@ area past 40% of the table's visible width, only the checkboxes stay.
 In a box 600px wide or narrower, whatever the window's width, the rows stack: each row is one button
 with its name, a second line, a value at its end and an optional icon. The table picks the layout from
 its own width before it first draws, and follows it as it changes; keyboard focus, sort, search,
-filters, the page and the selection stay as they were. Select mode comes in the next part; for now
-the stacked layout has search, sort and filters, its own footers, and the states.
+filters, the page and the selection stay as they were. The stacked layout has search, sort and
+filters, select mode, its own footers, and the states.
 
 - **`stacked`** chooses what each row shows, by column key: `primary` (the first column unless set),
   `secondary` (a list, joined by " · "; the next two columns unless set), `trailing` (the first number
@@ -318,7 +317,8 @@ the stacked layout has search, sort and filters, its own footers, and the states
   sorted; sorted by another, the rows show without headings. The group's column stays out of the
   default second line, since its heading says it. Screen readers hear each group as its own list, named by
   its heading, and the heading stays at the top of the box while its group scrolls.
-- **A tap** on a row, or Enter or Space on it, opens a details sheet: the row's name as its title, its
+- **A tap** on a row, or Enter on it, opens a details sheet (so does Space, when rows can't be
+  selected): the row's name as its title, its
   value large, then every other column's label and value, in full. Its buttons are Open, when the row
   opens (`onRowOpen`, or a link to `rowHref`), then the row's actions, then Close. An action closes
   the sheet and runs once focus is back on the row, so an app's own confirmation opens from there.
@@ -338,6 +338,25 @@ the stacked layout has search, sort and filters, its own footers, and the states
   isn't valid keeps Apply from closing until it's fixed.
 - **Chips** under the search field show each filter that's on, such as "Region: Foothills". Tapping
   one removes that filter at once, and focus moves to the next chip, or back to the button.
+- **Select mode** is how phones select, when the table has `selectionActions` or
+  `onSelectionChange`. It starts with **Select**, after the search field (off while no rows show), or
+  by holding a row for half a second, which selects that row; moving more than 8px or scrolling
+  cancels the hold. Space on a row starts it too, from the keyboard. A square checkbox then shows at
+  the start of each row, and a tap or Space ticks or unticks it; Enter still opens its details. Screen
+  readers hear each row as a checkbox.
+- **The bar** takes the place of search, the filter button and the chips, so search and filter first,
+  then select. It holds a checkbox for the rows you can see (the same rules as the wide select-all),
+  "Select all" or "3 selected", **Actions ▾**, a menu of your `selectionActions`, and **✕**, which
+  empties the selection and ends select mode. Actions does nothing while nothing is selected, in No
+  results and during a reload. When the count leaves no room, Actions becomes a ⋯ button, still named
+  Actions. A tap outside the open menu only closes it, and never ticks a row. The bar is a toolbar:
+  one Tab stop, with the arrow keys between its controls.
+- **When it ends:** ✕ ends it. So does an empty selection that the person didn't make, such as yours
+  after an action: clear `selected` after Delete or Save, and search comes back. If you leave the
+  selection, select mode stays on. Unticking every row keeps it, and so does a new page with the
+  pager, which clears the ticks so people can keep picking. The first load, No data and an error end
+  it. A selection made in the wide layout, or set by you, shows in select mode when the table stacks;
+  turning wide ends select mode and keeps the selection.
 - **`stackedText`** replaces the stacked layout's words: `today`, `yesterday`, `day(date, thisYear)`,
   `other`, `open` and `close`.
 - **Footers.** `footer="pager"` is a slim row on phones: the range ("11–20 of 60"), then round 44px

@@ -6,10 +6,11 @@ import "./data-table.css";
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { page, userEvent } from "vitest/browser";
+import { commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
+import { holdsTouch, setTouch } from "../../../test/emulate.js";
 import { paint, paintedBackground, textContrast } from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import { Icon } from "../icon/Icon.js";
@@ -247,8 +248,13 @@ describe("the switch", () => {
     expect(onSelectionChange.mock.calls).toEqual([[["t2"]]]);
     await screen.rerender(draw(360));
     await vi.waitFor(() => expect(isStacked()).toBe(true));
-    // Not shown while stacked, so nothing can act on it (D-381).
-    expect(document.querySelector(".tl-data-table__bar")).toBeNull();
+    // Shown in select mode, never hidden (D-403).
+    expect(document.querySelector(".tl-data-table__select-bar")).not.toBeNull();
+    expect(
+      document
+        .querySelector(".tl-data-table__stacked-row[aria-checked='true']")
+        ?.getAttribute("data-key"),
+    ).toBe("t2");
     await screen.rerender(draw(800));
     await vi.waitFor(() => expect(isTable()).toBe(true));
     await expect
@@ -257,13 +263,12 @@ describe("the switch", () => {
     expect(onSelectionChange).toHaveBeenCalledTimes(1);
   });
 
-  it("leaves out View, filters and checkboxes", async () => {
+  it("leaves out View, filters and, outside select mode, checkboxes", async () => {
     await render(
       <Boxed
         searchLabel="Search trails"
         onFiltersChange={() => {}}
         selectionActions={[{ label: "Edit", onSelect: () => {} }]}
-        selected={["t1"]}
         rowActions={[{ label: "Rename", onSelect: () => {} }]}
       />,
     );
@@ -1886,4 +1891,723 @@ describe.each(combinations)("looks in %s, %s", (palette, theme) => {
       }
     },
   );
+
+  it.each(["card", "background"])(
+    "select mode reads at 4.5:1 on --%s: Select, the bar and ticked rows, with rings at 3:1",
+    async (surface) => {
+      const screen = await render(
+        <div style={{ background: `var(--${surface})`, padding: 8 }}>
+          <Picking />
+        </div>,
+      );
+      expect(textContrast(theSelectButton())).toBeGreaterThanOrEqual(4.5);
+      await userEvent.click(theSelectButton());
+      await screen.rerender(
+        <div style={{ background: `var(--${surface})`, padding: 8 }}>
+          <Picking />
+        </div>,
+      );
+      await userEvent.click(rowOf("t1"));
+      expect(
+        textContrast(query(".tl-data-table__select-bar .tl-data-table__select-count")),
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(textContrast(actionsButton())).toBeGreaterThanOrEqual(4.5);
+      for (const part of [
+        ".tl-data-table__primary",
+        ".tl-data-table__secondary",
+        ".tl-data-table__trailing",
+      ]) {
+        expect(textContrast(query(part, rowOf("t1")))).toBeGreaterThanOrEqual(4.5);
+      }
+      // Rings on the bar's tint and on a ticked row (D-360).
+      rowOf("t1").focus();
+      await userEvent.keyboard("{ArrowDown}{ArrowUp}");
+      const rowRing = getComputedStyle(rowOf("t1"));
+      expect(
+        contrast(paint(rowRing.outlineColor), paintedBackground(rowOf("t1"))),
+      ).toBeGreaterThanOrEqual(3);
+      await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+      expect(document.activeElement?.closest(".tl-data-table__select-bar")).not.toBeNull();
+      const focused = document.activeElement;
+      if (!(focused instanceof HTMLElement)) {
+        throw new Error("nothing focused");
+      }
+      const barRing = getComputedStyle(focused);
+      expect(barRing.outlineStyle).not.toBe("none");
+      expect(
+        contrast(paint(barRing.outlineColor), paintedBackground(focused.parentElement ?? focused)),
+      ).toBeGreaterThanOrEqual(3);
+    },
+  );
+});
+
+/** The sample trails with a selection the app keeps, and actions that report their rows. */
+function Picking({
+  clearAfter = false,
+  onAction,
+  initial = [],
+  ...props
+}: Partial<DataTableProps<Trail>> & {
+  width?: number;
+  clearAfter?: boolean;
+  onAction?: (ids: string[]) => void;
+  initial?: string[];
+}): React.ReactNode {
+  const [keys, setKeys] = useState<string[]>(initial);
+  return (
+    <Boxed
+      selectionActions={[
+        {
+          label: "Edit",
+          onSelect: (rows) => {
+            onAction?.(rows.map((row) => row.id));
+            if (clearAfter) {
+              setKeys([]);
+            }
+          },
+        },
+        { label: "Delete", tone: "danger", icon: <Icon name="close" />, onSelect: () => {} },
+      ]}
+      {...props}
+      selected={keys}
+      onSelectionChange={(next) => {
+        setKeys(next);
+        props.onSelectionChange?.(next);
+      }}
+    />
+  );
+}
+
+/** Sixty trails, ten a page, with selection. */
+function PagedPicking(): React.ReactNode {
+  const [shown, setShown] = useState(1);
+  return (
+    <Picking
+      rows={MANY.slice((shown - 1) * 10, shown * 10)}
+      total={60}
+      footer="pager"
+      page={shown}
+      onPageChange={setShown}
+    />
+  );
+}
+
+/** A selection only the app sets. */
+function AppSelected({ keys }: { keys: string[] }): React.ReactNode {
+  return <Boxed selected={keys} onSelectionChange={() => {}} />;
+}
+
+const selectBar = (): HTMLElement | null =>
+  document.querySelector<HTMLElement>(
+    ".tl-data-table__select-bar:not(.tl-data-table__select-sizer)",
+  );
+const selectButton = (): HTMLElement | null =>
+  document.querySelector<HTMLElement>(".tl-data-table__select-button");
+const barCheck = (): HTMLInputElement => {
+  const input = query(".tl-data-table__select-bar input");
+  if (!(input instanceof HTMLInputElement)) {
+    throw new Error("no bar checkbox");
+  }
+  return input;
+};
+/** Select, which must be there. */
+const theSelectButton = (): HTMLElement => query(".tl-data-table__select-button");
+const barCount = (): string =>
+  query(".tl-data-table__select-bar .tl-data-table__select-count").textContent;
+const actionsButton = (): HTMLElement =>
+  query(".tl-data-table__select-bar .tl-data-table__select-actions");
+const stopButton = (): HTMLElement =>
+  query(".tl-data-table__select-bar .tl-data-table__select-stop");
+const ticked = (): string[] =>
+  stackedRows()
+    .filter((row) => row.getAttribute("aria-checked") === "true")
+    .map((row) => row.dataset["key"] ?? "");
+const openMenu = (): HTMLElement | null =>
+  document.querySelector<HTMLElement>(".tl-data-table__select-menu .tl-menu__list:popover-open");
+/** The selection's own live region, the table's last. */
+const said = (): string =>
+  [...document.querySelectorAll(".tl-data-table [role='status']")].at(-1)?.textContent ?? "";
+const wait = async (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
+/** The middle of an element. */
+const middle = (element: Element): [number, number] => {
+  const box = element.getBoundingClientRect();
+  return [box.left + box.width / 2, box.top + box.height / 2];
+};
+/** Sends a pointer event the way a finger or mouse would. */
+const pointer = (element: Element, type: string, init: PointerEventInit = {}): boolean => {
+  const [clientX, clientY] = middle(element);
+  return element.dispatchEvent(
+    new PointerEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      pointerId: 1,
+      pointerType: "touch",
+      isPrimary: true,
+      button: 0,
+      clientX,
+      clientY,
+      ...init,
+    }),
+  );
+};
+
+describe("select mode", () => {
+  describe("Select button", () => {
+    it("follows search with selection on, and starts select mode with focus on the bar's checkbox", async () => {
+      await page.viewport(400, 800);
+      const screen = await render(
+        <Picking
+          searchLabel="Search trails"
+          onFiltersChange={() => {}}
+          filters={{ region: { values: ["Foothills"] } }}
+        />,
+      );
+      const button = screen.getByRole("button", { name: "Select", exact: true });
+      await expect.element(button).toBeVisible();
+      const tools = query(".tl-data-table__tools");
+      expect([...tools.children].map((child) => child.className.split(" ")[0])).toEqual([
+        "tl-input-group",
+        "tl-button",
+      ]);
+      expect(button.element().getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+      await button.click();
+      expect(selectBar()).not.toBeNull();
+      expect(document.activeElement).toBe(barCheck());
+      // The bar covers search, the filter button and the chips (D-241).
+      expect(document.querySelector("input[type='search']")).toBeNull();
+      expect(document.querySelector(".tl-data-table__sheet-button")).toBeNull();
+      expect(document.querySelector(".tl-data-table__chips")).toBeNull();
+      expect(ticked()).toEqual([]);
+      expect(selectButton()).toBeNull();
+    });
+
+    it("stands after the filter button with no search field, and needs selection on", async () => {
+      const screen = await render(<Boxed onSelectionChange={() => {}} />);
+      const tools = query(".tl-data-table__tools");
+      expect([...tools.children].map((child) => child.textContent)).toEqual(["Sort", "Select"]);
+      await screen.rerender(<Boxed />);
+      expect(selectButton()).toBeNull();
+      await screen.rerender(<Boxed width={800} onSelectionChange={() => {}} />);
+      await vi.waitFor(() => expect(isTable()).toBe(true));
+      expect(selectButton()).toBeNull();
+    });
+
+    it.each(STATES)("is off with no rows: %s", async (_, props) => {
+      await render(<Picking {...props} />);
+      const button = selectButton();
+      expect(button?.getAttribute("aria-disabled")).toBe("true");
+      button?.click();
+      expect(selectBar()).toBeNull();
+    });
+
+    it("works during a later load", async () => {
+      await render(<Picking loading />);
+      expect(selectButton()?.getAttribute("aria-disabled")).toBeNull();
+      await userEvent.click(theSelectButton());
+      expect(selectBar()).not.toBeNull();
+    });
+  });
+
+  describe("long press", () => {
+    it.skipIf(!holdsTouch)(
+      "held 500ms, starts select mode with that row, and the release does nothing more",
+      async () => {
+        const onSelectionChange = vi.fn<(keys: string[]) => void>();
+        await render(<Picking onSelectionChange={onSelectionChange} />);
+        await setTouch(true);
+        try {
+          await commands.touch(...middle(rowOf("t2")), 700);
+        } finally {
+          await setTouch(false);
+        }
+        await wait(50);
+        expect(onSelectionChange.mock.calls).toEqual([[["t2"]]]);
+        expect(selectBar()).not.toBeNull();
+        expect(ticked()).toEqual(["t2"]);
+        expect(sheet()).toBeNull();
+        expect(focusedKey()).toBe("t2");
+      },
+    );
+
+    it.skipIf(!holdsTouch)("released sooner, opens the details sheet as a tap does", async () => {
+      await render(<Picking />);
+      await setTouch(true);
+      try {
+        await commands.touch(...middle(rowOf("t2")), 100);
+      } finally {
+        await setTouch(false);
+      }
+      await vi.waitFor(() => expect(sheet()).not.toBeNull());
+      expect(selectBar()).toBeNull();
+    });
+
+    it("works with a mouse held down", async () => {
+      await render(<Picking />);
+      await commands.moveMouse(...middle(rowOf("t3")));
+      await commands.pressMouse();
+      await wait(650);
+      await commands.liftMouse();
+      expect(ticked()).toEqual(["t3"]);
+      expect(sheet()).toBeNull();
+    });
+
+    it("is cancelled by moving more than 8px", async () => {
+      await render(<Picking />);
+      const [x, y] = middle(rowOf("t1"));
+      await commands.moveMouse(x, y);
+      await commands.pressMouse();
+      await commands.glideMouse(x + 9, y);
+      await wait(650);
+      await commands.releaseMouse();
+      expect(selectBar()).toBeNull();
+    });
+
+    it("isn't cancelled by moving 8px or less", async () => {
+      await render(<Picking />);
+      const row = rowOf("t1");
+      pointer(row, "pointerdown");
+      const [x, y] = middle(row);
+      pointer(row, "pointermove", { clientX: x + 5, clientY: y + 6 });
+      await wait(600);
+      pointer(row, "pointerup");
+      expect(ticked()).toEqual(["t1"]);
+    });
+
+    it("is cancelled by a second finger, or a scroll", async () => {
+      await render(<Picking />);
+      const row = rowOf("t1");
+      pointer(row, "pointerdown");
+      pointer(rowOf("t2"), "pointerdown", { pointerId: 2, isPrimary: false });
+      await wait(600);
+      expect(selectBar()).toBeNull();
+      pointer(row, "pointerup");
+      pointer(row, "pointerdown");
+      query(".tl-data-table__scroll").dispatchEvent(new Event("scroll"));
+      await wait(600);
+      expect(selectBar()).toBeNull();
+    });
+
+    it("holds back a touch's long-press menu, not a mouse's right-click, and selects no text", async () => {
+      await render(<Picking />);
+      const row = rowOf("t1");
+      const menu = (): boolean =>
+        row.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+      // Held down: no menu.
+      pointer(row, "pointerdown");
+      expect(menu()).toBe(false);
+      // Lifted: the keyboard's menu key, after a tap, still opens the browser's.
+      pointer(row, "pointerup");
+      expect(menu()).toBe(true);
+      // The browser's own event says which pointer it came from.
+      const sent = (pointerType: string): boolean =>
+        row.dispatchEvent(
+          new PointerEvent("contextmenu", { bubbles: true, cancelable: true, pointerType }),
+        );
+      expect([sent("touch"), sent("pen"), sent("mouse")]).toEqual([false, false, true]);
+      pointer(row, "pointerdown", { pointerType: "mouse", button: 2 });
+      expect(
+        row.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })),
+      ).toBe(true);
+      expect(getComputedStyle(row).userSelect).toBe("none");
+    });
+
+    it("does nothing while rows are paused", async () => {
+      await render(<Picking loading />);
+      const row = rowOf("t1");
+      pointer(row, "pointerdown");
+      await wait(600);
+      pointer(row, "pointerup");
+      expect(selectBar()).toBeNull();
+    });
+  });
+
+  describe("rows", () => {
+    it("are checkboxes named by their text: a tap or Space ticks, Enter opens", async () => {
+      const screen = await render(<Picking />);
+      await userEvent.click(theSelectButton());
+      const cedar = screen.getByRole("checkbox", { name: /^Cedar Hollow/ });
+      await expect.element(cedar).not.toBeChecked();
+      await cedar.click();
+      await expect.element(cedar).toBeChecked();
+      expect(sheet()).toBeNull();
+      rowOf("t2").focus();
+      await userEvent.keyboard(" ");
+      expect(ticked()).toEqual(["t1", "t2"]);
+      await userEvent.keyboard(" ");
+      expect(ticked()).toEqual(["t1"]);
+      await vi.waitFor(() => expect(said()).toBe("1 selected"));
+      await userEvent.keyboard("{Enter}");
+      await expect.element(screen.getByRole("dialog", { name: "Lantern Ridge" })).toBeVisible();
+      expect(ticked()).toEqual(["t1"]);
+    });
+
+    it("shows a square box at the start, ticked and tinted when selected, on the right in right-to-left text", async () => {
+      await render(<Picking initial={["t1"]} />);
+      const box = query(".tl-data-table__stacked-check", rowOf("t1"));
+      expect(box.hasAttribute("data-checked")).toBe(true);
+      expect(query(".tl-data-table__stacked-check", rowOf("t2")).hasAttribute("data-checked")).toBe(
+        false,
+      );
+      expect(rowOf("t1").firstElementChild).toBe(box);
+      const probe = document.createElement("div");
+      probe.style.backgroundColor = "var(--accent-soft)";
+      query(".tl-data-table").append(probe);
+      expect(getComputedStyle(rowOf("t1")).backgroundColor).toBe(
+        getComputedStyle(probe).backgroundColor,
+      );
+      probe.remove();
+      const left = box.getBoundingClientRect().left - rowOf("t1").getBoundingClientRect().left;
+      expect(left).toBeLessThan(40);
+      root.setAttribute("dir", "rtl");
+      try {
+        const right = rowOf("t1").getBoundingClientRect().right - box.getBoundingClientRect().right;
+        expect(right).toBeLessThan(40);
+      } finally {
+        root.removeAttribute("dir");
+      }
+    });
+
+    it("outside select mode, a tap opens the details and Space starts select mode with the row", async () => {
+      const onSelectionChange = vi.fn<(keys: string[]) => void>();
+      await render(<Picking onSelectionChange={onSelectionChange} />);
+      await userEvent.click(rowOf("t1"));
+      await vi.waitFor(() => expect(sheet()).not.toBeNull());
+      await userEvent.keyboard("{Escape}");
+      await vi.waitFor(() => expect(sheet()).toBeNull());
+      rowOf("t3").focus();
+      await userEvent.keyboard(" ");
+      expect(onSelectionChange.mock.calls).toEqual([[["t3"]]]);
+      expect(selectBar()).not.toBeNull();
+      expect(focusedKey()).toBe("t3");
+      expect(sheet()).toBeNull();
+    });
+
+    it("can't select without selection on: Space opens the details", async () => {
+      await render(<Boxed />);
+      rowOf("t1").focus();
+      await userEvent.keyboard(" ");
+      await vi.waitFor(() => expect(sheet()).not.toBeNull());
+      expect(rowOf("t1").getAttribute("role")).toBeNull();
+    });
+  });
+
+  describe("bar", () => {
+    it("holds the checkbox, the count, Actions and ✕, in order, as a toolbar", async () => {
+      const screen = await render(<Picking />);
+      await userEvent.click(theSelectButton());
+      const bar = screen.getByRole("toolbar", { name: "Selected rows" });
+      await expect.element(bar).toBeVisible();
+      expect(
+        [
+          ...(selectBar()?.querySelectorAll("[data-bar-item], .tl-data-table__select-count") ?? []),
+        ].map((item) => item.getAttribute("aria-label") ?? item.textContent),
+      ).toEqual(["Select all rows", "Select all", "Actions▾", "Stop selecting"]);
+      await userEvent.click(rowOf("t2"));
+      expect(barCount()).toBe("1 selected");
+      expect(barCheck().indeterminate).toBe(true);
+      await userEvent.click(barCheck());
+      expect(ticked()).toEqual(["t1", "t2", "t3"]);
+      expect(barCheck().checked).toBe(true);
+      expect(barCount()).toBe("3 selected");
+      await userEvent.click(barCheck());
+      expect(ticked()).toEqual([]);
+      // Unticking every row keeps select mode (D-402).
+      expect(selectBar()).not.toBeNull();
+      expect(barCount()).toBe("Select all");
+    });
+
+    it("names its checkbox for the footer", async () => {
+      const screen = await render(<Picking footer="scroll" />);
+      await userEvent.click(theSelectButton());
+      expect(barCheck().getAttribute("aria-label")).toBe("Select all loaded rows");
+      await screen.rerender(<Picking footer="pager" />);
+      expect(barCheck().getAttribute("aria-label")).toBe("Select all on this page");
+    });
+
+    it("is one Tab stop, with the arrow keys between its controls", async () => {
+      await render(<Picking />);
+      await userEvent.click(theSelectButton());
+      expect(document.activeElement).toBe(barCheck());
+      await userEvent.keyboard("{ArrowRight}");
+      expect(document.activeElement).toBe(actionsButton());
+      await userEvent.keyboard("{End}");
+      expect(document.activeElement).toBe(stopButton());
+      await userEvent.keyboard("{ArrowRight}");
+      expect(document.activeElement).toBe(barCheck());
+      await userEvent.keyboard("{ArrowLeft}");
+      expect(document.activeElement).toBe(stopButton());
+      await userEvent.keyboard("{Tab}");
+      expect(document.activeElement?.closest(".tl-data-table__select-bar")).toBeNull();
+      await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+      expect(document.activeElement).toBe(stopButton());
+    });
+
+    it("has no Actions without selectionActions", async () => {
+      await render(<Boxed onSelectionChange={() => {}} />);
+      await userEvent.click(theSelectButton());
+      expect(
+        document.querySelector(".tl-data-table__select-bar .tl-data-table__select-actions"),
+      ).toBeNull();
+      expect(selectBar()?.querySelectorAll("[data-bar-item]")).toHaveLength(2);
+    });
+
+    it("✕ empties the selection and ends select mode, with focus on Select", async () => {
+      const onSelectionChange = vi.fn<(keys: string[]) => void>();
+      await render(<Picking initial={["t1", "t2"]} onSelectionChange={onSelectionChange} />);
+      expect(selectBar()).not.toBeNull();
+      await userEvent.click(stopButton());
+      expect(onSelectionChange.mock.calls).toEqual([[[]]]);
+      expect(selectBar()).toBeNull();
+      expect(document.activeElement).toBe(selectButton());
+      expect(rowOf("t1").getAttribute("role")).toBeNull();
+    });
+  });
+
+  describe("crowded bar", () => {
+    const LONG = { selected: (count: number) => `${count} trail reports picked so far` };
+
+    it("turns Actions into ⋯, still named Actions, and back with room", async () => {
+      const screen = await render(<Picking width={320} initial={["t1"]} selectionText={LONG} />);
+      await vi.waitFor(() => expect(actionsButton().hasAttribute("data-icon-only")).toBe(true));
+      expect(actionsButton().getAttribute("aria-label")).toBe("Actions");
+      expect(actionsButton().textContent).toBe("");
+      await userEvent.click(actionsButton());
+      await vi.waitFor(() => expect(openMenu()).not.toBeNull());
+      await userEvent.keyboard("{Escape}");
+      await screen.rerender(<Picking width={600} initial={["t1"]} selectionText={LONG} />);
+      await vi.waitFor(() => expect(actionsButton().hasAttribute("data-icon-only")).toBe(false));
+      expect(actionsButton().textContent).toBe("Actions▾");
+      // Nothing spills out of the bar.
+      const bar = query(".tl-data-table__select-bar:not(.tl-data-table__select-sizer)");
+      expect(bar.scrollWidth).toBeLessThanOrEqual(bar.clientWidth);
+    });
+
+    it("closes an open menu when Actions changes shape, with focus on the button in its place", async () => {
+      const screen = await render(<Picking width={600} initial={["t1"]} selectionText={LONG} />);
+      await userEvent.click(actionsButton());
+      await vi.waitFor(() => expect(openMenu()).not.toBeNull());
+      await screen.rerender(<Picking width={320} initial={["t1"]} selectionText={LONG} />);
+      await vi.waitFor(() => expect(actionsButton().hasAttribute("data-icon-only")).toBe(true));
+      await vi.waitFor(() => expect(openMenu()).toBeNull());
+      expect(document.activeElement).toBe(actionsButton());
+    });
+  });
+
+  describe("actions menu", () => {
+    it("lists the actions; arrow keys and Escape work, with focus back on Actions", async () => {
+      const screen = await render(<Picking initial={["t2"]} />);
+      actionsButton().focus();
+      await userEvent.keyboard("{ArrowDown}");
+      await vi.waitFor(() => expect(openMenu()).not.toBeNull());
+      const items = screen.getByRole("menuitem").elements();
+      expect(items.map((item) => item.textContent)).toEqual(["Edit", "Delete"]);
+      expect(items[1]?.getAttribute("data-tone")).toBe("danger");
+      expect(document.activeElement).toBe(items[0]);
+      await userEvent.keyboard("{ArrowDown}");
+      expect(document.activeElement).toBe(items[1]);
+      await userEvent.keyboard("{Escape}");
+      await vi.waitFor(() => expect(openMenu()).toBeNull());
+      expect(document.activeElement).toBe(actionsButton());
+    });
+
+    it("runs an action with the selected rows, in table order, once focus is back", async () => {
+      const seen: [string[], boolean][] = [];
+      const screen = await render(
+        <Picking
+          initial={["t3", "t1"]}
+          onAction={(ids) => seen.push([ids, document.activeElement === actionsButton()])}
+        />,
+      );
+      await userEvent.click(actionsButton());
+      await screen.getByRole("menuitem", { name: "Edit" }).click();
+      expect(seen).toEqual([[["t1", "t3"], true]]);
+    });
+
+    it.each([
+      ["with nothing selected", { initial: [] as string[] }],
+      ["during a reload", { initial: ["t1"], loading: true }],
+    ])("is off %s", async (_, props) => {
+      await render(<Picking {...props} />);
+      if (selectBar() === null) {
+        await userEvent.click(theSelectButton());
+      }
+      expect(actionsButton().getAttribute("aria-disabled")).toBe("true");
+      actionsButton().click();
+      actionsButton().focus();
+      await userEvent.keyboard("{ArrowDown}");
+      await wait(50);
+      expect(openMenu()).toBeNull();
+    });
+
+    it("is off in No results, which keeps the bar and the selection", async () => {
+      const screen = await render(<Picking initial={["t1"]} searchLabel="Search trails" />);
+      await screen.rerender(
+        <Picking initial={["t1"]} searchLabel="Search trails" search="zzz" rows={[]} />,
+      );
+      expect(selectBar()).not.toBeNull();
+      expect(barCount()).toBe("1 selected");
+      expect(actionsButton().getAttribute("aria-disabled")).toBe("true");
+    });
+
+    it("a press outside that became a scroll leaves the next key's click alone", async () => {
+      await render(<Picking initial={["t1"]} />);
+      await userEvent.click(actionsButton());
+      await vi.waitFor(() => expect(openMenu()).not.toBeNull());
+      // A finger lands on a row, then scrolls: no click follows.
+      pointer(rowOf("t3"), "pointerdown");
+      pointer(rowOf("t3"), "pointercancel");
+      await userEvent.keyboard("{Escape}");
+      await vi.waitFor(() => expect(openMenu()).toBeNull());
+      stopButton().focus();
+      await userEvent.keyboard("{Enter}");
+      expect(selectBar()).toBeNull();
+    });
+
+    it.each([
+      ["a row", () => rowOf("t3")],
+      ["the bar's checkbox", () => barCheck()],
+    ])("a tap outside, on %s, only closes it", async (_, target) => {
+      const onSelectionChange = vi.fn<(keys: string[]) => void>();
+      await render(<Picking initial={["t1"]} onSelectionChange={onSelectionChange} />);
+      await userEvent.click(actionsButton());
+      await vi.waitFor(() => expect(openMenu()).not.toBeNull());
+      await userEvent.click(target());
+      await vi.waitFor(() => expect(openMenu()).toBeNull());
+      expect(onSelectionChange).not.toHaveBeenCalled();
+      expect(ticked()).toEqual(["t1"]);
+      // The next tap works again.
+      await userEvent.click(rowOf("t3"));
+      expect(ticked()).toEqual(["t1", "t3"]);
+    });
+  });
+
+  describe("ending and keeping", () => {
+    it("ends when the app empties the selection after an action, with focus on Select", async () => {
+      const screen = await render(<Picking initial={["t1"]} clearAfter />);
+      await userEvent.click(actionsButton());
+      await screen.getByRole("menuitem", { name: "Edit" }).click();
+      await vi.waitFor(() => expect(selectBar()).toBeNull());
+      expect(document.activeElement).toBe(selectButton());
+      expect(
+        document.querySelector(".tl-data-table__tools input, .tl-data-table__sheet-button"),
+      ).not.toBeNull();
+    });
+
+    it("stays on when the app leaves the selection after an action", async () => {
+      const screen = await render(<Picking initial={["t1"]} />);
+      await userEvent.click(actionsButton());
+      await screen.getByRole("menuitem", { name: "Edit" }).click();
+      await wait(50);
+      expect(selectBar()).not.toBeNull();
+      expect(ticked()).toEqual(["t1"]);
+    });
+
+    it.each([
+      ["No data", { rows: [] }],
+      ["Error", { rows: [], error: FAILED, onRetry: () => {} }],
+    ])("ends in %s, even with nothing selected", async (_, props) => {
+      const screen = await render(<Picking />);
+      await userEvent.click(theSelectButton());
+      await screen.rerender(<Picking {...props} />);
+      expect(selectBar()).toBeNull();
+      await screen.rerender(<Picking />);
+      expect(selectBar()).toBeNull();
+    });
+
+    it("ends on a first load, which clears a selection the app set", async () => {
+      const onSelectionChange = vi.fn<(keys: string[]) => void>();
+      const screen = await render(
+        <Picking initial={["t1"]} rows={[]} loading onSelectionChange={onSelectionChange} />,
+      );
+      expect(onSelectionChange.mock.calls).toEqual([[[]]]);
+      expect(selectBar()).toBeNull();
+      await screen.rerender(<Picking rows={TRAILS} />);
+      expect(selectBar()).toBeNull();
+    });
+
+    it("with the pager, a page change clears the ticks and keeps select mode", async () => {
+      const screen = await render(<PagedPicking />);
+      await userEvent.click(theSelectButton());
+      await userEvent.click(rowOf("m2"));
+      await screen.getByRole("button", { name: "Next page" }).click();
+      await vi.waitFor(() => expect(linesOf()[0]?.startsWith("Trail 11 |")).toBe(true));
+      expect(ticked()).toEqual([]);
+      expect(selectBar()).not.toBeNull();
+      expect(barCount()).toBe("Select all");
+      await userEvent.click(rowOf("m12"));
+      expect(ticked()).toEqual(["m12"]);
+    });
+
+    it("with endless scroll, keeps the ticks as more rows load", async () => {
+      const screen = await render(<Picking rows={MANY.slice(0, 5)} footer="scroll" total={60} />);
+      await userEvent.click(theSelectButton());
+      await userEvent.click(rowOf("m2"));
+      await screen.rerender(<Picking rows={MANY.slice(0, 10)} footer="scroll" total={60} />);
+      expect(ticked()).toEqual(["m2"]);
+      expect(selectBar()).not.toBeNull();
+    });
+
+    it("pauses the rows and the bar's checkbox during a reload; ✕ still works", async () => {
+      const screen = await render(<Picking initial={["t1"]} />);
+      await screen.rerender(<Picking initial={["t1"]} loading />);
+      expect(rowOf("t2").getAttribute("aria-disabled")).toBe("true");
+      await userEvent.click(rowOf("t2"), { force: true });
+      expect(ticked()).toEqual(["t1"]);
+      expect(barCheck().getAttribute("aria-disabled")).toBe("true");
+      await userEvent.click(barCheck(), { force: true });
+      expect(ticked()).toEqual(["t1"]);
+      await userEvent.click(stopButton());
+      expect(selectBar()).toBeNull();
+    });
+  });
+
+  describe("layout switch", () => {
+    it("shows a selection made in the wide layout, and keeps it when turning wide again", async () => {
+      const screen = await render(<Picking width={800} />);
+      await screen.getByRole("checkbox", { name: "Select Lantern Ridge" }).click();
+      await screen.rerender(<Picking width={360} />);
+      await vi.waitFor(() => expect(isStacked()).toBe(true));
+      expect(selectBar()).not.toBeNull();
+      expect(ticked()).toEqual(["t2"]);
+      await screen.rerender(<Picking width={800} />);
+      await vi.waitFor(() => expect(isTable()).toBe(true));
+      await expect
+        .element(screen.getByRole("checkbox", { name: "Select Lantern Ridge" }))
+        .toBeChecked();
+      await screen.rerender(<Picking width={360} />);
+      await vi.waitFor(() => expect(isStacked()).toBe(true));
+      expect(selectBar()).not.toBeNull();
+    });
+
+    it("ends select mode when turning wide with nothing selected", async () => {
+      const screen = await render(<Picking />);
+      await userEvent.click(theSelectButton());
+      await screen.rerender(<Picking width={800} />);
+      await vi.waitFor(() => expect(isTable()).toBe(true));
+      await screen.rerender(<Picking width={360} />);
+      await vi.waitFor(() => expect(isStacked()).toBe(true));
+      expect(selectBar()).toBeNull();
+    });
+
+    it("starts when the app selects rows, with focus left alone and an open sheet kept", async () => {
+      const screen = await render(<AppSelected keys={[]} />);
+      await userEvent.click(rowOf("t2"));
+      await vi.waitFor(() => expect(sheet()).not.toBeNull());
+      const focused = document.activeElement;
+      await screen.rerender(<AppSelected keys={["t1"]} />);
+      expect(selectBar()).not.toBeNull();
+      expect(sheet()).not.toBeNull();
+      expect(document.activeElement).toBe(focused);
+    });
+
+    it("closes an open Actions menu when turning wide", async () => {
+      const screen = await render(<Picking initial={["t1"]} />);
+      await userEvent.click(actionsButton());
+      await vi.waitFor(() => expect(openMenu()).not.toBeNull());
+      await screen.rerender(<Picking width={800} initial={["t1"]} />);
+      await vi.waitFor(() => expect(isTable()).toBe(true));
+      expect(document.querySelector(".tl-menu__list:popover-open")).toBeNull();
+      expect(document.activeElement).not.toBe(document.body);
+    });
+  });
 });

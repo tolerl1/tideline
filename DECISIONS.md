@@ -815,3 +815,27 @@ the agent for the owner to review.
 - D-400 The sheet closes as Cancel does when the table turns wide; while it's open, the app's own
   changes to `sort` or `filters` don't touch the draft, and Apply compares the draft with what was on
   when the sheet opened. The first page shows the draft. (agent's call)
+- D-401 F15d is select mode only; F15e is the export and the whole phone check. Amends D-371. (user)
+- D-402 Select mode ends when the selection empties by anything other than the person's own ticks,
+  the bar's checkbox or a page change, such as the app clearing it after an action; the first load,
+  Try again, No data and Error end it too. A page change clears the ticks and keeps select mode, so
+  someone can keep picking on the next page. ✕ ends it and clears; if the app leaves the selection
+  after an action, select mode stays. (user: the action end and the pager keep; agent's call: the
+  rest)
+- D-403 A selection carried into the stacked layout, or a non-empty `selected` from the app there,
+  starts select mode so it shows; turning wide ends select mode and keeps the selection. Settles
+  D-381. (agent's call)
+- D-404 Select is a button after the search field (or the standalone filter button), off while no
+  rows show. A long press is 500ms with any pointer's main button, cancelled past 8px, by a scroll or
+  a second pointer; no vibration; a touch long press's context menu is suppressed, a mouse's
+  right-click isn't. (agent's call)
+- D-405 In select mode rows are checkboxes: a tap or Space ticks, Enter opens the details sheet.
+  Outside it, Space starts select mode with that row, the keyboard's long press. Replaces D-382.
+  (agent's call)
+- D-406 The phone bar is a toolbar: the rows-you-can-see checkbox, "Select all" or "N selected",
+  Actions ▾ (off with nothing selected, in No results and during a reload), and ✕ "Stop selecting".
+  With `onSelectionChange` and no `selectionActions` it has no Actions. Select gives focus to the
+  bar's checkbox; ✕, or the bar going with focus in it, gives it to Select. New words in
+  `selectionText`: `start`, `stop`, `actions`, `selectAllShort`. (agent's call)
+- D-407 While Actions is open, a tap outside it only closes it: the table swallows that tap (D-240).
+  (agent's call)

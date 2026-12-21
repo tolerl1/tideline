@@ -1212,7 +1212,11 @@ thead .tl-data-table__filler {
 }
 
 @media (hover: hover) {
-  .tl-data-table__stacked-row:hover:not(:focus-visible, [aria-disabled="true"]) {
+  .tl-data-table__stacked-row:hover:not(
+      :focus-visible,
+      [aria-disabled="true"],
+      [aria-checked="true"]
+    ) {
     background-color: var(--muted);
   }
 }
@@ -1234,6 +1238,54 @@ thead .tl-data-table__filler {
 
 /* --ring is too faint on the pressed fill, as on the table's rows. */
 .tl-data-table__stacked-row:focus-visible:active:not([aria-disabled="true"]) {
+  outline-color: var(--foreground);
+}
+
+/* A long press starts select mode: no callout or text selection on the way (D-404). */
+.tl-data-table__stacked-row {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+/* In select mode, a square box at the row's start shows whether it's ticked (D-240). */
+.tl-data-table__stacked-check {
+  box-sizing: border-box;
+  display: grid;
+  flex: none;
+  place-content: center;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-sm);
+  background-color: var(--card);
+}
+
+.tl-data-table__stacked-check[data-checked] {
+  border-color: var(--accent);
+  background-color: var(--accent);
+}
+
+.tl-data-table__stacked-check[data-checked]::before {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  background-color: var(--on-accent);
+  content: "";
+  mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path d='M10.3 2.2 4.5 8 1.7 5.2.3 6.6l4.2 4.2 7.2-7.2z'/></svg>")
+    center / contain no-repeat;
+}
+
+/* A ticked row: the accent's soft tint, as in the table (D-360). */
+.tl-data-table__stacked-row[aria-checked="true"] {
+  background-color: var(--accent-soft);
+}
+
+/* A press on a ticked row darkens its tint, so the press still shows on it. */
+.tl-data-table__stacked-row[aria-checked="true"]:active:not([aria-disabled="true"]) {
+  background-color: color-mix(in oklab, var(--foreground) 16%, var(--accent-soft));
+}
+
+/* --ring is too faint on the tint in some palettes (D-360). */
+.tl-data-table__stacked-row[aria-checked="true"]:focus-visible {
   outline-color: var(--foreground);
 }
 
@@ -1296,6 +1348,124 @@ thead .tl-data-table__filler {
 .tl-data-table[data-layout="stacked"] .tl-data-table__tools > .tl-input-group {
   flex: 1 1 12rem;
   inline-size: auto;
+}
+
+/* Select, after the search field or the filter button, starts select mode (D-240, D-404). */
+.tl-data-table__select-button.tl-button {
+  flex: none;
+}
+
+/* With no rows to pick it does nothing: faded, with no hover or press. */
+.tl-data-table__select-button.tl-button[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .tl-data-table__select-button.tl-button.tl-button[aria-disabled="true"]:hover {
+    background-color: transparent;
+  }
+}
+
+.tl-data-table__select-button.tl-button.tl-button[aria-disabled="true"]:active {
+  background-color: transparent;
+}
+
+/* Select mode's bar takes the search row's whole line (D-241). */
+.tl-data-table__select-slot,
+.tl-data-table__select-place {
+  position: relative;
+  flex: 1 1 100%;
+  min-inline-size: 0;
+}
+
+.tl-data-table__select-bar {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  inline-size: 100%;
+  padding: 0.125rem;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  background-color: var(--accent-soft);
+}
+
+/* An unseen copy with Actions ▾ and its words whole: how wide the bar needs to be. */
+.tl-data-table__select-sizer {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: max-content;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* The checkbox's own label is its 44px tap area. */
+.tl-data-table__select-bar > .tl-selection,
+.tl-data-table__select-box {
+  box-sizing: border-box;
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+}
+
+.tl-data-table__select-bar > .tl-selection:has(> [aria-disabled="true"]) {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.tl-data-table__select-count {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tl-data-table__select-sizer > .tl-data-table__select-count {
+  overflow: visible;
+}
+
+.tl-data-table__select-menu {
+  flex: none;
+}
+
+/* ✕ ends the bar. */
+.tl-data-table__select-stop.tl-button {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+/* Actions sits on --card, so its text is read against it, not the tint. */
+.tl-data-table__select-actions.tl-button[data-variant="outline"] {
+  background-color: var(--card);
+}
+
+/* With nothing selected, in No results and during a reload, Actions does nothing (D-406). */
+.tl-data-table__select-actions.tl-button[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .tl-data-table__select-actions.tl-button.tl-button[aria-disabled="true"]:hover {
+    background-color: var(--card);
+  }
+}
+
+.tl-data-table__select-actions.tl-button.tl-button[aria-disabled="true"]:active {
+  background-color: var(--card);
+}
+
+/* --ring is too faint on the tint in some palettes, as on the wide bar (D-360). */
+.tl-data-table__select-bar :is(.tl-button, .tl-checkbox):focus-visible {
+  outline-color: var(--foreground);
 }
 
 .tl-data-table__sheet-button.tl-button[data-on] {
@@ -1622,6 +1792,31 @@ thead .tl-data-table__filler {
 
 /* High-contrast mode removes fills: a press takes the system's selection colors. */
 @media (forced-colors: active) {
+  /* A ticked row shows by its tint, which goes: an outline instead, and a box in system colors. */
+  .tl-data-table__stacked-row[aria-checked="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .tl-data-table__stacked-row[aria-checked="true"]:focus-visible {
+    outline-color: CanvasText;
+  }
+
+  .tl-data-table__stacked-check {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background-color: Canvas;
+  }
+
+  .tl-data-table__stacked-check[data-checked] {
+    border-color: Highlight;
+    background-color: Highlight;
+  }
+
+  .tl-data-table__stacked-check[data-checked]::before {
+    background-color: HighlightText;
+  }
+
   .tl-data-table__stacked-row:active:not([aria-disabled="true"]) {
     forced-color-adjust: none;
     background-color: Highlight;

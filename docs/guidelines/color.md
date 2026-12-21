@@ -191,6 +191,7 @@ UI parts such as the focus ring and input borders need 3:1. A new palette must p
 | `--muted-foreground`   | `--background`    | 4.5:1   |
 | `--muted-foreground`   | `--card`          | 4.5:1   |
 | `--muted-foreground`   | `--secondary`     | 4.5:1   |
+| `--muted-foreground`   | `--accent-soft`   | 4.5:1   |
 | `--accent-text`        | `--background`    | 4.5:1   |
 | `--accent-text`        | `--card`          | 4.5:1   |
 | `--accent-text`        | `--secondary`     | 4.5:1   |

@@ -18,6 +18,14 @@ export interface DataTableSelectionText {
   noneSelected: string;
   /** The bar's button that empties the selection. */
   clear: string;
+  /** On phones: the button that starts select mode (D-240). */
+  start: string;
+  /** On phones: the bar's ✕, which ends select mode and empties the selection (D-406). */
+  stop: string;
+  /** On phones: the bar's menu of `selectionActions`, and its ⋯ button's name. */
+  actions: string;
+  /** On phones: the bar's words while nothing is selected. */
+  selectAllShort: string;
 }
 
 /** The selection's English words. */
@@ -30,4 +38,8 @@ export const SELECTION_TEXT: DataTableSelectionText = {
   selected: (count) => `${count} selected`,
   noneSelected: "No rows selected",
   clear: "Clear",
+  start: "Select",
+  stop: "Stop selecting",
+  actions: "Actions",
+  selectAllShort: "Select all",
 };

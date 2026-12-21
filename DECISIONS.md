@@ -873,3 +873,10 @@ the agent for the owner to review.
   use every exported component in realistic combinations; a test fails if one isn't used. (user)
 - D-422 The example keeps its section in React state, not the address: a reload starts on Overview.
   (agent's call)
+- D-423 Every published-component change F16 needs goes first in its own small `feat(components)` PR
+  with tests (F16a); F16 itself (F16b) is docs: stories, the guideline and the example app. (user)
+- D-424 A centred or bottom Sheet with `role="alertdialog"` stacks its actions full width at 600px and
+  narrower, the last one on top; the DOM order still decides focus and Tab. (user: the role; agent's
+  call: the details)
+- D-425 After its action, a Toast gives focus back to where it came from, if that's still on the page
+  and the action didn't move focus itself. (agent's call)

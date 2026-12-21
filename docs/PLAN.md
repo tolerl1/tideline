@@ -138,8 +138,10 @@ baseline, not a spec (D-082).
 - [x] F15c: DataTable, phone layout: the filter button with its badge, filter chips and the filter sheet
 - [x] F15d: DataTable, phone layout: select mode (D-401)
 - [x] F15e: DataTable, phone layout: the export and the whole phone check (D-401)
-- [ ] F16: Data table patterns — delete with a confirmation and Undo, and bulk edit, as stories and a
-      guideline linked from DataTable's
+- [x] F16a: Confirmation sheet and Undo focus — a confirmation's buttons stack on phones, a toast's
+      action gives focus back, and the table keeps focus after a sheet then a removal (D-423)
+- [ ] F16b: Data table patterns — delete with a confirmation and Undo, and bulk edit, as stories, a
+      guideline linked from DataTable's, and the example app (docs only, D-423)
 - [x] F17: Example app — a Vite + React app in `examples/basic` built from the packed package in CI,
       and published on Pages at `/tideline/example/`
 

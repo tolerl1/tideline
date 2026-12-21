@@ -157,6 +157,37 @@ export const Drawer = meta.story({
   ),
 });
 
+/**
+ * A confirmation before something that's hard to take back: `role="alertdialog"`, Cancel focused. On a
+ * phone its buttons stack full width, Delete on top; from 601px they sit side by side.
+ */
+export const Confirmation = meta.story({
+  render: () => (
+    <Opener
+      label="Delete 2 trails"
+      sheet={(open, close) => (
+        <Sheet
+          open={open}
+          onClose={close}
+          role="alertdialog"
+          title="Delete 2 trails?"
+          description="You can undo this right after it's deleted."
+          actions={
+            <>
+              <Button variant="outline" size="lg" onClick={close}>
+                Cancel
+              </Button>
+              <Button variant="danger" size="lg" onClick={close}>
+                Delete
+              </Button>
+            </>
+          }
+        />
+      )}
+    />
+  ),
+});
+
 /** An edit form in a drawer: focus starts on its first field, and Cancel and Save stay in view. */
 export const EditDrawer = meta.story({
   render: () => (

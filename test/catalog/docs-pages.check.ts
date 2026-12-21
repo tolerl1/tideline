@@ -431,6 +431,7 @@ describe("the sidebar", () => {
           "Selection controls",
           "Chips",
           "Page navigation",
+          "Table patterns",
         ],
       ],
       ["Tokens", ["Colors", "Scales and type", "Contrast"]],

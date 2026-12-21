@@ -9,8 +9,18 @@ import {
 import { useEffect, useRef, useState } from "react";
 import type { Shell } from "../App";
 import { latestOnly } from "../latest";
-import { fetchTasks, markDone, taskCounts, type Counts } from "../server";
+import {
+  deleteTasks,
+  fetchTasks,
+  markDone,
+  restoreTasks,
+  taskCounts,
+  updateTasks,
+  type Counts,
+  type TaskChanges,
+} from "../server";
 import type { Task } from "../tasks";
+import { DeleteTasks, EditTasks } from "./TaskActions";
 
 /** Only the latest query's answer lands, so typing quickly never shows an older result. */
 const fetchLatest = latestOnly(fetchTasks);
@@ -58,6 +68,8 @@ export function TaskTable({ shell }: TaskTableProps) {
   const [failed, setFailed] = useState(false);
   const [retries, setRetries] = useState(0);
   const [selected, setSelected] = useState<string[]>([]);
+  const [deleting, setDeleting] = useState<readonly Task[] | null>(null);
+  const [editing, setEditing] = useState<readonly Task[] | null>(null);
   // Which query endless scroll's later rows belong to, so a late answer for an old one is dropped.
   const asked = useRef(0);
 
@@ -97,6 +109,50 @@ export function TaskTable({ shell }: TaskTableProps) {
     shell.notify({
       text: keys.length === 1 ? "Marked 1 task done." : `Marked ${keys.length} tasks done.`,
     });
+  };
+
+  // Close the confirmation first, then delete: the table keeps focus when the rows go.
+  const remove = async (): Promise<void> => {
+    const keys = (deleting ?? []).map((task) => task.id);
+    setDeleting(null);
+    let removed;
+    try {
+      removed = await deleteTasks(keys);
+    } catch {
+      shell.notify({ text: "The tasks weren't deleted. Try again in a moment." });
+      return;
+    }
+    setSelected((now) => now.filter((key) => !keys.includes(key)));
+    shell.changed();
+    shell.notify({
+      text: keys.length === 1 ? "Task deleted" : `${keys.length} tasks deleted`,
+      action: {
+        label: "Undo",
+        onAction: () => {
+          void restoreTasks(removed).then(shell.changed, () =>
+            shell.notify({ text: "The tasks weren't restored. Try again in a moment." }),
+          );
+        },
+      },
+    });
+  };
+
+  const save = async (changes: TaskChanges): Promise<void> => {
+    const keys = (editing ?? []).map((task) => task.id);
+    setEditing(null);
+    if (Object.keys(changes).length === 0) {
+      shell.notify({ text: "Nothing changed" });
+      return;
+    }
+    try {
+      await updateTasks(keys, changes);
+    } catch {
+      shell.notify({ text: "The tasks weren't saved. Try again in a moment." });
+      return;
+    }
+    setSelected([]);
+    shell.changed();
+    shell.notify({ text: keys.length === 1 ? "1 task updated" : `${keys.length} tasks updated` });
   };
 
   return (
@@ -162,6 +218,8 @@ export function TaskTable({ shell }: TaskTableProps) {
             icon: <Icon name="check" />,
             onSelect: (chosen) => finish(chosen.map((task) => task.id)),
           },
+          { label: "Edit", icon: <Icon name="edit" />, onSelect: setEditing },
+          { label: "Delete", icon: <Icon name="trash" />, tone: "danger", onSelect: setDeleting },
         ]}
         rowActions={[
           {
@@ -169,8 +227,25 @@ export function TaskTable({ shell }: TaskTableProps) {
             icon: <Icon name="check" />,
             onSelect: (task) => finish([task.id]),
           },
+          { label: "Edit", icon: <Icon name="edit" />, onSelect: (task) => setEditing([task]) },
+          {
+            label: "Delete",
+            icon: <Icon name="trash" />,
+            tone: "danger",
+            onSelect: (task) => setDeleting([task]),
+          },
         ]}
         settingsKey="tideline-example.tasks"
+      />
+      <DeleteTasks
+        count={deleting === null ? null : deleting.length}
+        onCancel={() => setDeleting(null)}
+        onDelete={() => void remove()}
+      />
+      <EditTasks
+        tasks={editing}
+        onCancel={() => setEditing(null)}
+        onSave={(changes) => void save(changes)}
       />
     </div>
   );

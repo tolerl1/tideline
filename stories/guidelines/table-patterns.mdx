@@ -1,0 +1,11 @@
+import { Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/table-patterns.md?raw";
+import * as DataTableStories from "../components/data-table.stories.tsx";
+
+<Meta title="Guidelines/Table patterns" />
+
+<Markdown>{guide}</Markdown>
+
+<Canvas of={DataTableStories.DeleteWithUndo} />
+
+<Canvas of={DataTableStories.BulkEdit} />

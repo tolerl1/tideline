@@ -235,18 +235,24 @@ Files: `docs/guidelines/table-patterns.md`, `stories/support/guideline-links.ts`
 DataTable's page (`stories/components/data-table.stories.tsx`), a link from
 `docs/guidelines/data-table.md`, and the example app (`examples/basic`).
 
-- [ ] Delete: a confirmation ("Delete 2 trails?", Cancel focused), then a Toast with Undo; side by
+- [x] Delete: a confirmation ("Delete 2 trails?", Cancel focused), then a Toast with Undo; side by
       side on wide screens, Delete above Cancel on phones; the confirmation takes focus, keeps it and
       returns it (D-251, D-254, D-261)
-- [ ] Bulk edit: one form titled "Edit" whatever the count, "Mixed" where rows differ, only changed
+- [x] Bulk edit: one form titled "Edit" whatever the count, "Mixed" where rows differ, only changed
       fields saved, a "Save" button; the selection clears after saving (D-252, D-234)
-- [ ] Keep D-253's list (cell editing, wide grouping, arrow keys between cells, totals row,
+- [x] Keep D-253's list (cell editing, wide grouping, arrow keys between cells, totals row,
       right-click menus, swipe actions) out of every PR (D-253)
 
 ## Later
 
 - [ ] Chromium warns that `position-visibility: anchors-visible` is deprecated (use `anchor-visible`):
       check which engines support the new value before switching — `src/components/tooltip/tooltip.css`
+- [ ] The patterns story carries out a held delete as soon as an edit is saved, but the edit's toast
+      replaces the delete's 300ms later: for that moment Undo does nothing. Dismiss the delete's toast
+      when it's carried out — `stories/support/table-patterns.tsx`
+- [ ] Flaky on CI: Toast's "styles the action: 40px…" read 44px (the phone size) at desktop width once
+      (PR #57's `ci`, passed on a rerun); the test before it sets a phone viewport, so wait for the
+      desktop width to apply before measuring — `src/components/toast/Toast.browser.test.tsx`
 - [ ] Flaky under load: DataTable's "endless scroll › asks for the next rows near the end" failed once in
       a full `pnpm check` ("Showing 50 of 240" where "Loading more…" was expected) and passed 5 of 5
       alone. Two List look tests ("match the reference rows…", "show a title link in ink…") failed

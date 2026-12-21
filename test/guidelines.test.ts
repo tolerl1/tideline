@@ -663,3 +663,39 @@ describe("the settings rows guidelines", () => {
     expect(read("inputs")).not.toContain("--space-8");
   });
 });
+
+describe("the table patterns guideline (F16b)", () => {
+  it("is linked from DataTable's, and shows both stories on its own page", () => {
+    expect(read("data-table").replaceAll(/\s+/g, " ")).toContain(
+      "[Table patterns](table-patterns.md)",
+    );
+    const page = readFileSync(
+      join(import.meta.dirname, "..", "stories", "guidelines", "table-patterns.mdx"),
+      "utf8",
+    );
+    expect(page).toContain('<Meta title="Guidelines/Table patterns" />');
+    expect(page).toContain("DataTableStories.DeleteWithUndo");
+    expect(page).toContain("DataTableStories.BulkEdit");
+    const table = readFileSync(
+      join(import.meta.dirname, "..", "stories", "components", "data-table.mdx"),
+      "utf8",
+    );
+    expect(table).toContain("DataTableStories.DeleteWithUndo");
+    expect(table).toContain("DataTableStories.BulkEdit");
+  });
+
+  it("covers the confirmation, Undo, Mixed, the hint and the focus order", () => {
+    const patterns = read("table-patterns");
+    for (const words of [
+      'role="alertdialog"',
+      "Cancel is focused",
+      "Close it first, then remove the rows.",
+      "Undo",
+      '"Mixed"',
+      "Only the fields you change are saved.",
+      "Nothing changed",
+    ]) {
+      expect(patterns).toContain(words);
+    }
+  });
+});

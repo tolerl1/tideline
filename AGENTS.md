@@ -186,6 +186,8 @@ React components and usage guidelines that apps install and build on.
   mustn't (a row that would tick), swallow the click, and only a pointer's (`detail > 0`).
 - WebKit doesn't match a `:has()` rule again when a child arrives later (such as a second button in
   an Input's end): mark the count with an attribute instead.
+- An Input's end button (`InputButton`) paints its hover and press on its `::before` pill, not its own
+  fill: a test of its look reads the pseudo-element.
 
 ## Owner-only steps
 

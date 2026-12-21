@@ -129,7 +129,7 @@ after, in a later PR; it lost because it ships a layout that hasn't been checked
       fixes in `src/components/data-table/` if they fail
 - [x] T3: Touch and high contrast — `touch.browser.test.tsx`, `forced-colors.browser.test.tsx`,
       `test/hover.test.ts` if new rules
-- [ ] T4: WebKit, iPhone and catalog WebKit runs, one at a time; fixes if needed
+- [x] T4: WebKit, iPhone and catalog WebKit runs, one at a time; fixes if needed
 - [x] T5: The export — `src/index.ts`, `src/components.css`, `README.md`,
       `stories/components/data-table.mdx`, `stories/components/data-table.stories.tsx`,
       `docs/guidelines/data-table.md`, `test/package.test.ts`, `test/catalog.test.ts`,

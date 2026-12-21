@@ -127,7 +127,7 @@ after, in a later PR; it lost because it ships a layout that hasn't been checked
       the TASKS.md "Later" entry on the table's width (with T5)
 - [x] T2: The whole phone table: keyboard, motion, 320px fit — `StackedLayout.browser.test.tsx`, and
       fixes in `src/components/data-table/` if they fail
-- [ ] T3: Touch and high contrast — `touch.browser.test.tsx`, `forced-colors.browser.test.tsx`,
+- [x] T3: Touch and high contrast — `touch.browser.test.tsx`, `forced-colors.browser.test.tsx`,
       `test/hover.test.ts` if new rules
 - [ ] T4: WebKit, iPhone and catalog WebKit runs, one at a time; fixes if needed
 - [ ] T5: The export — `src/index.ts`, `src/components.css`, `README.md`,

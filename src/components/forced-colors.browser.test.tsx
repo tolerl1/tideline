@@ -135,6 +135,44 @@ function iconColor(): string {
   return paint(getComputedStyle(icon).color).join();
 }
 
+/** Every phone part at once, with a selection or none. */
+function WholePhone({ selected }: { selected: string[] }): React.ReactNode {
+  return (
+    <div style={{ inlineSize: 360 }}>
+      <DataTable
+        label="Trails"
+        columns={[
+          { key: "trail", label: "Trail" },
+          {
+            key: "status",
+            label: "Status",
+            type: "options",
+            options: [{ value: "Open" }, { value: "Closed" }],
+          },
+        ]}
+        rows={[
+          { id: "cedar", trail: "Cedar Hollow", status: "Open" },
+          { id: "otter", trail: "Otter Bend", status: "Closed" },
+        ]}
+        rowKey={(row) => row.id}
+        loadingLabel="Loading trails"
+        empty={{ title: "No trails yet" }}
+        searchLabel="Search trails"
+        defaultSearch="cedar"
+        defaultFilters={{ status: { values: ["Open"] } }}
+        onFiltersChange={() => {}}
+        groupBy="status"
+        rowActions={[{ label: "Rename", onSelect: () => {} }]}
+        selected={selected}
+        onSelectionChange={() => {}}
+        selectionActions={[{ label: "Edit", onSelect: () => {} }]}
+        footer="pager"
+        total={30}
+      />
+    </div>
+  );
+}
+
 describe.skipIf(!isChromium)("in high-contrast mode", () => {
   it("chosen chips and options use the system's selection colors, unlike the others", async () => {
     const screen = await render(
@@ -906,6 +944,61 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
       [highlight, text],
       [highlight, text],
     ]);
+  });
+
+  it("the whole phone table keeps its edges and ring, in and out of select mode (D-408)", async () => {
+    const canvas = systemColor("Canvas");
+    /** An element's solid edge, and whether it shows against the page. */
+    const edgeOf = (element: Element): [string, string] => {
+      const style = getComputedStyle(element);
+      return [
+        style.borderTopStyle,
+        paint(style.borderTopColor).join() === canvas ? "hidden" : "shown",
+      ];
+    };
+    /** An element's keyboard focus ring, and whether it shows. */
+    const ringOf = async (element: HTMLElement, part: Element = element): Promise<string[]> =>
+      whileForced(element, ["focus", "focus-visible"], () => {
+        const style = getComputedStyle(part);
+        return [
+          style.outlineStyle,
+          paint(style.outlineColor).join() === canvas ? "hidden" : "shown",
+        ];
+      });
+    const screen = await render(<WholePhone selected={[]} />);
+    const search = findIn(".tl-data-table input[type='search']");
+    const chip = findIn(".tl-data-table__chip");
+    const face = findIn(".tl-data-table__chip-face");
+    expect([edgeOf(search), edgeOf(face), edgeOf(findIn(".tl-data-table__select-button"))]).toEqual(
+      [
+        ["solid", "shown"],
+        ["solid", "shown"],
+        ["solid", "shown"],
+      ],
+    );
+    expect(await ringOf(chip, face)).toEqual(["solid", "shown"]);
+    expect(await ringOf(findIn(".tl-data-table__stacked-row"))).toEqual(["solid", "shown"]);
+    // The filter button's pill takes Highlight when pressed, as an Input's end button does.
+    const filter = findIn(".tl-data-table__sheet-button");
+    const pressed = await whileForced(filter, ["active"], () => colorsOf(filter, "::before").fill);
+    expect(pressed).toBe(systemColor("Highlight"));
+    // Select mode: the bar covers search and chips; boxes and the bar keep their edges.
+    await screen.rerender(<WholePhone selected={["cedar"]} />);
+    expect(document.querySelector(".tl-data-table__chip")).toBeNull();
+    expect([
+      edgeOf(findIn(".tl-data-table__select-bar")),
+      edgeOf(findIn("[aria-checked='false'] .tl-data-table__stacked-check")),
+    ]).toEqual([
+      ["solid", "shown"],
+      ["solid", "shown"],
+    ]);
+    expect(
+      paint(
+        getComputedStyle(findIn("[aria-checked='true'] .tl-data-table__stacked-check"))
+          .backgroundColor,
+      ).join(),
+    ).toBe(systemColor("Highlight"));
+    expect(await ringOf(findIn(".tl-data-table__stacked-row"))).toEqual(["solid", "shown"]);
   });
 
   it("a data table's capsule keeps its edge, and its buttons show a press and a ring", async () => {

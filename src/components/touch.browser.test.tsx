@@ -11,6 +11,7 @@ import { contrast, resolveToken, type Rgb } from "../../test/color.js";
 import { hasTouch, isChromium, isIphone, setMedia, setTouch } from "../../test/emulate.js";
 import { GROUPS, TABS } from "../../test/nav-fixtures.js";
 import {
+  composite,
   paint,
   paintedBackground,
   sequentially,
@@ -24,6 +25,7 @@ import { DataTable, type DataTableProps } from "./data-table/DataTable.js";
 import { PickerChip } from "./chips/PickerChip.js";
 import { SegmentedControl } from "./chips/SegmentedControl.js";
 import { Input } from "./field/Input.js";
+import { Icon } from "./icon/Icon.js";
 import { List } from "./list/List.js";
 import { ListRow } from "./list/ListRow.js";
 import { Menu } from "./menu/Menu.js";
@@ -181,6 +183,55 @@ function FilteredStackedTable(): React.ReactNode {
       ]}
       defaultFilters={{ status: { values: ["Open"] } }}
       onFiltersChange={none}
+    />
+  );
+}
+
+/** Every phone part at once: search typed, a filter on with its chip, Select, groups, icons, Open,
+ * row actions and the pager row (D-408). */
+function WholePhoneTable(
+  props: Partial<DataTableProps<{ id: string; trail: string; status: string }>>,
+): React.ReactNode {
+  return (
+    <DataTable
+      label="Trails"
+      columns={[
+        { key: "trail", label: "Trail" },
+        {
+          key: "status",
+          label: "Status",
+          type: "options",
+          options: [
+            { value: "Open", count: 1 },
+            { value: "Closed", count: 1 },
+          ],
+        },
+      ]}
+      rows={[
+        { id: "cedar", trail: "Cedar Hollow", status: "Open" },
+        { id: "otter", trail: "Otter Bend", status: "Closed" },
+      ]}
+      rowKey={(row) => row.id}
+      loadingLabel="Loading trails"
+      empty={{ title: "No trails yet" }}
+      searchLabel="Search trails"
+      defaultSearch="cedar"
+      defaultFilters={{ status: { values: ["Open"] } }}
+      onFiltersChange={none}
+      groupBy="status"
+      stacked={{ icon: () => <Icon name="search" /> }}
+      onRowOpen={none}
+      rowActions={[
+        { label: "Rename", onSelect: none },
+        { label: "Delete", tone: "danger", onSelect: none },
+      ]}
+      selectionActions={[
+        { label: "Edit", onSelect: none },
+        { label: "Delete", tone: "danger", onSelect: none },
+      ]}
+      footer="pager"
+      total={30}
+      {...props}
     />
   );
 }
@@ -512,6 +563,26 @@ const SCENES: Record<string, Scene> = {
     controls: ["Next page"],
     surfaces: BOTH,
   },
+  // Every part of the phone table at once, then in select mode (D-254, D-408).
+  "whole phone table": {
+    width: 400,
+    draw: () => <WholePhoneTable />,
+    controls: [
+      "Clear search",
+      "Filter and sort, 1 filter on",
+      "Select",
+      "Status: Open",
+      "Cedar Hollow",
+      "Next page",
+    ],
+    surfaces: BOTH,
+  },
+  "whole phone table in select mode": {
+    width: 400,
+    draw: () => <WholePhoneTable selected={["cedar"]} onSelectionChange={none} />,
+    controls: ["Cedar Hollow", "Otter Bend", "Actions▾", "Stop selecting", "Next page"],
+    surfaces: BOTH,
+  },
   // Every part of the wide table at once (D-254, D-295).
   "whole data table": {
     width: 1280,
@@ -596,8 +667,12 @@ function edgeAndFill(element: HTMLElement): { fill: Rgb; edge: string } {
   const face = faceOf(element);
   const { borderTopColor, borderTopWidth, boxShadow } = getComputedStyle(face);
   const inset = boxShadow.includes("inset") ? /^\w+\([^)]*\)/.exec(boxShadow)?.[0] : undefined;
+  // An Input's end button paints its hover and press on a pill inside its tap area.
+  const shape = face.classList.contains("tl-input-button")
+    ? [getComputedStyle(face, "::before").backgroundColor]
+    : [];
   return {
-    fill: paintedBackground(face),
+    fill: composite([`rgb(${paintedBackground(face).join(", ")})`, ...shape]),
     edge: inset ?? (borderTopWidth === "0px" ? "none" : borderTopColor),
   };
 }
@@ -881,6 +956,20 @@ describe("the whole data table", () => {
     await expect
       .poll(() => document.querySelector(".tl-data-table__select-actions[data-icon-only]"))
       .not.toBeNull();
+    expect(tooSmall()).toEqual([]);
+  });
+
+  it("the whole phone table has 44px tap areas, in and out of select mode", async () => {
+    if (hasTouch) {
+      await setTouch(true);
+    }
+    await page.viewport(400, 900);
+    const screen = await render(<WholePhoneTable />);
+    expect(document.querySelector(".tl-data-table__chip")).not.toBeNull();
+    expect(document.querySelector(".tl-data-table__group-heading")).not.toBeNull();
+    expect(tooSmall()).toEqual([]);
+    await screen.rerender(<WholePhoneTable selected={["cedar"]} onSelectionChange={none} />);
+    expect(document.querySelector(".tl-data-table__select-bar")).not.toBeNull();
     expect(tooSmall()).toEqual([]);
   });
 

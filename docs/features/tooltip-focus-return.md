@@ -1,6 +1,6 @@
 # Tooltip after a closing popover
 
-Status: in review
+Status: done
 
 ## Goal
 

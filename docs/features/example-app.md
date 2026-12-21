@@ -1,6 +1,6 @@
 # Example app
 
-Status: building
+Status: in review
 
 ## Goal
 

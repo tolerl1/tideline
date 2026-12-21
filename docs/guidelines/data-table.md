@@ -1,7 +1,7 @@
 # DataTable
 
 A data table shows many records in rows and columns, so people can sort, scan, compare and open them,
-such as reports, tasks or files. It isn't in the package yet: it ships once it has its phone layout. The app's server sorts, searches, filters and pages the rows: the table
+such as reports, tasks or files. The app's server sorts, searches, filters and pages the rows: the table
 shows what it's given, in that order, and tells the app when people ask for another order, a search or a
 filter.
 
@@ -304,6 +304,10 @@ with its name, a second line, a value at its end and an optional icon. The table
 its own width before it first draws, and follows it as it changes; keyboard focus, sort, search,
 filters, the page and the selection stay as they were. The stacked layout has search, sort and
 filters, select mode, its own footers, and the states.
+
+Give the table a width: let it fill a block, or give a flex or grid item a width (`flex: 1`, or a
+`1fr` column with `minmax(0, 1fr)`). A box that sizes to its content takes its width from the table,
+so the two layouts could take turns.
 
 - **`stacked`** chooses what each row shows, by column key: `primary` (the first column unless set),
   `secondary` (a list, joined by " · "; the next two columns unless set), `trailing` (the first number

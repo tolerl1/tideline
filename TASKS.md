@@ -214,8 +214,8 @@ Files: as F14, plus the phone parts in `src/components/data-table/`.
 
 ##### F15e: the export and the whole phone check (D-401)
 
-- [ ] The phone layout and behavior below 600px, checked whole (D-218)
-- [ ] Export `DataTable` and its types from `src/index.ts`, bundle `data-table.css` in
+- [x] The phone layout and behavior below 600px, checked whole (D-218, D-408)
+- [x] Export `DataTable` and its types from `src/index.ts`, bundle `data-table.css` in
       `components.css`, add it to the README's component table, and drop the Storybook page's "In
       progress" note, the guideline's "isn't in the package yet" line and the checks' exceptions
       (D-300)
@@ -248,11 +248,6 @@ DataTable's page (`stories/components/data-table.stories.tsx`), and a link from
 
 - [ ] The details sheet's Open link closes the sheet on a Ctrl/⌘ or middle click too, which opens a new
       tab: keep the sheet open then — `src/components/data-table/DetailsSheet.tsx`
-
-- [ ] DataTable picks its layout from its own width: in a box that sizes to its content (a flex item
-      with no width), the stacked and wide layouts could flip back and forth. Document giving the
-      table a width, or measure the box's parent — `src/components/data-table/DataTable.tsx`,
-      `docs/guidelines/data-table.md`
 
 - [ ] InputButton's "no transition under reduced motion" test can't fail while the button has no
       transition: give the fill a short one with a reduced-motion rule, or drop the test —

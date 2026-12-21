@@ -2,8 +2,6 @@
 // system replaces the page's colors.
 import "../tokens.css";
 import "../components.css";
-// Not in the bundle until the phone layout is in (D-300).
-import "./data-table/data-table.css";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -11,10 +9,11 @@ import { isChromium, setTouch } from "../../test/emulate.js";
 import { colorsOf, setForcedColors, systemColor } from "../../test/forced-colors.js";
 import { paint, sequentially, whileForced, type ForcedState } from "../../test/states.js";
 import { GROUPS, TABS } from "../../test/nav-fixtures.js";
+// The table from the package entry, as an app has it.
+import { DataTable } from "../index.js";
 import { Alert } from "./alert/Alert.js";
 import { Button } from "./button/Button.js";
 import { ChoiceChip } from "./chips/ChoiceChip.js";
-import { DataTable } from "./data-table/DataTable.js";
 import { PickerChip } from "./chips/PickerChip.js";
 import { SegmentedControl } from "./chips/SegmentedControl.js";
 import { Field } from "./field/Field.js";

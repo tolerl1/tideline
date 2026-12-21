@@ -26,6 +26,38 @@ export { Button } from "./components/button/Button.js";
 export type { ButtonProps, ButtonSize, ButtonVariant } from "./components/button/Button.js";
 export { Card } from "./components/card/Card.js";
 export type { CardProps } from "./components/card/Card.js";
+export { DataTable } from "./components/data-table/DataTable.js";
+export type {
+  DataTableColumn,
+  DataTableColumnType,
+  DataTableDateFilter,
+  DataTableDatePreset,
+  DataTableDensity,
+  DataTableEmpty,
+  DataTableError,
+  DataTableFilter,
+  DataTableFilterText,
+  DataTableFilters,
+  DataTableFooter,
+  DataTableFooterText,
+  DataTableLinkProps,
+  DataTableLoadMore,
+  DataTableLoading,
+  DataTableNoResults,
+  DataTableNumberFilter,
+  DataTableOption,
+  DataTableOptionsFilter,
+  DataTableProps,
+  DataTableRowAction,
+  DataTableSelectionAction,
+  DataTableSelectionText,
+  DataTableSort,
+  DataTableStacked,
+  DataTableStackedText,
+  DataTableTextFilter,
+  DataTableView,
+  DataTableViewText,
+} from "./components/data-table/DataTable.js";
 export { Badge } from "./components/chips/Badge.js";
 export type { BadgeProps } from "./components/chips/Badge.js";
 export { ChoiceChip } from "./components/chips/ChoiceChip.js";

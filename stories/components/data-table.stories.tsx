@@ -1,14 +1,15 @@
 import { useState } from "react";
 import preview from "../../.storybook/preview.js";
-// Not exported or bundled until the phone layout is in (D-300): import the part directly.
-import "../../src/components/data-table/data-table.css";
 import {
+  Badge,
+  Button,
   DataTable,
+  Icon,
+  SegmentedControl,
   type DataTableColumn,
   type DataTableFilters,
   type DataTableSort,
-} from "../../src/components/data-table/DataTable.js";
-import { Badge, Button, Icon, SegmentedControl } from "../../src/index.js";
+} from "../../src/index.js";
 import { matching as serverMatching } from "../support/sample-server.js";
 
 /** One trail's latest report. Made up. */

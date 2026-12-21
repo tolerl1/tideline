@@ -2,8 +2,6 @@
 // stay on after a tap, and a press always shows clearly, by touch and by mouse.
 import "../tokens.css";
 import "../components.css";
-// Not in the bundle until the phone layout is in (D-300).
-import "./data-table/data-table.css";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -19,9 +17,10 @@ import {
   whileForced,
 } from "../../test/states.js";
 import { PALETTES, THEMES } from "../tokens/palettes.js";
+// The table from the package entry, as an app has it.
+import { DataTable, type DataTableProps } from "../index.js";
 import { Button, type ButtonVariant } from "./button/Button.js";
 import { ChoiceChip } from "./chips/ChoiceChip.js";
-import { DataTable, type DataTableProps } from "./data-table/DataTable.js";
 import { PickerChip } from "./chips/PickerChip.js";
 import { SegmentedControl } from "./chips/SegmentedControl.js";
 import { Input } from "./field/Input.js";

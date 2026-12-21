@@ -2,7 +2,6 @@
 // groups, the details sheet, keyboard, states, looks and contrast (F15a).
 import "../../tokens.css";
 import "../../components.css";
-import "./data-table.css";
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";

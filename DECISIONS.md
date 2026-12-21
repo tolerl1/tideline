@@ -761,3 +761,5 @@ the agent for the owner to review.
   layout; focus goes to that row, the Tab-stop row or the list. (agent's call)
 - D-384 Groups show only while the table is sorted by the `groupBy` column or has no sort; sorted by
   another column, rows show without groups. (user)
+- D-385 The `groupBy` column stays out of the default second line only while groups show; when
+  another sort hides the groups (D-384), it returns to the second line. Amends F15a's AC-2. (user)

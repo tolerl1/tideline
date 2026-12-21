@@ -15,24 +15,24 @@ keeps focus when an app removes rows after a sheet opened from the table closes.
 - AC-1: Given a centred or bottom `Sheet` with `role="alertdialog"` and actions Cancel then Delete,
   when the window is 600px wide or less, then the buttons are stacked full width, Delete above Cancel,
   each at least 44px tall, with the pressed look and high-contrast edge every Button has (added to
-  `touch.browser.test.tsx`). Any number of actions stacks the same way. Test: _later_
+  `touch.browser.test.tsx`). Any number of actions stacks the same way. Test: `Sheet.browser.test.tsx` › a confirmation (role alertdialog) › stacks its buttons full width at 600px…, › stacks any number of buttons the same way…; `touch.browser.test.tsx` › confirmation sheet scenes
 - AC-2: Given the same sheet at 601px and wider, then the buttons sit side by side at the end, Cancel
-  first, as today. Test: _later_
+  first, as today. Test: `Sheet.browser.test.tsx` › a confirmation › keeps its buttons side by side at the end from 601px, Cancel first
 - AC-3: Given a sheet without that role, or a drawer (`placement="end"`) with it, at 600px or less, then
-  its buttons keep today's layout. Test: _later_
+  its buttons keep today's layout. Test: `Sheet.browser.test.tsx` › a confirmation › a sheet without the role / a drawer with the role keeps its buttons side by side at 390px
 - AC-4: Given the confirmation opens from a button, then focus starts on Cancel, Tab goes Cancel then
   Delete at every width (on phones that's upward on purpose: the DOM order keeps Cancel first), and
-  Escape or Cancel gives focus back to the button. Test: _later_
+  Escape or Cancel gives focus back to the button. Test: `Sheet.browser.test.tsx` › a confirmation › at 390px / 1280px starts on Cancel, tabs to Delete, and gives focus back on Escape and Cancel
 - AC-5: Given focus inside a Toast's bar, which it reached from another element, when its action is
   pressed and `onAction` leaves focus in the bar, then focus goes back to that element if it's still on
-  the page. Test: _later_
+  the page. Test: `Toast.browser.test.tsx` › gives focus back to where it came from after its action, from the keyboard; › doesn't move focus when where it came from has gone
 - AC-5b: Given the same, when `onAction` moves focus itself (to a field, a sheet), then the toast leaves
-  focus there. Test: _later_
+  focus there. Test: `Toast.browser.test.tsx` › leaves focus where its action put it
 - AC-6: Given a `Sheet` opened from a DataTable row's ⋯ menu, from the wide selection bar, from the
   phone select-mode Actions menu, or from the phone details sheet, when the sheet closes and the app
   then removes those rows or only clears the selection (as after a bulk edit), then focus lands in the
   table (a row, select-all, search or Select), never on the page. Tests only, unless a case fails: then
-  the fix goes in this PR as its own `fix(components)` commit, named in the PR. Test: _later_
+  the fix goes in this PR as its own `fix(components)` commit, named in the PR. Test: `SheetThenRemove.browser.test.tsx` › wide (⋯ Delete; the bar's Delete and Edit) and stacked (select mode's Delete and Edit; the details sheet's Delete). All pass without a table fix; with the rows removed in the same render as the sheet closes, four fail
 
 ## Approach
 
@@ -63,12 +63,12 @@ and bars that go; AC-6 adds tests for the sheet-then-remove order. Considered: a
 
 ## Tasks
 
-- [ ] T1: stacked confirmation buttons, with tests and the sheet guideline's Confirmation section —
+- [x] T1: stacked confirmation buttons, with tests and the sheet guideline's Confirmation section —
       `src/components/sheet/sheet.css`, `Sheet.browser.test.tsx`,
       `src/components/touch.browser.test.tsx`, `docs/guidelines/sheet.md`,
       `stories/components/sheet.stories.tsx`
-- [ ] T2: Toast focus return, with tests and a line in the guideline — `src/components/toast/Toast.tsx`,
+- [x] T2: Toast focus return, with tests and a line in the guideline — `src/components/toast/Toast.tsx`,
       `Toast.browser.test.tsx`, `docs/guidelines/toast.md`
-- [ ] T3: the table keeps focus after a sheet then a removal — `DataTable.browser.test.tsx`,
-      `StackedLayout.browser.test.tsx`, `DataTable.tsx` only if needed
-- [ ] T4: bookkeeping — `docs/PLAN.md`, `TASKS.md`, `DECISIONS.md`
+- [x] T3: the table keeps focus after a sheet then a removal — `DataTable.browser.test.tsx`,
+      now in `SheetThenRemove.browser.test.tsx`; no `DataTable.tsx` change was needed
+- [x] T4: bookkeeping — `docs/PLAN.md`, `TASKS.md`, `DECISIONS.md`

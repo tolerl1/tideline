@@ -220,11 +220,20 @@ Files: as F14, plus the phone parts in `src/components/data-table/`.
       progress" note, the guideline's "isn't in the package yet" line and the checks' exceptions
       (D-300)
 
-#### F16: Patterns
+#### F16a: Confirmation sheet and Undo focus (D-423)
+
+- [x] A confirmation (`role="alertdialog"`) stacks its buttons full width on phones, Delete on top
+      (D-424) — `src/components/sheet/sheet.css`, `docs/guidelines/sheet.md`
+- [x] A toast's action gives focus back to where it came from (D-425) —
+      `src/components/toast/Toast.tsx`, `docs/guidelines/toast.md`
+- [x] The table keeps focus when the app removes rows after a sheet opened from it closes —
+      `src/components/data-table/SheetThenRemove.browser.test.tsx`
+
+#### F16b: Patterns (docs only, D-423)
 
 Files: `docs/guidelines/table-patterns.md`, `stories/support/guideline-links.ts`, stories on
-DataTable's page (`stories/components/data-table.stories.tsx`), and a link from
-`docs/guidelines/data-table.md`.
+DataTable's page (`stories/components/data-table.stories.tsx`), a link from
+`docs/guidelines/data-table.md`, and the example app (`examples/basic`).
 
 - [ ] Delete: a confirmation ("Delete 2 trails?", Cancel focused), then a Toast with Undo; side by
       side on wide screens, Delete above Cancel on phones; the confirmation takes focus, keeps it and

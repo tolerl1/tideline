@@ -27,10 +27,14 @@ import {
   ColumnFilter,
   filterColumn,
   isFilterOn,
+  summaryOf,
   type DataTableFilter,
   type DataTableFilters,
   type DataTableOption,
+  type FilterColumn,
 } from "./Filter.js";
+import { FilterChips, type Chip } from "./FilterChips.js";
+import { FilterSheet, type FilterDraft } from "./FilterSheet.js";
 import {
   FILTER_TEXT,
   NO_RESULTS,
@@ -1191,6 +1195,91 @@ export function DataTable<Row>({
     (searchRef.current ?? tableRef.current)?.focus();
   };
   const filterWords = { ...FILTER_TEXT, ...filterText };
+
+  // The phone's filter button, chips and sheet (D-237, D-238, D-392 to D-400). Only shown columns
+  // filter, since a hidden one never keeps a filter (D-363, D-399).
+  const sheetFilters: FilterColumn[] =
+    onFiltersChange === undefined
+      ? []
+      : shownColumns.flatMap((column) => {
+          const shape = filterColumn(column);
+          return shape === null ? [] : [shape];
+        });
+  const chips: Chip[] = sheetFilters
+    .filter((column) => isFilterOn(filtered[column.key]))
+    .map((column) => ({
+      key: column.key,
+      text: filterWords.chip(column.label, summaryOf(column, filtered[column.key], filterWords)),
+    }));
+  const sheetButtonLabel =
+    onFiltersChange === undefined
+      ? filterWords.sortOnly
+      : chips.length === 0
+        ? filterWords.filterAndSort
+        : filterWords.filtersOn(chips.length);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const sheetButtonRef = useRef<HTMLButtonElement>(null);
+  /** Where focus goes once the sheet has closed: its button, or, turned wide, search or the table. */
+  const sheetRefocus = useRef(false);
+  const closeSheet = (): void => {
+    sheetRefocus.current = true;
+    setSheetOpen(false);
+  };
+  // The sheet closes, dropping its draft, when the table turns wide (D-400).
+  const sheetShown = sheetOpen && stacked;
+  useLayoutEffect(() => {
+    if (sheetOpen && !stacked) {
+      closeSheet();
+    }
+    if (!sheetShown && sheetRefocus.current) {
+      sheetRefocus.current = false;
+      (sheetButtonRef.current ?? searchRef.current ?? tableRef.current)?.focus();
+    }
+  });
+  const applySheet = (changed: Partial<FilterDraft>): void => {
+    closeSheet();
+    if (changed.sort !== undefined && changed.sort !== null) {
+      if (sort === undefined) {
+        setOwnSort(changed.sort);
+      }
+      onSortChange?.(changed.sort);
+    }
+    if (changed.filters !== undefined) {
+      changeFilters(changed.filters);
+    }
+  };
+  const sheetButton =
+    searchLabel !== undefined ? (
+      <InputButton
+        ref={sheetButtonRef}
+        icon="filter"
+        label={sheetButtonLabel}
+        count={chips.length}
+        aria-haspopup="dialog"
+        aria-expanded={sheetOpen}
+        className="tl-data-table__sheet-button"
+        onClick={() => setSheetOpen(true)}
+      />
+    ) : (
+      <Button
+        ref={sheetButtonRef}
+        variant="outline"
+        iconStart={<Icon name="filter" />}
+        aria-label={sheetButtonLabel}
+        aria-haspopup="dialog"
+        aria-expanded={sheetOpen}
+        data-on={chips.length > 0 ? "" : undefined}
+        className="tl-data-table__sheet-button"
+        onClick={() => setSheetOpen(true)}
+      >
+        {onFiltersChange === undefined ? filterWords.sortOnly : filterWords.filterAndSort}
+        {chips.length > 0 ? (
+          <span className="tl-data-table__sheet-count" aria-hidden="true">
+            {chips.length > 99 ? "99+" : chips.length}
+          </span>
+        ) : null}
+      </Button>
+    );
   const noResultsWords = { ...NO_RESULTS, ...noResults };
 
   /** The full count for screen readers, with either footer (D-338). */
@@ -1815,7 +1904,7 @@ export function DataTable<Row>({
       data-pin-first={pinFirst ? "" : undefined}
       data-overflows={measured.over ? "" : undefined}
     >
-      {!hasSearch && (stacked || (!barShown && !viewShown)) ? null : (
+      {!hasSearch && !stacked && !barShown && !viewShown ? null : (
         <div className="tl-data-table__toolbar">
           <div ref={toolbarRef} className="tl-data-table__tools">
             {hasSearch ? (
@@ -1842,15 +1931,23 @@ export function DataTable<Row>({
                   }
                 }}
                 end={
-                  typedSearch.draft === "" ? undefined : (
-                    <InputButton
-                      icon="close"
-                      label={filterWords.clearSearch}
-                      onClick={clearSearch}
-                    />
+                  typedSearch.draft === "" && !stacked ? undefined : (
+                    <>
+                      {typedSearch.draft === "" ? null : (
+                        <InputButton
+                          icon="close"
+                          label={filterWords.clearSearch}
+                          onClick={clearSearch}
+                        />
+                      )}
+                      {/* The filter button last, at the very end (D-394). */}
+                      {stacked ? sheetButton : null}
+                    </>
                   )
                 }
               />
+            ) : stacked ? (
+              sheetButton
             ) : null}
             {/* The phone's own selection comes with select mode (D-381). */}
             {barShown && !stacked ? (
@@ -1904,6 +2001,15 @@ export function DataTable<Row>({
           ) : null}
         </div>
       )}
+      {stacked ? (
+        <FilterChips
+          chips={chips}
+          label={filterWords.chipsLabel}
+          removeLabel={filterWords.removeChip}
+          onRemove={(key) => setFilter(key, undefined)}
+          onEmptied={() => sheetButtonRef.current?.focus()}
+        />
+      ) : null}
       <div
         ref={scrollRef}
         className="tl-data-table__scroll"
@@ -2200,6 +2306,21 @@ export function DataTable<Row>({
         </span>
       ) : null}
       <div ref={tipRef} popover="manual" aria-hidden="true" className="tl-data-table__tip" />
+      {sheetShown ? (
+        <FilterSheet
+          sortColumns={columns.map((column) => ({
+            key: column.key,
+            label: column.label,
+            type: column.type ?? "text",
+          }))}
+          filterColumns={sheetFilters}
+          start={{ sort: sorted, filters: onesOn(filtered) }}
+          filters={onFiltersChange !== undefined}
+          text={filterWords}
+          onApply={applySheet}
+          onClose={closeSheet}
+        />
+      ) : null}
       {detailsRow === undefined ? null : (
         <DetailsSheet
           title={contentOf(detailsRow, lineColumns.primary)}

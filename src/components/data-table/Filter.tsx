@@ -111,6 +111,22 @@ interface ColumnFilterProps {
   register: (key: string, drop: (() => void) | null) => void;
 }
 
+/**
+ * Takes pending typing at once: `true` when it's taken. `leaving` drops a range that can't be taken,
+ * as closing a popover does; otherwise it stays, with its message (D-398).
+ */
+export type Flush = (leaving: boolean) => boolean;
+
+/** What a filter's panel needs: its column, filter and words, and where to report. */
+interface PanelProps {
+  column: FilterColumn;
+  filter: DataTableFilter | undefined;
+  onChange: (filter: DataTableFilter | undefined) => void;
+  text: DataTableFilterText;
+  /** In the phone's sheet: gets the function that takes pending typing at once. */
+  flush?: RefObject<Flush | null> | undefined;
+}
+
 /** The ticked values of an options filter, if that's what it is. */
 function valuesOf(filter: DataTableFilter | undefined): string[] {
   return filter !== undefined && "values" in filter ? filter.values : [];
@@ -146,7 +162,7 @@ const isPreset = (preset: string): preset is DataTableDatePreset =>
  *
  * @returns The summary, or `""` when the filter is off.
  */
-function summaryOf(
+export function summaryOf(
   column: FilterColumn,
   filter: DataTableFilter | undefined,
   text: DataTableFilterText,
@@ -185,7 +201,8 @@ function TextPanel({
   text,
   drop,
   close,
-}: ColumnFilterProps & {
+  flush,
+}: PanelProps & {
   /** Gets the function that drops pending typing. */
   drop: RefObject<(() => void) | null>;
   close: () => void;
@@ -215,10 +232,16 @@ function TextPanel({
 
   useEffect(() => {
     drop.current = () => typedRef.current.reset("");
+    if (flush !== undefined) {
+      flush.current = () => typedRef.current.commit();
+    }
     return () => {
       drop.current = null;
+      if (flush !== undefined) {
+        flush.current = null;
+      }
     };
-  }, [drop]);
+  }, [drop, flush]);
 
   return (
     <Input
@@ -240,7 +263,7 @@ function TextPanel({
 }
 
 /** The date filter: a choice of presets, each reported at once; the panel stays open (D-352). */
-function DatePanel({ column, filter, onChange, text }: ColumnFilterProps): ReactNode {
+function DatePanel({ column, filter, onChange, text }: PanelProps): ReactNode {
   const preset = presetOf(filter);
   // An unknown preset, such as from an old address, chooses nothing, so Any time can clear it.
   const chosen = preset === "" ? "any" : isPreset(preset) ? preset : undefined;
@@ -337,7 +360,8 @@ function NumberPanel({
   text,
   drop,
   close,
-}: ColumnFilterProps & {
+  flush,
+}: PanelProps & {
   drop: RefObject<(() => void) | null>;
   close: () => void;
 }): ReactNode {
@@ -382,10 +406,26 @@ function NumberPanel({
       typedRef.current.reset({ min: "", max: "" });
       setSettled(null);
     };
+    if (flush !== undefined) {
+      // Applying an invalid range stays put, with its message; leaving drops the edit (D-398).
+      flush.current = (leaving) => {
+        if (typedRef.current.commit()) {
+          return true;
+        }
+        if (leaving) {
+          typedRef.current.reset(draftOf(filterRef.current));
+          setSettled(null);
+        }
+        return false;
+      };
+    }
     return () => {
       drop.current = null;
+      if (flush !== undefined) {
+        flush.current = null;
+      }
     };
-  }, [drop]);
+  }, [drop, flush]);
 
   const field = (end: "min" | "max"): ReactNode => (
     <Input
@@ -439,7 +479,7 @@ function NumberPanel({
 }
 
 /** The checklist: each tick reports at once; a long list gets a search field (D-348). */
-function ChecklistPanel({ column, filter, onChange, text }: ColumnFilterProps): ReactNode {
+function ChecklistPanel({ column, filter, onChange, text }: PanelProps): ReactNode {
   const [query, setQuery] = useState("");
   const ticked = valuesOf(filter);
   const long = column.options.length > SEARCH_OVER;
@@ -489,6 +529,30 @@ function ChecklistPanel({ column, filter, onChange, text }: ColumnFilterProps): 
         {shown.length === 0 ? <p className="tl-data-table__no-matches">{text.noMatches}</p> : null}
       </div>
     </>
+  );
+}
+
+/**
+ * A filter's controls alone, for the phone's filter sheet (D-238): the same text, checklist, date
+ * and number filters as the popovers. Each change goes to `onChange`; typing after a pause, or at
+ * once through `flush`.
+ *
+ * @param props - The panel's column, filter and words, `drop` and `flush` for pending typing, and
+ *   `close`, which Enter in a field calls.
+ * @returns The controls.
+ */
+export function FilterBody(
+  props: PanelProps & { drop: RefObject<(() => void) | null>; close: () => void },
+): ReactNode {
+  const { column } = props;
+  return column.type === "text" ? (
+    <TextPanel {...props} />
+  ) : column.type === "number" ? (
+    <NumberPanel {...props} />
+  ) : column.type === "date" ? (
+    <DatePanel {...props} />
+  ) : (
+    <ChecklistPanel {...props} />
   );
 }
 

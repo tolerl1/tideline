@@ -1,6 +1,6 @@
 # DataTable, phone layout: the phone footers and search's clear button (F15b)
 
-Status: in review
+Status: done
 
 ## Goal
 

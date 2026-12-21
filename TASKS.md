@@ -191,13 +191,13 @@ Files: as F14, plus the phone parts in `src/components/data-table/`.
 
 ##### F15c: the filter button, chips and the filter sheet
 
-- [ ] Search field with a filter button and a badge counting filters (`Input` `icon` and `end` with
+- [x] Search field with a filter button and a badge counting filters (`Input` `icon` and `end` with
       `InputButton`, D-279); active filters as chips whose ✕ removes them (D-237)
-- [ ] The filter button shares the search field's `end` with F15b's clear button (D-391): Input's end
+- [x] The filter button shares the search field's `end` with F15b's clear button (D-391): Input's end
       padding must fit both — `src/components/field/field.css`
-- [ ] Filter sheet: Sort first, then each filter, search in long lists, Clear all, Apply; changes wait
+- [x] Filter sheet: Sort first, then each filter, search in long lists, Clear all, Apply; changes wait
       for Apply, then the loading look runs; closing without Apply drops them (D-238)
-- [ ] Filter sheet: arrow keys, Escape, focus taken, kept and returned (D-254)
+- [x] Filter sheet: arrow keys, Escape, focus taken, kept and returned (D-254)
 
 ##### F15d: select mode, then the export and the whole phone check
 
@@ -232,6 +232,14 @@ DataTable's page (`stories/components/data-table.stories.tsx`), and a link from
       right-click menus, swipe actions) out of every PR (D-253)
 
 ## Later
+
+- [ ] A chip's pending focus move stays set when the app doesn't drop that filter; clear it when the
+      chip keys change and the chip is still there, or focus leaves the chips —
+      `src/components/data-table/FilterChips.tsx`
+- [ ] `Input` counts two end buttons only in a fragment: say so in `end`'s doc comment or the input
+      guideline — `src/components/field/Input.tsx`, `docs/guidelines/input.md`
+- [ ] The high-contrast chips test falls back to `document.body` for a missing chip or row: throw
+      instead — `src/components/forced-colors.browser.test.tsx`
 
 - [ ] The details sheet's Open link closes the sheet on a Ctrl/⌘ or middle click too, which opens a new
       tab: keep the sheet open then — `src/components/data-table/DetailsSheet.tsx`

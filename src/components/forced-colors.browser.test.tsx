@@ -795,6 +795,63 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
     expect(pressed).toEqual([highlight, highlight]);
   });
 
+  it("a data table's filter chips and filter sheet rows keep their edges and mark hover and press", async () => {
+    await render(
+      <div style={{ inlineSize: 360 }}>
+        <DataTable
+          label="Trails"
+          columns={[
+            { key: "trail", label: "Trail" },
+            { key: "status", label: "Status", type: "options", options: [{ value: "Open" }] },
+          ]}
+          rows={[{ id: "cedar", trail: "Cedar Hollow", status: "Open" }]}
+          rowKey={(row) => row.id}
+          loadingLabel="Loading trails"
+          empty={{ title: "No trails yet" }}
+          searchLabel="Search trails"
+          defaultFilters={{ status: { values: ["Open"] } }}
+          onFiltersChange={() => {}}
+        />
+      </div>,
+    );
+    const canvas = systemColor("Canvas");
+    const highlight = systemColor("Highlight");
+    const chip = document.querySelector<HTMLElement>(".tl-data-table__chip") ?? document.body;
+    const face = chip.querySelector<HTMLElement>(".tl-data-table__chip-face") ?? chip;
+    const edge = getComputedStyle(face);
+    // The pill's shape is its border, which stays; hover and press take Highlight.
+    expect([
+      edge.borderTopStyle,
+      paint(edge.borderTopColor).join() === canvas ? "hidden" : "shown",
+    ]).toEqual(["solid", "shown"]);
+    const chipFills = await sequentially(
+      [["hover"], ["hover", "active"]] as const,
+      async (states) => whileForced(chip, states, () => colorsOf(face).fill),
+    );
+    expect(chipFills).toEqual([highlight, highlight]);
+    const ring = await whileForced(chip, ["focus", "focus-visible"], () => {
+      const style = getComputedStyle(face);
+      return [style.outlineStyle, paint(style.outlineColor).join() === canvas ? "hidden" : "shown"];
+    });
+    expect(ring).toEqual(["solid", "shown"]);
+    // The sheet's rows: hover and press take Highlight, with their text in HighlightText.
+    document.querySelector<HTMLElement>(".tl-data-table__sheet-button")?.click();
+    await expect.poll(() => document.querySelector("dialog[open] [data-page]")).not.toBeNull();
+    const row = document.querySelector<HTMLElement>("dialog[open] [data-page]") ?? document.body;
+    const value = row.querySelector(".tl-data-table__sheet-value") ?? row;
+    const rows = await sequentially([["hover"], ["hover", "active"]] as const, async (states) =>
+      whileForced(row, states, () => [
+        colorsOf(row).fill,
+        paint(getComputedStyle(value).color).join(),
+      ]),
+    );
+    const text = systemColor("HighlightText");
+    expect(rows).toEqual([
+      [highlight, text],
+      [highlight, text],
+    ]);
+  });
+
   it("a data table's capsule keeps its edge, and its buttons show a press and a ring", async () => {
     await render(
       <div style={{ inlineSize: 360 }}>

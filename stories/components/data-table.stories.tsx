@@ -286,7 +286,9 @@ const isFooter = (value: string): value is PhoneFooter => FOOTERS.some((each) =>
 /**
  * In a box 600px wide or narrower, rows stack: the trail, then region and difficulty, and the
  * distance at the end. Tap a row for all its fields and actions. Group by a column, add an icon, pick
- * the phone's footer, and search: the × clears it.
+ * the phone's footer, and search: the × clears it. The filter button at the end of search opens Sort
+ * and every filter on pages of their own; nothing changes until Apply. Each filter that's on shows as
+ * a chip, and tapping it removes the filter.
  */
 export const StackedLayout = meta.story({
   name: "Stacked layout",
@@ -296,11 +298,12 @@ export const StackedLayout = meta.story({
     const [opened, setOpened] = useState("Nothing opened yet.");
     const [footer, setFooter] = useState<PhoneFooter>("scroll");
     const [search, setSearch] = useState("");
+    const [filters, setFilters] = useState<DataTableFilters>({});
+    const [sort, setSort] = useState<DataTableSort | null>(GROUP_SORTS.report);
     const [shownPage, setShownPage] = useState(1);
     const [shown, setShown] = useState(10);
-    const sort = GROUP_SORTS[groupBy];
     // The "server": the matching reports in order, then a page of them or the rows loaded so far.
-    const found = sortedReports(sort, serverMatching(MANY, "trail", search, {}));
+    const found = sortedReports(sort, serverMatching(MANY, "trail", search, filters));
     const rows =
       footer === "scroll"
         ? found.slice(0, shown)
@@ -310,7 +313,12 @@ export const StackedLayout = meta.story({
         <SegmentedControl
           legend="Group by"
           value={groupBy}
-          onChange={(value) => isGrouping(value) && setGroupBy(value)}
+          onChange={(value) => {
+            if (isGrouping(value)) {
+              setGroupBy(value);
+              setSort(GROUP_SORTS[value]);
+            }
+          }}
           options={[
             { value: "none", label: "None" },
             { value: "report", label: "Last report" },
@@ -344,11 +352,18 @@ export const StackedLayout = meta.story({
         />
         <DataTable
           label="Trail reports"
-          columns={COLUMNS}
+          columns={FILTER_COLUMNS}
           rows={rows}
           rowKey={(row) => row.id}
           {...WORDING}
           sort={sort}
+          onSortChange={setSort}
+          filters={filters}
+          onFiltersChange={(next) => {
+            setFilters(next);
+            setShownPage(1);
+            setShown(10);
+          }}
           {...(groupBy === "none" ? {} : { groupBy })}
           stacked={{
             secondary: ["region", "difficulty"],

@@ -1,5 +1,6 @@
 // The words of the DataTable's filters and its No results state (D-343).
 import type { ReactNode } from "react";
+import type { DataTableColumnType } from "./DataTable.js";
 import type { DataTableDatePreset } from "./Filter.js";
 
 /** The filter panels' and search's words, in English unless the app passes its own (D-343). */
@@ -42,6 +43,37 @@ export interface DataTableFilterText {
   notANumber: string;
   /** What a range says when its minimum is above its maximum. */
   minAboveMax: string;
+  /** The phone's filter button and its sheet's title, with no filter on (D-393). */
+  filterAndSort: string;
+  /** The phone's filter button's name with filters on, such as "Filter and sort, 2 filters on". */
+  filtersOn: (count: number) => string;
+  /** The phone's button and sheet title when the table has no filters, only sort (D-393). */
+  sortOnly: string;
+  /** A chip's text, such as "Region: North" (D-395). */
+  chip: (label: string, summary: string) => string;
+  /** A chip's name, such as "Remove Region: North". */
+  removeChip: (chip: string) => string;
+  /** The name of the group of chips. */
+  chipsLabel: string;
+  /** The sheet's Sort row and page (D-238). */
+  sortBy: string;
+  /** What the Sort row says with no sort (D-399). */
+  noSort: string;
+  /** A sort's summary, such as "Last report, newest first". */
+  sortSummary: (label: string, ascending: boolean, type: DataTableColumnType) => string;
+  /** The Sort page's order choices. */
+  ascending: string;
+  descending: string;
+  /** The name of the Sort page's order choices. */
+  order: string;
+  /** What a filter's row says while it's off. */
+  anyValue: string;
+  /** The sheet's buttons (D-397). */
+  back: string;
+  clear: string;
+  clearAll: string;
+  cancel: string;
+  apply: string;
 }
 
 /**
@@ -85,6 +117,38 @@ export const FILTER_TEXT: DataTableFilterText = {
   upTo: (max, unit) => `up to ${withUnit(plainNumber(max), unit)}`,
   notANumber: "Enter a number",
   minAboveMax: "Min is more than max",
+  filterAndSort: "Filter and sort",
+  filtersOn: (count) => `Filter and sort, ${count} ${count === 1 ? "filter" : "filters"} on`,
+  sortOnly: "Sort",
+  chip: (label, summary) => `${label}: ${summary}`,
+  removeChip: (chip) => `Remove ${chip}`,
+  chipsLabel: "Filters on",
+  sortBy: "Sort by",
+  noSort: "None",
+  sortSummary: (label, ascending, type) => {
+    const order =
+      type === "date"
+        ? ascending
+          ? "oldest first"
+          : "newest first"
+        : type === "number"
+          ? ascending
+            ? "low to high"
+            : "high to low"
+          : ascending
+            ? "A to Z"
+            : "Z to A";
+    return `${label}, ${order}`;
+  },
+  ascending: "Ascending",
+  descending: "Descending",
+  order: "Order",
+  anyValue: "Any",
+  back: "Back",
+  clear: "Clear",
+  clearAll: "Clear all",
+  cancel: "Cancel",
+  apply: "Apply",
 };
 
 /** What the No results state says (D-246, D-343). */

@@ -784,3 +784,34 @@ the agent for the owner to review.
 - D-391 The table's search field has tideline's own clear button at every width, in place of the
   browser's own; it reports at once and gives focus back to the field, and Escape does the same in
   every browser. Amends D-281's "phone table". (user: every width; agent's call: the rest)
+- D-392 The phone filter sheet has pages, as in the reference design: a first page with Sort and each
+  filter's summary, each opening its own page with Back. (user)
+- D-393 The phone filter button shows whenever the table is stacked, so phones can always sort: with
+  `onFiltersChange` it's "Filter and sort" with a badge counting the filters on; without it, "Sort",
+  and the sheet opens straight on Sort, titled "Sort". With no search field it stands alone above the
+  rows. Its words are in `filterText`. (agent's call)
+- D-394 In the search field the clear button comes first and the filter button last, at the very end;
+  an `Input` end with two buttons gets padding for both. (agent's call)
+- D-395 Chips are phone only, one per filter on a shown, filterable column, reading "<label>:
+  <summary>" and named "Remove <label>: <summary>"; a tap removes the filter at once and focus moves to
+  the next chip, the previous one, or the filter button. (agent's call)
+- D-396 The sheet's title stays "Filter and sort" on every page (or "Sort" for a sort-only sheet), so
+  the dialog keeps one name; a page has a Back button and its own heading, which takes focus so a
+  screen reader hears where it is. A deliberate difference from the reference, whose title changes per
+  page (D-082). (agent's call)
+- D-397 Every page's foot has Cancel, since a bottom sheet has no × and a touch screen reader needs a
+  visible way out: Clear all, Cancel, Apply on the first page; Clear (while on), Cancel, Apply on a
+  filter page; Cancel, Apply on Sort. Apply on any page applies the whole sheet; only Back goes back;
+  Escape closes the sheet. Clear moves focus to the page's heading. A deliberate difference from the
+  reference's × (D-082). (agent's call)
+- D-398 Back and Apply take pending typing at once; Enter in a field applies; Apply with an invalid
+  range stays open with its message, and Back drops that range's edit, like closing a wide popover
+  (D-353). The checklists keep the app's counts, which describe the filters that are on, not the
+  draft. (agent's call)
+- D-399 The sheet lists filters for shown columns only, since a hidden column never keeps a filter
+  (D-363); Sort lists every column, as a hidden column's sort stays. With no sort, Sort by shows "None"
+  and the directions are off until a column is chosen. A sort-only Apply doesn't go back to page 1.
+  (agent's call)
+- D-400 The sheet closes as Cancel does when the table turns wide; while it's open, the app's own
+  changes to `sort` or `filters` don't touch the draft, and Apply compares the draft with what was on
+  when the sheet opened. The first page shows the draft. (agent's call)

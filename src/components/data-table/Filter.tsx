@@ -146,7 +146,7 @@ const isPreset = (preset: string): preset is DataTableDatePreset =>
  *
  * @returns The summary, or `""` when the filter is off.
  */
-function summaryOf(
+export function summaryOf(
   column: FilterColumn,
   filter: DataTableFilter | undefined,
   text: DataTableFilterText,

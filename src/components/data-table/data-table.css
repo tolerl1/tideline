@@ -1290,6 +1290,131 @@ thead .tl-data-table__filler {
 }
 
 /*
+ * The phone's search field fills its line, with the filter button at its end (D-237, D-394). With no
+ * search field the button stands alone, its count beside its words.
+ */
+.tl-data-table[data-layout="stacked"] .tl-data-table__tools > .tl-input-group {
+  flex: 1 1 12rem;
+  inline-size: auto;
+}
+
+.tl-data-table__sheet-button.tl-button[data-on] {
+  color: var(--accent-text);
+}
+
+.tl-data-table__sheet-count {
+  box-sizing: border-box;
+  min-inline-size: 1.25rem;
+  block-size: 1.25rem;
+  padding-inline: 0.375rem;
+  border-radius: 999px;
+  background-color: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semibold);
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+/*
+ * The filter chips (D-237, D-395): pills on the accent's soft tint, each a button whose tap area is
+ * the pill's height plus room around it, 44px on phones and touch screens.
+ */
+.tl-data-table__chips {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.375rem;
+  margin-block: calc(-1 * var(--space-2)) var(--space-2);
+}
+
+.tl-data-table__chip {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: 2.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tl-data-table__chip-face {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-inline-size: 0;
+  block-size: 2.125rem;
+  padding-inline: 0.75rem 0.625rem;
+  border: 1px solid color-mix(in oklab, var(--accent) 50%, var(--border));
+  border-radius: 999px;
+  background-color: var(--accent-soft);
+  white-space: nowrap;
+}
+
+.tl-data-table__chip-text {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tl-data-table__chip-face > .tl-icon {
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+@media (hover: hover) {
+  .tl-data-table__chip:hover > .tl-data-table__chip-face {
+    background-color: var(--tl-button-ghost-hover);
+    color: var(--foreground);
+  }
+}
+
+.tl-data-table__chip:active > .tl-data-table__chip-face {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.tl-data-table__chip:focus-visible {
+  outline: none;
+}
+
+.tl-data-table__chip:focus-visible > .tl-data-table__chip-face {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px), (pointer: coarse) {
+  .tl-data-table__chip {
+    min-block-size: 2.75rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .tl-data-table__chip:active > .tl-data-table__chip-face {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}
+
+@media (forced-colors: active) and (hover: hover) {
+  .tl-data-table__chip:hover > .tl-data-table__chip-face {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}
+
+/*
  * The phone footers (D-389, D-390): the pager as a slim row, the range then round 44px Previous and
  * Next, or as a capsule. Both are a phone's look, so the buttons are 44px at every width.
  */

@@ -16,6 +16,7 @@ import { Icon } from "../icon/Icon.js";
 import {
   DataTable,
   type DataTableColumn,
+  type DataTableFilters,
   type DataTableFooter,
   type DataTableProps,
 } from "./DataTable.js";
@@ -632,7 +633,8 @@ describe("the details sheet", () => {
 describe("keyboard and screen readers", () => {
   it("rows are one Tab stop, with arrow keys and the hint", async () => {
     const screen = await render(<Between />);
-    query("button").focus();
+    // From the Sort button, the one Tab stop before the rows (D-393).
+    sheetButton().focus();
     await userEvent.keyboard("{Tab}");
     expect(focusedKey()).toBe("t1");
     const hint = document.getElementById(rowOf("t1").getAttribute("aria-describedby") ?? "");
@@ -1070,6 +1072,286 @@ describe("phone pagers", () => {
   });
 });
 
+/** The columns with their checklists' choices, so Region and Status filter (D-341). */
+const FILTER_COLUMNS: DataTableColumn<Trail>[] = [
+  { key: "trail", label: "Trail" },
+  {
+    key: "region",
+    label: "Region",
+    type: "options",
+    options: [
+      { value: "Foothills", count: 1 },
+      { value: "North Ridge", count: 1 },
+      { value: "River Valley", count: 1 },
+    ],
+  },
+  { key: "report", label: "Last report", type: "date" },
+  { key: "distance", label: "Distance", type: "number", unit: "mi" },
+  {
+    key: "status",
+    label: "Status",
+    type: "options",
+    options: [{ value: "Open" }, { value: "Closed" }],
+  },
+];
+
+/** Two filters, on Region and Distance. */
+const TWO_ON = { region: { values: ["Foothills"] }, distance: { min: 2, max: 8 } };
+
+/** The table, keeping its own filters and reporting each change. */
+function Filtered(props: Partial<DataTableProps<Trail>> & { width?: number }): React.ReactNode {
+  const [filters, setFilters] = useState<DataTableFilters>(props.defaultFilters ?? {});
+  return (
+    <Boxed
+      searchLabel="Search trails"
+      columns={FILTER_COLUMNS}
+      {...props}
+      filters={filters}
+      onFiltersChange={(next) => {
+        props.onFiltersChange?.(next);
+        setFilters(next);
+      }}
+    />
+  );
+}
+
+const sheetButton = (): HTMLButtonElement => {
+  const button = query(".tl-data-table__sheet-button");
+  if (!(button instanceof HTMLButtonElement)) {
+    throw new Error("no filter button");
+  }
+  return button;
+};
+const chipTexts = (): string[] =>
+  [...document.querySelectorAll(".tl-data-table__chip")].map((chip) => chip.textContent);
+
+describe("filter button", () => {
+  it("is named with the count of filters on, with a badge (D-237, D-393)", async () => {
+    const screen = await render(
+      <Boxed columns={FILTER_COLUMNS} searchLabel="Search trails" onFiltersChange={() => {}} />,
+    );
+    const named = (): [string | null, string | null] => [
+      sheetButton().getAttribute("aria-label"),
+      sheetButton().querySelector(".tl-input-button__count")?.textContent ?? null,
+    ];
+    expect(named()).toEqual(["Filter and sort", null]);
+    expect(sheetButton().getAttribute("aria-haspopup")).toBe("dialog");
+    await screen.rerender(
+      <Boxed
+        columns={FILTER_COLUMNS}
+        searchLabel="Search trails"
+        onFiltersChange={() => {}}
+        filters={{ region: { values: ["Foothills"] } }}
+      />,
+    );
+    expect(named()).toEqual(["Filter and sort, 1 filter on", "1"]);
+    await screen.rerender(
+      <Boxed
+        columns={FILTER_COLUMNS}
+        searchLabel="Search trails"
+        onFiltersChange={() => {}}
+        filters={TWO_ON}
+      />,
+    );
+    expect(named()).toEqual(["Filter and sort, 2 filters on", "2"]);
+    // In the search field, after it.
+    expect(sheetButton().closest(".tl-input-group")?.querySelector("input")?.type).toBe("search");
+  });
+
+  it("counts only filters of shown columns that filter", async () => {
+    await render(
+      <Boxed
+        searchLabel="Search trails"
+        columns={[
+          ...FILTER_COLUMNS.slice(0, 4),
+          { key: "status", label: "Status", type: "options", filter: false },
+        ]}
+        onFiltersChange={() => {}}
+        defaultView={{ hidden: ["region"] }}
+        filters={{
+          region: { values: ["Foothills"] },
+          status: { contains: "Open" },
+          gone: { contains: "x" },
+          trail: { contains: "Cedar" },
+        }}
+      />,
+    );
+    expect(sheetButton().getAttribute("aria-label")).toBe("Filter and sort, 1 filter on");
+    expect(chipTexts()).toEqual(["Trail: “Cedar”"]);
+  });
+
+  it("isn't in the wide layout", async () => {
+    await render(<Boxed width={800} searchLabel="Search trails" onFiltersChange={() => {}} />);
+    expect(isTable()).toBe(true);
+    expect(document.querySelector(".tl-data-table__sheet-button")).toBeNull();
+    expect(document.querySelector(".tl-data-table__chips")).toBeNull();
+  });
+
+  it.each(["ltr", "rtl"] as const)(
+    "sits after the clear button, at the field's end, at 360px (%s)",
+    async (dir) => {
+      await page.viewport(360, 800);
+      const screen = await render(
+        <div dir={dir}>
+          <Boxed width={340} searchLabel="Search trails" onFiltersChange={() => {}} />
+        </div>,
+      );
+      const field = screen.getByRole("searchbox", { name: "Search trails" });
+      const before = field.element().getBoundingClientRect().height;
+      await field.fill("Cedar Hollow and the long ridge loop past the lookout");
+      const clear = screen.getByRole("button", { name: "Clear search" }).element();
+      const input = field.element();
+      if (!(input instanceof HTMLInputElement)) {
+        throw new Error("no field");
+      }
+      const box = input.getBoundingClientRect();
+      const first = clear.getBoundingClientRect();
+      const last = sheetButton().getBoundingClientRect();
+      const style = getComputedStyle(input);
+      const textEnd =
+        dir === "ltr"
+          ? box.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight)
+          : box.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft);
+      const ltr = dir === "ltr";
+      expect({
+        clearFirst: ltr ? first.right <= last.left : first.left >= last.right,
+        atEnd: ltr ? box.right - last.right <= 4 : last.left - box.left <= 4,
+        textStops: ltr ? textEnd <= first.left : textEnd >= first.right,
+        height: box.height,
+        tap: [first.height, last.height],
+      }).toEqual({
+        clearFirst: true,
+        atEnd: true,
+        textStops: true,
+        height: before,
+        tap: [44, 44],
+      });
+    },
+  );
+
+  it("stands alone with no search field, 44px tall, with its count", async () => {
+    await page.viewport(390, 800);
+    const screen = await render(
+      <Boxed
+        columns={FILTER_COLUMNS}
+        onFiltersChange={() => {}}
+        filters={{ region: { values: ["Foothills"] } }}
+      />,
+    );
+    const button = screen.getByRole("button", { name: "Filter and sort, 1 filter on" });
+    await expect.element(button).toBeVisible();
+    expect(button.element().textContent).toBe("Filter and sort1");
+    expect(button.element().getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    expect(document.querySelector("input[type='search']")).toBeNull();
+  });
+
+  it("is named Sort, with no badge or chips, when the table has no filters (D-393)", async () => {
+    const screen = await render(
+      <Boxed searchLabel="Search trails" filters={{ region: { values: ["Foothills"] } }} />,
+    );
+    await expect.element(screen.getByRole("button", { name: "Sort", exact: true })).toBeVisible();
+    expect(document.querySelector(".tl-input-button__count")).toBeNull();
+    expect(document.querySelector(".tl-data-table__chips")).toBeNull();
+  });
+
+  it("shows and works in every state: a first load, an error and a later load (D-294)", async () => {
+    const screen = await render(<Filtered defaultFilters={TWO_ON} loading rows={[]} />);
+    expect(document.querySelector(".tl-data-table__stacked-placeholder")).not.toBeNull();
+    expect(sheetButton().disabled).toBe(false);
+    expect(chipTexts()).toHaveLength(2);
+    await screen.rerender(<Filtered defaultFilters={TWO_ON} error={FAILED} />);
+    expect(sheetButton().disabled).toBe(false);
+    expect(chipTexts()).toHaveLength(2);
+    await screen.rerender(<Filtered defaultFilters={TWO_ON} loading />);
+    expect(document.querySelector("[data-paused]")).not.toBeNull();
+    await screen.getByRole("button", { name: "Remove Region: Foothills" }).click();
+    expect(chipTexts()).toEqual(["Distance: 2–8 mi"]);
+  });
+});
+
+/** Filters on, at page 2 of the pager. */
+function PagedFilters(): React.ReactNode {
+  const [shown, setShown] = useState(2);
+  return (
+    <Filtered
+      defaultFilters={TWO_ON}
+      rows={MANY.slice((shown - 1) * 10, shown * 10)}
+      total={60}
+      footer="pager"
+      page={shown}
+      onPageChange={setShown}
+    />
+  );
+}
+
+describe("chips", () => {
+  it("show each filter on as label and summary, named Remove (D-395)", async () => {
+    const screen = await render(
+      <Filtered
+        defaultFilters={{
+          trail: { contains: "Cedar" },
+          region: { values: ["Foothills", "North Ridge"] },
+          report: { preset: "last7" },
+          distance: { min: 2 },
+        }}
+      />,
+    );
+    expect(chipTexts()).toEqual([
+      "Trail: “Cedar”",
+      "Region: 2 selected",
+      "Last report: Last 7 days",
+      "Distance: at least 2 mi",
+    ]);
+    const group = screen.getByRole("group", { name: "Filters on" });
+    expect(
+      group
+        .getByRole("button")
+        .elements()
+        .map((chip) => chip.getAttribute("aria-label")),
+    ).toEqual([
+      "Remove Trail: “Cedar”",
+      "Remove Region: 2 selected",
+      "Remove Last report: Last 7 days",
+      "Remove Distance: at least 2 mi",
+    ]);
+    // Under the search field.
+    expect(
+      group.element().getBoundingClientRect().top >=
+        query("input[type='search']").getBoundingClientRect().bottom,
+    ).toBe(true);
+  });
+
+  it("removes a filter at once, with focus on the next chip, the previous one, then the button", async () => {
+    const onFiltersChange = vi.fn<(filters: DataTableFilters) => void>();
+    const screen = await render(
+      <Filtered
+        onFiltersChange={onFiltersChange}
+        defaultFilters={{ ...TWO_ON, trail: { contains: "Cedar" } }}
+      />,
+    );
+    expect(chipTexts()).toEqual(["Trail: “Cedar”", "Region: Foothills", "Distance: 2–8 mi"]);
+    await screen.getByRole("button", { name: "Remove Region: Foothills" }).click();
+    expect(onFiltersChange).toHaveBeenLastCalledWith({
+      trail: { contains: "Cedar" },
+      distance: { min: 2, max: 8 },
+    });
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Remove Distance: 2–8 mi");
+    await userEvent.keyboard("{Enter}");
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Remove Trail: “Cedar”");
+    await userEvent.keyboard("{Enter}");
+    expect(chipTexts()).toEqual([]);
+    expect(onFiltersChange).toHaveBeenLastCalledWith({});
+    expect(document.activeElement).toBe(sheetButton());
+  });
+
+  it("goes back to page 1 when a chip is removed (D-346)", async () => {
+    const screen = await render(<PagedFilters />);
+    expect(linesOf()[0]?.startsWith("Trail 11 |")).toBe(true);
+    await screen.getByRole("button", { name: "Remove Distance: 2–8 mi" }).click();
+    expect(linesOf()[0]?.startsWith("Trail 1 |")).toBe(true);
+  });
+});
+
 describe("states", () => {
   it("shows placeholder rows on a first load, hidden from screen readers", async () => {
     await render(<Boxed rows={[]} loading />);
@@ -1147,8 +1429,8 @@ describe.each(combinations)("looks in %s, %s", (palette, theme) => {
     expect(textContrast(query(".tl-data-table__secondary"))).toBeGreaterThanOrEqual(4.5);
     expect(textContrast(query(".tl-data-table__trailing"))).toBeGreaterThanOrEqual(4.5);
     expect(textContrast(query(".tl-data-table__group-heading"))).toBeGreaterThanOrEqual(4.5);
-    // A keyboard ring, at 3:1 on the row.
-    query("button").focus();
+    // A keyboard ring, at 3:1 on the row, tabbing from the Sort button (D-393).
+    sheetButton().focus();
     await userEvent.keyboard("{Tab}");
     const ring = getComputedStyle(rowOf("t1"));
     expect([ring.outlineStyle, ring.outlineWidth]).toEqual(["solid", "2px"]);

@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from "react";
 import { withClass } from "../class-name.js";
+import { hasContent } from "../has-content.js";
 import { Icon, type IconName } from "../icon/Icon.js";
 import { useFieldControl } from "./Field.js";
 import { InputContext } from "./InputButton.js";
@@ -16,7 +17,10 @@ export interface InputProps extends ComponentPropsWithRef<"input"> {
   type?: string;
   /** A decorative icon inside the field's start, such as `search`. Screen readers skip it. */
   icon?: IconName;
-  /** A button inside the field's end: an `InputButton`, such as a search field's filter button. */
+  /**
+   * A button inside the field's end: an `InputButton`, such as a search field's filter button. Put two
+   * in one fragment, `<>…</>`, so the text stops before both.
+   */
   end?: ReactNode;
 }
 
@@ -58,7 +62,9 @@ export function Input({
     isValidElement<{ children?: ReactNode }>(end) && end.type === Fragment
       ? end.props.children
       : end,
-  ).length;
+  ).filter(hasContent).length;
+  // An `end` with nothing in it keeps the wrapper but takes no room: without the wrapper, React would
+  // draw the field afresh as a button comes and goes, and it would lose focus (D-434).
   if (icon === undefined && !hasEnd) {
     return input;
   }
@@ -66,12 +72,12 @@ export function Input({
     <span
       className="tl-input-group"
       data-icon={icon === undefined ? undefined : ""}
-      data-end={hasEnd ? "" : undefined}
+      data-end={ends > 0 ? "" : undefined}
       data-ends={ends > 1 ? ends : undefined}
     >
       {icon === undefined ? null : <Icon name={icon} className="tl-input__icon" />}
       {input}
-      {hasEnd ? (
+      {ends > 0 ? (
         <InputContext value={{ disabled: rest.disabled === true }}>
           <span className="tl-input__end">{end}</span>
         </InputContext>

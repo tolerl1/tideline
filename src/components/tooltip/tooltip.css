@@ -58,7 +58,7 @@
     position-anchor: --tl-tooltip;
     position-area: self-block-start span-all;
     position-try-fallbacks: flip-block;
-    position-visibility: anchors-visible;
+    position-visibility: anchor-visible;
     margin: 4px 8px;
   }
 

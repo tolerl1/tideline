@@ -543,6 +543,29 @@ describe("the details sheet", () => {
     history.replaceState(null, "", location.pathname);
   });
 
+  it.each([
+    ["Ctrl", "click", { ctrlKey: true }],
+    ["⌘", "click", { metaKey: true }],
+    ["Shift", "click", { shiftKey: true }],
+    ["Alt", "click", { altKey: true }],
+    // Browsers send a middle click as its own event.
+    ["the middle button", "auxclick", { button: 1 }],
+  ])("stays open when Open is clicked with %s, which opens it elsewhere", async (_, type, held) => {
+    const screen = await render(<Boxed rowHref={(row) => `#trail-${row.id}`} />);
+    await userEvent.click(rowOf("t3"));
+    const link = screen.getByRole("link", { name: "Open" }).element();
+    // The browser's own part, a new tab or a download, stays out of the test.
+    link.addEventListener(type, (event) => event.preventDefault());
+    link.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, ...held }));
+    await wait(100);
+    expect(sheet()).not.toBeNull();
+    // The same wait is long enough for a plain click to close it.
+    link.addEventListener("click", (event) => event.preventDefault());
+    link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    await wait(100);
+    expect(sheet()).toBeNull();
+  });
+
   it("runs a row action after closing, keeping its tone", async () => {
     const seen: [string, string | undefined, boolean][] = [];
     const screen = await render(
@@ -1347,6 +1370,54 @@ describe("chips", () => {
     expect(chipTexts()).toEqual([]);
     expect(onFiltersChange).toHaveBeenLastCalledWith({});
     expect(document.activeElement).toBe(sheetButton());
+  });
+
+  describe("whose removal the app doesn't act on at once", () => {
+    const both = {
+      region: { values: ["Foothills"] },
+      distance: { min: 2, max: 8 },
+    } satisfies DataTableFilters;
+    const chips = (filters: DataTableFilters): React.ReactNode => (
+      <>
+        <button type="button">Elsewhere</button>
+        <Boxed
+          searchLabel="Search trails"
+          columns={FILTER_COLUMNS}
+          filters={filters}
+          onFiltersChange={() => {}}
+        />
+      </>
+    );
+
+    it("leave focus alone when the filter goes later, once focus has moved on", async () => {
+      const screen = await render(chips(both));
+      await screen.getByRole("button", { name: "Remove Region: Foothills" }).click();
+      const elsewhere = screen.getByRole("button", { name: "Elsewhere" }).element();
+      elsewhere.focus();
+      await screen.rerender(chips({ distance: both.distance }));
+      expect(chipTexts()).toEqual(["Distance: 2–8 mi"]);
+      expect(document.activeElement).toBe(elsewhere);
+    });
+
+    it("don't take focus from the page either", async () => {
+      const screen = await render(chips(both));
+      await screen.getByRole("button", { name: "Remove Region: Foothills" }).click();
+      const active = document.activeElement;
+      if (active instanceof HTMLElement) {
+        active.blur();
+      }
+      await screen.rerender(chips({ distance: both.distance }));
+      expect(document.activeElement).toBe(document.body);
+    });
+
+    it("still move focus on when the filter goes with focus on its chip", async () => {
+      const screen = await render(chips(both));
+      await screen.getByRole("button", { name: "Remove Region: Foothills" }).click();
+      // Another filter changes first.
+      await screen.rerender(chips({ ...both, trail: { contains: "Cedar" } }));
+      await screen.rerender(chips({ trail: { contains: "Cedar" }, distance: both.distance }));
+      expect(document.activeElement?.getAttribute("aria-label")).toBe("Remove Distance: 2–8 mi");
+    });
   });
 
   it("goes back to page 1 when a chip is removed (D-346)", async () => {
@@ -2460,6 +2531,38 @@ describe("select mode", () => {
       stopButton().focus();
       await userEvent.keyboard("{Enter}");
       expect(selectBar()).toBeNull();
+    });
+
+    it.each([
+      [
+        "another pointer's cancel",
+        (): void => void pointer(rowOf("t2"), "pointercancel", { pointerId: 2 }),
+      ],
+      [
+        "a second finger that lands and scrolls",
+        (): void => {
+          pointer(rowOf("t2"), "pointerdown", { pointerId: 2, isPrimary: false });
+          pointer(rowOf("t2"), "pointercancel", { pointerId: 2, isPrimary: false });
+        },
+      ],
+    ])("a tap outside only closes it, whatever %s does", async (_, other) => {
+      await render(<Picking initial={["t1"]} />);
+      await userEvent.click(actionsButton());
+      await vi.waitFor(() => expect(openMenu()).not.toBeNull());
+      const click = (): boolean =>
+        rowOf("t3").dispatchEvent(
+          new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }),
+        );
+      pointer(rowOf("t3"), "pointerdown");
+      other();
+      pointer(rowOf("t3"), "pointerup");
+      click();
+      // Long enough for a tick to show.
+      await wait(50);
+      expect(ticked()).toEqual(["t1"]);
+      // The next tap works again.
+      click();
+      await vi.waitFor(() => expect(ticked()).toEqual(["t1", "t3"]));
     });
 
     it.each([

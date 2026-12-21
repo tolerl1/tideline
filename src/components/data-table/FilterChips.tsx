@@ -36,7 +36,10 @@ export function FilterChips({
   onEmptied,
 }: FilterChipsProps): ReactNode {
   const box = useRef<HTMLDivElement>(null);
-  /** The chip being removed, and where focus goes once it has gone. */
+  /**
+   * The chip being removed, and where focus goes once it has gone. Forgotten when focus leaves that chip
+   * first: the app may drop the filter much later, or never (D-435).
+   */
   const moving = useRef<{ from: string; to: string | null } | null>(null);
   const keys = chips.map((chip) => chip.key).join("\n");
   useLayoutEffect(() => {
@@ -69,7 +72,15 @@ export function FilterChips({
           data-key={chip.key}
           aria-label={removeLabel(chip.text)}
           className="tl-data-table__chip"
-          onClick={() => {
+          onBlur={(event) => {
+            // Only the window lost focus: the chip still has it.
+            if (document.activeElement !== event.currentTarget) {
+              moving.current = null;
+            }
+          }}
+          onClick={(event) => {
+            // Safari doesn't focus a clicked button; with focus here, its leaving shows too.
+            event.currentTarget.focus({ preventScroll: true });
             moving.current = {
               from: chip.key,
               to: chips[at + 1]?.key ?? chips[at - 1]?.key ?? null,

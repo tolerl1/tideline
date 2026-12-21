@@ -94,7 +94,8 @@ export function DetailsSheet({
           if (paused) {
             event.preventDefault();
             event.stopPropagation();
-          } else {
+          } else if (!(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) {
+            // With a key held it opens elsewhere, such as in a new tab, so the sheet stays (D-433).
             // After the link has done its work: taken away during the click, it would go nowhere.
             setTimeout(() => onRun(() => undefined), 0);
           }

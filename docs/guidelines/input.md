@@ -40,9 +40,9 @@ import { Input, InputButton } from "@tolerl1/tideline";
 ```
 
 - **`icon`** is decorative: screen readers skip it, so the field still needs its own name.
-- **`end` holds one `InputButton`.** It's a 44px square on phones and touch screens, and a 36px one on
-  desktop, inside the field's own height, so the field stays as tall as any other. The text, and the
-  browser's own clear button in a search field, stop before it.
+- **`end` holds one `InputButton`, or two in a fragment** (`<>…</>`). Each is a 44px square on phones
+  and touch screens, and a 36px one on desktop, inside the field's own height, so the field stays as
+  tall as any other. The text, and the browser's own clear button in a search field, stop before them.
 - **`label` is the button's whole name**, also shown as its tooltip. Say the count in words there, such
   as "Filter and sort, 2 filters on": the badge is only visual, and the words are yours to write.
 - **`count`** shows a badge on the button's corner, "99+" above 99, and turns its icon the accent color.

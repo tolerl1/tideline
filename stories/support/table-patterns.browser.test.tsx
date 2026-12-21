@@ -240,6 +240,31 @@ describe("delete", () => {
 });
 
 describe("edit", () => {
+  it("takes a held delete's Undo away as soon as it carries that delete out", async () => {
+    const { screen, calls } = await show();
+    await userEvent.click(screen.getByRole("button", { name: "Actions for Otter Bend" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
+    await userEvent.click((await confirmation(screen)).getByRole("button", { name: "Delete" }));
+    await expect.poll(toastText).toBe("Trail deleted");
+    await userEvent.click(screen.getByRole("button", { name: "Actions for Fern Gully" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Edit" }));
+    await editForm(screen);
+    await userEvent.selectOptions(field(screen, "Status"), "Closed");
+    // Each toast as it's drawn, so a slow machine can't miss the moment between the two.
+    const after: string[] = [];
+    const watch = new MutationObserver(() => {
+      if (calls.length > 0 && after.at(-1) !== toastText()) {
+        after.push(toastText());
+      }
+    });
+    watch.observe(document.body, { subtree: true, childList: true, characterData: true });
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await expect.poll(toastText).toBe("1 trail updated");
+    watch.disconnect();
+    expect(calls[0]).toEqual({ delete: ["p3"] });
+    expect(after).toEqual(["", "1 trail updated"]);
+  });
+
   it("opens one drawer titled Edit, with the hint and Mixed where the rows differ", async () => {
     const { screen } = await show({ initialSelected: ["p1", "p3", "p5"] });
     await userEvent.click(barButton(screen, "Edit"));

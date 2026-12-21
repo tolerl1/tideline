@@ -19,6 +19,10 @@ React components and usage guidelines that apps install and build on.
 - Browser tests use one engine per run, Chromium by default, with at most 4 workers. On demand:
   `pnpm test:webkit`, `pnpm test:iphone` and `pnpm test:catalog:webkit`, one at a time. Never
   start several at once: it can freeze a development container (D-124).
+- Example app (`examples/basic`, its own pnpm project, D-414): `pnpm build-example` packs the
+  package, installs it there from its own lockfile, lints, type-checks and builds it.
+  `pnpm example:install` refreshes that lockfile when tideline's dependencies change. It must use
+  every exported component (a test checks this): give each new one a natural place there.
 - Storybook: `pnpm storybook` (dev) and `pnpm build-storybook`. Stories live in `stories/`, use
   CSF factories (`preview.meta(...)`, `meta.story(...)`) and made-up sample content only.
   Guideline pages render the Markdown in `docs/guidelines/` raw, so it stays the one source.
@@ -53,6 +57,7 @@ React components and usage guidelines that apps install and build on.
 - Dev, from F3: `vitest-browser-react`
 - Dev: `react-docgen` (Storybook props tables)
 - Runtime: `@fontsource-variable/geist` (imported by `fonts.css`)
+- Dev, `examples/basic` only: `vite` (D-413), with the root's React, TypeScript and type versions
 - GitHub Actions only: git-cliff (versions and changelogs), pinned by version and checksum in
   `.github/actions/git-cliff`
 
@@ -95,7 +100,7 @@ React components and usage guidelines that apps install and build on.
 
 - CI runs on pull requests only, with concurrency and cancel-in-progress, and two jobs that
   `main` can require: `ci` (format check, lint, type check, every test in every engine) and `build`
-  (package build, Storybook build, Storybook check). They share no files; both use
+  (package build, example build, Storybook build, Storybook and example checks). They share no files; both use
   `.github/actions/setup`, which caches pnpm and the Playwright browsers. Renaming a job breaks the
   required check, and no other workflow may have a check named `build` (a test checks this).
 - The PR title decides what goes in the next release: squash merges keep only the title. `fix` and
@@ -104,7 +109,8 @@ React components and usage guidelines that apps install and build on.
   (Run workflow, with a Dry run checkbox), never on a push (D-322 to D-325). It releases every merge
   since the last tag. npm trusts that filename: don't rename it. Only its publish job can write, and
   it installs nothing.
-- The Pages deploy (`.github/workflows/pages.yml`) runs only on pushes to `main` that touch Storybook files; keep its
+- The Pages deploy (`.github/workflows/pages.yml`) runs only on pushes to `main` that touch Storybook or
+  example files, and puts the example at `/tideline/example/`; keep its
   `paths` list in step when Storybook reads new folders (a test checks the list).
 - No macOS runners.
 
@@ -146,6 +152,10 @@ React components and usage guidelines that apps install and build on.
   compares on its own, then unmount it.
 - In WebKit a real press lands on whatever is on top: a test page with a fixed toast needs room to
   scroll each control clear of it, or a control pushed to the screen's foot is covered.
+- Vite adds its bundled stylesheet at the end of `<head>`, after `theme-boot.js`, which must come after
+  it to read `--card`: the example's `vite.config.ts` moves the script back.
+- The root lint skips `examples/`: its type-aware rules need the example's own install, so
+  `build-example` lints it with `examples/basic/.oxlintrc.json`. Keep the two configs' rules in step.
 - Every browser test starts with the mouse in the page's corner (`test/browser-setup.ts`): a test that
   needs it elsewhere moves it there itself.
 - A story in its own frame (`inline: false`) sends its default palette and mode back to the docs

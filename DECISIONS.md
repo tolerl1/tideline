@@ -763,3 +763,24 @@ the agent for the owner to review.
   another column, rows show without groups. (user)
 - D-385 The `groupBy` column stays out of the default second line only while groups show; when
   another sort hides the groups (D-384), it returns to the second line. Amends F15a's AC-2. (user)
+- D-386 `footer` takes one value or `{ wide, phone }`, so an app can pair the pager on wide screens
+  with endless scroll on phones; `"capsule"` is a phone value only. The guideline recommends
+  `phone: "scroll"`: that's what D-242's "default" means, since the server loads the rows (D-219);
+  without `footer`, every row still shows (D-328). Replaces a separate `pagerStyle` prop. (user)
+- D-387 `onFooterChange("pager" | "scroll")` runs only when a switch changes how rows load (a pager
+  or capsule to scroll, or back); pager and capsule keep the same page and call nothing. Until it's
+  measured the table counts as wide, so a narrow first measurement with another way calls it before
+  the first paint. (user; agent's call: the first measurement)
+- D-388 On such a change the table starts over as for a new search (D-346): page 1, the top, the
+  selection trimmed once new rows land (D-357). It calls only `onFooterChange`, not `onPageChange`,
+  and shows the rows it has until new ones come; the app sets `loading`. (agent's call)
+- D-389 The phone pager row shows the range, then Previous and Next as 44px icon-only buttons with
+  tooltips, and no Rows per page, as in the mockup. Focus off a button that turns off goes to the
+  other, else the Tab-stop row. Amends D-331 for the phone footers. (agent's call)
+- D-390 The capsule sticks 12px above the nearest scrolling box's foot and rests below the last row,
+  on `--card` with an `--input` edge and a shadow rather than the mockup's `--secondary`, so the
+  buttons' hover and pressed fills show (D-082). Its "2 of 6" is `pageOf` in `footerText`. It's
+  hidden in every state, like the pager row (D-248). (agent's call; user: hidden in every state)
+- D-391 The table's search field has tideline's own clear button at every width, in place of the
+  browser's own; it reports at once and gives focus back to the field, and Escape does the same in
+  every browser. Amends D-281's "phone table". (user: every width; agent's call: the rest)

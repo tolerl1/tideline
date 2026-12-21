@@ -1683,20 +1683,29 @@ describe("the pager", () => {
     expect(chevronsFlipped()).toEqual([true, true]);
   });
 
-  it("wraps in a narrow container", async () => {
+  // Below 601px of box the phone's pager row shows instead (F15b), so the wide pager meets its
+  // narrowest box at 601px.
+  it("fits its narrowest box, and gives way to the phone's row below it", async () => {
     await page.viewport(360, 800);
-    await render(
-      <div style={{ inlineSize: 320 }}>
+    const screen = await render(
+      <div style={{ inlineSize: 601 }}>
         <Trails footer="pager" total={60} />
       </div>,
     );
     const footer = footerOf()!.getBoundingClientRect();
     const size = query(".tl-data-table__page-size").getBoundingClientRect();
     const paging = query(".tl-data-table__paging").getBoundingClientRect();
-    expect(paging.top).toBeGreaterThanOrEqual(size.bottom);
     expect(
       [size, paging].every((part) => part.left >= footer.left && part.right <= footer.right),
     ).toBe(true);
+    expect(footerOf()!.scrollWidth).toBeLessThanOrEqual(footerOf()!.clientWidth);
+    await screen.rerender(
+      <div style={{ inlineSize: 320 }}>
+        <Trails footer="pager" total={60} />
+      </div>,
+    );
+    await vi.waitFor(() => expect(footerOf()?.dataset["look"]).toBe("row"));
+    expect(document.querySelector(".tl-data-table__page-size")).toBeNull();
     expect(footerOf()!.scrollWidth).toBeLessThanOrEqual(footerOf()!.clientWidth);
   });
 });

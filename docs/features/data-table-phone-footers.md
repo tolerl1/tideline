@@ -163,8 +163,8 @@ to `phone: "capsule"`: one prop says everything about footers (user).
 
 - [x] T1: D-385, and mark F15a's doc done — `DataTable.tsx`, `StackedLayout.browser.test.tsx`,
       `docs/features/data-table-stacked.md`
-- [ ] T2: `footer` per layout and `onFooterChange` — `DataTable.tsx`, tests
-- [ ] T3: The pager row and the capsule — `Pager.tsx`, `footer-text.ts`, `data-table.css`, tests
+- [x] T2: `footer` per layout and `onFooterChange` — `DataTable.tsx`, tests
+- [x] T3: The pager row and the capsule — `Pager.tsx`, `footer-text.ts`, `data-table.css`, tests
 - [ ] T4: The clear button — `DataTable.tsx`, `filter-text.ts`, `data-table.css`,
       `DataTable.browser.test.tsx`
 - [ ] T5: Touch, high contrast, hover rules — `touch.browser.test.tsx`,

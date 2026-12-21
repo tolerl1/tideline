@@ -256,6 +256,7 @@ describe("the data table props table", () => {
       "error",
       "onRetry",
       "footer",
+      "onFooterChange",
       "total",
       "page",
       "defaultPage",
@@ -302,7 +303,11 @@ describe("the data table props table", () => {
     expect(props["error"]?.default).toBeUndefined();
     expect(props["rowKeysHint"]?.default).toBe('"Up and Down move between rows."');
     // The pager's English words are defaults the app can replace (D-318).
-    expect(props["footer"]?.type).toBe('"pager" | "scroll"');
+    // Spelled out, so the props table shows every value (D-386).
+    expect(props["footer"]?.type?.replaceAll(/\s+/g, " ")).toBe(
+      '| "pager" | "scroll" | { wide: "pager" | "scroll"; phone: "pager" | "capsule" | "scroll" }',
+    );
+    expect(props["onFooterChange"]?.type).toBe('(loading: "pager" | "scroll") => void');
     expect(props["defaultPage"]?.default).toBe("1");
     expect(props["footerText"]?.type).toBe("Partial<DataTableFooterText>");
     // No results' and the filter panels' English words are defaults too (D-343).

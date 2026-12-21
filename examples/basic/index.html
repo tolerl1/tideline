@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>tideline example</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+    <!--
+      tideline's boot script, copied into public/ by scripts/copy-theme-boot.mjs. A relative path,
+      since this page lives under a sub-path; vite.config.ts moves it after the bundled stylesheet.
+    -->
+    <script
+      src="%BASE_URL%theme-boot.js"
+      data-storage-key="tideline-example.theme"
+      vite-ignore
+    ></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./src/main.tsx"></script>
+  </body>
+</html>

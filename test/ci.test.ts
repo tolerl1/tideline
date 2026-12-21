@@ -61,9 +61,10 @@ describe("the CI workflow", () => {
     ]);
   });
 
-  it("builds the package and the catalog, then checks the catalog, in build", () => {
+  it("builds the package, the example app and the catalog, then checks them, in build", () => {
     expect(commands(jobs["build"])).toEqual([
       "pnpm build",
+      "pnpm build-example",
       "pnpm build-storybook",
       "pnpm test:catalog",
       "pnpm test:catalog:webkit",

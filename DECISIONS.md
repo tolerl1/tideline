@@ -851,3 +851,25 @@ the agent for the owner to review.
 - D-412 A Tooltip refused because another popover is still closing tries once more on the next task,
   if it's still wanted; a separate fix PR before the example app (user: a separate PR, with a test
   that fails every time; agent's call: the retry).
+- D-413 `vite` is approved as a dev dependency of `examples/basic` only; no `@vitejs/plugin-react`.
+  (user)
+- D-414 The example app is a separate pnpm project with its own lockfile and 7-day cooldown, outside
+  the root install. (agent's call)
+- D-415 The example installs the unpacked `pnpm pack` archive from a git-ignored folder, since a
+  `.tgz` dependency's checksum makes a frozen install fail after every rebuild. (agent's call)
+- D-416 The example's sample content is a made-up task app: tasks (title, project, status, due date,
+  estimate), projects and a display name, from an in-page fake server with 300–600 ms delays. (agent's
+  call)
+- D-417 A browser check of the built example runs with the catalog checks in the `build` job.
+  (agent's call)
+- D-418 Pages serves the example at `example/` inside the Storybook site, from one deploy.
+  (agent's call)
+- D-419 The example's PR is titled `docs: …`: the npm package doesn't change, so no release.
+  (agent's call)
+- D-420 The README tells apps served under a sub-path to load `theme-boot.js` by a relative path; the
+  `build` job's limit goes to 20 minutes if the example pushes it past 12. (user)
+- D-421 The example is a showcase of the whole design system: a small made-up task app with
+  Overview, Tasks and Settings, switched with `Sidebar` and `BottomNav` and no router, that together
+  use every exported component in realistic combinations; a test fails if one isn't used. (user)
+- D-422 The example keeps its section in React state, not the address: a reload starts on Overview.
+  (agent's call)

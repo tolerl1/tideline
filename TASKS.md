@@ -236,6 +236,13 @@ DataTable's page (`stories/components/data-table.stories.tsx`), and a link from
 
 ## Later
 
+- [ ] Chromium warns that `position-visibility: anchors-visible` is deprecated (use `anchor-visible`):
+      check which engines support the new value before switching — `src/components/tooltip/tooltip.css`
+- [ ] Flaky under load: DataTable's "endless scroll › asks for the next rows near the end" failed once in
+      a full `pnpm check` ("Showing 50 of 240" where "Loading more…" was expected) and passed 5 of 5
+      alone. Two List look tests ("match the reference rows…", "show a title link in ink…") failed
+      once the same way in another full run. Find what they race —
+      `src/components/data-table/DataTable.browser.test.tsx`, `src/components/list/`
 - [ ] The select-mode bar clears its swallowed outside tap on any pointer's cancel; clear it only
       for the pointer that pressed — `src/components/data-table/DataTable.tsx`
 - [ ] A chip's pending focus move stays set when the app doesn't drop that filter; clear it when the

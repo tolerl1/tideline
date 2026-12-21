@@ -90,7 +90,22 @@ describe("README.md", () => {
 
   it("links to Storybook by name", () => {
     expect(readme).toMatch(/^\*\*Storybook:\*\* https:\/\/tolerl1\.github\.io\/tideline\/ \w/m);
-    expect(readme.split("https://tolerl1.github.io/tideline/")).toHaveLength(2);
+    // Once, not counting the example app below it.
+    expect(readme.split(/https:\/\/tolerl1\.github\.io\/tideline\/(?!example\/)/)).toHaveLength(2);
+  });
+
+  it("links to the live example app and its code", () => {
+    expect(readme).toMatch(
+      /^\*\*Example app:\*\* https:\/\/tolerl1\.github\.io\/tideline\/example\/ \w/m,
+    );
+    expect(readme).toContain("](examples/basic)");
+  });
+
+  it("says how to load the theme boot script under a sub-path, as the example does", () => {
+    const steps = section("Theme: palette and mode per device");
+    expect(steps).toMatch(/served under a sub-path/);
+    expect(steps).toContain("`./theme-boot.js`");
+    expect(steps).toContain("](examples/basic/index.html)");
   });
 
   it("installs from npm, with a version badge, and no longer from GitHub", () => {

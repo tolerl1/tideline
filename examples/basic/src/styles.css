@@ -1,0 +1,110 @@
+/* tideline's stylesheets, from the package's public exports, then the app's own layout. */
+@import "@tolerl1/tideline/fonts.css";
+@import "@tolerl1/tideline/tokens.css";
+@import "@tolerl1/tideline/components.css";
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+/* The navigation guideline's layout: room under the content for the bar on phones. */
+.example-app {
+  padding: var(--space-5) var(--space-4) calc(120px + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 761px) {
+  .example-app {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-5);
+    padding-bottom: var(--space-5);
+  }
+}
+
+.example-main {
+  max-width: 72rem;
+  min-width: 0;
+}
+
+.example-section,
+.example-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.example-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.example-header h1 {
+  margin: 0;
+}
+
+.example-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.example-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (min-width: 1001px) {
+  .example-cards {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+}
+
+.example-table {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.example-table > fieldset,
+.example-fit {
+  justify-self: start;
+}
+
+/* A meter's name and amount, in a row that wraps, as the meter guideline lays them out. */
+.example-amount {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-3);
+  margin-block-end: var(--space-2);
+}
+
+.example-amount > :last-child {
+  margin-inline-start: auto;
+  text-align: end;
+}
+
+.example-keys {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+.example-keys dt {
+  font-weight: var(--weight-medium);
+}
+
+.example-keys dd {
+  margin: 0;
+  color: var(--muted-foreground);
+}

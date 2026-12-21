@@ -13,6 +13,10 @@ version, see the [releases](https://github.com/tolerl1/tideline/releases).
 **Storybook:** https://tolerl1.github.io/tideline/ shows every token and component in each palette and
 mode, with the usage guidelines.
 
+**Example app:** https://tolerl1.github.io/tideline/example/ is a small made-up task app that uses every
+component, built from the packed package the way your app would install it. Its code is in
+[examples/basic](examples/basic).
+
 ## Requirements
 
 - **React:** React 19. `react` and `react-dom` are peer dependencies.
@@ -130,6 +134,13 @@ before the page first appears, so the wrong mode never flashes.
    The script sets `data-theme` and `data-palette` from the saved choice, and colors the browser's bar
    with `--card`.
 
+   If your app is served under a sub-path, such as `https://example.com/my-app/`, `/theme-boot.js`
+   points outside it. Load it by a relative path, such as `./theme-boot.js`, or through your bundler's
+   base path, as the [example app](examples/basic/index.html) does. Some bundlers, Vite among them, add
+   their stylesheet at the end of `<head>`, after the script: check the built page, since the script
+   reads `--card` and must come after the stylesheet. The example's
+   [`vite.config.ts`](examples/basic/vite.config.ts) moves it there.
+
 2. When your app starts, call `startTheme` with the same key. In `system` mode, the theme then follows
    the device's setting as it changes:
 
@@ -206,20 +217,22 @@ To work on tideline itself, use Node.js 26, as set in `.nvmrc`, and the pnpm ver
 
 The following table lists the other commands:
 
-| Command                    | What it does                                              |
-| -------------------------- | --------------------------------------------------------- |
-| `pnpm build`               | Compiles `src/` to `dist/` and copies the CSS             |
-| `pnpm format`              | Formats every file                                        |
-| `pnpm test`                | Runs the Node.js tests, and the browser tests in Chromium |
-| `pnpm test:webkit`         | Runs the browser tests in WebKit, Safari's engine         |
-| `pnpm test:iphone`         | Runs the browser tests in WebKit as an iPhone             |
-| `pnpm test:catalog`        | Checks every page of the built Storybook in Chromium      |
-| `pnpm test:catalog:webkit` | Checks every page of the built Storybook in WebKit        |
+| Command                    | What it does                                               |
+| -------------------------- | ---------------------------------------------------------- |
+| `pnpm build`               | Compiles `src/` to `dist/` and copies the CSS              |
+| `pnpm format`              | Formats every file                                         |
+| `pnpm test`                | Runs the Node.js tests, and the browser tests in Chromium  |
+| `pnpm test:webkit`         | Runs the browser tests in WebKit, Safari's engine          |
+| `pnpm test:iphone`         | Runs the browser tests in WebKit as an iPhone              |
+| `pnpm test:catalog`        | Checks the built Storybook and example in Chromium         |
+| `pnpm test:catalog:webkit` | Checks the built Storybook and example in WebKit           |
+| `pnpm build-example`       | Packs the package and builds `examples/basic` from it      |
+| `pnpm example:install`     | Refreshes the example's lockfile after a dependency change |
 
 Each test command starts one browser with at most four workers. Run them one at a time.
 
 On every pull request, CI runs all of these checks in two jobs: `ci` checks the code and runs the tests,
-and `build` builds the package and Storybook and checks Storybook.
+and `build` builds the package, the example and Storybook and checks them.
 
 A merge doesn't publish anything by itself: its title decides what goes in the next release. A `fix` or
 `perf` title asks for a patch version, `feat` a minor version, and a `!` before the colon, such as

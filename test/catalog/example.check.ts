@@ -17,6 +17,8 @@ const TYPES: Record<string, string> = {
   ".woff2": "font/woff2",
 };
 const SECTIONS = ["Overview", "Tasks", "Settings"] as const;
+/** Room for two of the fake server's round trips (up to 600 ms each) and the redraw. */
+const ROUND_TRIPS = { timeout: 5000 };
 
 let server: Server;
 let browser: Browser;
@@ -326,6 +328,51 @@ describe("Tasks", () => {
       await expect
         .poll(async () => page.getByText(/Showing \d+ of \d+|That's everything/).count())
         .toBe(1);
+    }));
+
+  it("deletes two tasks with Undo, and edits two together, saving only what changed", () =>
+    using(1280, async ({ page }) => {
+      await go(page, "Tasks");
+      await rowsLoaded(page);
+      const cells = (column: number) =>
+        page.locator(`.tl-data-table tbody td:nth-child(${column})`).allInnerTexts();
+      const [first, second] = await shownTitles(page);
+      const boxes = page.locator(".tl-data-table tbody input[type=checkbox]");
+
+      // Delete asks first, then the rows go with an Undo toast, and Undo brings them back.
+      await boxes.nth(0).check();
+      await boxes.nth(1).check();
+      await page.getByRole("toolbar").getByRole("button", { name: "Delete" }).click();
+      const ask = page.getByRole("alertdialog", { name: "Delete 2 tasks?" });
+      await ask.waitFor();
+      expect(await focusedName(page)).toBe("");
+      expect(await page.evaluate(() => document.activeElement?.textContent)).toBe("Cancel");
+      await ask.getByRole("button", { name: "Delete" }).click();
+      await toastSays(page, "2 tasks deleted");
+      await rowsLoaded(page);
+      await expect.poll(async () => page.getByText("1–10 of 118").count(), ROUND_TRIPS).toBe(1);
+      expect(await shownTitles(page)).not.toContain(first);
+      await page.getByRole("button", { name: "Undo" }).click();
+      await expect.poll(async () => page.getByText("1–10 of 120").count(), ROUND_TRIPS).toBe(1);
+      await rowsLoaded(page);
+      expect((await shownTitles(page)).slice(0, 2)).toEqual([first, second]);
+
+      // Edit: one form for both, with Mixed where they differ; only Status changes.
+      const projects = (await cells(3)).slice(0, 2);
+      await boxes.nth(0).check();
+      await boxes.nth(1).check();
+      await page.getByRole("toolbar").getByRole("button", { name: "Edit" }).click();
+      const form = page.getByRole("dialog", { name: "Edit" });
+      await form.waitFor();
+      expect(await form.innerText()).toContain("Only the fields you change are saved.");
+      await form.getByLabel("Status").selectOption("Blocked");
+      await form.getByRole("button", { name: "Save" }).click();
+      await toastSays(page, "2 tasks updated");
+      await rowsLoaded(page);
+      expect((await shownTitles(page)).slice(0, 2)).toEqual([first, second]);
+      expect((await cells(4)).slice(0, 2)).toEqual(["Blocked", "Blocked"]);
+      expect((await cells(3)).slice(0, 2)).toEqual(projects);
+      expect(await page.locator(".tl-data-table tbody input:checked").count()).toBe(0);
     }));
 
   it("searches and selects in the stacked list, narrow", () =>

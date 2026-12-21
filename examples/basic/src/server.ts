@@ -181,6 +181,39 @@ export async function markDone(ids: readonly string[]): Promise<void> {
   );
 }
 
+/** A deleted task and where it was, so Undo can put it back in its place. */
+export interface Removed {
+  task: Task;
+  index: number;
+}
+
+/** Deletes tasks, and returns them with their places for Undo. */
+export async function deleteTasks(ids: readonly string[]): Promise<Removed[]> {
+  await roundTrip();
+  const removed = tasks.flatMap((task, index) => (ids.includes(task.id) ? [{ task, index }] : []));
+  tasks = tasks.filter((task) => !ids.includes(task.id));
+  return removed;
+}
+
+/** Puts deleted tasks back where they were. */
+export async function restoreTasks(removed: readonly Removed[]): Promise<void> {
+  await roundTrip();
+  const next = [...tasks];
+  for (const { task, index } of removed.toSorted((a, b) => a.index - b.index)) {
+    next.splice(index, 0, task);
+  }
+  tasks = next;
+}
+
+/** The fields a bulk edit can change. */
+export type TaskChanges = Partial<Pick<Task, "project" | "status" | "priority">>;
+
+/** Saves the same changes to several tasks. */
+export async function updateTasks(ids: readonly string[], changes: TaskChanges): Promise<void> {
+  await roundTrip();
+  tasks = tasks.map((task) => (ids.includes(task.id) ? Object.assign({}, task, changes) : task));
+}
+
 /** Puts every task back as it was. */
 export function resetTasks(): void {
   tasks = sampleTasks();

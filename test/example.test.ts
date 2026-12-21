@@ -25,6 +25,7 @@ interface Manifest {
   devDependencies?: Record<string, string>;
   peerDependencies?: Record<string, string>;
   exports?: Record<string, unknown>;
+  scripts?: Record<string, string>;
 }
 const parse = (path: string): Manifest => JSON.parse(read(path));
 const rootManifest = parse("package.json");
@@ -237,6 +238,15 @@ function runBuildScript(
     .map((line) => line.replace(/\/\S*tideline-example-\w+/g, "<tmp>"));
   return { status, calls, stderr };
 }
+
+describe("the root lint", () => {
+  // The example's own .oxlintrc.json would otherwise apply inside the root run, with type-aware
+  // rules that need the example's install: CI's `ci` job has none, and a local run hides it.
+  it("skips the example's nested config, which build-example lints on its own", () => {
+    expect(rootManifest.scripts?.["lint"]).toMatch(/^oxlint .*--disable-nested-config\b/);
+    expect(JSON.parse(read(".oxlintrc.json")).ignorePatterns).toContain("examples");
+  });
+});
 
 describe("scripts/build-example.mjs", () => {
   it("builds, packs, unpacks, installs from the lockfile, lints, type-checks and builds, in order", () => {

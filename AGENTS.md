@@ -156,6 +156,8 @@ React components and usage guidelines that apps install and build on.
   it to read `--card`: the example's `vite.config.ts` moves the script back.
 - The root lint skips `examples/`: its type-aware rules need the example's own install, so
   `build-example` lints it with `examples/basic/.oxlintrc.json`. Keep the two configs' rules in step.
+  The root lint needs `--disable-nested-config`, or oxlint applies the example's config to its files
+  anyway; a local run passes regardless when the example is installed, so the `ci` job is the proof.
 - Every browser test starts with the mouse in the page's corner (`test/browser-setup.ts`): a test that
   needs it elsewhere moves it there itself.
 - A story in its own frame (`inline: false`) sends its default palette and mode back to the docs

@@ -1,6 +1,6 @@
 # DataTable, phone layout: the filter button, chips and the filter sheet
 
-Status: in review
+Status: done
 
 ## Goal
 

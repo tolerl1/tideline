@@ -7,6 +7,7 @@ import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { contrast, resolveToken, type Rgb } from "../../test/color.js";
 import { hasTouch, isChromium, isIphone, setMedia, setTouch } from "../../test/emulate.js";
+import { findIn } from "../../test/find.js";
 import { GROUPS, TABS } from "../../test/nav-fixtures.js";
 import {
   composite,
@@ -842,14 +843,14 @@ describe.skipIf(!hasTouch)("on a touch screen", () => {
       "Old",
       "Locked",
     ].map(control);
-    const input = document.querySelector("input[aria-label]") ?? document.body;
+    const input = findIn("input[aria-label]");
     expect([...still, input].map(flashOf)).not.toContain(clear);
   });
 });
 
 /** Every control in the table on show, with its tap area: a checkbox's is its label's. */
 function tableTapAreas(): { name: string; width: number; height: number; iconOnly: boolean }[] {
-  const table = document.querySelector(".tl-data-table") ?? document.body;
+  const table = findIn(".tl-data-table");
   const shown = [
     ...table.querySelectorAll<HTMLElement>(
       "button, a, input, tbody tr, [role='separator'][tabindex]",
@@ -911,7 +912,7 @@ describe("the whole data table", () => {
     await page.viewport(1280, 900);
     await render(<WholeTable />);
     expect(tooSmall()).toEqual([]);
-    const handle = document.querySelector(".tl-data-table__resize") ?? document.body;
+    const handle = findIn(".tl-data-table__resize");
     expect(getComputedStyle(handle).pointerEvents).toBe("none");
     // Hover shows no line.
     const line = await whileForced(
@@ -1016,7 +1017,7 @@ describe("the whole data table", () => {
         onLoadMore={async () => Promise.reject(new Error("offline"))}
       />,
     );
-    const box = document.querySelector(".tl-data-table__scroll") ?? document.body;
+    const box = findIn(".tl-data-table__scroll");
     box.scrollTop = box.scrollHeight;
     await expect.poll(() => document.querySelector(".tl-data-table__end button")).not.toBeNull();
     expect(tooSmall()).toEqual([]);
@@ -1028,7 +1029,7 @@ describe("the whole data table", () => {
     async () => {
       await page.viewport(1280, 900);
       await render(<WholeTable />);
-      const handle = document.querySelector(".tl-data-table__resize") ?? document.body;
+      const handle = findIn(".tl-data-table__resize");
       const line = (): [string, string] => {
         const style = getComputedStyle(handle, "::after");
         return [style.opacity, paint(style.backgroundColor).join()];
@@ -1037,7 +1038,7 @@ describe("the whole data table", () => {
       expect(line()[0]).toBe("0");
       expect(await whileForced(handle, ["hover"], line)).toEqual(["1", accent]);
       expect(await whileForced(handle, ["active"], line)).toEqual(["1", accent]);
-      const row = handle.closest("tr") ?? document.body;
+      const row = findIn("thead tr");
       expect(await whileForced(row, ["hover"], line)).toEqual(["1", resolveToken("input").join()]);
     },
   );

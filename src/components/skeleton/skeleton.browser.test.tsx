@@ -26,7 +26,11 @@ function sizeOf(element: HTMLElement | undefined): number[] {
 
 /** The animation the first skeleton runs. */
 function animation(): string {
-  return getComputedStyle(skeletons()[0] ?? document.body).animationName;
+  const [first] = skeletons();
+  if (first === undefined) {
+    throw new Error("no skeleton");
+  }
+  return getComputedStyle(first).animationName;
 }
 
 describe("Skeleton", () => {

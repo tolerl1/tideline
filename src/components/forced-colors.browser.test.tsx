@@ -6,8 +6,15 @@ import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { isChromium, setTouch } from "../../test/emulate.js";
+import { findIn } from "../../test/find.js";
 import { colorsOf, setForcedColors, systemColor } from "../../test/forced-colors.js";
-import { paint, sequentially, whileForced, type ForcedState } from "../../test/states.js";
+import {
+  composite,
+  paint,
+  sequentially,
+  whileForced,
+  type ForcedState,
+} from "../../test/states.js";
 import { GROUPS, TABS } from "../../test/nav-fixtures.js";
 // The table from the package entry, as an app has it.
 import { DataTable } from "../index.js";
@@ -54,15 +61,6 @@ afterEach(async () => {
   await setForcedColors(false);
 });
 
-/** The element a selector finds, which must be there. */
-function findIn(selector: string): HTMLElement {
-  const element = document.querySelector<HTMLElement>(selector);
-  if (element === null) {
-    throw new Error(`no ${selector}`);
-  }
-  return element;
-}
-
 /** The button, link or row with exactly this text. */
 function control(text: string): HTMLElement {
   const all = [...document.querySelectorAll<HTMLElement>("button, a, label")].filter(
@@ -77,21 +75,15 @@ function control(text: string): HTMLElement {
   return found;
 }
 
-/** A part of a menu item, such as its box, or the item itself. */
-function partOf(item: Element, selector: string): Element {
-  return item.querySelector(selector) ?? item;
-}
-
 /** A menu checkbox item's box colors. */
 function boxOf(item: Element): string {
-  return JSON.stringify(colorsOf(partOf(item, ".tl-menu__box")));
+  return JSON.stringify(colorsOf(findIn(".tl-menu__box", item)));
 }
 
-/** A menu row's own fill, or the menu's Canvas behind it. */
+/** What shows behind a menu row's parts: its own fill, if any, over the menu's Canvas. */
 function rowOf(item: Element): string {
-  return getComputedStyle(item).backgroundColor === "rgba(0, 0, 0, 0)"
-    ? systemColor("Canvas")
-    : colorsOf(item).fill;
+  const { backgroundColor } = getComputedStyle(item);
+  return composite([`rgb(${systemColor("Canvas")})`, backgroundColor]).join();
 }
 
 /** An element's outline: style, width and painted color. */
@@ -102,7 +94,7 @@ function outlineOf(element: Element): string[] {
 
 /** The data table's full-text tooltip, when it shows. */
 function tableTip(): Element {
-  return document.querySelector(".tl-data-table__tip:popover-open") ?? document.body;
+  return findIn(".tl-data-table__tip:popover-open");
 }
 
 // Safari has no high-contrast mode, so there is nothing to check in WebKit.
@@ -130,7 +122,7 @@ function stateTable(props: {
 
 /** The state icon's painted color. */
 function iconColor(): string {
-  const icon = document.querySelector(".tl-empty-state__icon svg") ?? document.body;
+  const icon = findIn(".tl-empty-state__icon svg");
   return paint(getComputedStyle(icon).color).join();
 }
 
@@ -488,14 +480,13 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
     const looks = await sequentially(states, async (forced) => ({
       // A checked box stands out from its row, and its mark from the box.
       box: await whileForced(region, forced, () => {
-        const box = getComputedStyle(partOf(region, ".tl-menu__box"));
+        const box = getComputedStyle(findIn(".tl-menu__box", region));
         const fill = paint(box.backgroundColor).join();
         return fill !== rowOf(region) && paint(box.color).join() !== fill;
       }),
       mark: await whileForced(compact, forced, () => {
-        const mark = getComputedStyle(partOf(compact, ".tl-menu__mark"));
-        // At rest the system colors the mark itself; on a highlighted row it must take the row's text.
-        return mark.forcedColorAdjust === "auto" || paint(mark.color).join() !== rowOf(compact);
+        const mark = getComputedStyle(findIn(".tl-menu__mark", compact));
+        return paint(mark.color).join() !== rowOf(compact);
       }),
     }));
     expect(looks).toEqual(states.map(() => ({ box: true, mark: true })));
@@ -586,13 +577,13 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
           : "shown",
       ];
     };
-    const box = document.querySelector(".tl-data-table__scroll") ?? document.body;
-    const heading = document.querySelector("th") ?? document.body;
+    const box = findIn(".tl-data-table__scroll");
+    const heading = findIn("th");
     expect([line(box, "Top"), line(heading, "Bottom")]).toEqual([
       ["solid", "shown"],
       ["solid", "shown"],
     ]);
-    const row = document.querySelector<HTMLElement>("tbody tr") ?? document.body;
+    const row = findIn("tbody tr");
     // Past View, the sort button and the resize handle to the row, which shows its cut-off text.
     await userEvent.tab();
     await userEvent.tab();
@@ -648,14 +639,14 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
     );
     const canvas = systemColor("Canvas");
     const shows = (color: string): string => (paint(color).join() === canvas ? "hidden" : "shown");
-    const handle = document.querySelector(".tl-data-table__resize") ?? document.body;
+    const handle = findIn(".tl-data-table__resize");
     const line = (): [string, string] => {
       const style = getComputedStyle(handle, "::after");
       return [style.opacity, paint(style.backgroundColor).join()];
     };
     // The handle's line: the text color while its heading row is hovered, Highlight on its own
     // hover, pressed or focused.
-    const headings = handle.closest("tr") ?? document.body;
+    const headings = findIn("thead tr");
     expect(await whileForced(headings, ["hover"], line)).toEqual(["1", systemColor("CanvasText")]);
     expect(await whileForced(handle, ["hover"], line)).toEqual(["1", systemColor("Highlight")]);
     expect(await whileForced(handle, ["active"], line)).toEqual(["1", systemColor("Highlight")]);
@@ -708,7 +699,7 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
       ["solid", "shown"],
       ["solid", "shown"],
     ]);
-    const dot = document.querySelector(".tl-data-table__filter-dot") ?? document.body;
+    const dot = findIn(".tl-data-table__filter-dot");
     expect(edge(dot)).toEqual(["solid", "shown"]);
   });
 
@@ -728,7 +719,7 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
       />,
     );
     const canvas = systemColor("Canvas");
-    const view = document.querySelector(".tl-data-table__view .tl-button") ?? document.body;
+    const view = findIn(".tl-data-table__view .tl-button");
     const style = getComputedStyle(view);
     expect([
       style.borderTopStyle,
@@ -773,9 +764,9 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
         total={200}
       />,
     );
-    const box = document.querySelector(".tl-data-table__scroll") ?? document.body;
+    const box = findIn(".tl-data-table__scroll");
     box.scrollTop = 600;
-    const heading = document.querySelector("th") ?? document.body;
+    const heading = findIn("th");
     const style = getComputedStyle(heading);
     const canvas = systemColor("Canvas");
     expect([
@@ -811,7 +802,7 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
     );
     const canvas = systemColor("Canvas");
     const highlight = systemColor("Highlight");
-    const row = document.querySelector<HTMLElement>(".tl-data-table__stacked-row") ?? document.body;
+    const row = findIn(".tl-data-table__stacked-row");
     const fills = await sequentially([["hover"], ["hover", "active"]] as const, async (states) =>
       whileForced(row, states, () => colorsOf(row).fill),
     );
@@ -821,7 +812,7 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
       return [style.outlineStyle, paint(style.outlineColor).join() === canvas ? "hidden" : "shown"];
     });
     expect(ring).toEqual(["solid", "shown"]);
-    const heading = document.querySelector(".tl-data-table__group-heading") ?? document.body;
+    const heading = findIn(".tl-data-table__group-heading");
     const edge = getComputedStyle(heading);
     expect([
       edge.borderBottomStyle,
@@ -909,8 +900,8 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
     );
     const canvas = systemColor("Canvas");
     const highlight = systemColor("Highlight");
-    const chip = document.querySelector<HTMLElement>(".tl-data-table__chip") ?? document.body;
-    const face = chip.querySelector<HTMLElement>(".tl-data-table__chip-face") ?? chip;
+    const chip = findIn(".tl-data-table__chip");
+    const face = findIn(".tl-data-table__chip-face", chip);
     const edge = getComputedStyle(face);
     // The pill's shape is its border, which stays; hover and press take Highlight.
     expect([
@@ -930,8 +921,8 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
     // The sheet's rows: hover and press take Highlight, with their text in HighlightText.
     document.querySelector<HTMLElement>(".tl-data-table__sheet-button")?.click();
     await expect.poll(() => document.querySelector("dialog[open] [data-page]")).not.toBeNull();
-    const row = document.querySelector<HTMLElement>("dialog[open] [data-page]") ?? document.body;
-    const value = row.querySelector(".tl-data-table__sheet-value") ?? row;
+    const row = findIn("dialog[open] [data-page]");
+    const value = findIn(".tl-data-table__sheet-value", row);
     const rows = await sequentially([["hover"], ["hover", "active"]] as const, async (states) =>
       whileForced(row, states, () => [
         colorsOf(row).fill,
@@ -1016,7 +1007,7 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
       </div>,
     );
     const canvas = systemColor("Canvas");
-    const capsule = document.querySelector(".tl-data-table__capsule") ?? document.body;
+    const capsule = findIn(".tl-data-table__capsule");
     // Its fill and shadow go: the edge alone shows where it floats.
     const edge = getComputedStyle(capsule);
     expect([
@@ -1024,7 +1015,7 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
       paint(edge.borderTopColor).join() === canvas ? "hidden" : "shown",
       edge.boxShadow,
     ]).toEqual(["solid", "shown", "none"]);
-    const next = capsule.querySelector<HTMLElement>("[aria-label='Next page']") ?? document.body;
+    const next = findIn("[aria-label='Next page']", capsule);
     expect(await whileForced(next, ["hover", "active"], () => colorsOf(next).fill)).toBe(
       systemColor("Highlight"),
     );
@@ -1037,10 +1028,10 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
 
   it("a data table's loading bar, placeholders and state icons show", async () => {
     const screen = await render(stateTable({ loading: true }));
-    const bar = document.querySelector(".tl-data-table__progress") ?? document.body;
+    const bar = findIn(".tl-data-table__progress");
     expect(colorsOf(bar, "::after").fill).toBe(systemColor("Highlight"));
     await screen.rerender(stateTable({ loading: true, rows: [] }));
-    const line = document.querySelector(".tl-skeleton__line") ?? document.body;
+    const line = findIn(".tl-skeleton__line");
     const outline = getComputedStyle(line, "::before");
     expect([outline.outlineStyle, paint(outline.outlineColor).join()]).toEqual([
       "solid",
@@ -1059,7 +1050,7 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
       </Tooltip>,
     );
     await userEvent.tab();
-    const tip = document.querySelector(":popover-open") ?? document.body;
+    const tip = findIn(":popover-open");
     expect(tip.textContent).toBe("Adds a stop.");
     const style = getComputedStyle(tip);
     const canvas = systemColor("Canvas");

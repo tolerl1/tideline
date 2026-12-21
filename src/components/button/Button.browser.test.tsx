@@ -7,7 +7,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contrast, resolveToken, type Rgb } from "../../../test/color.js";
 import { isIphone, setTouch, tapScreens } from "../../../test/emulate.js";
 import {
-  forceStates,
   paint,
   paintedBackground,
   sequentially,
@@ -44,10 +43,10 @@ noTransitions.textContent = "*, *::before, *::after { transition: none !importan
 document.head.append(noTransitions);
 
 /**
- * Never rendered. The real check is `pnpm typecheck`, which covers this file: if an unnamed
- * icon-only button ever type-checks, the `@ts-expect-error` below becomes an error.
+ * An icon-only button must have a name. `pnpm typecheck` checks this, not a test: if an unnamed one
+ * ever type-checks, the `@ts-expect-error` below becomes an error. Exported only so it counts as used.
  */
-function unnamedIconButton(): React.ReactNode {
+export function UnnamedIconButton(): React.ReactNode {
   return (
     // @ts-expect-error -- an icon-only button needs aria-label or aria-labelledby
     <Button iconOnly>
@@ -131,10 +130,6 @@ describe("semantics and keyboard", () => {
     const button = screen.getByRole("button", { name: "Add a stop" });
     await expect.element(button).toBeInTheDocument();
     expect(button.element().querySelector("[aria-hidden='true'] svg")).not.toBeNull();
-  });
-
-  it("requires a name for icon-only buttons at the type level", () => {
-    expect(typeof unnamedIconButton).toBe("function");
   });
 });
 
@@ -241,10 +236,10 @@ describe("states", () => {
     );
     const plain = screen.getByRole("button", { name: "Plain" }).element();
     const menu = screen.getByRole("button", { name: "Menu" }).element();
-    await forceStates(plain, ["active"]);
-    expect(getComputedStyle(plain).transform).toBe("matrix(1, 0, 0, 1, 0, 1)");
-    await forceStates(menu, ["active"]);
-    expect(getComputedStyle(menu).transform).toBe("none");
+    const moves = await sequentially([plain, menu], async (button) =>
+      whileForced(button, ["active"], () => getComputedStyle(button).transform),
+    );
+    expect(moves).toEqual(["matrix(1, 0, 0, 1, 0, 1)", "none"]);
   });
 
   it("shows a danger border when invalid", async () => {
@@ -424,17 +419,16 @@ describe.each(combinations)("%s in %s mode", (palette, theme) => {
         </div>,
       );
       const button = screen.getByRole("button", { name: "Focus me" }).element();
-      await forceStates(button, ["focus", "focus-visible"]);
-      const style = getComputedStyle(button);
-      expect([style.outlineStyle, style.outlineWidth, style.outlineOffset]).toEqual([
-        "solid",
-        "2px",
-        "2px",
-      ]);
-      const ring = paint(style.outlineColor);
+      const { outline, ring } = await whileForced(button, ["focus", "focus-visible"], () => {
+        const style = getComputedStyle(button);
+        return {
+          outline: [style.outlineStyle, style.outlineWidth, style.outlineOffset],
+          ring: paint(style.outlineColor),
+        };
+      });
+      expect(outline).toEqual(["solid", "2px", "2px"]);
       expect(ring).toEqual(resolveToken("ring"));
       expect(contrast(ring, resolveToken(surface))).toBeGreaterThanOrEqual(3);
-      await forceStates(button, []);
     },
   );
 });

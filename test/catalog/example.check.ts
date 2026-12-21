@@ -17,8 +17,6 @@ const TYPES: Record<string, string> = {
   ".woff2": "font/woff2",
 };
 const SECTIONS = ["Overview", "Tasks", "Settings"] as const;
-/** Room for two of the fake server's round trips (up to 600 ms each) and the redraw. */
-const ROUND_TRIPS = { timeout: 5000 };
 
 let server: Server;
 let browser: Browser;
@@ -361,10 +359,10 @@ describe("Tasks", () => {
       await ask.getByRole("button", { name: "Delete" }).click();
       await toastSays(page, "2 tasks deleted");
       await rowsLoaded(page);
-      await expect.poll(async () => page.getByText("1–10 of 118").count(), ROUND_TRIPS).toBe(1);
+      await expect.poll(async () => page.getByText("1–10 of 118").count()).toBe(1);
       expect(await shownTitles(page)).not.toContain(first);
       await page.getByRole("button", { name: "Undo" }).click();
-      await expect.poll(async () => page.getByText("1–10 of 120").count(), ROUND_TRIPS).toBe(1);
+      await expect.poll(async () => page.getByText("1–10 of 120").count()).toBe(1);
       await rowsLoaded(page);
       expect((await shownTitles(page)).slice(0, 2)).toEqual([first, second]);
 

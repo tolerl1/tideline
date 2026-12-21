@@ -214,6 +214,9 @@ Rename or Delete. Its name is "Actions for" and the row's first column, or **`ro
 people use a mouse, the button shows on the row under the pointer or with focus; on touch screens it
 always shows. There's no right-click menu: the ⋯ button is the one place for a row's actions.
 
+For Delete with a confirmation and Undo, and one Edit form for many rows, see
+[Table patterns](table-patterns.md).
+
 ## Selection
 
 **`selectionActions`** lets people pick rows and act on them together, such as Edit or Delete: each is

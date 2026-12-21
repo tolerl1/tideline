@@ -5,7 +5,7 @@ import "../../src/components.css";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { parkPointer } from "../../test/states.js";
+import { parkPointer, sequentially } from "../../test/states.js";
 import { changedFields, TRAILS, TrailPatterns, words, type Changes } from "./table-patterns.js";
 
 type Call = { delete: string[] } | { update: string[]; changes: Changes };
@@ -49,9 +49,9 @@ const barButton = (screen: Screen, name: string) =>
   screen.getByRole("toolbar").getByRole("button", { name });
 
 async function tick(screen: Screen, ...trails: string[]): Promise<void> {
-  for (const trail of trails) {
-    await userEvent.click(screen.getByRole("checkbox", { name: `Select ${trail}` }));
-  }
+  await sequentially(trails, (trail) =>
+    userEvent.click(screen.getByRole("checkbox", { name: `Select ${trail}` })),
+  );
 }
 
 /** Finds the open alertdialog, once it has settled. */
@@ -175,13 +175,18 @@ describe("delete", () => {
     await expect.poll(inTable).toBe(true);
     // Tab on to Undo from the table, as a keyboard user does.
     const undo = screen.getByRole("button", { name: "Undo" }).element();
-    let before: Element | null = null;
-    for (let step = 0; step < 30 && document.activeElement !== undo; step += 1) {
-      before = document.activeElement;
+    const before: { element: Element | null } = { element: null };
+    const tabToUndo = async (left: number): Promise<void> => {
+      if (left === 0 || document.activeElement === undo) {
+        return;
+      }
+      before.element = document.activeElement;
       await userEvent.keyboard("{Tab}");
-    }
+      await tabToUndo(left - 1);
+    };
+    await tabToUndo(30);
     expect(document.activeElement).toBe(undo);
-    const row = before?.closest("[data-key]");
+    const row = before.element?.closest("[data-key]");
     expect(row).not.toBeNull();
     await userEvent.keyboard("{Enter}");
     await vi.waitFor(() => expect(shown()).toEqual(TRAILS.map((trail) => trail.id)));
@@ -323,9 +328,7 @@ describe("edit", () => {
 /** Starts select mode and ticks rows by tapping them. */
 async function pick(screen: Screen, ...trails: string[]): Promise<void> {
   await userEvent.click(screen.getByRole("button", { name: "Select", exact: true }));
-  for (const trail of trails) {
-    await userEvent.click(screen.getByText(trail));
-  }
+  await sequentially(trails, (trail) => userEvent.click(screen.getByText(trail)));
 }
 
 describe("on a phone", () => {

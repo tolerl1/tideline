@@ -38,6 +38,7 @@ export const GUIDELINE_PAGES: Readonly<Record<string, string>> = {
   "skeleton.md": "Feedback/Skeleton",
   "stat.md": "Data display/StatTile",
   "switch.md": "Forms/Switch",
+  "table-patterns.md": "Guidelines/Table patterns",
   "tabs.md": "Navigation/Tabs",
   "textarea.md": "Forms/Textarea",
   "toast.md": "Feedback/Toast",

@@ -182,6 +182,55 @@ describe.each(["ltr", "rtl"] as const)("in %s text", (dir) => {
     }).toEqual({ hidden: "true", atStart: 12, textAfter: true });
   });
 
+  it.each([1280, 360])(
+    "fits two buttons in the end, side by side, with the text stopping before both, at %ipx",
+    async (width) => {
+      await page.viewport(width, 800);
+      const screen = await render(
+        <div dir={dir} style={{ inlineSize: "20rem", maxInlineSize: "100%" }}>
+          <Input
+            type="search"
+            aria-label="Search trails"
+            icon="search"
+            defaultValue="Cedar Hollow Trail to the lookout and back down the ridge"
+            end={
+              <>
+                <InputButton icon="close" label="Clear search" />
+                <InputButton icon="filter" label="Filter and sort" count={2} />
+              </>
+            }
+          />
+          <Input aria-label="Plain" />
+        </div>,
+      );
+      const input = screen.getByRole("searchbox").element();
+      const plain = screen.getByRole("textbox", { name: "Plain" }).element();
+      if (!(input instanceof HTMLInputElement)) {
+        throw new Error("no search field");
+      }
+      const clear = screen.getByRole("button", { name: "Clear search" }).element();
+      const filter = screen.getByRole("button", { name: "Filter and sort" }).element();
+      const field = input.getBoundingClientRect();
+      const first = clear.getBoundingClientRect();
+      const last = filter.getBoundingClientRect();
+      const text = contentBox(input);
+      const ltr = dir === "ltr";
+      expect({
+        inside: [first, last].every((box) => box.top >= field.top && box.bottom <= field.bottom),
+        clearFirst: ltr ? first.right <= last.left : first.left >= last.right,
+        filterAtEnd: ltr ? field.right - last.right <= 4 : last.left - field.left <= 4,
+        textStops: ltr ? text.right <= first.left : text.left >= first.right,
+        sameHeight: field.height === plain.getBoundingClientRect().height,
+      }).toEqual({
+        inside: true,
+        clearFirst: true,
+        filterAtEnd: true,
+        textStops: true,
+        sameHeight: true,
+      });
+    },
+  );
+
   it("puts the badge on the button's top end corner", async () => {
     const screen = await render(
       <div dir={dir}>

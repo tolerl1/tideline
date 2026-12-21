@@ -136,7 +136,7 @@ scrolling page with every filter on it; the owner chose pages, as in the referen
 
 - [x] T1: Doc, decisions, plan tick, mark `data-table-phone-footers.md` done — `docs/features/`,
       `DECISIONS.md`, `docs/PLAN.md`
-- [ ] T2: An Input end with two buttons — `src/components/field/field.css`,
+- [x] T2: An Input end with two buttons — `src/components/field/field.css`,
       `InputButton.browser.test.tsx`
 - [ ] T3: The filter button, badge and chips — `DataTable.tsx`, `FilterChips.tsx`, `filter-text.ts`,
       `data-table.css`, `StackedLayout.browser.test.tsx`

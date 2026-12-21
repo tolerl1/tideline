@@ -149,6 +149,11 @@
   padding-inline-end: 2.75rem;
 }
 
+/* Two buttons, such as a search field's clear and filter buttons (D-394): room for both. */
+.tl-input-group[data-end]:has(> .tl-input__end > :nth-child(2)) > .tl-input {
+  padding-inline-end: 5rem;
+}
+
 .tl-input__icon {
   position: absolute;
   inset-block-start: 50%;
@@ -249,6 +254,10 @@
 @media (max-width: 760px), (pointer: coarse) {
   .tl-input__end {
     inset-inline-end: 0;
+  }
+
+  .tl-input-group[data-end]:has(> .tl-input__end > :nth-child(2)) > .tl-input {
+    padding-inline-end: 5.5rem;
   }
 
   .tl-input-button {

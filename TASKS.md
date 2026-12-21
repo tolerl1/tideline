@@ -183,7 +183,7 @@ Files: as F14, plus the phone parts in `src/components/data-table/`.
 
 ##### F15b: the phone footers and search's clear button
 
-- [ ] The `groupBy` column leaves the default second line only while groups show, and returns when
+- [x] The `groupBy` column leaves the default second line only while groups show, and returns when
       another sort hides them, with a test in `StackedLayout.browser.test.tsx` › groups (D-385)
 - [ ] Footer: pager row, capsule or endless scroll (the default) (D-242)
 - [ ] tideline's own 44px clear button in the search field, the same in every browser, in place of the

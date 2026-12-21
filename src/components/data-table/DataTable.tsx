@@ -1170,7 +1170,6 @@ export function DataTable<Row>({
 
   // The stacked layout: each row's lines (D-235, D-372, D-380) and its groups (D-376, D-384).
   const stackedWords = { ...STACKED_TEXT, ...stackedText };
-  const lineColumns = linesOf(columns, stackedLines, groupBy);
   const contentOf = (row: Row, column: DataTableColumn<Row> | undefined): ReactNode =>
     column === undefined
       ? null
@@ -1180,6 +1179,8 @@ export function DataTable<Row>({
   const groupColumn = columns.find((column) => column.key === groupBy);
   const grouping =
     stacked && groupColumn !== undefined && (sorted === null || sorted.key === groupColumn.key);
+  // The group's column leaves the second line only while its headings show it (D-385).
+  const lineColumns = linesOf(columns, stackedLines, grouping ? groupBy : undefined);
   const lines: StackedLine[] =
     stacked && showsRows
       ? rows.map((row, at) => ({

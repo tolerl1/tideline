@@ -358,6 +358,18 @@ describe("groups", () => {
     expect(linesOf()[0]).toBe("Cedar Hollow | 2026-12-14 · Open | 4.2");
   });
 
+  it("puts the group's column back in the second line when another sort hides the groups", async () => {
+    const screen = await render(
+      <Boxed groupBy="region" sort={{ key: "trail", direction: "ascending" }} />,
+    );
+    expect(headings()).toEqual([]);
+    expect(linesOf()[0]).toBe("Cedar Hollow | Foothills · 2026-12-14 | 4.2");
+    await screen.rerender(
+      <Boxed groupBy="region" sort={{ key: "region", direction: "ascending" }} />,
+    );
+    expect(linesOf()[0]).toBe("Cedar Hollow | 2026-12-14 · Open | 4.2");
+  });
+
   it("repeats a heading for rows out of order", async () => {
     await render(<Boxed groupBy="status" rows={[TRAILS[0]!, TRAILS[2]!, TRAILS[1]!]} />);
     expect(headings()).toEqual(["Open", "Closed", "Open"]);

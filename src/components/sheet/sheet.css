@@ -71,6 +71,17 @@
   margin-block-start: 0.75rem;
 }
 
+/*
+ * A confirmation (`role="alertdialog"`) on phones: its buttons stack full width, the last one, the
+ * main action, on top (D-424). The DOM order still decides focus and Tab, so Cancel stays first.
+ */
+@media (max-width: 600px) {
+  .tl-sheet[role="alertdialog"]:not([data-placement="end"]) > .tl-sheet__actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}
+
 /* Opening: a short fade and rise. */
 @keyframes tl-sheet-rise {
   from {

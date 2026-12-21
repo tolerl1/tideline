@@ -96,6 +96,41 @@ A [`PickerSheet`](picker-sheet.md) has no side placement.
 action that saves or applies (`accent`, per the [button guideline](button.md)), both `size="lg"`. Label
 the action with what it does ("Save", "Move"), not "OK".
 
+## Confirmation
+
+Before something that's hard to take back, such as deleting, ask in a sheet with `role="alertdialog"`:
+a question for the title ("Delete 2 trails?"), what happens next as the description, then Cancel
+(`outline`) and the action itself (`danger` when it destroys something), both `size="lg"`.
+
+```tsx
+<Sheet
+  open={open}
+  onClose={() => setOpen(false)}
+  role="alertdialog"
+  title="Delete 2 trails?"
+  description="You can undo this right after it's deleted."
+  actions={
+    <>
+      <Button variant="outline" size="lg" onClick={() => setOpen(false)}>
+        Cancel
+      </Button>
+      <Button variant="danger" size="lg" onClick={remove}>
+        Delete
+      </Button>
+    </>
+  }
+/>
+```
+
+- **Focus starts on Cancel**, the first button, so a stray Enter doesn't destroy anything.
+- **On phones** (600px and narrower) the buttons stack full width, the last one, the action, on top.
+  Tab still goes Cancel then Delete, so on a phone it moves up: the order of the code decides it, and
+  keeps Cancel first. From 601px they sit side by side at the end, Cancel first. A drawer
+  (`placement="end"`) keeps its buttons side by side.
+- **Close it before you change the page.** If the action removes the button that opened the sheet,
+  such as a table row's ⋯, close the sheet first and remove the row after, so focus can go back to the
+  page; a [`DataTable`](data-table.md) then keeps focus in the table.
+
 ## Look
 
 14px corners, a 1px `--border`, a `--card` fill, the large shadow and 16px padding. On

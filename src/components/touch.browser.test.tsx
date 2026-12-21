@@ -33,6 +33,7 @@ import { Sidebar } from "./nav/Sidebar.js";
 import { Checkbox } from "./selection/Checkbox.js";
 import { RadioGroup } from "./selection/RadioGroup.js";
 import { Switch } from "./selection/Switch.js";
+import { Sheet } from "./sheet/Sheet.js";
 import { Tabs } from "./tabs/Tabs.js";
 import { Toast } from "./toast/Toast.js";
 
@@ -588,6 +589,30 @@ const SCENES: Record<string, Scene> = {
     draw: () => <WholeTable />,
     controls: ["Trail", "Cedar Hollow", "View", "Edit", "Clear", "Next"],
     surfaces: BOTH,
+  },
+  // A confirmation on a phone, with its buttons stacked (D-424).
+  "confirmation sheet": {
+    width: 390,
+    draw: () => (
+      <Sheet
+        open
+        role="alertdialog"
+        onClose={none}
+        title="Delete 2 trails?"
+        actions={
+          <>
+            <Button variant="outline" size="lg">
+              Cancel
+            </Button>
+            <Button variant="danger" size="lg">
+              Delete
+            </Button>
+          </>
+        }
+      />
+    ),
+    controls: ["Cancel", "Delete"],
+    surfaces: ["card"],
   },
   toast: {
     width: 1280,

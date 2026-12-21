@@ -413,6 +413,136 @@ function placeOf(dialog: HTMLDialogElement): Record<string, number | string> {
   };
 }
 
+/** A button that opens a delete confirmation, or another sheet with the same buttons. */
+function Confirm({
+  role = "alertdialog",
+  placement = "auto",
+  actions = ["Cancel", "Delete"],
+}: {
+  role?: string;
+  placement?: "auto" | "end";
+  actions?: string[];
+}): React.ReactNode {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Delete trails</Button>
+      <Sheet
+        open={open}
+        onClose={() => setOpen(false)}
+        role={role}
+        placement={placement}
+        title="Delete 2 trails?"
+        description="You can undo this right after it's deleted."
+        actions={actions.map((label, index) => (
+          <Button
+            key={label}
+            variant={index === actions.length - 1 ? "danger" : "outline"}
+            size="lg"
+            onClick={() => setOpen(false)}
+          >
+            {label}
+          </Button>
+        ))}
+      />
+    </>
+  );
+}
+
+/** Opens the confirmation and returns its buttons' boxes, by label. */
+async function openConfirm(
+  screen: Awaited<ReturnType<typeof render>>,
+): Promise<Record<string, DOMRect>> {
+  await userEvent.click(screen.getByRole("button", { name: "Delete trails" }));
+  const dialog = document.querySelector("dialog");
+  if (dialog === null) {
+    throw new Error("no dialog");
+  }
+  await expect.poll(() => dialog.open).toBe(true);
+  await Promise.all(dialog.getAnimations({ subtree: true }).map((animation) => animation.finished));
+  return Object.fromEntries(
+    [...dialog.querySelectorAll(".tl-sheet__actions > button")].map((button) => [
+      button.textContent,
+      button.getBoundingClientRect(),
+    ]),
+  );
+}
+
+describe("a confirmation (role alertdialog)", () => {
+  it("stacks its buttons full width at 600px, the main action on top, each 44px tall or more", async () => {
+    await page.viewport(600, 800);
+    const screen = await render(<Confirm />);
+    const { Cancel: cancel, Delete: remove } = await openConfirm(screen);
+    const actions = document.querySelector(".tl-sheet__actions")?.getBoundingClientRect();
+    if (cancel === undefined || remove === undefined || actions === undefined) {
+      throw new Error("missing buttons");
+    }
+    expect({
+      deleteAbove: remove.bottom <= cancel.top,
+      deleteWidth: Math.round(remove.width),
+      cancelWidth: Math.round(cancel.width),
+      tall: Math.min(remove.height, cancel.height) >= 44,
+    }).toEqual({
+      deleteAbove: true,
+      deleteWidth: Math.round(actions.width),
+      cancelWidth: Math.round(actions.width),
+      tall: true,
+    });
+  });
+
+  it("stacks any number of buttons the same way, the last on top", async () => {
+    await page.viewport(390, 800);
+    const screen = await render(<Confirm actions={["Cancel", "Keep a copy", "Delete"]} />);
+    const boxes = await openConfirm(screen);
+    const tops = ["Delete", "Keep a copy", "Cancel"].map((label) => boxes[label]?.top ?? NaN);
+    expect(tops).toEqual(tops.toSorted((a, b) => a - b));
+    expect(new Set(Object.values(boxes).map((box) => Math.round(box.left))).size).toBe(1);
+  });
+
+  it("keeps its buttons side by side at the end from 601px, Cancel first", async () => {
+    await page.viewport(601, 800);
+    const screen = await render(<Confirm />);
+    const { Cancel: cancel, Delete: remove } = await openConfirm(screen);
+    const actions = document.querySelector(".tl-sheet__actions")?.getBoundingClientRect();
+    expect({
+      sameRow: cancel?.top === remove?.top,
+      cancelFirst: (cancel?.right ?? Infinity) <= (remove?.left ?? -Infinity),
+      atEnd: Math.round(remove?.right ?? 0) === Math.round(actions?.right ?? -1),
+    }).toEqual({ sameRow: true, cancelFirst: true, atEnd: true });
+  });
+
+  it.each([
+    ["a sheet without the role", { role: "dialog" }],
+    ["a drawer with the role", { placement: "end" as const }],
+  ])("%s keeps its buttons side by side at 390px", async (_name, props) => {
+    await page.viewport(390, 800);
+    const screen = await render(<Confirm {...props} />);
+    const { Cancel: cancel, Delete: remove } = await openConfirm(screen);
+    expect(cancel?.top).toBe(remove?.top);
+    expect((cancel?.right ?? Infinity) <= (remove?.left ?? -Infinity)).toBe(true);
+  });
+
+  it.each([390, 1280])(
+    "at %ipx starts on Cancel, tabs to Delete, and gives focus back on Escape and Cancel",
+    async (width) => {
+      await page.viewport(width, 800);
+      const screen = await render(<Confirm />);
+      const opener = screen.getByRole("button", { name: "Delete trails" }).element();
+      await openConfirm(screen);
+      const named = (name: string) =>
+        screen.getByRole("alertdialog").getByRole("button", { name }).element();
+      expect(document.activeElement).toBe(named("Cancel"));
+      await userEvent.keyboard("{Tab}");
+      expect(document.activeElement).toBe(named("Delete"));
+      await userEvent.keyboard("{Escape}");
+      await expect.poll(() => document.activeElement).toBe(opener);
+      await openConfirm(screen);
+      await userEvent.click(named("Cancel"));
+      await expect.poll(() => document.activeElement).toBe(opener);
+    },
+  );
+});
+
 describe("the end placement", () => {
   afterEach(async () => {
     await setSafeArea({});

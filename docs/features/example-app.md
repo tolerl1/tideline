@@ -126,7 +126,7 @@ the built example under the sub-path and drives it in Chromium and WebKit.
       `test/example.test.ts`, `test/repo.test.ts`
 - [x] T3: the three sections and the shell — `examples/basic/src/`, `test/example.test.ts` (every
       component)
-- [ ] T4: browser checks — `test/catalog/example.check.ts`, `example-break.check.ts`
+- [x] T4: browser checks — `test/catalog/example.check.ts`, `example-break.check.ts`
 - [ ] T5: CI and Pages — `.github/workflows/ci.yml`, `pages.yml`, `test/ci.test.ts`, `test/pages.test.ts`
 - [ ] T6: docs — `README.md` (live example link, sub-path boot note), `test/readme.test.ts`, `AGENTS.md`
       (vite approved, example commands), `docs/PLAN.md`

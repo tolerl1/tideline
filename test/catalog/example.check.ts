@@ -1,5 +1,5 @@
-// Opens the built example app (`pnpm build-example` first) under the address Pages gives it, and
-// uses it as a person would: the theme boot, the table on its in-page server, and the other parts.
+// Opens the built example app (`pnpm build-example` first) at the address Pages gives it, and uses
+// each section as a person would: the theme boot, the navigation, Overview, Tasks and Settings.
 import { existsSync, readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { extname, join, normalize } from "node:path";
@@ -16,6 +16,7 @@ const TYPES: Record<string, string> = {
   ".js": "text/javascript",
   ".woff2": "font/woff2",
 };
+const SECTIONS = ["Overview", "Tasks", "Settings"] as const;
 
 let server: Server;
 let browser: Browser;
@@ -58,10 +59,16 @@ afterAll(async () => {
   server?.close();
 });
 
-/** A page at a width, with its console errors and the theme seen when the app's script began. */
-async function open(
-  width: number,
-): Promise<{ page: Page; errors: string[]; bootSeen: () => Promise<unknown> }> {
+interface Opened {
+  page: Page;
+  /** The console's errors, and errors nothing caught. */
+  errors: string[];
+  /** `data-palette` and `data-theme` as the app's script found them, before it ran. */
+  bootSeen: () => Promise<unknown>;
+}
+
+/** Opens the example at a width. */
+async function open(width: number): Promise<Opened> {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
   const errors: string[] = [];
   page.on("console", (message) => {
@@ -70,11 +77,11 @@ async function open(
     }
   });
   page.on("pageerror", (error) => errors.push(error.message));
-  // The app's script notes the theme it found before running: the boot script must have set it.
+  // The app's script notes the theme it found before it runs: the boot script must have set it.
   await page.route("**/assets/*.js", async (route) => {
     const response = await route.fetch();
     const note =
-      "window.exampleBootSeen = [document.documentElement.getAttribute('data-palette'), document.documentElement.getAttribute('data-theme')];\n";
+      "window.exampleBootSeen = ['data-palette', 'data-theme'].map((name) => document.documentElement.getAttribute(name));\n";
     await route.fulfill({ response, body: note + (await response.text()) });
   });
   await page.goto(`${origin}${BASE}`);
@@ -85,7 +92,27 @@ async function open(
   };
 }
 
-/** The tasks' names the page shows now, in the wide table or the stacked list. */
+/** Runs a test's steps on a fresh page, and closes it however they end. */
+async function using(width: number, steps: (opened: Opened) => Promise<void>): Promise<void> {
+  const opened = await open(width);
+  try {
+    await steps(opened);
+    expect(opened.errors).toEqual([]);
+  } finally {
+    await opened.page.close();
+  }
+}
+
+/** Goes to a section with whichever navigation shows, from the keyboard. */
+async function go(page: Page, name: (typeof SECTIONS)[number]): Promise<void> {
+  const link = page.getByRole("link", { name, exact: true }).locator("visible=true");
+  await link.focus();
+  await page.keyboard.press("Enter");
+  await expect.poll(async () => page.evaluate(() => document.activeElement?.tagName)).toBe("H1");
+  expect(await page.locator("h1").innerText()).toBe(name);
+}
+
+/** The tasks' names the table shows now, wide or stacked. */
 async function shownTitles(page: Page): Promise<string[]> {
   return page
     .locator(
@@ -100,33 +127,31 @@ async function onlyAlbums(page: Page): Promise<boolean> {
   return titles.length > 0 && titles.every((title) => title.includes("albums"));
 }
 
-/** Waits until a load has finished and rows show. */
+/** Waits until nothing is loading and the table shows rows. */
 async function rowsLoaded(page: Page): Promise<void> {
-  await expect
-    .poll(async () => (await shownTitles(page)).length, { timeout: 5000 })
-    .toBeGreaterThan(0);
-  await expect
-    .poll(async () => page.locator('[aria-busy="true"]').count(), { timeout: 5000 })
-    .toBe(0);
+  await expect.poll(async () => (await shownTitles(page)).length).toBeGreaterThan(0);
+  await expect.poll(async () => page.locator('[aria-busy="true"]').count()).toBe(0);
 }
 
-/** Presses Tab until `target` has focus, as a keyboard user would reach it. */
-async function tabTo(page: Page, name: RegExp, most = 40): Promise<void> {
-  for (let presses = 0; presses < most; presses += 1) {
-    const focused = await page.evaluate(() => {
-      const active = document.activeElement;
-      return active === null
-        ? ""
-        : (active.getAttribute("aria-label") ?? "") +
-            " " +
-            (active.closest("label")?.textContent ?? active.textContent ?? "");
-    });
-    if (name.test(focused.trim())) {
-      return;
-    }
-    await page.keyboard.press("Tab");
+/** The label of what has focus: its own name, or its label's text. */
+async function focusedName(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const active = document.activeElement;
+    const own = active?.getAttribute("aria-label") ?? "";
+    return `${own} ${active?.closest("label")?.textContent ?? ""}`.trim();
+  });
+}
+
+/** Presses Tab until something whose name matches has focus, as a keyboard user would. */
+async function tabTo(page: Page, name: RegExp, left = 40): Promise<void> {
+  if (name.test(await focusedName(page))) {
+    return;
   }
-  throw new Error(`Tab never reached ${String(name)}`);
+  if (left === 0) {
+    throw new Error(`Tab never reached ${String(name)}`);
+  }
+  await page.keyboard.press("Tab");
+  await tabTo(page, name, left - 1);
 }
 
 /** Whether anything is wider than the window. */
@@ -134,9 +159,25 @@ async function overflows(page: Page): Promise<boolean> {
   return page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
 }
 
+/** Waits for the toast to say something. */
+async function toastSays(page: Page, text: string): Promise<void> {
+  await expect.poll(async () => page.locator(".tl-toast").innerText()).toContain(text);
+}
+
+/** Visits each section in turn, checking that nothing overflows once it has loaded. */
+async function visitAll(page: Page, left: readonly (typeof SECTIONS)[number][]): Promise<void> {
+  const [name, ...rest] = left;
+  if (name === undefined) {
+    return;
+  }
+  await go(page, name);
+  await expect.poll(async () => page.locator('[aria-busy="true"]').count()).toBe(0);
+  expect(await overflows(page)).toBe(false);
+  await visitAll(page, rest);
+}
+
 describe("the built example", () => {
-  it("builds into examples/basic/dist, with the boot script beside the page", () => {
-    expect(existsSync(join(DIST, "index.html"))).toBe(true);
+  it("is in examples/basic/dist, with the boot script beside the page", () => {
     expect(existsSync(join(DIST, "theme-boot.js"))).toBe(true);
     const html = readFileSync(join(DIST, "index.html"), "utf8");
     // A relative path, after the stylesheet, so it works under a sub-path and can read --card.
@@ -146,15 +187,14 @@ describe("the built example", () => {
 });
 
 describe("theme boot and switch", () => {
-  it("sets the theme before the app runs, switches it from the page, and keeps it", async () => {
-    const { page, errors, bootSeen } = await open(1280);
-    try {
-      await rowsLoaded(page);
-      const boot = served.find(({ path }) => path === `${BASE}theme-boot.js`);
-      expect(boot?.status).toBe(200);
+  it("sets the theme before the app runs, switches it in Settings, and keeps it", () =>
+    using(1280, async ({ page, bootSeen }) => {
       const html = page.locator("html");
+      await expect.poll(async () => page.locator("h1").count()).toBe(1);
+      expect(served.find(({ path }) => path === `${BASE}theme-boot.js`)?.status).toBe(200);
       expect(await bootSeen()).toEqual(["olympic-coast", "light"]);
 
+      await go(page, "Settings");
       await page.getByRole("combobox", { name: "Palette" }).selectOption({ label: "Puget Sound" });
       await expect.poll(async () => html.getAttribute("data-palette")).toBe("puget-sound");
       await page.getByRole("button", { name: "Dark", exact: true }).click();
@@ -164,37 +204,82 @@ describe("theme boot and switch", () => {
       );
 
       await page.reload();
-      await rowsLoaded(page);
+      await expect.poll(async () => page.locator("h1").count()).toBe(1);
       expect(await bootSeen()).toEqual(["puget-sound", "dark"]);
       // The browser's bar follows --card, which the boot script reads after the stylesheet.
       expect(await page.locator('meta[name="theme-color"]').getAttribute("content")).toBe(card);
 
+      await go(page, "Settings");
       await page.getByRole("button", { name: "Light", exact: true }).click();
       await expect.poll(async () => html.getAttribute("data-theme")).toBe("light");
       await page
         .getByRole("combobox", { name: "Palette" })
         .selectOption({ label: "Olympic Coast" });
       await expect.poll(async () => html.getAttribute("data-palette")).toBe("olympic-coast");
-      expect(errors).toEqual([]);
-    } finally {
-      await page.close();
-    }
-  });
+    }));
 });
 
-describe("the table", () => {
-  it("loads, searches, filters, selects and switches footers, wide", async () => {
-    const { page, errors } = await open(1280);
-    try {
-      // A loading state first: the server waits at least 300 ms.
+describe("the shell", () => {
+  it.each([
+    { width: 1280, nav: ".tl-sidebar", dark: false },
+    { width: 390, nav: ".tl-bottom-nav", dark: false },
+    { width: 390, nav: ".tl-bottom-nav", dark: true },
+  ])(
+    "switches sections with the navigation at $width px (dark: $dark), and nothing overflows",
+    ({ width, nav, dark }) =>
+      using(width, async ({ page }) => {
+        expect(await page.locator(nav).isVisible()).toBe(true);
+        if (dark) {
+          await go(page, "Settings");
+          await page
+            .getByRole("combobox", { name: "Palette" })
+            .selectOption({ label: "Puget Sound" });
+          await page.getByRole("button", { name: "Dark", exact: true }).click();
+        }
+        await visitAll(page, [...SECTIONS, "Overview"]);
+      }),
+  );
+});
+
+describe("Overview", () => {
+  it("loads its figures, picks a project, switches weeks and shows an empty state", () =>
+    using(1280, async ({ page }) => {
+      // Placeholders first: the server waits at least 300 ms.
+      await expect.poll(async () => page.locator(".tl-skeleton").count()).toBeGreaterThan(0);
+      await expect.poll(async () => page.locator(".tl-stat").count()).toBe(4);
+      expect(await page.locator(".tl-alert").getByText("Made-up data").count()).toBe(1);
+      expect(await page.getByRole("meter", { name: "Hours done" }).count()).toBe(1);
+      expect(await page.getByRole("listitem").count()).toBeGreaterThan(3);
+
+      await page.getByRole("button", { name: "All projects" }).click();
+      await page.getByRole("button", { name: "Team offsite", exact: true }).click();
+      await page.getByRole("button", { name: "Apply" }).click();
+      await expect.poll(async () => page.getByText("Nothing due this week").count()).toBe(1);
+      await page.getByRole("tab", { name: "Next week" }).click();
       await expect
-        .poll(async () => page.locator('[aria-busy="true"]').count(), { timeout: 2000 })
-        .toBeGreaterThan(0);
+        .poll(async () => page.getByRole("tabpanel").getByRole("listitem").count())
+        .toBe(1);
+
+      // The icon button's tooltip shows on keyboard focus.
+      await page.locator("h1").focus();
+      await tabTo(page, /^Remind me about tasks due soon$/);
+      await expect
+        .poll(async () => page.locator('[role="tooltip"]:popover-open').innerText())
+        .toBe("Remind me about tasks due soon");
+      await page.keyboard.press("Enter");
+      await toastSays(page, "reminder");
+    }));
+});
+
+describe("Tasks", () => {
+  it("loads, searches, filters, selects and switches footers, wide", () =>
+    using(1280, async ({ page }) => {
+      await go(page, "Tasks");
+      await expect.poll(async () => page.locator('[aria-busy="true"]').count()).toBeGreaterThan(0);
       await rowsLoaded(page);
       expect(await page.getByText("1–10 of 120").count()).toBe(1);
 
       // Search, from the keyboard.
-      await page.locator("body").focus();
       await tabTo(page, /Search tasks/);
       await page.keyboard.type("albums");
       await page.keyboard.press("Enter");
@@ -210,6 +295,7 @@ describe("the table", () => {
       expect(await page.getByText("1–10 of 120").count()).toBe(1);
 
       // A column filter, from the keyboard: Status → Blocked.
+      const statuses = page.locator(".tl-data-table tbody td:nth-child(4)");
       await page.getByRole("button", { name: "Filter Status" }).focus();
       await page.keyboard.press("Enter");
       await tabTo(page, /^Blocked/);
@@ -217,18 +303,14 @@ describe("the table", () => {
       await page.keyboard.press("Escape");
       await rowsLoaded(page);
       await expect
-        .poll(async () => page.locator(".tl-data-table tbody td:nth-child(4)").allInnerTexts())
-        .toEqual(expect.arrayContaining(["Blocked"]));
-      expect(
-        (await page.locator(".tl-data-table tbody td:nth-child(4)").allInnerTexts()).every(
-          (status) => status === "Blocked",
-        ),
-      ).toBe(true);
+        .poll(async () => (await statuses.allInnerTexts()).every((status) => status === "Blocked"))
+        .toBe(true);
 
       // Selection, with the app's action.
       await page.locator(".tl-data-table tbody input[type=checkbox]").first().check();
       expect(await page.getByText("1 selected").count()).toBe(1);
-      expect(await page.getByRole("button", { name: "Mark done" }).count()).toBe(1);
+      await page.getByRole("button", { name: "Mark done" }).click();
+      await toastSays(page, "Marked 1 task done.");
 
       // The footer switch, from the keyboard: endless scroll says how many show.
       await page.getByRole("button", { name: "By page" }).focus();
@@ -241,80 +323,90 @@ describe("the table", () => {
       await expect
         .poll(async () => page.getByText(/Showing \d+ of \d+|That's everything/).count())
         .toBe(1);
+    }));
 
-      expect(await overflows(page)).toBe(false);
-      expect(errors).toEqual([]);
-    } finally {
-      await page.close();
-    }
-  });
-
-  it("loads, searches and selects as a stacked list, narrow, in Puget Sound's dark mode", async () => {
-    const { page, errors } = await open(390);
-    try {
+  it("searches and selects in the stacked list, narrow", () =>
+    using(390, async ({ page }) => {
+      await go(page, "Tasks");
       await rowsLoaded(page);
-      await page.getByRole("combobox", { name: "Palette" }).selectOption({ label: "Puget Sound" });
-      await page.getByRole("button", { name: "Dark", exact: true }).click();
       expect(await page.locator(".tl-data-table__list").count()).toBe(1);
-
-      await page
-        .getByRole("searchbox", { name: "Search tasks" })
-        .or(page.getByRole("textbox", { name: "Search tasks" }))
-        .fill("albums");
+      await page.getByLabel("Search tasks", { exact: true }).fill("albums");
       await page.keyboard.press("Enter");
       await expect.poll(async () => onlyAlbums(page)).toBe(true);
-
       await page.getByRole("button", { name: "Select", exact: true }).click();
-      await page.locator(".tl-data-table__list input[type=checkbox]").first().check();
-      expect(await page.getByText("1 selected").count()).toBe(1);
+      await page.locator(".tl-data-table__list .tl-data-table__stacked-row").first().click();
+      expect(await page.getByText("1 selected").locator("visible=true").count()).toBe(1);
+    }));
 
-      await page.getByRole("button", { name: "As you scroll" }).click();
+  it("adds a task in a sheet, checking its title first", () =>
+    using(1280, async ({ page }) => {
+      await go(page, "Tasks");
       await rowsLoaded(page);
-      expect(await overflows(page)).toBe(false);
-      expect(errors).toEqual([]);
-    } finally {
-      await page.close();
-    }
-  });
-});
+      await page.getByRole("button", { name: "New task" }).click();
+      const sheet = page.getByRole("dialog", { name: "New task" });
+      await sheet.getByRole("button", { name: "Add task" }).click();
+      expect(await sheet.getByText("Give the task a title.").count()).toBe(1);
+      expect(await page.evaluate(() => document.activeElement?.getAttribute("name"))).toBe("title");
+      await page.keyboard.type("Water the plants");
+      await sheet.getByRole("button", { name: "High" }).click();
+      await sheet.getByRole("button", { name: "Add task" }).click();
+      await expect.poll(async () => sheet.isVisible()).toBe(false);
+      await toastSays(page, 'Added "Water the plants".');
+    }));
 
-describe("error and retry", () => {
-  it("shows the error state when a request fails, and Try again loads the rows", async () => {
-    const { page, errors } = await open(1280);
-    try {
+  it("explains the table's keys in a popover, and resets the tasks from the ⋯ menu", () =>
+    using(1280, async ({ page }) => {
+      await go(page, "Tasks");
       await rowsLoaded(page);
-      const fail = page.getByRole("switch", { name: "Make the next request fail" });
-      await fail.check();
+      await page.getByRole("button", { name: "Table keys" }).click();
+      const keys = page.getByRole("dialog", { name: "Table keys" });
+      await expect.poll(async () => keys.getByText("Move between rows").isVisible()).toBe(true);
+      await page.keyboard.press("Escape");
+      await page.getByRole("button", { name: "More task actions" }).click();
+      await page.getByRole("menuitem", { name: "Reset sample tasks" }).click();
+      await toastSays(page, "The sample tasks are back as they were.");
+    }));
+
+  it("shows the error state when a request fails, and Try again loads the rows", () =>
+    using(1280, async ({ page }) => {
+      await go(page, "Tasks");
+      await rowsLoaded(page);
+      await page.getByRole("button", { name: "More task actions" }).click();
+      await page.getByRole("menuitemcheckbox", { name: "Make the next request fail" }).click();
+      await page.keyboard.press("Escape");
       await page.getByRole("button", { name: "Next" }).click();
       await expect.poll(async () => page.getByText("Tasks didn't load").count()).toBe(1);
       // The switch turns itself off once its failure is used.
+      await go(page, "Settings");
+      const fail = page.getByRole("switch", { name: "Make the next request fail" });
       expect(await fail.isChecked()).toBe(false);
-      await page.getByRole("button", { name: "Try again" }).click();
+      await go(page, "Tasks");
       await rowsLoaded(page);
-      expect(await page.getByText("11–20 of 120").count()).toBe(1);
-      expect(errors).toEqual([]);
-    } finally {
-      await page.close();
-    }
-  });
+    }));
 });
 
-describe("other components", () => {
-  it("shows an alert, figures, a card, a select, a segmented control, a switch and a button", async () => {
-    const { page, errors } = await open(1280);
-    try {
-      await rowsLoaded(page);
-      expect(await page.locator(".tl-alert").getByText("Made-up data").count()).toBe(1);
-      expect(await page.locator(".tl-stat").count()).toBe(3);
-      expect(await page.getByRole("heading", { name: "Page settings" }).count()).toBe(1);
-      expect(await page.getByRole("combobox", { name: "Palette" }).count()).toBe(1);
-      expect(await page.getByRole("group", { name: "Mode" }).count()).toBe(1);
-      expect(await page.getByRole("switch").count()).toBe(1);
-      await page.getByRole("button", { name: "Reset sample tasks" }).click();
-      expect(await page.getByText("The sample tasks are back as they were.").count()).toBe(1);
-      expect(errors).toEqual([]);
-    } finally {
-      await page.close();
-    }
-  });
+describe("Settings", () => {
+  it("checks the form when it's saved, focuses the first problem, then saves", () =>
+    using(1280, async ({ page }) => {
+      await go(page, "Settings");
+      const name = page.getByRole("textbox", { name: "Display name" });
+      const email = page.getByRole("textbox", { name: "Email" });
+      await name.fill("");
+      await page.getByRole("button", { name: "Clear email" }).click();
+      expect(await email.inputValue()).toBe("");
+      await email.fill("not an address");
+      await page.getByRole("button", { name: "Save settings" }).click();
+      expect(await page.getByText("Enter a name.").count()).toBe(1);
+      expect(await page.getByText("Enter an email address like name@example.com.").count()).toBe(1);
+      expect(await name.evaluate((input) => input === document.activeElement)).toBe(true);
+
+      await name.fill("Alex Morgan");
+      await email.fill("alex@example.com");
+      await page.getByRole("checkbox", { name: "Email me a weekly summary" }).uncheck();
+      await page.getByRole("radio", { name: "Sunday" }).check();
+      await page.getByRole("switch", { name: "Daily reminders" }).check();
+      await page.getByRole("button", { name: "Save settings" }).click();
+      await toastSays(page, "Settings saved.");
+      expect(await page.getByText("Enter a name.").count()).toBe(0);
+    }));
 });

@@ -44,15 +44,16 @@ export function App() {
   const [message, setMessage] = useState<ToastMessage | null>(null);
   const [failNext, setFail] = useState(false);
   const [version, setVersion] = useState(0);
-  const moved = useRef(false);
+  // Counts the navigation's presses: each one, even on the current section, moves focus.
+  const [visits, setVisits] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
 
-  // After a switch, focus goes to the new section's heading, as a router's page change should.
+  // After a switch, focus goes to the section's heading, as a router's page change should.
   useEffect(() => {
-    if (moved.current) {
+    if (visits > 0) {
       heading.current?.focus();
     }
-  }, [section]);
+  }, [visits]);
 
   // No router: the section lives in state, and links only change it (D-422).
   const renderLink = ({ href, children, ...props }: NavLinkProps) => (
@@ -61,7 +62,7 @@ export function App() {
       href={href}
       onClick={(event) => {
         event.preventDefault();
-        moved.current = true;
+        setVisits((count) => count + 1);
         if (href === "#overview" || href === "#tasks" || href === "#settings") {
           setSection(href);
         }

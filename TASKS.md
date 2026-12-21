@@ -233,6 +233,14 @@ DataTable's page (`stories/components/data-table.stories.tsx`), and a link from
 
 ## Later
 
+- [ ] A chip's pending focus move stays set when the app doesn't drop that filter; clear it when the
+      chip keys change and the chip is still there, or focus leaves the chips —
+      `src/components/data-table/FilterChips.tsx`
+- [ ] `Input` counts two end buttons only in a fragment: say so in `end`'s doc comment or the input
+      guideline — `src/components/field/Input.tsx`, `docs/guidelines/input.md`
+- [ ] The high-contrast chips test falls back to `document.body` for a missing chip or row: throw
+      instead — `src/components/forced-colors.browser.test.tsx`
+
 - [ ] The details sheet's Open link closes the sheet on a Ctrl/⌘ or middle click too, which opens a new
       tab: keep the sheet open then — `src/components/data-table/DetailsSheet.tsx`
 

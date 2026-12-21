@@ -741,13 +741,20 @@ describe("long text", () => {
     await page.viewport(680, 800);
     await render(between({ rows: both, columns }));
     await resized;
-    // Tabbing past the last heading scrolls the box to its end, past the Trail column.
     query("button").focus();
-    // View, the four headings and their resize handles, then the rows.
-    await userEvent.keyboard("{Tab}".repeat(10));
+    // View, then the four headings and their resize handles: the last one scrolls the box to its end,
+    // past the Trail column. WebKit scrolls a moment after the key, and a quicker next Tab skips it.
+    await userEvent.keyboard("{Tab}".repeat(9));
+    const pastTrail = (): boolean =>
+      query(".tl-data-table__text").getBoundingClientRect().left <
+      query(".tl-data-table__scroll").getBoundingClientRect().left;
+    await expect.poll(pastTrail).toBe(true);
+    // Its scroll event comes with the next frame, and would hide the row's tooltip.
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    // Then the rows.
+    await userEvent.keyboard("{Tab}");
     expect(focused()).toBe(`row ${both[0]!.trail}`);
-    const trail = query(".tl-data-table__text").getBoundingClientRect();
-    expect(trail.left).toBeLessThan(query(".tl-data-table__scroll").getBoundingClientRect().left);
+    expect(pastTrail()).toBe(true);
     await expect.poll(tipShown).toBe(both[0]!.region);
   });
 

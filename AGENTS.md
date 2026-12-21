@@ -148,6 +148,8 @@ React components and usage guidelines that apps install and build on.
   named in `test/emulate.ts`; say why wherever a test is left out.
 - In WebKit, focusing a control from script after a mouse click gives it no `:focus-visible`, so a
   forced focus ring fails: use the keyboard before a test reads focus rings.
+- WebKit scrolls to a control a moment after the key that focuses it, and skips the scroll if the next key
+  comes first: wait for the scroll before the next Tab in a test that relies on it.
 - WebKit can count the mouse as still down after many presses in one test: draw each thing a test
   compares on its own, then unmount it.
 - In WebKit a real press lands on whatever is on top: a test page with a fixed toast needs room to

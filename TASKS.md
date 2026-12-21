@@ -257,3 +257,6 @@ DataTable's page (`stories/components/data-table.stories.tsx`), a link from
 - [ ] Reword "main has moved on" now that nothing runs on a push (D-322): "start a new run to release
       its newer commit", not "the newer commit's run covers this one", and assert the full text —
       `scripts/release-plan.mjs`, `scripts/release-publish.mjs`, `test/release.test.ts`
+- [ ] On a very slow machine, WebKit's scroll to a focused row can come more than 100ms after its tooltip
+      shows, which hides the tooltip (seen at 101 to 120ms with 24 busy processes). Tell the focus scroll
+      from the person's own another way than by time — `src/components/data-table/DataTable.tsx`

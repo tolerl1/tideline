@@ -34,6 +34,10 @@ Each was shown by breaking the guarded code, seeing the test fail, and putting i
   tall. Test: `chips.browser.test.tsx` › tap targets
 - AC-8: Given the example's fake server answering every request 1.5s late, when the example check runs, then
   it passes (before: 10 of 13 failed). Test: `example.check.ts`
+- AC-9: Given 24 busy processes, when "on keyboard focus, skips cut-off cells scrolled out of the table's
+  box" runs 200 times on the iPhone, then every run passes (before: the box never scrolled in 8 of 61, and
+  CI failed on it), and it still fails if the table picks a cell that's out of view. Test:
+  `DataTable.browser.test.tsx` › long text. Added after this PR's first CI run
 
 ## Approach
 
@@ -62,4 +66,5 @@ for a test's sake.
       `test/catalog.test.ts`
 - [x] T3: controls — `Button.browser.test.tsx`, `chips.browser.test.tsx`, `InputButton.browser.test.tsx`
 - [x] T4: the example — `test/catalog/example.check.ts`, `vitest.catalog.config.ts`
-- [x] T5: bookkeeping — `TASKS.md`, `DECISIONS.md`, `AGENTS.md`
+- [x] T5: the scroll race — `src/components/data-table/DataTable.browser.test.tsx`
+- [x] T6: bookkeeping — `TASKS.md`, `DECISIONS.md`, `AGENTS.md`

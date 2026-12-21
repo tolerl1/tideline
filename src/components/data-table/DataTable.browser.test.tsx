@@ -2323,11 +2323,13 @@ describe("search", () => {
     expect(clear.query()).toBeNull();
     await userEvent.type(searchField()!, "ced{Enter}");
     expect(onSearchChange.mock.calls).toEqual([["ced"]]);
-    // In the field's end: 36px on a desktop.
+    // In the field's end: 36px with a mouse, 44px on a touch screen such as the iPhone run's.
     await expect.element(clear).toBeVisible();
     const clearing = clear.element();
     expect(clearing.closest(".tl-input__end")).not.toBeNull();
-    expect(clearing.getBoundingClientRect().width).toBe(36);
+    expect(clearing.getBoundingClientRect().width).toBe(
+      matchMedia("(pointer: coarse)").matches ? 44 : 36,
+    );
     expect(clearing.querySelector("svg")?.innerHTML).toBe(drawn("close"));
     await clear.click();
     // At once, with no pause, and focus back in the empty field.

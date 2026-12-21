@@ -1,6 +1,6 @@
 # DataTable, phone layout: select mode
 
-Status: building
+Status: in review
 
 ## Goal
 

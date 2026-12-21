@@ -236,6 +236,8 @@ DataTable's page (`stories/components/data-table.stories.tsx`), and a link from
 
 ## Later
 
+- [ ] The select-mode bar clears its swallowed outside tap on any pointer's cancel; clear it only
+      for the pointer that pressed — `src/components/data-table/DataTable.tsx`
 - [ ] A chip's pending focus move stays set when the app doesn't drop that filter; clear it when the
       chip keys change and the chip is still there, or focus leaves the chips —
       `src/components/data-table/FilterChips.tsx`

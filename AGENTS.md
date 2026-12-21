@@ -182,6 +182,8 @@ React components and usage guidelines that apps install and build on.
   page past a phone's width. Put a long example in a code block.
 - DataTable stacks its rows in a box 600px wide or narrower, whatever the window's width: a test of
   the wide layout at a phone's width puts the table in a box wider than 600px (D-379).
+- A `Menu` closes on a press outside it, but that press still reaches what's under it: where it
+  mustn't (a row that would tick), swallow the click, and only a pointer's (`detail > 0`).
 - WebKit doesn't match a `:has()` rule again when a child arrives later (such as a second button in
   an Input's end): mark the count with an attribute instead.
 

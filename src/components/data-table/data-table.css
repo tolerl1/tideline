@@ -1361,7 +1361,6 @@ thead .tl-data-table__filler {
   margin: 0;
   padding: 0 0.5rem;
   border: 0;
-  border-radius: var(--radius-md);
   background: none;
   color: var(--foreground);
   font: inherit;
@@ -1371,7 +1370,7 @@ thead .tl-data-table__filler {
 }
 
 .tl-data-table__sheet-row:not(:last-child) {
-  box-shadow: 0 1px 0 var(--border);
+  border-block-end: 1px solid var(--border);
 }
 
 .tl-data-table__sheet-label {

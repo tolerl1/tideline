@@ -451,6 +451,22 @@ describe("the data table guideline", () => {
       expect(text).toContain(phrase);
     }
   });
+
+  it("explains the phone's filter button, sheet and chips", () => {
+    for (const phrase of [
+      "**Sort and filters** are behind one button at the end of the search field",
+      '"Filter and sort, 2 filters on"',
+      "Without `onFiltersChange` it's named Sort",
+      "**Its sheet** opens on a first page",
+      "**Apply**, on any page, closes the sheet",
+      "**Cancel**, Escape or a tap outside closes it and drops the changes",
+      "**Clear all** clears every filter, not the search or the sort",
+      "**Chips** under the search field",
+      "`filtersOn` (a function of the count)",
+    ]) {
+      expect(text).toContain(phrase);
+    }
+  });
 });
 
 describe("the popover guideline", () => {

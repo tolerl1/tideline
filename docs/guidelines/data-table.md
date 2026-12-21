@@ -202,7 +202,10 @@ words: `filter`, `contains` and `selected` (functions that write "Filter Region"
 "3 selected"), `containsPlaceholder`, `searchOptions`, `noMatches` and `clearFilter`; for dates,
 `datePresets` (all four names); and for ranges, `min` and `max` (the fields' names), `minPlaceholder`,
 `maxPlaceholder`, `rangeTo`, the summaries `between`, `atLeast` and `upTo` ("2–8 mi", "at least 5 mi",
-"up to 8 mi"), `notANumber` and `minAboveMax`.
+"up to 8 mi"), `notANumber` and `minAboveMax`. On phones it also names the filter button and its
+sheet: `filterAndSort`, `filtersOn` (a function of the count), `sortOnly`, `chip`, `removeChip`,
+`chipsLabel`, `sortBy`, `noSort`, `sortSummary` (such as "Last report, newest first"), `ascending`,
+`descending`, `order`, `anyValue`, `back`, `clear`, `clearAll`, `cancel` and `apply`.
 
 ## Row actions
 
@@ -300,8 +303,8 @@ area past 40% of the table's visible width, only the checkboxes stay.
 In a box 600px wide or narrower, whatever the window's width, the rows stack: each row is one button
 with its name, a second line, a value at its end and an optional icon. The table picks the layout from
 its own width before it first draws, and follows it as it changes; keyboard focus, sort, search,
-filters, the page and the selection stay as they were. The phone's filters and select mode come in
-the next parts; for now the stacked layout has search, its own footers, and the states.
+filters, the page and the selection stay as they were. Select mode comes in the next part; for now
+the stacked layout has search, sort and filters, its own footers, and the states.
 
 - **`stacked`** chooses what each row shows, by column key: `primary` (the first column unless set),
   `secondary` (a list, joined by " · "; the next two columns unless set), `trailing` (the first number
@@ -320,6 +323,21 @@ the next parts; for now the stacked layout has search, its own footers, and the 
   opens (`onRowOpen`, or a link to `rowHref`), then the row's actions, then Close. An action closes
   the sheet and runs once focus is back on the row, so an app's own confirmation opens from there.
   During a reload, Open and the actions pause; if the row goes, or the table widens, the sheet closes.
+- **Sort and filters** are behind one button at the end of the search field, after its ×, with a
+  badge counting the filters that are on. Its name says the count: "Filter and sort, 2 filters on".
+  With no search field it stands alone above the rows. Without `onFiltersChange` it's named Sort and
+  sorts only, since phones have no headings to tap.
+- **Its sheet** opens on a first page: Sort by, with the sort that's on (or None), then one row per
+  shown column that filters, with its filter's summary (or Any). Each row opens its own page, with
+  Back and the page's heading: Sort lists every column, then Ascending and Descending; a filter's
+  page holds the same field, checklist, presets or range as its wide panel, with Clear while it's
+  on. Nothing changes while you choose: **Apply**, on any page, closes the sheet and reports the new
+  sort and filters at once, then the rows fade while they load. **Cancel**, Escape or a tap outside
+  closes it and drops the changes. **Clear all** clears every filter, not the search or the sort.
+  Typed text and ranges count at once on Back and Apply, and Enter in a field applies; a range that
+  isn't valid keeps Apply from closing until it's fixed.
+- **Chips** under the search field show each filter that's on, such as "Region: Foothills". Tapping
+  one removes that filter at once, and focus moves to the next chip, or back to the button.
 - **`stackedText`** replaces the stacked layout's words: `today`, `yesterday`, `day(date, thisYear)`,
   `other`, `open` and `close`.
 - **Footers.** `footer="pager"` is a slim row on phones: the range ("11–20 of 60"), then round 44px

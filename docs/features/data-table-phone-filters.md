@@ -146,5 +146,5 @@ scrolling page with every filter on it; the owner chose pages, as in the referen
 - [x] T5: Tap targets, pressed looks, high contrast, reduced motion, contrast —
       `src/components/touch.browser.test.tsx`, `forced-colors.browser.test.tsx`, `test/hover.test.ts`,
       `test/token-names.ts` and `docs/guidelines/color.md` if a new pair
-- [ ] T6: Guideline, story, TASKS — `docs/guidelines/data-table.md`,
+- [x] T6: Guideline, story, TASKS — `docs/guidelines/data-table.md`,
       `stories/components/data-table.stories.tsx`, `TASKS.md`

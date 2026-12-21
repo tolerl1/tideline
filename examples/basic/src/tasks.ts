@@ -25,7 +25,7 @@ export const PROJECTS = [
   "Spring cleaning",
   "Team offsite",
   "Newsletter",
-  "Budget review",
+  "Quarterly planning",
   "Garden plan",
   "Photo archive",
   "Book club",

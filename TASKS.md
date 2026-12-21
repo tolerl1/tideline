@@ -235,12 +235,12 @@ Files: `docs/guidelines/table-patterns.md`, `stories/support/guideline-links.ts`
 DataTable's page (`stories/components/data-table.stories.tsx`), a link from
 `docs/guidelines/data-table.md`, and the example app (`examples/basic`).
 
-- [ ] Delete: a confirmation ("Delete 2 trails?", Cancel focused), then a Toast with Undo; side by
+- [x] Delete: a confirmation ("Delete 2 trails?", Cancel focused), then a Toast with Undo; side by
       side on wide screens, Delete above Cancel on phones; the confirmation takes focus, keeps it and
       returns it (D-251, D-254, D-261)
-- [ ] Bulk edit: one form titled "Edit" whatever the count, "Mixed" where rows differ, only changed
+- [x] Bulk edit: one form titled "Edit" whatever the count, "Mixed" where rows differ, only changed
       fields saved, a "Save" button; the selection clears after saving (D-252, D-234)
-- [ ] Keep D-253's list (cell editing, wide grouping, arrow keys between cells, totals row,
+- [x] Keep D-253's list (cell editing, wide grouping, arrow keys between cells, totals row,
       right-click menus, swipe actions) out of every PR (D-253)
 
 ## Later

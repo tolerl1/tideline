@@ -140,7 +140,7 @@ scrolling page with every filter on it; the owner chose pages, as in the referen
       `InputButton.browser.test.tsx`
 - [x] T3: The filter button, badge and chips — `DataTable.tsx`, `FilterChips.tsx`, `filter-text.ts`,
       `data-table.css`, `StackedLayout.browser.test.tsx`
-- [ ] T4: The filter sheet: pages, Sort, filters, drafts, Clear all, Cancel, Apply — `FilterSheet.tsx`,
+- [x] T4: The filter sheet: pages, Sort, filters, drafts, Clear all, Cancel, Apply — `FilterSheet.tsx`,
       `Filter.tsx`, `DataTable.tsx`, `filter-text.ts`, `data-table.css`,
       `StackedLayout.browser.test.tsx`
 - [ ] T5: Tap targets, pressed looks, high contrast, reduced motion, contrast —

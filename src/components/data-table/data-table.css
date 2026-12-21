@@ -1318,6 +1318,155 @@ thead .tl-data-table__filler {
 }
 
 /*
+ * The filter sheet (D-238, D-392 to D-397): its body scrolls between the title and the foot, which
+ * stay in view. Only while open, so a closed sheet stays hidden.
+ */
+.tl-sheet.tl-data-table__filter-sheet[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tl-data-table__filter-sheet > :not(.tl-sheet__body) {
+  flex: none;
+}
+
+.tl-data-table__filter-sheet > .tl-sheet__body {
+  flex: 0 1 auto;
+  min-block-size: 0;
+  margin-inline: -1rem;
+  padding-inline: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Clear all, or Clear, at the start; Cancel and Apply at the end. */
+.tl-data-table__sheet-clear {
+  margin-inline-end: auto;
+}
+
+.tl-data-table__sheet-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+/* A first-page row: its label, its value, then a chevron, the whole row a 48px button. */
+.tl-data-table__sheet-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 3rem;
+  margin: 0;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--foreground);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tl-data-table__sheet-row:not(:last-child) {
+  box-shadow: 0 1px 0 var(--border);
+}
+
+.tl-data-table__sheet-label {
+  flex: none;
+  max-inline-size: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tl-data-table__sheet-value {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tl-data-table__sheet-row[data-on] > .tl-data-table__sheet-value {
+  color: var(--accent-text);
+  font-weight: var(--weight-medium);
+}
+
+.tl-data-table__sheet-row > .tl-icon {
+  flex: none;
+  color: var(--muted-foreground);
+}
+
+@media (hover: hover) {
+  .tl-data-table__sheet-row:hover {
+    background-color: var(--tl-button-ghost-hover);
+  }
+}
+
+.tl-data-table__sheet-row:active {
+  background-color: var(--pressed);
+}
+
+.tl-data-table__sheet-row:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+/* A page's Back and heading; the heading takes focus from script only, with no ring. */
+.tl-data-table__sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-block: -0.5rem 0.5rem;
+  margin-inline-start: -0.5rem;
+}
+
+.tl-data-table__sheet-heading {
+  min-inline-size: 0;
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.tl-data-table__sheet-heading:focus {
+  outline: none;
+}
+
+.tl-data-table__sort-choices + .tl-data-table__sort-choices {
+  margin-block-start: 1rem;
+}
+
+@media (forced-colors: active) {
+  .tl-data-table__sheet-row:active {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  .tl-data-table__sheet-row:active > * {
+    color: inherit;
+  }
+}
+
+@media (forced-colors: active) and (hover: hover) {
+  .tl-data-table__sheet-row:hover {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  .tl-data-table__sheet-row:hover > * {
+    color: inherit;
+  }
+}
+
+/*
  * The filter chips (D-237, D-395): pills on the accent's soft tint, each a button whose tap area is
  * the pill's height plus room around it, 44px on phones and touch screens.
  */

@@ -34,6 +34,7 @@ import {
   type FilterColumn,
 } from "./Filter.js";
 import { FilterChips, type Chip } from "./FilterChips.js";
+import { FilterSheet, type FilterDraft } from "./FilterSheet.js";
 import {
   FILTER_TEXT,
   NO_RESULTS,
@@ -1218,6 +1219,35 @@ export function DataTable<Row>({
         : filterWords.filtersOn(chips.length);
   const [sheetOpen, setSheetOpen] = useState(false);
   const sheetButtonRef = useRef<HTMLButtonElement>(null);
+  /** Where focus goes once the sheet has closed: its button, or, turned wide, search or the table. */
+  const sheetRefocus = useRef(false);
+  const closeSheet = (): void => {
+    sheetRefocus.current = true;
+    setSheetOpen(false);
+  };
+  // The sheet closes, dropping its draft, when the table turns wide (D-400).
+  const sheetShown = sheetOpen && stacked;
+  useLayoutEffect(() => {
+    if (sheetOpen && !stacked) {
+      closeSheet();
+    }
+    if (!sheetShown && sheetRefocus.current) {
+      sheetRefocus.current = false;
+      (sheetButtonRef.current ?? searchRef.current ?? tableRef.current)?.focus();
+    }
+  });
+  const applySheet = (changed: Partial<FilterDraft>): void => {
+    closeSheet();
+    if (changed.sort !== undefined && changed.sort !== null) {
+      if (sort === undefined) {
+        setOwnSort(changed.sort);
+      }
+      onSortChange?.(changed.sort);
+    }
+    if (changed.filters !== undefined) {
+      changeFilters(changed.filters);
+    }
+  };
   const sheetButton =
     searchLabel !== undefined ? (
       <InputButton
@@ -2276,6 +2306,21 @@ export function DataTable<Row>({
         </span>
       ) : null}
       <div ref={tipRef} popover="manual" aria-hidden="true" className="tl-data-table__tip" />
+      {sheetShown ? (
+        <FilterSheet
+          sortColumns={columns.map((column) => ({
+            key: column.key,
+            label: column.label,
+            type: column.type ?? "text",
+          }))}
+          filterColumns={sheetFilters}
+          start={{ sort: sorted, filters: onesOn(filtered) }}
+          filters={onFiltersChange !== undefined}
+          text={filterWords}
+          onApply={applySheet}
+          onClose={closeSheet}
+        />
+      ) : null}
       {detailsRow === undefined ? null : (
         <DetailsSheet
           title={contentOf(detailsRow, lineColumns.primary)}

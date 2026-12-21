@@ -19,6 +19,7 @@ import {
   type DataTableFilters,
   type DataTableFooter,
   type DataTableProps,
+  type DataTableSort,
 } from "./DataTable.js";
 import { STACKED_TEXT } from "./stacked-text.js";
 
@@ -1349,6 +1350,409 @@ describe("chips", () => {
     expect(linesOf()[0]?.startsWith("Trail 11 |")).toBe(true);
     await screen.getByRole("button", { name: "Remove Distance: 2–8 mi" }).click();
     expect(linesOf()[0]?.startsWith("Trail 1 |")).toBe(true);
+  });
+});
+
+/** The open sheet's dialog. */
+const dialog = (): HTMLDialogElement => {
+  const open = sheet();
+  if (open === null) {
+    throw new Error("no open sheet");
+  }
+  return open;
+};
+/** The first page's rows, by name. */
+const sheetRows = (): (string | null)[] =>
+  [...dialog().querySelectorAll(".tl-data-table__sheet-row")].map((row) =>
+    row.getAttribute("aria-label"),
+  );
+const footButtons = (): string[] =>
+  [...dialog().querySelectorAll(".tl-sheet__actions button")].map((button) => button.textContent);
+const activeLabel = (): string | null | undefined =>
+  document.activeElement?.getAttribute("aria-label") ?? document.activeElement?.textContent;
+
+/** A column with more than six choices, so its checklist gets a search field. */
+const PLACES = Array.from({ length: 12 }, (_, index) => ({
+  value: `Place ${index + 1}`,
+  count: index,
+}));
+
+describe("filter sheet", () => {
+  it("opens on its first page: Sort, each filter, then Clear all, Cancel and Apply (D-238)", async () => {
+    const screen = await render(
+      <Filtered
+        defaultFilters={{ region: { values: ["Foothills"] } }}
+        sort={{ key: "report", direction: "descending" }}
+      />,
+    );
+    await screen.getByRole("button", { name: "Filter and sort, 1 filter on" }).click();
+    await expect.element(screen.getByRole("dialog", { name: "Filter and sort" })).toBeVisible();
+    expect(sheetButton().getAttribute("aria-expanded")).toBe("true");
+    expect(sheetRows()).toEqual([
+      "Sort by, Last report, newest first",
+      "Trail, Any",
+      "Region, Foothills",
+      "Last report, Any",
+      "Distance, Any",
+      "Status, Any",
+    ]);
+    expect(activeLabel()).toBe("Sort by, Last report, newest first");
+    expect(footButtons()).toEqual(["Clear all", "Cancel", "Apply"]);
+    // Tab and Shift+Tab stay inside, or pass through the browser's own controls (the body).
+    const reached: Array<Element | null> = [];
+    for (const key of [...Array.from({ length: 12 }, () => "{Tab}"), "{Shift>}{Tab}{/Shift}"]) {
+      // oxlint-disable-next-line no-await-in-loop -- key presses happen in order
+      await userEvent.keyboard(key);
+      reached.push(document.activeElement);
+    }
+    expect(
+      reached.filter((element) => element !== document.body && !dialog().contains(element)),
+    ).toEqual([]);
+    expect(reached.filter((element) => dialog().contains(element)).length).toBeGreaterThan(8);
+  });
+
+  it('says "None" with no sort, and leaves out hidden and unfiltered columns (D-399)', async () => {
+    const screen = await render(
+      <Filtered
+        columns={[...FILTER_COLUMNS.slice(0, 4), { key: "status", label: "Status", filter: false }]}
+        defaultView={{ hidden: ["distance"] }}
+      />,
+    );
+    await screen.getByRole("button", { name: "Filter and sort" }).click();
+    expect(sheetRows()).toEqual(["Sort by, None", "Trail, Any", "Region, Any", "Last report, Any"]);
+  });
+
+  it("points the chevrons the other way in right-to-left text", async () => {
+    const screen = await render(
+      <div dir="rtl">
+        <Filtered />
+      </div>,
+    );
+    await screen.getByRole("button", { name: "Filter and sort" }).click();
+    const chevron = query(".tl-data-table__sheet-row .tl-icon", dialog());
+    expect(getComputedStyle(chevron).transform).toBe("matrix(-1, 0, 0, 1, 0, 0)");
+    await userEvent.click(query("[data-page='region']", dialog()));
+    const back = query(".tl-data-table__sheet-head .tl-icon", dialog());
+    expect(getComputedStyle(back).transform).toBe("matrix(-1, 0, 0, 1, 0, 0)");
+  });
+
+  it("opens a page with Back and its own heading, which takes focus; Back returns to its row (D-396)", async () => {
+    const screen = await render(<Filtered />);
+    await screen.getByRole("button", { name: "Filter and sort" }).click();
+    await screen.getByRole("button", { name: "Region, Any" }).click();
+    expect(document.activeElement?.textContent).toBe("Region");
+    expect(document.activeElement?.tagName).toBe("H3");
+    // The dialog keeps its name.
+    await expect.element(screen.getByRole("dialog", { name: "Filter and sort" })).toBeVisible();
+    expect(footButtons()).toEqual(["Cancel", "Apply"]);
+    await screen.getByRole("checkbox", { name: /North Ridge/ }).click();
+    // Clear shows while the draft's filter is on, and gives focus to the heading.
+    expect(footButtons()).toEqual(["Clear", "Cancel", "Apply"]);
+    await screen.getByRole("button", { name: "Clear", exact: true }).click();
+    expect(footButtons()).toEqual(["Cancel", "Apply"]);
+    expect(document.activeElement?.textContent).toBe("Region");
+    await screen.getByRole("checkbox", { name: /Foothills/ }).click();
+    await screen.getByRole("button", { name: "Back" }).click();
+    expect(activeLabel()).toBe("Region, Foothills");
+  });
+
+  it("closes from any page with Escape, reporting nothing", async () => {
+    const onFiltersChange = vi.fn<(filters: DataTableFilters) => void>();
+    const screen = await render(<Filtered onFiltersChange={onFiltersChange} />);
+    await screen.getByRole("button", { name: "Filter and sort" }).click();
+    await screen.getByRole("button", { name: "Region, Any" }).click();
+    await screen.getByRole("checkbox", { name: /North Ridge/ }).click();
+    await userEvent.keyboard("{Escape}");
+    expect(sheet()).toBeNull();
+    expect(onFiltersChange).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(sheetButton());
+  });
+
+  it("holds the filters' own controls: text, checklist with search over 6, date and number", async () => {
+    const screen = await render(
+      <Filtered
+        columns={[
+          ...FILTER_COLUMNS,
+          { key: "place", label: "Place", type: "options", options: PLACES },
+        ]}
+      />,
+    );
+    await screen.getByRole("button", { name: "Filter and sort" }).click();
+    const pageOf = async (name: string): Promise<void> => {
+      await screen.getByRole("button", { name: `${name}, Any` }).click();
+    };
+    await pageOf("Trail");
+    await expect.element(screen.getByRole("textbox", { name: "Trail contains" })).toBeVisible();
+    await screen.getByRole("button", { name: "Back" }).click();
+    await pageOf("Last report");
+    await expect.element(screen.getByRole("radio", { name: "Last 7 days" })).toBeVisible();
+    await screen.getByRole("button", { name: "Back" }).click();
+    await pageOf("Distance");
+    await expect.element(screen.getByRole("textbox", { name: "Minimum distance" })).toBeVisible();
+    await screen.getByRole("button", { name: "Back" }).click();
+    await pageOf("Region");
+    expect(screen.getByRole("dialog").getByRole("checkbox").elements()).toHaveLength(3);
+    expect(document.querySelector("dialog [aria-label='Search region']")).toBeNull();
+    await screen.getByRole("button", { name: "Back" }).click();
+    await pageOf("Place");
+    await screen.getByRole("textbox", { name: "Search place" }).fill("Place 1");
+    expect(screen.getByRole("dialog").getByRole("checkbox").elements()).toHaveLength(4);
+  });
+
+  it("sorts on its page: every column, then the order, off until a column is chosen", async () => {
+    const onSortChange = vi.fn<(sort: DataTableSort) => void>();
+    const onFiltersChange = vi.fn<(filters: DataTableFilters) => void>();
+    const screen = await render(
+      <Filtered
+        onSortChange={onSortChange}
+        onFiltersChange={onFiltersChange}
+        defaultView={{ hidden: ["distance"] }}
+      />,
+    );
+    await screen.getByRole("button", { name: "Filter and sort" }).click();
+    await screen.getByRole("button", { name: "Sort by, None" }).click();
+    expect(document.activeElement?.textContent).toBe("Sort by");
+    const columns = screen.getByRole("radiogroup", { name: "Sort by" });
+    expect(
+      columns
+        .getByRole("radio")
+        .elements()
+        .map((radio) => radio.closest("label")?.textContent),
+    ).toEqual(["Trail", "Region", "Last report", "Distance", "Status"]);
+    const order = screen.getByRole("radiogroup", { name: "Order" });
+    expect(
+      order
+        .getByRole("radio")
+        .elements()
+        .map((radio) => [radio.matches(":disabled"), radio.matches(":checked")]),
+    ).toEqual([
+      [true, false],
+      [true, false],
+    ]);
+    expect(footButtons()).toEqual(["Cancel", "Apply"]);
+    await columns.getByRole("radio", { name: "Distance" }).click();
+    await expect.element(order.getByRole("radio", { name: "Ascending" })).toBeChecked();
+    await columns.getByRole("radio", { name: "Last report" }).click();
+    await expect.element(order.getByRole("radio", { name: "Descending" })).toBeChecked();
+    await order.getByRole("radio", { name: "Ascending" }).click();
+    await screen.getByRole("button", { name: "Back" }).click();
+    expect(activeLabel()).toBe("Sort by, Last report, oldest first");
+    expect(onSortChange).not.toHaveBeenCalled();
+    await screen.getByRole("button", { name: "Apply" }).click();
+    expect(onSortChange.mock.calls).toEqual([[{ key: "report", direction: "ascending" }]]);
+    expect(onFiltersChange).not.toHaveBeenCalled();
+  });
+
+  it("reports nothing until Apply, then the whole draft once, with focus back on the button (D-238)", async () => {
+    const onFiltersChange = vi.fn<(filters: DataTableFilters) => void>();
+    const onSortChange = vi.fn<(sort: DataTableSort) => void>();
+    const screen = await render(
+      <Filtered
+        onFiltersChange={onFiltersChange}
+        onSortChange={onSortChange}
+        defaultSort={{ key: "trail", direction: "ascending" }}
+        defaultFilters={{ distance: { min: 2 } }}
+      />,
+    );
+    const before = linesOf();
+    await userEvent.click(sheetButton());
+    await screen.getByRole("button", { name: "Region, Any" }).click();
+    await screen.getByRole("checkbox", { name: /North Ridge/ }).click();
+    await screen.getByRole("button", { name: "Back" }).click();
+    await screen.getByRole("button", { name: /^Sort by/ }).click();
+    await screen.getByRole("radio", { name: "Descending" }).click();
+    await screen.getByRole("button", { name: "Back" }).click();
+    expect(onFiltersChange).not.toHaveBeenCalled();
+    expect(chipTexts()).toEqual(["Distance: at least 2 mi"]);
+    expect(linesOf()).toEqual(before);
+    // On a filter page too, Apply applies the whole sheet.
+    await screen.getByRole("button", { name: "Trail, Any" }).click();
+    await screen.getByRole("button", { name: "Apply" }).click();
+    expect(sheet()).toBeNull();
+    expect(onFiltersChange.mock.calls).toEqual([
+      [{ distance: { min: 2 }, region: { values: ["North Ridge"] } }],
+    ]);
+    expect(onSortChange.mock.calls).toEqual([[{ key: "trail", direction: "descending" }]]);
+    expect(document.activeElement).toBe(sheetButton());
+    expect(chipTexts()).toEqual(["Region: North Ridge", "Distance: at least 2 mi"]);
+  });
+
+  it("Clear all clears the draft's filters only, and does nothing with none", async () => {
+    const onFiltersChange = vi.fn<(filters: DataTableFilters) => void>();
+    const onSearchChange = vi.fn<(search: string) => void>();
+    const screen = await render(
+      <Filtered
+        onFiltersChange={onFiltersChange}
+        onSearchChange={onSearchChange}
+        defaultSearch="Cedar"
+        defaultSort={{ key: "trail", direction: "ascending" }}
+        defaultFilters={TWO_ON}
+      />,
+    );
+    await userEvent.click(sheetButton());
+    await screen.getByRole("button", { name: "Clear all" }).click();
+    expect(sheetRows()).toEqual([
+      "Sort by, Trail, A to Z",
+      "Trail, Any",
+      "Region, Any",
+      "Last report, Any",
+      "Distance, Any",
+      "Status, Any",
+    ]);
+    expect(onFiltersChange).not.toHaveBeenCalled();
+    await screen.getByRole("button", { name: "Clear all" }).click();
+    expect(sheetRows()[0]).toBe("Sort by, Trail, A to Z");
+    await screen.getByRole("button", { name: "Apply" }).click();
+    expect(onFiltersChange.mock.calls).toEqual([[{}]]);
+    expect(onSearchChange).not.toHaveBeenCalled();
+    expect(screen.getByRole("searchbox").element()).toHaveProperty("value", "Cedar");
+  });
+
+  it("goes back to page 1 after Apply with new filters, not with a new sort alone", async () => {
+    const screen = await render(<PagedFilters />);
+    await userEvent.click(sheetButton());
+    await screen.getByRole("button", { name: /^Sort by/ }).click();
+    await screen.getByRole("radio", { name: "Distance" }).click();
+    await screen.getByRole("button", { name: "Apply" }).click();
+    expect(linesOf()[0]?.startsWith("Trail 11 |")).toBe(true);
+    await userEvent.click(sheetButton());
+    await screen.getByRole("button", { name: "Clear all" }).click();
+    await screen.getByRole("button", { name: "Apply" }).click();
+    expect(linesOf()[0]?.startsWith("Trail 1 |")).toBe(true);
+  });
+
+  it.each(["Cancel", "the backdrop"] as const)(
+    "drops the draft on %s, and opens again on what's on (D-238)",
+    async (close) => {
+      const onFiltersChange = vi.fn<(filters: DataTableFilters) => void>();
+      const screen = await render(<Filtered onFiltersChange={onFiltersChange} />);
+      await userEvent.click(sheetButton());
+      await screen.getByRole("button", { name: "Region, Any" }).click();
+      await screen.getByRole("checkbox", { name: /Foothills/ }).click();
+      await (close === "Cancel"
+        ? screen.getByRole("button", { name: "Cancel" }).click()
+        : userEvent.click(screen.getByRole("dialog"), { position: { x: 20, y: -20 } }));
+      await vi.waitFor(() => expect(sheet()).toBeNull());
+      expect(onFiltersChange).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(sheetButton());
+      expect(sheetButton().getAttribute("aria-expanded")).toBe("false");
+      await userEvent.click(sheetButton());
+      expect(sheetRows()).toContain("Region, Any");
+    },
+  );
+
+  it("keeps the draft when the app changes the filters meanwhile, and Apply with no edits reports nothing (D-400)", async () => {
+    const onFiltersChange = vi.fn<(filters: DataTableFilters) => void>();
+    const screen = await render(
+      <Boxed columns={FILTER_COLUMNS} onFiltersChange={onFiltersChange} filters={{}} />,
+    );
+    await userEvent.click(sheetButton());
+    await screen.rerender(
+      <Boxed
+        columns={FILTER_COLUMNS}
+        onFiltersChange={onFiltersChange}
+        filters={{ region: { values: ["Foothills"] } }}
+      />,
+    );
+    expect(sheetRows()).toContain("Region, Any");
+    await screen.getByRole("button", { name: "Apply" }).click();
+    expect(onFiltersChange).not.toHaveBeenCalled();
+    expect(chipTexts()).toEqual(["Region: Foothills"]);
+  });
+
+  it("closes, reporting nothing, when the table turns wide (D-400)", async () => {
+    const onFiltersChange = vi.fn<(filters: DataTableFilters) => void>();
+    const screen = await render(<Filtered onFiltersChange={onFiltersChange} />);
+    await userEvent.click(sheetButton());
+    await screen.getByRole("button", { name: "Clear all" }).click();
+    await screen.rerender(<Filtered width={800} onFiltersChange={onFiltersChange} />);
+    await vi.waitFor(() => expect(sheet()).toBeNull());
+    expect(isTable()).toBe(true);
+    expect(onFiltersChange).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(screen.getByRole("searchbox").element());
+  });
+
+  it("takes typing at once on Back and Apply, and Enter applies (D-398)", async () => {
+    const onFiltersChange = vi.fn<(filters: DataTableFilters) => void>();
+    const screen = await render(<Filtered onFiltersChange={onFiltersChange} />);
+    await userEvent.click(sheetButton());
+    await screen.getByRole("button", { name: "Trail, Any" }).click();
+    await userEvent.type(screen.getByRole("textbox", { name: "Trail contains" }), "Ced");
+    await screen.getByRole("button", { name: "Back" }).click();
+    expect(sheetRows()).toContain("Trail, “Ced”");
+    await screen.getByRole("button", { name: "Distance, Any" }).click();
+    await userEvent.type(screen.getByRole("textbox", { name: "Minimum distance" }), "3");
+    await screen.getByRole("button", { name: "Apply" }).click();
+    expect(onFiltersChange.mock.calls).toEqual([
+      [{ trail: { contains: "Ced" }, distance: { min: 3 } }],
+    ]);
+    await userEvent.click(sheetButton());
+    await screen.getByRole("button", { name: "Trail, “Ced”" }).click();
+    await userEvent.type(screen.getByRole("textbox", { name: "Trail contains" }), "ar{Enter}");
+    expect(sheet()).toBeNull();
+    expect(onFiltersChange).toHaveBeenLastCalledWith({
+      trail: { contains: "Cedar" },
+      distance: { min: 3 },
+    });
+  });
+
+  it("keeps an invalid range from applying, with its message; Back drops it (D-398)", async () => {
+    const onFiltersChange = vi.fn<(filters: DataTableFilters) => void>();
+    const screen = await render(
+      <Filtered onFiltersChange={onFiltersChange} defaultFilters={{ distance: { min: 2 } }} />,
+    );
+    await userEvent.click(sheetButton());
+    await screen.getByRole("button", { name: "Distance, at least 2 mi" }).click();
+    await userEvent.type(screen.getByRole("textbox", { name: "Maximum distance" }), "1");
+    await screen.getByRole("button", { name: "Apply" }).click();
+    expect(sheet()).not.toBeNull();
+    await expect.element(screen.getByText("Min is more than max")).toBeVisible();
+    await userEvent.type(screen.getByRole("textbox", { name: "Maximum distance" }), "{Enter}");
+    expect(sheet()).not.toBeNull();
+    await screen.getByRole("button", { name: "Back" }).click();
+    expect(sheetRows()).toContain("Distance, at least 2 mi");
+    await screen.getByRole("button", { name: "Apply" }).click();
+    expect(sheet()).toBeNull();
+    expect(onFiltersChange).not.toHaveBeenCalled();
+  });
+
+  it("scrolls a long list between the title and the foot on a short phone", async () => {
+    await page.viewport(360, 640);
+    const many = Array.from({ length: 30 }, (_, index) => ({ value: `Place ${index + 1}` }));
+    const screen = await render(
+      <Filtered
+        width={340}
+        columns={[
+          ...FILTER_COLUMNS,
+          { key: "place", label: "Place", type: "options", options: many },
+        ]}
+      />,
+    );
+    await userEvent.click(sheetButton());
+    await screen.getByRole("button", { name: "Place, Any" }).click();
+    const body = query(".tl-sheet__body", dialog());
+    const apply = screen.getByRole("button", { name: "Apply" }).element().getBoundingClientRect();
+    const search = screen.getByRole("textbox", { name: "Search place" }).element();
+    expect({
+      scrolls: body.scrollHeight > body.clientHeight,
+      footInView: apply.bottom <= window.innerHeight,
+      inside: dialog().getBoundingClientRect().bottom <= window.innerHeight,
+      search: search.getBoundingClientRect().top >= body.getBoundingClientRect().top,
+    }).toEqual({ scrolls: true, footInView: true, inside: true, search: true });
+  });
+
+  it('is Sort alone without filters: titled "Sort", no Back, Cancel and Apply (D-393)', async () => {
+    const onSortChange = vi.fn<(sort: DataTableSort) => void>();
+    const screen = await render(<Boxed searchLabel="Search trails" onSortChange={onSortChange} />);
+    await screen.getByRole("button", { name: "Sort", exact: true }).click();
+    await expect.element(screen.getByRole("dialog", { name: "Sort" })).toBeVisible();
+    expect(dialog().querySelector(".tl-data-table__sheet-row")).toBeNull();
+    expect(screen.getByRole("button", { name: "Back" }).query()).toBeNull();
+    expect(footButtons()).toEqual(["Cancel", "Apply"]);
+    await screen.getByRole("radio", { name: "Distance" }).click();
+    await screen.getByRole("button", { name: "Apply" }).click();
+    expect(onSortChange.mock.calls).toEqual([[{ key: "distance", direction: "ascending" }]]);
+    expect(linesOf()).toHaveLength(3);
   });
 });
 

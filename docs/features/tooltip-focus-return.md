@@ -1,13 +1,13 @@
 # Tooltip after a closing popover
 
-Status: building
+Status: in review
 
 ## Goal
 
 When a popover closes, such as a DataTable column filter closed with Escape, the browser gives focus
 back to its button before it has finished closing. The button's Tooltip then tries to open, and
 Chromium refuses while the other popover is still closing: the page logs an uncaught
-`InvalidStateError` and the tooltip doesn't show. Found by the example app's browser check (D-416).
+`InvalidStateError` and the tooltip doesn't show. Found by the example app's browser check.
 
 ## Acceptance criteria
 
@@ -36,5 +36,5 @@ that expect it at once.
 
 ## Tasks
 
-- [ ] T1: the fix and its test — `src/components/tooltip/Tooltip.tsx`, `Tooltip.browser.test.tsx`,
+- [x] T1: the fix and its test — `src/components/tooltip/Tooltip.tsx`, `Tooltip.browser.test.tsx`,
       `AGENTS.md`, `DECISIONS.md`

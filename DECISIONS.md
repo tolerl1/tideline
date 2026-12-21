@@ -880,6 +880,3 @@ the agent for the owner to review.
   call: the details)
 - D-425 After its action, a Toast gives focus back to where it came from, if that's still on the page
   and the action didn't move focus itself. (agent's call)
-- D-426 F16b's edit form is a drawer (`placement="end"`) on wide screens and a bottom sheet at 600px
-  and narrower, with the same fields for one row or many, and starts with the hint "Only the fields you
-  change are saved. "Mixed" means the rows have different values." (user)

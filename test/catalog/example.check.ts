@@ -308,7 +308,7 @@ describe("Tasks", () => {
 
       // Selection, with the app's action.
       await page.locator(".tl-data-table tbody input[type=checkbox]").first().check();
-      expect(await page.getByText("1 selected").count()).toBe(1);
+      expect(await page.locator(".tl-data-table__bar-count").innerText()).toBe("1 selected");
       await page.getByRole("button", { name: "Mark done" }).click();
       await toastSays(page, "Marked 1 task done.");
 
@@ -335,7 +335,9 @@ describe("Tasks", () => {
       await expect.poll(async () => onlyAlbums(page)).toBe(true);
       await page.getByRole("button", { name: "Select", exact: true }).click();
       await page.locator(".tl-data-table__list .tl-data-table__stacked-row").first().click();
-      expect(await page.getByText("1 selected").locator("visible=true").count()).toBe(1);
+      expect(
+        await page.locator(".tl-data-table__select-count").locator("visible=true").innerText(),
+      ).toBe("1 selected");
     }));
 
   it("adds a task in a sheet, checking its title first", () =>
@@ -372,7 +374,9 @@ describe("Tasks", () => {
       await go(page, "Tasks");
       await rowsLoaded(page);
       await page.getByRole("button", { name: "More task actions" }).click();
-      await page.getByRole("menuitemcheckbox", { name: "Make the next request fail" }).click();
+      const failItem = page.getByRole("menuitemcheckbox", { name: "Make the next request fail" });
+      await failItem.click();
+      await expect.poll(async () => failItem.getAttribute("aria-checked")).toBe("true");
       await page.keyboard.press("Escape");
       await page.getByRole("button", { name: "Next" }).click();
       await expect.poll(async () => page.getByText("Tasks didn't load").count()).toBe(1);

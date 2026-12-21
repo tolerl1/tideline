@@ -55,12 +55,15 @@ let added = 0;
 /** Called when the next request has failed, so the page's switch can turn itself off. */
 let failNext: (() => void) | null = null;
 
-/** Waits 300–600 ms, like a network round trip, and fails if asked to. */
+/**
+ * Waits 300–600 ms, like a network round trip, and fails if asked to. The request made next is the
+ * one that fails, decided as it starts: one still waiting from before never takes the failure.
+ */
 async function roundTrip(): Promise<void> {
+  const failed = failNext;
+  failNext = null;
   await new Promise((done) => setTimeout(done, 300 + Math.random() * 300));
-  if (failNext !== null) {
-    const failed = failNext;
-    failNext = null;
+  if (failed !== null) {
     failed();
     throw new Error("The server didn't answer.");
   }

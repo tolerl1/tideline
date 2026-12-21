@@ -896,3 +896,5 @@ the agent for the owner to review.
   environment (D-324) and a server snapshot for `useTheme` stay listed. (user)
 - D-432 Finished entries leave the Later list. Exporting the breakpoints to JS is dropped: nothing in
   the theme runtime needs them. (agent's call)
+- D-437 Two more flaky tests, found by the component fixes' CI run, get their own `test:` PR, merged
+  before that one. (user)

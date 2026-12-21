@@ -135,6 +135,20 @@ async function rowsLoaded(page: Page): Promise<void> {
   await expect.poll(async () => page.locator('[aria-busy="true"]').count()).toBe(0);
 }
 
+/**
+ * Waits for the wide table to show rows that all have this text in a column. Playwright looks at every
+ * frame, and gives the fake server and a busy machine half a minute.
+ */
+async function rowsShow(page: Page, column: number, text: string): Promise<void> {
+  await page.waitForFunction(
+    ([selector, wanted]) => {
+      const cells = [...document.querySelectorAll<HTMLElement>(selector)];
+      return cells.length > 0 && cells.every((cell) => cell.innerText.trim() === wanted);
+    },
+    [`.tl-data-table tbody td:nth-child(${column})`, text] as const,
+  );
+}
+
 /** The label of what has focus: its own name, or its label's text. */
 async function focusedName(page: Page): Promise<string> {
   return page.evaluate(() => {
@@ -300,16 +314,13 @@ describe("Tasks", () => {
       expect(await page.getByText("1–10 of 120").count()).toBe(1);
 
       // A column filter, from the keyboard: Status → Blocked.
-      const statuses = page.locator(".tl-data-table tbody td:nth-child(4)");
       await page.getByRole("button", { name: "Filter Status" }).focus();
       await page.keyboard.press("Enter");
       await tabTo(page, /^Blocked/);
       await page.keyboard.press("Space");
       await page.keyboard.press("Escape");
+      await rowsShow(page, 4, "Blocked");
       await rowsLoaded(page);
-      await expect
-        .poll(async () => (await statuses.allInnerTexts()).every((status) => status === "Blocked"))
-        .toBe(true);
 
       // Selection, with the app's action.
       await page.locator(".tl-data-table tbody input[type=checkbox]").first().check();

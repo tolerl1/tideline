@@ -247,6 +247,9 @@ DataTable's page (`stories/components/data-table.stories.tsx`), a link from
 
 - [ ] Chromium warns that `position-visibility: anchors-visible` is deprecated (use `anchor-visible`):
       check which engines support the new value before switching — `src/components/tooltip/tooltip.css`
+- [ ] The patterns story carries out a held delete as soon as an edit is saved, but the edit's toast
+      replaces the delete's 300ms later: for that moment Undo does nothing. Dismiss the delete's toast
+      when it's carried out — `stories/support/table-patterns.tsx`
 - [ ] Flaky on CI: Toast's "styles the action: 40px…" read 44px (the phone size) at desktop width once
       (PR #57's `ci`, passed on a rerun); the test before it sets a phone viewport, so wait for the
       desktop width to apply before measuring — `src/components/toast/Toast.browser.test.tsx`

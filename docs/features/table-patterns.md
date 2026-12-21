@@ -1,6 +1,6 @@
 # Data table patterns
 
-Status: building
+Status: in review
 
 ## Goal
 

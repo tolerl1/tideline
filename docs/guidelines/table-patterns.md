@@ -9,11 +9,14 @@ delete with a confirmation and Undo, and one edit form for any number of rows. C
 Offer Delete as a row action and a selection action, with `tone: "danger"`. Pressing it asks first:
 
 ```tsx
+// `deleting` holds the rows to delete, or null while the sheet is closed.
+const count = deleting?.length ?? 1;
+
 <Sheet
   open={deleting !== null}
   onClose={() => setDeleting(null)}
   role="alertdialog"
-  title={deleting?.length === 1 ? "Delete this trail?" : `Delete ${deleting?.length} trails?`}
+  title={count === 1 ? "Delete this trail?" : `Delete ${count} trails?`}
   description="You can undo this right after it's deleted."
   actions={
     <>
@@ -25,7 +28,7 @@ Offer Delete as a row action and a selection action, with `tone: "danger"`. Pres
       </Button>
     </>
   }
-/>
+/>;
 ```
 
 - **Ask with the count:** "Delete 2 trails?", or "Delete this trail?" for one, whether it came from a
@@ -57,6 +60,8 @@ narrower, where a drawer would cover the whole screen.
 ```tsx
 // Your own hook over matchMedia: tideline has none.
 const phone = useMediaQuery("(max-width: 600px)");
+// `editing` holds the rows to edit, or null while the form is closed.
+const rows = editing ?? [];
 
 <Sheet
   open={editing !== null}
@@ -64,7 +69,7 @@ const phone = useMediaQuery("(max-width: 600px)");
   placement={phone ? "auto" : "end"}
   title="Edit"
   description={
-    editing.length > 1
+    rows.length > 1
       ? 'Only the fields you change are saved. "Mixed" means the rows have different values.'
       : undefined
   }

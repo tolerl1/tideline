@@ -345,6 +345,7 @@ the next parts; for now the stacked layout has search, its own footers, and the 
   <DataTable
     footer={{ wide: "pager", phone: "scroll" }}
     onFooterChange={(loading) => {
+      setLoading(true);
       setPage(1);
       reload(loading); // the first page, or the first rows to scroll
     }}

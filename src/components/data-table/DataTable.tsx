@@ -1320,7 +1320,7 @@ export function DataTable<Row>({
       setOwnPage(1);
     }
     trimFrom.current ??= rows;
-    scrollRef.current?.scrollTo({ top: 0 });
+    // One side is always a pager, whose box doesn't scroll: it's back at its top already.
     asks.current += 1;
     setAsk(null);
     setNearAt(null);

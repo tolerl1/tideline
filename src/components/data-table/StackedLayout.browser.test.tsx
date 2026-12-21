@@ -851,16 +851,16 @@ describe("footers", () => {
     }
   });
 
-  it("starts over on a change: page 1, top, request dropped, selection trimmed when rows land", async () => {
+  it("starts over on a change: page 1, the top, and a standing request dropped", async () => {
     const onFooterChange = vi.fn<(loading: "pager" | "scroll") => void>();
-    const onSelectionChange = vi.fn<(keys: string[]) => void>();
     const onPageChange = vi.fn<(page: number) => void>();
     // A request for more that never settles, so it would stand until dropped.
     const onLoadMore = vi.fn<() => Promise<void>>(() => new Promise<void>(() => {}));
-    const draw = (width: number, rows: Trail[]): React.ReactNode => (
+    // The rows stay the same throughout, so only the start-over can explain what changes.
+    const draw = (width: number): React.ReactNode => (
       <Boxed
         width={width}
-        rows={rows}
+        rows={MANY.slice(0, 20)}
         total={60}
         defaultPage={3}
         maxHeight={300}
@@ -868,6 +868,38 @@ describe("footers", () => {
         onFooterChange={onFooterChange}
         onPageChange={onPageChange}
         onLoadMore={onLoadMore}
+      />
+    );
+    const screen = await render(draw(800));
+    const box = query(".tl-data-table__scroll");
+    box.scrollTop = box.scrollHeight;
+    await vi.waitFor(() => expect(onLoadMore).toHaveBeenCalledTimes(1));
+    expect(box.scrollTop).toBeGreaterThan(0);
+    expect(query(".tl-data-table__end").textContent).toBe("Loading more…");
+    // To the phone's pager: page 1, though the app's first page was 3, with no onPageChange, and at
+    // the top.
+    await screen.rerender(draw(360));
+    await vi.waitFor(() => expect(onFooterChange.mock.calls).toEqual([["pager"]]));
+    expect(query(".tl-data-table__range").textContent).toBe("1–10 of 60");
+    expect(onPageChange).not.toHaveBeenCalled();
+    expect(box.scrollTop).toBe(0);
+    // Back to endless scroll with the same rows: the old request is gone, not "Loading more…".
+    await screen.rerender(draw(800));
+    await vi.waitFor(() => expect(onFooterChange.mock.calls).toEqual([["pager"], ["scroll"]]));
+    expect(box.scrollTop).toBe(0);
+    expect(query(".tl-data-table__end").textContent).toBe("Showing 20 of 60");
+    expect(onLoadMore).toHaveBeenCalledTimes(1);
+  });
+
+  it("trims the selection once the new rows land after a change", async () => {
+    const onSelectionChange = vi.fn<(keys: string[]) => void>();
+    const draw = (width: number, rows: Trail[]): React.ReactNode => (
+      <Boxed
+        width={width}
+        rows={rows}
+        total={60}
+        footer={{ wide: "scroll", phone: "pager" }}
+        onFooterChange={() => {}}
         selectionActions={[{ label: "Edit", onSelect: () => {} }]}
         onSelectionChange={onSelectionChange}
       />
@@ -875,24 +907,13 @@ describe("footers", () => {
     const screen = await render(draw(800, MANY.slice(0, 20)));
     await screen.getByRole("checkbox", { name: "Select Trail 1" }).click();
     await screen.getByRole("checkbox", { name: "Select Trail 12" }).click();
-    const box = query(".tl-data-table__scroll");
-    box.scrollTop = box.scrollHeight;
-    await vi.waitFor(() => expect(onLoadMore).toHaveBeenCalledTimes(1));
-    await expect.element(screen.getByText("Loading more…")).toBeInTheDocument();
-    // To the phone's pager: page 1, though the app's first page was 3, and no onPageChange.
+    // Kept through the switch, which would clear it as a page move, until the new rows land.
     await screen.rerender(draw(360, MANY.slice(0, 20)));
-    await vi.waitFor(() => expect(onFooterChange.mock.calls).toEqual([["pager"]]));
-    expect(query(".tl-data-table__range").textContent).toBe("1–10 of 60");
-    expect(onPageChange).not.toHaveBeenCalled();
-    // Kept until the new rows land, then trimmed to those among them.
+    await vi.waitFor(() => expect(isStacked()).toBe(true));
     expect(onSelectionChange.mock.calls).toEqual([[["m1"]], [["m1", "m12"]]]);
     await screen.rerender(draw(360, MANY.slice(0, 10)));
     await vi.waitFor(() => expect(onSelectionChange).toHaveBeenLastCalledWith(["m1"]));
-    // Back to endless scroll: at the top, with the old request gone.
-    await screen.rerender(draw(800, MANY.slice(0, 10)));
-    await vi.waitFor(() => expect(onFooterChange.mock.calls).toEqual([["pager"], ["scroll"]]));
-    expect(query(".tl-data-table__scroll").scrollTop).toBe(0);
-    expect(query(".tl-data-table__end").textContent).toBe("Showing 10 of 60");
+    expect(onSelectionChange).toHaveBeenCalledTimes(3);
   });
 });
 
@@ -925,6 +946,11 @@ const STATES: [string, Partial<DataTableProps<Trail>>][] = [
 ];
 
 const PHONE_PAGERS = ["pager", "capsule"] as const;
+/** Whether each paging chevron is flipped. */
+const flipped = (): boolean[] =>
+  [...document.querySelectorAll(".tl-data-table__chevron")].map(
+    (icon) => getComputedStyle(icon).transform !== "none",
+  );
 
 describe("phone pagers", () => {
   it("the pager row shows the range and pages with Previous and Next", async () => {
@@ -972,6 +998,21 @@ describe("phone pagers", () => {
     expect(paint(look.borderTopColor)).toEqual(resolveToken("input"));
     expect(look.boxShadow).not.toBe("none");
     expect(query("[aria-label='Next page']", capsule).getBoundingClientRect().height).toBe(44);
+  });
+
+  it.each(PHONE_PAGERS)("flips the chevrons in right-to-left text (%s)", async (phone) => {
+    const screen = await render(
+      <div dir="rtl">
+        <Boxed rows={MANY.slice(0, 10)} total={60} footer={{ wide: "pager", phone }} />
+      </div>,
+    );
+    expect(flipped()).toEqual([true, true]);
+    await screen.rerender(
+      <div dir="ltr">
+        <Boxed rows={MANY.slice(0, 10)} total={60} footer={{ wide: "pager", phone }} />
+      </div>,
+    );
+    expect(flipped()).toEqual([false, false]);
   });
 
   it.each(PHONE_PAGERS)("moves focus off a button as it turns off (%s)", async (phone) => {

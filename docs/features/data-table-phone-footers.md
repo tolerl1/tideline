@@ -44,7 +44,8 @@ browser (D-242, D-281). It also finishes D-385. `DataTable` stays unexported unt
   Test: `StackedLayout.browser.test.tsx` › footers › calls onFooterChange when pager turns to
   scroll and back; › keeps the page and calls nothing between pager and capsule; › calls it once
   before the first paint when a narrow box's way differs, and not when it's the same; › starts
-  over on a change: page 1, top, request dropped, selection trimmed when rows land
+  over on a change: page 1, the top, and a standing request dropped; › trims the selection once the
+  new rows land after a change
 
 - AC-3: The phone pager row (D-389):
   - In the stacked layout with the `pager` footer: the range ("11–20 of 60") at the start, in a
@@ -55,8 +56,9 @@ browser (D-242, D-281). It also finishes D-385. `DataTable` stays unexported unt
     to the other, or to the Tab-stop row when both are off: there's no Rows per page to go to, as
     D-331 does in the wide pager. Hidden in every state (D-248).
 
-  Test: `StackedLayout.browser.test.tsx` › footers › the pager row shows the range and pages with
-  Previous and Next; › moves focus off a button as it turns off; › hides the pager row in each state
+  Test: `StackedLayout.browser.test.tsx` › phone pagers › the pager row shows the range and pages
+  with Previous and Next; › flips the chevrons in right-to-left text; › moves focus off a button as
+  it turns off; › hides the phone pager in each state
 
 - AC-4: The capsule (D-390):
   - With `phone: "capsule"`: a pill, a group named by `pages`, with Previous, "2 of 6" (`pageOf`,
@@ -71,9 +73,9 @@ browser (D-242, D-281). It also finishes D-385. `DataTable` stays unexported unt
     The mockup uses the `--secondary` fill; `--card` is a deliberate difference (D-082) so the
     ghost buttons' hover and pressed fills show on it.
 
-  Test: `StackedLayout.browser.test.tsx` › footers › the capsule shows "2 of 6" and pages; › the
-  capsule sticks to the foot of the page and of a scrolling parent, then rests below the last row;
-  › hides the capsule in each state; `forced-colors.browser.test.tsx` › the capsule keeps its edge
+  Test: `StackedLayout.browser.test.tsx` › phone pagers › the capsule shows "2 of 6" and pages; ›
+  the capsule sticks to the foot of the page and of a scrolling parent, then rests below the last
+  row; › hides the phone pager in each state (capsule); `forced-colors.browser.test.tsx` › the capsule keeps its edge
 
 - AC-5: Endless scroll on phones: in the stacked layout with the `scroll` footer, the end note works
   as in the table (D-333 to D-336), under the rows and as wide as the list, and its Try again has a
@@ -171,3 +173,5 @@ to `phone: "capsule"`: one prop says everything about footers (user).
       `forced-colors.browser.test.tsx`
 - [x] T6: Story, guideline, `TASKS.md`, `DECISIONS.md` — `stories/components/data-table.stories.tsx`,
       `docs/guidelines/data-table.md`
+- [x] Learned: inline code in a guideline doesn't wrap, so a long one widened the DataTable docs page
+      past a phone's width; added to `AGENTS.md` › Watch for

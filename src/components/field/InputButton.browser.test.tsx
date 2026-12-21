@@ -135,6 +135,25 @@ describe("a plain Input", () => {
   });
 });
 
+/** A field whose clear button is there only while it has text. */
+function Clearable(): React.ReactNode {
+  const [value, setValue] = useState("");
+  return (
+    <Input
+      aria-label="Name"
+      value={value}
+      onChange={(event) => setValue(event.target.value)}
+      end={
+        <>
+          {value === "" ? null : (
+            <InputButton icon="close" label="Clear" onClick={() => setValue("")} />
+          )}
+        </>
+      }
+    />
+  );
+}
+
 describe("an end with nothing in it", () => {
   it.each([
     ["true", true],
@@ -161,25 +180,11 @@ describe("an end with nothing in it", () => {
   });
 
   it("keeps the field, its focus and its text as its button comes and goes", async () => {
-    function Clearable(): React.ReactNode {
-      const [value, setValue] = useState("");
-      return (
-        <Input
-          aria-label="Name"
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-          end={
-            <>
-              {value === "" ? null : (
-                <InputButton icon="close" label="Clear" onClick={() => setValue("")} />
-              )}
-            </>
-          }
-        />
-      );
-    }
     const screen = await render(<Clearable />);
-    const input = screen.getByRole("textbox").element() as HTMLInputElement;
+    const input = screen.getByRole("textbox").element();
+    if (!(input instanceof HTMLInputElement)) {
+      throw new Error("no field");
+    }
     const empty = getComputedStyle(input).paddingInlineEnd;
     input.focus();
     await userEvent.keyboard("Cedar");

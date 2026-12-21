@@ -903,4 +903,6 @@ the agent for the owner to review.
 - D-435 A chip's tap gives it focus, in Safari too, and its focus move is forgotten once focus leaves
   it. (agent's call)
 - D-436 Tooltip uses only `position-visibility: anchor-visible`: Chromium warns about the old spelling
-  even in a fallback. Browsers that don't know the new one use the property's default. (agent's call)
+  even in a fallback. Tried in Chromium 159 and WebKit 27.2; caniuse gives Chrome 157, Safari 27 and
+  Firefox 162. Older ones use the property's default, which MDN gives as the same behavior; none was
+  tried. (agent's call)

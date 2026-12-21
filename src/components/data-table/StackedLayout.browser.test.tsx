@@ -1312,6 +1312,23 @@ function PagedFilters(): React.ReactNode {
   );
 }
 
+const BOTH = {
+  region: { values: ["Foothills"] },
+  distance: { min: 2, max: 8 },
+} satisfies DataTableFilters;
+/** The chips of an app that keeps its filters whatever the table asks, beside another control. */
+const chipsFor = (filters: DataTableFilters): React.ReactNode => (
+  <>
+    <button type="button">Elsewhere</button>
+    <Boxed
+      searchLabel="Search trails"
+      columns={FILTER_COLUMNS}
+      filters={filters}
+      onFiltersChange={() => {}}
+    />
+  </>
+);
+
 describe("chips", () => {
   it("show each filter on as label and summary, named Remove (D-395)", async () => {
     const screen = await render(
@@ -1373,49 +1390,33 @@ describe("chips", () => {
   });
 
   describe("whose removal the app doesn't act on at once", () => {
-    const both = {
-      region: { values: ["Foothills"] },
-      distance: { min: 2, max: 8 },
-    } satisfies DataTableFilters;
-    const chips = (filters: DataTableFilters): React.ReactNode => (
-      <>
-        <button type="button">Elsewhere</button>
-        <Boxed
-          searchLabel="Search trails"
-          columns={FILTER_COLUMNS}
-          filters={filters}
-          onFiltersChange={() => {}}
-        />
-      </>
-    );
-
     it("leave focus alone when the filter goes later, once focus has moved on", async () => {
-      const screen = await render(chips(both));
+      const screen = await render(chipsFor(BOTH));
       await screen.getByRole("button", { name: "Remove Region: Foothills" }).click();
       const elsewhere = screen.getByRole("button", { name: "Elsewhere" }).element();
       elsewhere.focus();
-      await screen.rerender(chips({ distance: both.distance }));
+      await screen.rerender(chipsFor({ distance: BOTH.distance }));
       expect(chipTexts()).toEqual(["Distance: 2–8 mi"]);
       expect(document.activeElement).toBe(elsewhere);
     });
 
     it("don't take focus from the page either", async () => {
-      const screen = await render(chips(both));
+      const screen = await render(chipsFor(BOTH));
       await screen.getByRole("button", { name: "Remove Region: Foothills" }).click();
       const active = document.activeElement;
       if (active instanceof HTMLElement) {
         active.blur();
       }
-      await screen.rerender(chips({ distance: both.distance }));
+      await screen.rerender(chipsFor({ distance: BOTH.distance }));
       expect(document.activeElement).toBe(document.body);
     });
 
     it("still move focus on when the filter goes with focus on its chip", async () => {
-      const screen = await render(chips(both));
+      const screen = await render(chipsFor(BOTH));
       await screen.getByRole("button", { name: "Remove Region: Foothills" }).click();
       // Another filter changes first.
-      await screen.rerender(chips({ ...both, trail: { contains: "Cedar" } }));
-      await screen.rerender(chips({ trail: { contains: "Cedar" }, distance: both.distance }));
+      await screen.rerender(chipsFor({ ...BOTH, trail: { contains: "Cedar" } }));
+      await screen.rerender(chipsFor({ trail: { contains: "Cedar" }, distance: BOTH.distance }));
       expect(document.activeElement?.getAttribute("aria-label")).toBe("Remove Distance: 2–8 mi");
     });
   });

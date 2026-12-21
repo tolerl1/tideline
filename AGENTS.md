@@ -160,6 +160,11 @@ React components and usage guidelines that apps install and build on.
   anyway; a local run passes regardless when the example is installed, so the `ci` job is the proof.
 - Every browser test starts with the mouse in the page's corner (`test/browser-setup.ts`): a test that
   needs it elsewhere moves it there itself.
+- Touch, media features and safe areas belong to the browser page, which test files share one after
+  another, so `test/browser-setup.ts` sets them back before every test. Set them in a test or a
+  `beforeEach`, never once for a whole file (D-430).
+- A mock call is recorded before React draws what follows from it: wait for the text on the page, don't
+  read it once after waiting for the call.
 - A story in its own frame (`inline: false`) sends its default palette and mode back to the docs
   page, so previews are inline.
 - Storybook reloads a page whose toolbar changes while a story is still rendering, which loses the

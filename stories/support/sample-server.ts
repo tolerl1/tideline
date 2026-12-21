@@ -2,11 +2,7 @@
  * The stories' made-up "server": it searches and filters sample rows as an app's server would,
  * since the table itself never does (D-219). Tested in `test/sample-server.test.ts`.
  */
-import type {
-  DataTableDatePreset,
-  DataTableFilter,
-  DataTableFilters,
-} from "../../src/components/data-table/DataTable.js";
+import type { DataTableDatePreset, DataTableFilter, DataTableFilters } from "../../src/index.js";
 
 /** The made-up "today" the sample server counts dates back from, in its own time zone (D-351). */
 export const TODAY = "2026-12-20";

@@ -137,7 +137,7 @@ baseline, not a spec (D-082).
 - [x] F15b: DataTable, phone layout: the phone footers and the search field's own clear button
 - [x] F15c: DataTable, phone layout: the filter button with its badge, filter chips and the filter sheet
 - [x] F15d: DataTable, phone layout: select mode (D-401)
-- [ ] F15e: DataTable, phone layout: the export and the whole phone check (D-401)
+- [x] F15e: DataTable, phone layout: the export and the whole phone check (D-401)
 - [ ] F16: Data table patterns — delete with a confirmation and Undo, and bulk edit, as stories and a
       guideline linked from DataTable's
 

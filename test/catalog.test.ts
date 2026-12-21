@@ -325,16 +325,18 @@ describe.each([
   });
 });
 
-describe("the data table's page before it ships", () => {
-  it("says it's in progress and isn't in the package yet (D-300)", () => {
+describe("the data table's page now it ships", () => {
+  it("is no longer marked in progress, in Data display (D-180, D-300)", () => {
     const page = readFileSync(join(root, "stories", "components", "data-table.mdx"), "utf8");
-    expect(page).toContain("**In progress.** `DataTable` isn't in the package yet");
-    const index = readFileSync(join(root, "src", "index.ts"), "utf8");
-    const bundle = readFileSync(join(root, "src", "components.css"), "utf8");
-    const readme = readFileSync(join(root, "README.md"), "utf8");
-    expect(index).not.toContain("data-table");
-    expect(bundle).not.toContain("data-table");
-    expect(readme).not.toContain("DataTable");
+    const guide = readFileSync(join(root, "docs", "guidelines", "data-table.md"), "utf8");
+    const stories = readFileSync(
+      join(root, "stories", "components", "data-table.stories.tsx"),
+      "utf8",
+    );
+    expect(page).not.toContain("In progress");
+    expect(guide).not.toContain("isn't in the package yet");
+    expect(stories).toContain('title: "Data display/DataTable"');
+    expect(stories).not.toContain("components/data-table/");
   });
 });
 

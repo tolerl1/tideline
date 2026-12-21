@@ -839,3 +839,12 @@ the agent for the owner to review.
   `selectionText`: `start`, `stop`, `actions`, `selectAllShort`. (agent's call)
 - D-407 While Actions is open, a tap outside it only closes it: the table swallows that tap (D-240).
   (agent's call)
+- D-408 The whole phone check is one table with every phone part on, checked for focus, motion, fit
+  in a 320px box, touch and high contrast, and run in Chromium, WebKit and the emulated iPhone (F15e).
+  (agent's call)
+- D-409 The package exports `DataTable` and its prop and value types only; its sub-parts, defaults
+  and helpers stay internal. (agent's call)
+- D-410 The guideline asks apps to give the table a width, rather than the table measuring its
+  parent. (agent's call)
+- D-411 DataTable's page stays in the Data display folder (D-180), and the guide to choosing a control
+  says when to use it instead of a `List` (D-213). (user)

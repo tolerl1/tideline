@@ -224,6 +224,16 @@ describe("the choosing guideline", () => {
     }
   });
 
+  it("sends many records to DataTable and a few to List (D-213, D-411)", () => {
+    const flat = text.replaceAll(/\s+/g, " ");
+    expect(flat).toContain(
+      "**Many records to sort, compare and open,** such as reports or files: a [`DataTable`](data-table.md).",
+    );
+    expect(flat).toContain(
+      "For a handful of items in a card, with nothing to sort, search or select, a simple [`List`](list.md) is enough.",
+    );
+  });
+
   it("replaces the tables in the other three", () => {
     // Form fields keeps its Settings rows table, with Checkbox and Switch.
     for (const other of ["inputs", "selection", "chips"]) {
@@ -357,6 +367,11 @@ describe("the tooltip guideline", () => {
 
 describe("the data table guideline", () => {
   const text = read("data-table").replaceAll(/\s+/g, " ");
+
+  it("asks apps to give the table a width, since it picks its layout from it (D-410)", () => {
+    expect(text).toContain("Give the table a width");
+    expect(text).toContain("A box that sizes to its content takes its width from the table");
+  });
 
   it("says when to use a table or a list, and is linked from List", () => {
     for (const phrase of ["| `DataTable` ", "| [`List`](list.md) "]) {

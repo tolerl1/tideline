@@ -2,7 +2,6 @@
 // groups, the details sheet, keyboard, states, looks and contrast (F15a).
 import "../../tokens.css";
 import "../../components.css";
-import "./data-table.css";
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
@@ -10,7 +9,7 @@ import { commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
-import { holdsTouch, setTouch } from "../../../test/emulate.js";
+import { holdsTouch, setMedia, setTouch } from "../../../test/emulate.js";
 import { paint, paintedBackground, textContrast } from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import { Icon } from "../icon/Icon.js";
@@ -2609,5 +2608,247 @@ describe("select mode", () => {
       expect(document.querySelector(".tl-menu__list:popover-open")).toBeNull();
       expect(document.activeElement).not.toBe(document.body);
     });
+  });
+});
+
+/** Every phone part on at once: search, filters with chips, Select, groups, icons, Open, row
+ * actions and the pager row, with the search, filters, page and selection kept here (D-408). */
+function WholePhone({
+  width = 360,
+  dir = "ltr",
+  initial = [],
+  loading = false,
+}: {
+  width?: number;
+  dir?: "ltr" | "rtl";
+  initial?: string[];
+  loading?: boolean;
+}): React.ReactNode {
+  const [filters, setFilters] = useState<DataTableFilters>(TWO_ON);
+  const [search, setSearch] = useState("Trail");
+  const [shown, setShown] = useState(1);
+  const [keys, setKeys] = useState<string[]>(initial);
+  return (
+    <div dir={dir}>
+      <button type="button">Before</button>
+      <div style={{ inlineSize: width }}>
+        <Trails
+          columns={FILTER_COLUMNS}
+          rows={MANY.slice((shown - 1) * 10, shown * 10)}
+          total={60}
+          footer="pager"
+          page={shown}
+          onPageChange={setShown}
+          searchLabel="Search trails"
+          search={search}
+          onSearchChange={setSearch}
+          filters={filters}
+          onFiltersChange={setFilters}
+          sort={{ key: "status", direction: "descending" }}
+          groupBy="status"
+          stacked={{ icon: () => <Icon name="search" /> }}
+          onRowOpen={() => {}}
+          rowActions={[
+            { label: "Rename", onSelect: () => {} },
+            { label: "Delete", tone: "danger", onSelect: () => {} },
+          ]}
+          selectionActions={[
+            { label: "Edit", onSelect: () => {} },
+            { label: "Delete", tone: "danger", onSelect: () => {} },
+          ]}
+          selected={keys}
+          onSelectionChange={setKeys}
+          loading={loading}
+        />
+      </div>
+      <button type="button">After</button>
+    </div>
+  );
+}
+
+/** What has focus, as a short name: its label, or its text. */
+const focusName = (): string => {
+  const element = document.activeElement;
+  if (element === null || element === document.body) {
+    return "body";
+  }
+  if (element.classList.contains("tl-data-table__stacked-row")) {
+    return "row";
+  }
+  return (
+    element.getAttribute("aria-label") ??
+    (element instanceof HTMLInputElement ? (element.labels?.[0]?.textContent ?? "input") : null) ??
+    element.textContent
+  ).trim();
+};
+
+/** The names focus reaches from Before, one Tab at a time, up to After. */
+const tabOrder = async (): Promise<string[]> => {
+  query("button").focus();
+  const names: string[] = [];
+  for (let step = 0; step < 20 && names.at(-1) !== "After"; step += 1) {
+    // oxlint-disable-next-line no-await-in-loop -- key presses happen in order
+    await userEvent.keyboard("{Tab}");
+    names.push(focusName());
+  }
+  return names;
+};
+
+/** The parts that spill sideways. */
+const spilling = (): string[] =>
+  [
+    ".tl-data-table",
+    ".tl-data-table__toolbar",
+    ".tl-data-table__chips",
+    ".tl-data-table__list",
+    ".tl-data-table__footer",
+    ".tl-data-table__select-bar:not(.tl-data-table__select-sizer)",
+  ].flatMap((selector) => {
+    const part = document.querySelector(selector);
+    return part !== null && part.scrollWidth > part.clientWidth ? [selector] : [];
+  });
+
+describe.each(["ltr", "rtl"] as const)("whole phone table, %s", (dir) => {
+  /** The arrow key that moves forward in this direction. */
+  const forward = dir === "ltr" ? "{ArrowRight}" : "{ArrowLeft}";
+
+  it("tabs through the parts in order", async () => {
+    await render(<WholePhone dir={dir} />);
+    // Previous is off on page 1, so Tab passes it.
+    expect(await tabOrder()).toEqual([
+      "Search trails",
+      "Clear search",
+      "Filter and sort, 2 filters on",
+      "Select",
+      "Remove Region: Foothills",
+      "Remove Distance: 2–8 mi",
+      "row",
+      "Next page",
+      "After",
+    ]);
+  });
+
+  it("tabs through select mode in order, with the arrows inside the bar", async () => {
+    await render(<WholePhone dir={dir} initial={["m1"]} />);
+    // The bar covers search and filters, chips included (D-241); it's one Tab stop.
+    expect(await tabOrder()).toEqual(["Select all on this page", "row", "Next page", "After"]);
+    barCheck().focus();
+    await userEvent.keyboard(forward);
+    expect(document.activeElement).toBe(actionsButton());
+    await userEvent.keyboard(forward);
+    expect(document.activeElement).toBe(stopButton());
+    await userEvent.keyboard(forward);
+    expect(document.activeElement).toBe(barCheck());
+  });
+
+  it("sheets and menus take, keep and give back focus", async () => {
+    const screen = await render(<WholePhone dir={dir} />);
+    /** Tab and Shift+Tab stay inside the open sheet, or pass through the browser's own (the body). */
+    const keepsFocus = async (): Promise<void> => {
+      const reached: Array<Element | null> = [];
+      for (const key of [...Array.from({ length: 10 }, () => "{Tab}"), "{Shift>}{Tab}{/Shift}"]) {
+        // oxlint-disable-next-line no-await-in-loop -- key presses happen in order
+        await userEvent.keyboard(key);
+        reached.push(document.activeElement);
+      }
+      expect(
+        reached.filter((element) => element !== document.body && !dialog().contains(element)),
+      ).toEqual([]);
+    };
+
+    // The details sheet: Enter on a row opens it with focus inside; Escape gives it back.
+    const row = rowOf("m2");
+    row.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.element(screen.getByRole("dialog", { name: "Trail 2" })).toBeVisible();
+    expect(dialog().contains(document.activeElement)).toBe(true);
+    expect(
+      [...dialog().querySelectorAll(".tl-sheet__actions button")].map((b) => b.textContent),
+    ).toEqual(["Open", "Rename", "Delete", "Close"]);
+    await keepsFocus();
+    await userEvent.keyboard("{Escape}");
+    await vi.waitFor(() => expect(sheet()).toBeNull());
+    expect(focusedKey()).toBe("m2");
+
+    // The filter sheet: its first page, Sort's page with the arrows, a filter's page, then Escape.
+    sheetButton().focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.element(screen.getByRole("dialog", { name: "Filter and sort" })).toBeVisible();
+    expect(activeLabel()).toBe("Sort by, Status, Z to A");
+    await keepsFocus();
+    await screen.getByRole("button", { name: "Sort by, Status, Z to A" }).click();
+    await screen.getByRole("radio", { name: "Status" }).click();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(document.activeElement?.getAttribute("type")).toBe("radio");
+    expect(dialog().contains(document.activeElement)).toBe(true);
+    await screen.getByRole("button", { name: "Back" }).click();
+    await screen.getByRole("button", { name: "Region, Foothills" }).click();
+    expect(document.activeElement?.textContent).toBe("Region");
+    await userEvent.keyboard("{Escape}");
+    await vi.waitFor(() => expect(sheet()).toBeNull());
+    expect(document.activeElement).toBe(sheetButton());
+
+    // Select mode's Actions menu: the arrows move, Escape gives focus back to Actions.
+    theSelectButton().focus();
+    await userEvent.keyboard("{Enter}");
+    expect(document.activeElement).toBe(barCheck());
+    await userEvent.keyboard(" ");
+    actionsButton().focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await vi.waitFor(() => expect(openMenu()).not.toBeNull());
+    const items = screen.getByRole("menuitem").elements();
+    expect(document.activeElement).toBe(items[0]);
+    await userEvent.keyboard("{ArrowDown}");
+    expect(document.activeElement).toBe(items[1]);
+    await userEvent.keyboard("{Escape}");
+    await vi.waitFor(() => expect(openMenu()).toBeNull());
+    expect(document.activeElement).toBe(actionsButton());
+  });
+
+  it("fits a 320px box, and so does select mode", async () => {
+    const screen = await render(<WholePhone dir={dir} width={320} />);
+    expect(document.querySelectorAll(".tl-data-table__chip")).toHaveLength(2);
+    expect(spilling()).toEqual([]);
+    await screen.unmount();
+    await render(<WholePhone dir={dir} width={320} initial={["m1", "m2", "m3"]} />);
+    expect(barCount()).toBe("3 selected");
+    expect(spilling()).toEqual([]);
+  });
+});
+
+describe("whole phone table and motion", () => {
+  it("stops every transition under reduced motion", async () => {
+    noMotion.remove();
+    try {
+      // In select mode, Enter on a row opens its sheet; then the table loads again.
+      const screen = await render(<WholePhone initial={["m1"]} />);
+      rowOf("m2").focus();
+      await userEvent.keyboard("{Enter}");
+      await vi.waitFor(() => expect(sheet()).not.toBeNull());
+      await screen.rerender(<WholePhone loading initial={["m1"]} />);
+      expect(selectBar()).not.toBeNull();
+      /** Every part of the table and the open sheet, with its pseudo-elements, that still moves. */
+      const moving = (): string[] =>
+        [
+          ...query(".tl-data-table").querySelectorAll("*"),
+          ...dialog().querySelectorAll("*"),
+          dialog(),
+        ].flatMap((element) =>
+          [undefined, "::before", "::after", "::backdrop"].flatMap((pseudo) => {
+            const style = getComputedStyle(element, pseudo);
+            const moves =
+              style.transitionDuration.split(", ").some((time) => time !== "0s") ||
+              style.animationName !== "none";
+            return moves ? [`${element.className}${pseudo ?? ""}`] : [];
+          }),
+        );
+      // Something moves to begin with: the progress bar slides.
+      expect(moving()).toContain("tl-data-table__progress::after");
+      await setMedia({ "prefers-reduced-motion": "reduce" });
+      expect(moving()).toEqual([]);
+    } finally {
+      await setMedia({});
+      document.head.append(noMotion);
+    }
   });
 });

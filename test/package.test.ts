@@ -198,6 +198,7 @@ describe("the package entry", () => {
     "StatRow",
     "Sidebar",
     "BottomNav",
+    "DataTable",
   ])("exports %s", async (name) => {
     const entry: Record<string, unknown> = await import("../src/index.js");
     expect(typeof entry[name]).toBe("function");
@@ -225,5 +226,58 @@ describe("the package entry", () => {
     expect(css).toContain('@import "./components/popover/popover.css";');
     expect(css).toContain('@import "./components/stat/stat.css";');
     expect(css).toContain('@import "./components/tooltip/tooltip.css";');
+    expect(css).toContain('@import "./components/data-table/data-table.css";');
+  });
+
+  it("exports DataTable's types and none of its parts (D-409)", () => {
+    const index = readFileSync(join(root, "src", "index.ts"), "utf8");
+    const fromTable = [
+      ...index.matchAll(
+        /^export (type )?\{([^}]+)\} from "\.\/components\/data-table\/([^"]+)";/gm,
+      ),
+    ].map(([, type, names = "", file]) => ({
+      type: type !== undefined,
+      file,
+      names: names
+        .split(",")
+        .map((name) => name.trim())
+        .filter(Boolean),
+    }));
+    expect(fromTable.map(({ type, file }) => [type, file])).toEqual([
+      [false, "DataTable.js"],
+      [true, "DataTable.js"],
+    ]);
+    expect(fromTable[0]?.names).toEqual(["DataTable"]);
+    expect(fromTable[1]?.names).toEqual([
+      "DataTableColumn",
+      "DataTableColumnType",
+      "DataTableDateFilter",
+      "DataTableDatePreset",
+      "DataTableDensity",
+      "DataTableEmpty",
+      "DataTableError",
+      "DataTableFilter",
+      "DataTableFilterText",
+      "DataTableFilters",
+      "DataTableFooter",
+      "DataTableFooterText",
+      "DataTableLinkProps",
+      "DataTableLoadMore",
+      "DataTableLoading",
+      "DataTableNoResults",
+      "DataTableNumberFilter",
+      "DataTableOption",
+      "DataTableOptionsFilter",
+      "DataTableProps",
+      "DataTableRowAction",
+      "DataTableSelectionAction",
+      "DataTableSelectionText",
+      "DataTableSort",
+      "DataTableStacked",
+      "DataTableStackedText",
+      "DataTableTextFilter",
+      "DataTableView",
+      "DataTableViewText",
+    ]);
   });
 });

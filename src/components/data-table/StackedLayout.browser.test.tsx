@@ -13,7 +13,12 @@ import { contrast, resolveToken } from "../../../test/color.js";
 import { paint, paintedBackground, textContrast } from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import { Icon } from "../icon/Icon.js";
-import { DataTable, type DataTableColumn, type DataTableProps } from "./DataTable.js";
+import {
+  DataTable,
+  type DataTableColumn,
+  type DataTableFooter,
+  type DataTableProps,
+} from "./DataTable.js";
 import { STACKED_TEXT } from "./stacked-text.js";
 
 const root = document.documentElement;
@@ -264,7 +269,7 @@ describe("the switch", () => {
     expect(document.querySelector(".tl-data-table__filter")).toBeNull();
     expect(document.querySelector("input[type='checkbox']")).toBeNull();
     expect(document.querySelector(".tl-data-table__bar")).toBeNull();
-    // Search stays until F15b gives the phone its own (D-378).
+    // Search stays on phones, with its own clear button (D-378, D-391).
     expect(document.querySelector("input[type='search']")).not.toBeNull();
   });
 });
@@ -355,6 +360,18 @@ describe("groups", () => {
 
   it("leaves the group's column out of the default second line", async () => {
     await render(<Boxed groupBy="region" />);
+    expect(linesOf()[0]).toBe("Cedar Hollow | 2026-12-14 · Open | 4.2");
+  });
+
+  it("puts the group's column back in the second line when another sort hides the groups", async () => {
+    const screen = await render(
+      <Boxed groupBy="region" sort={{ key: "trail", direction: "ascending" }} />,
+    );
+    expect(headings()).toEqual([]);
+    expect(linesOf()[0]).toBe("Cedar Hollow | Foothills · 2026-12-14 | 4.2");
+    await screen.rerender(
+      <Boxed groupBy="region" sort={{ key: "region", direction: "ascending" }} />,
+    );
     expect(linesOf()[0]).toBe("Cedar Hollow | 2026-12-14 · Open | 4.2");
   });
 
@@ -686,6 +703,372 @@ function Paged(): React.ReactNode {
     />
   );
 }
+
+/** The footer shown: the pager's look, `scroll` for the end note, or `null`. */
+const footerLook = (): string | null =>
+  document.querySelector("[role='group'][aria-label='Pages']")?.getAttribute("data-look") ??
+  (document.querySelector(".tl-data-table__end") === null ? null : "scroll");
+
+/** Ten rows of sixty in a box of this width, with this footer. */
+const drawFooter = (width: number, footer: DataTableFooter): React.ReactNode => (
+  <Boxed width={width} rows={MANY.slice(0, 10)} total={60} footer={footer} />
+);
+const capsuleBox = (): DOMRect => query(".tl-data-table__capsule").getBoundingClientRect();
+const lastRow = (): DOMRect => stackedRows().at(-1)!.getBoundingClientRect();
+
+describe("footers", () => {
+  it("one footer value applies to both layouts", async () => {
+    const screen = await render(<Boxed width={800} rows={MANY} total={60} footer="pager" />);
+    expect(footerLook()).toBe("wide");
+    await screen.rerender(<Boxed width={360} rows={MANY} total={60} footer="pager" />);
+    await vi.waitFor(() => expect(footerLook()).toBe("row"));
+    await screen.rerender(<Boxed width={360} rows={MANY} total={60} footer="scroll" />);
+    expect(footerLook()).toBe("scroll");
+    await screen.rerender(<Boxed width={800} rows={MANY} total={60} footer="scroll" />);
+    await vi.waitFor(() => expect(isTable()).toBe(true));
+    expect(footerLook()).toBe("scroll");
+    await screen.rerender(<Boxed width={800} rows={MANY} total={60} />);
+    expect(footerLook()).toBeNull();
+  });
+
+  it("`{ wide, phone }` picks each layout's footer as the box resizes", async () => {
+    const screen = await render(drawFooter(800, { wide: "pager", phone: "capsule" }));
+    expect(footerLook()).toBe("wide");
+    await screen.rerender(drawFooter(360, { wide: "pager", phone: "capsule" }));
+    await vi.waitFor(() => expect(footerLook()).toBe("capsule"));
+    await screen.rerender(drawFooter(360, { wide: "scroll", phone: "pager" }));
+    expect(footerLook()).toBe("row");
+    await screen.rerender(drawFooter(800, { wide: "scroll", phone: "pager" }));
+    await vi.waitFor(() => expect(footerLook()).toBe("scroll"));
+  });
+
+  it("capsule only as the phone value", () => {
+    // @ts-expect-error The capsule is a phone footer only.
+    const one: DataTableFooter = "capsule";
+    // @ts-expect-error The capsule is a phone footer only.
+    const wide: DataTableFooter = { wide: "capsule", phone: "pager" };
+    // @ts-expect-error Both layouts are named.
+    const half: DataTableFooter = { phone: "scroll" };
+    const phone: DataTableFooter = { wide: "pager", phone: "capsule" };
+    expect([one, wide, half, phone]).toHaveLength(4);
+  });
+
+  it("calls onFooterChange when pager turns to scroll and back", async () => {
+    const onFooterChange = vi.fn<(loading: "pager" | "scroll") => void>();
+    const draw = (width: number): React.ReactNode => (
+      <Boxed
+        width={width}
+        rows={MANY.slice(0, 10)}
+        total={60}
+        footer={{ wide: "pager", phone: "scroll" }}
+        onFooterChange={onFooterChange}
+      />
+    );
+    const screen = await render(draw(800));
+    expect(onFooterChange).not.toHaveBeenCalled();
+    await screen.rerender(draw(360));
+    await vi.waitFor(() => expect(onFooterChange.mock.calls).toEqual([["scroll"]]));
+    await screen.rerender(draw(800));
+    await vi.waitFor(() => expect(onFooterChange.mock.calls).toEqual([["scroll"], ["pager"]]));
+    // A change of `footer` itself is the app's own: nothing to tell it.
+    await screen.rerender(
+      <Boxed
+        width={800}
+        rows={MANY.slice(0, 10)}
+        total={60}
+        footer="scroll"
+        onFooterChange={onFooterChange}
+      />,
+    );
+    expect(footerLook()).toBe("scroll");
+    expect(onFooterChange).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the page and calls nothing between pager and capsule", async () => {
+    const onFooterChange = vi.fn<(loading: "pager" | "scroll") => void>();
+    const onPageChange = vi.fn<(page: number) => void>();
+    const draw = (width: number, phone: "pager" | "capsule"): React.ReactNode => (
+      <Boxed
+        width={width}
+        rows={MANY.slice(20, 30)}
+        total={60}
+        defaultPage={3}
+        footer={{ wide: "pager", phone }}
+        onFooterChange={onFooterChange}
+        onPageChange={onPageChange}
+      />
+    );
+    const screen = await render(draw(800, "capsule"));
+    expect(query(".tl-data-table__range").textContent).toBe("21–30 of 60");
+    await screen.rerender(draw(360, "capsule"));
+    await vi.waitFor(() => expect(footerLook()).toBe("capsule"));
+    expect(query(".tl-data-table__range").textContent).toBe("3 of 6");
+    await screen.rerender(draw(360, "pager"));
+    expect(query(".tl-data-table__range").textContent).toBe("21–30 of 60");
+    await screen.rerender(draw(800, "pager"));
+    await vi.waitFor(() => expect(footerLook()).toBe("wide"));
+    expect(query(".tl-data-table__range").textContent).toBe("21–30 of 60");
+    expect(onFooterChange).not.toHaveBeenCalled();
+    expect(onPageChange).not.toHaveBeenCalled();
+  });
+
+  it("calls it once before the first paint when a narrow box's way differs, and not when it's the same", () => {
+    const onFooterChange = vi.fn<(loading: "pager" | "scroll") => void>();
+    const holder = document.createElement("div");
+    document.body.append(holder);
+    const app = createRoot(holder);
+    try {
+      flushSync(() =>
+        app.render(
+          <Boxed
+            rows={MANY.slice(0, 10)}
+            total={60}
+            footer={{ wide: "pager", phone: "scroll" }}
+            onFooterChange={onFooterChange}
+          />,
+        ),
+      );
+      // Nothing has painted yet: the app already knows to load the first rows to scroll.
+      expect(onFooterChange.mock.calls).toEqual([["scroll"]]);
+      app.unmount();
+      onFooterChange.mockClear();
+      const again = createRoot(holder);
+      flushSync(() =>
+        again.render(
+          <Boxed
+            rows={MANY.slice(0, 10)}
+            total={60}
+            footer={{ wide: "pager", phone: "capsule" }}
+            onFooterChange={onFooterChange}
+          />,
+        ),
+      );
+      expect(footerLook()).toBe("capsule");
+      again.unmount();
+      expect(onFooterChange).not.toHaveBeenCalled();
+    } finally {
+      holder.remove();
+    }
+  });
+
+  it("starts over on a change: page 1, the top, and a standing request dropped", async () => {
+    const onFooterChange = vi.fn<(loading: "pager" | "scroll") => void>();
+    const onPageChange = vi.fn<(page: number) => void>();
+    // A request for more that never settles, so it would stand until dropped.
+    const onLoadMore = vi.fn<() => Promise<void>>(() => new Promise<void>(() => {}));
+    // The rows stay the same throughout, so only the start-over can explain what changes.
+    const draw = (width: number): React.ReactNode => (
+      <Boxed
+        width={width}
+        rows={MANY.slice(0, 20)}
+        total={60}
+        defaultPage={3}
+        maxHeight={300}
+        footer={{ wide: "scroll", phone: "pager" }}
+        onFooterChange={onFooterChange}
+        onPageChange={onPageChange}
+        onLoadMore={onLoadMore}
+      />
+    );
+    const screen = await render(draw(800));
+    const box = query(".tl-data-table__scroll");
+    box.scrollTop = box.scrollHeight;
+    await vi.waitFor(() => expect(onLoadMore).toHaveBeenCalledTimes(1));
+    expect(box.scrollTop).toBeGreaterThan(0);
+    expect(query(".tl-data-table__end").textContent).toBe("Loading more…");
+    // To the phone's pager: page 1, though the app's first page was 3, with no onPageChange, and at
+    // the top.
+    await screen.rerender(draw(360));
+    await vi.waitFor(() => expect(onFooterChange.mock.calls).toEqual([["pager"]]));
+    expect(query(".tl-data-table__range").textContent).toBe("1–10 of 60");
+    expect(onPageChange).not.toHaveBeenCalled();
+    expect(box.scrollTop).toBe(0);
+    // Back to endless scroll with the same rows: the old request is gone, not "Loading more…".
+    await screen.rerender(draw(800));
+    await vi.waitFor(() => expect(onFooterChange.mock.calls).toEqual([["pager"], ["scroll"]]));
+    expect(box.scrollTop).toBe(0);
+    expect(query(".tl-data-table__end").textContent).toBe("Showing 20 of 60");
+    expect(onLoadMore).toHaveBeenCalledTimes(1);
+  });
+
+  it("trims the selection once the new rows land after a change", async () => {
+    const onSelectionChange = vi.fn<(keys: string[]) => void>();
+    const draw = (width: number, rows: Trail[]): React.ReactNode => (
+      <Boxed
+        width={width}
+        rows={rows}
+        total={60}
+        footer={{ wide: "scroll", phone: "pager" }}
+        onFooterChange={() => {}}
+        selectionActions={[{ label: "Edit", onSelect: () => {} }]}
+        onSelectionChange={onSelectionChange}
+      />
+    );
+    const screen = await render(draw(800, MANY.slice(0, 20)));
+    await screen.getByRole("checkbox", { name: "Select Trail 1" }).click();
+    await screen.getByRole("checkbox", { name: "Select Trail 12" }).click();
+    // Kept through the switch, which would clear it as a page move, until the new rows land.
+    await screen.rerender(draw(360, MANY.slice(0, 20)));
+    await vi.waitFor(() => expect(isStacked()).toBe(true));
+    expect(onSelectionChange.mock.calls).toEqual([[["m1"]], [["m1", "m12"]]]);
+    await screen.rerender(draw(360, MANY.slice(0, 10)));
+    await vi.waitFor(() => expect(onSelectionChange).toHaveBeenLastCalledWith(["m1"]));
+    expect(onSelectionChange).toHaveBeenCalledTimes(3);
+  });
+});
+
+/** Pages through MANY, keeping the page, with the phone footer given. */
+function PhonePaged({
+  phone = "pager",
+  first = 1,
+}: {
+  phone?: "pager" | "capsule";
+  first?: number;
+}): React.ReactNode {
+  const [shown, setShown] = useState(first);
+  return (
+    <Boxed
+      rows={MANY.slice((shown - 1) * 10, shown * 10)}
+      total={60}
+      footer={{ wide: "pager", phone }}
+      page={shown}
+      onPageChange={setShown}
+    />
+  );
+}
+
+/** Each state's props: first load, No data, No results and Error (D-248). */
+const STATES: [string, Partial<DataTableProps<Trail>>][] = [
+  ["first load", { rows: [], loading: true }],
+  ["No data", { rows: [] }],
+  ["No results", { rows: [], searchLabel: "Search trails", search: "zzz" }],
+  ["Error", { rows: [], error: FAILED, onRetry: () => {} }],
+];
+
+const PHONE_PAGERS = ["pager", "capsule"] as const;
+/** Whether each paging chevron is flipped. */
+const flipped = (): boolean[] =>
+  [...document.querySelectorAll(".tl-data-table__chevron")].map(
+    (icon) => getComputedStyle(icon).transform !== "none",
+  );
+
+describe("phone pagers", () => {
+  it("the pager row shows the range and pages with Previous and Next", async () => {
+    const screen = await render(<PhonePaged first={2} />);
+    const group = screen.getByRole("group", { name: "Pages" });
+    expect(footerLook()).toBe("row");
+    const range = query(".tl-data-table__range");
+    expect(range.textContent).toBe("11–20 of 60");
+    expect(range.getAttribute("aria-live")).toBe("polite");
+    // No Rows per page on phones.
+    expect(group.getByRole("button").elements()).toHaveLength(2);
+    await group.getByRole("button", { name: "Next page" }).click();
+    expect(range.textContent).toBe("21–30 of 60");
+    expect(linesOf()[0]?.startsWith("Trail 21 |")).toBe(true);
+    await group.getByRole("button", { name: "Previous page" }).click();
+    await group.getByRole("button", { name: "Previous page" }).click();
+    expect(range.textContent).toBe("1–10 of 60");
+    await expect.element(group.getByRole("button", { name: "Previous page" })).toBeDisabled();
+    // Round, 44px, icon-only, and named by a tooltip that repeats the name.
+    const next = query("[aria-label='Next page']");
+    expect(next.getBoundingClientRect().height).toBe(44);
+    expect(next.getBoundingClientRect().width).toBe(44);
+    expect(next.textContent).toBe("");
+    await userEvent.hover(next);
+    await vi.waitFor(() =>
+      expect(query(".tl-tooltip__text:popover-open").textContent).toBe("Next page"),
+    );
+  });
+
+  it('the capsule shows "2 of 6" and pages', async () => {
+    const screen = await render(<PhonePaged phone="capsule" first={2} />);
+    const group = screen.getByRole("group", { name: "Pages" });
+    expect(footerLook()).toBe("capsule");
+    const where = query(".tl-data-table__capsule .tl-data-table__range");
+    expect(where.textContent).toBe("2 of 6");
+    expect(where.getAttribute("aria-live")).toBe("polite");
+    await group.getByRole("button", { name: "Next page" }).click();
+    expect(where.textContent).toBe("3 of 6");
+    expect(linesOf()[0]?.startsWith("Trail 21 |")).toBe(true);
+    await group.getByRole("button", { name: "Previous page" }).click();
+    expect(where.textContent).toBe("2 of 6");
+    const capsule = query(".tl-data-table__capsule");
+    const look = getComputedStyle(capsule);
+    expect(paint(look.backgroundColor)).toEqual(resolveToken("card"));
+    expect(paint(look.borderTopColor)).toEqual(resolveToken("input"));
+    expect(look.boxShadow).not.toBe("none");
+    expect(query("[aria-label='Next page']", capsule).getBoundingClientRect().height).toBe(44);
+  });
+
+  it.each(PHONE_PAGERS)("flips the chevrons in right-to-left text (%s)", async (phone) => {
+    const screen = await render(
+      <div dir="rtl">
+        <Boxed rows={MANY.slice(0, 10)} total={60} footer={{ wide: "pager", phone }} />
+      </div>,
+    );
+    expect(flipped()).toEqual([true, true]);
+    await screen.rerender(
+      <div dir="ltr">
+        <Boxed rows={MANY.slice(0, 10)} total={60} footer={{ wide: "pager", phone }} />
+      </div>,
+    );
+    expect(flipped()).toEqual([false, false]);
+  });
+
+  it.each(PHONE_PAGERS)("moves focus off a button as it turns off (%s)", async (phone) => {
+    const draw = (total: number): React.ReactNode => (
+      <Boxed rows={MANY.slice(0, 10)} total={total} footer={{ wide: "pager", phone }} />
+    );
+    const screen = await render(draw(20));
+    const group = screen.getByRole("group", { name: "Pages" });
+    await group.getByRole("button", { name: "Next page" }).click();
+    // Next turned off on the last page: focus is on Previous.
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Previous page");
+    await group.getByRole("button", { name: "Previous page" }).click();
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Next page");
+    // Both off: no Rows per page to go to, so the rows take it.
+    await screen.rerender(draw(10));
+    await vi.waitFor(() => expect(focusedKey()).toBe("m1"));
+    expect(document.activeElement?.matches(".tl-data-table__stacked-row")).toBe(true);
+  });
+
+  it.each(
+    STATES.flatMap(([state, props]) => PHONE_PAGERS.map((phone) => [state, phone, props] as const)),
+  )("hides the phone pager in %s (%s)", async (_, phone, props) => {
+    const screen = await render(<Boxed total={60} footer={{ wide: "pager", phone }} {...props} />);
+    expect(document.querySelector("[role='group'][aria-label='Pages']")).toBeNull();
+    expect(document.querySelector(".tl-data-table__dock")).toBeNull();
+    // With rows back, it shows.
+    await screen.rerender(<Boxed total={60} footer={{ wide: "pager", phone }} />);
+    expect(footerLook()).toBe(phone === "pager" ? "row" : "capsule");
+  });
+
+  it("the capsule sticks to the foot of the page and of a scrolling parent, then rests below the last row", async () => {
+    const tall = <Boxed rows={MANY} total={600} footer={{ wide: "pager", phone: "capsule" }} />;
+    const screen = await render(tall);
+    // The rows run past the window: it floats 12px above the window's foot, over them.
+    expect(capsuleBox().bottom).toBeCloseTo(window.innerHeight - 12, 0);
+    expect(lastRow().bottom).toBeGreaterThan(window.innerHeight);
+    // At the end, it rests below the last row.
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    await vi.waitFor(() => expect(capsuleBox().top).toBeGreaterThanOrEqual(lastRow().bottom));
+    window.scrollTo(0, 0);
+    await screen.unmount();
+
+    // In an app's own scrolling box, the same at that box's foot.
+    await render(
+      <div data-testid="scroller" style={{ blockSize: 400, overflowY: "auto" }}>
+        {tall}
+      </div>,
+    );
+    const scroller = query("[data-testid='scroller']");
+    const foot = scroller.getBoundingClientRect().bottom;
+    expect(capsuleBox().bottom).toBeCloseTo(foot - 12, 0);
+    scroller.scrollTop = scroller.scrollHeight;
+    await vi.waitFor(() => expect(capsuleBox().top).toBeGreaterThanOrEqual(lastRow().bottom));
+    expect(capsuleBox().bottom).toBeLessThanOrEqual(foot);
+  });
+});
 
 describe("states", () => {
   it("shows placeholder rows on a first load, hidden from screen readers", async () => {

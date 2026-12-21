@@ -795,6 +795,41 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
     expect(pressed).toEqual([highlight, highlight]);
   });
 
+  it("a data table's capsule keeps its edge, and its buttons show a press and a ring", async () => {
+    await render(
+      <div style={{ inlineSize: 360 }}>
+        <DataTable
+          label="Trails"
+          columns={[{ key: "trail", label: "Trail" }]}
+          rows={[{ id: "cedar", trail: "Cedar Hollow" }]}
+          rowKey={(row) => row.id}
+          loadingLabel="Loading trails"
+          empty={{ title: "No trails yet" }}
+          footer={{ wide: "pager", phone: "capsule" }}
+          total={30}
+        />
+      </div>,
+    );
+    const canvas = systemColor("Canvas");
+    const capsule = document.querySelector(".tl-data-table__capsule") ?? document.body;
+    // Its fill and shadow go: the edge alone shows where it floats.
+    const edge = getComputedStyle(capsule);
+    expect([
+      edge.borderTopStyle,
+      paint(edge.borderTopColor).join() === canvas ? "hidden" : "shown",
+      edge.boxShadow,
+    ]).toEqual(["solid", "shown", "none"]);
+    const next = capsule.querySelector<HTMLElement>("[aria-label='Next page']") ?? document.body;
+    expect(await whileForced(next, ["hover", "active"], () => colorsOf(next).fill)).toBe(
+      systemColor("Highlight"),
+    );
+    const ring = await whileForced(next, ["focus", "focus-visible"], () => {
+      const style = getComputedStyle(next);
+      return [style.outlineStyle, paint(style.outlineColor).join() === canvas ? "hidden" : "shown"];
+    });
+    expect(ring).toEqual(["solid", "shown"]);
+  });
+
   it("a data table's loading bar, placeholders and state icons show", async () => {
     const screen = await render(stateTable({ loading: true }));
     const bar = document.querySelector(".tl-data-table__progress") ?? document.body;

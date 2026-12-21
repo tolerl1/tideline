@@ -178,6 +178,8 @@ React components and usage guidelines that apps install and build on.
   of them.
 - A press on a selected row must change its tint, not swap it for the plain pressed fill, or the
   press doesn't show.
+- Inline code in a guideline doesn't wrap: one longer than about 40 characters widens its Storybook
+  page past a phone's width. Put a long example in a code block.
 - DataTable stacks its rows in a box 600px wide or narrower, whatever the window's width: a test of
   the wide layout at a phone's width puts the table in a box wider than 600px (D-379).
 

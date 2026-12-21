@@ -134,7 +134,7 @@ baseline, not a spec (D-082).
       and the whole-table check
 - [x] F15a: DataTable, phone layout: the switch below 600px, stacked rows, groups, the details sheet
       and states
-- [ ] F15b: DataTable, phone layout: the phone footers and the search field's own clear button
+- [x] F15b: DataTable, phone layout: the phone footers and the search field's own clear button
 - [ ] F15c: DataTable, phone layout: the filter button with its badge, filter chips and the filter sheet
 - [ ] F15d: DataTable, phone layout: select mode, then the export and the whole phone check
 - [ ] F16: Data table patterns — delete with a confirmation and Undo, and bulk edit, as stories and a

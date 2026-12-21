@@ -2,8 +2,10 @@
 import type { ReactNode } from "react";
 import type { DataTableDatePreset } from "./Filter.js";
 
-/** The filter panels' words, in English unless the app passes its own (D-343). */
+/** The filter panels' and search's words, in English unless the app passes its own (D-343). */
 export interface DataTableFilterText {
+  /** The search field's clear button (D-391). */
+  clearSearch: string;
   /** A filter button's and panel's name, such as "Filter Region". */
   filter: (label: string) => string;
   /** The text filter's field name, such as "Trail contains". */
@@ -59,6 +61,7 @@ const withUnit = (text: string, unit?: string): string =>
 
 /** The filters' English words (D-343). */
 export const FILTER_TEXT: DataTableFilterText = {
+  clearSearch: "Clear search",
   filter: (label) => `Filter ${label}`,
   contains: (label) => `${label} contains`,
   containsPlaceholder: "Contains…",

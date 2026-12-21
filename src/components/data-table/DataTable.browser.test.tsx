@@ -1683,20 +1683,29 @@ describe("the pager", () => {
     expect(chevronsFlipped()).toEqual([true, true]);
   });
 
-  it("wraps in a narrow container", async () => {
+  // Below 601px of box the phone's pager row shows instead (F15b), so the wide pager meets its
+  // narrowest box at 601px.
+  it("fits its narrowest box, and gives way to the phone's row below it", async () => {
     await page.viewport(360, 800);
-    await render(
-      <div style={{ inlineSize: 320 }}>
+    const screen = await render(
+      <div style={{ inlineSize: 601 }}>
         <Trails footer="pager" total={60} />
       </div>,
     );
     const footer = footerOf()!.getBoundingClientRect();
     const size = query(".tl-data-table__page-size").getBoundingClientRect();
     const paging = query(".tl-data-table__paging").getBoundingClientRect();
-    expect(paging.top).toBeGreaterThanOrEqual(size.bottom);
     expect(
       [size, paging].every((part) => part.left >= footer.left && part.right <= footer.right),
     ).toBe(true);
+    expect(footerOf()!.scrollWidth).toBeLessThanOrEqual(footerOf()!.clientWidth);
+    await screen.rerender(
+      <div style={{ inlineSize: 320 }}>
+        <Trails footer="pager" total={60} />
+      </div>,
+    );
+    await vi.waitFor(() => expect(footerOf()?.dataset["look"]).toBe("row"));
+    expect(document.querySelector(".tl-data-table__page-size")).toBeNull();
     expect(footerOf()!.scrollWidth).toBeLessThanOrEqual(footerOf()!.clientWidth);
   });
 });
@@ -2303,6 +2312,100 @@ describe("search", () => {
     expect(searchField()!.disabled).toBe(false);
     await userEvent.type(searchField()!, "x");
     expect(searchField()!.value).toBe("x");
+  });
+
+  it("the clear button shows with text and clears at once", async () => {
+    const onSearchChange = vi.fn<OnSearch>();
+    const screen = await render(
+      <Trails searchLabel="Search trails" onSearchChange={onSearchChange} />,
+    );
+    const clear = screen.getByRole("button", { name: "Clear search" });
+    expect(clear.query()).toBeNull();
+    await userEvent.type(searchField()!, "ced{Enter}");
+    expect(onSearchChange.mock.calls).toEqual([["ced"]]);
+    // In the field's end: 36px with a mouse, 44px on a touch screen such as the iPhone run's.
+    await expect.element(clear).toBeVisible();
+    const clearing = clear.element();
+    expect(clearing.closest(".tl-input__end")).not.toBeNull();
+    expect(clearing.getBoundingClientRect().width).toBe(
+      matchMedia("(pointer: coarse)").matches ? 44 : 36,
+    );
+    expect(clearing.querySelector("svg")?.innerHTML).toBe(drawn("close"));
+    await clear.click();
+    // At once, with no pause, and focus back in the empty field.
+    expect(onSearchChange.mock.calls).toEqual([["ced"], [""]]);
+    expect(searchField()!.value).toBe("");
+    expect(document.activeElement).toBe(searchField());
+    expect(clear.query()).toBeNull();
+    await pause();
+    expect(onSearchChange).toHaveBeenCalledTimes(2);
+  });
+
+  it("Escape clears in every browser", async () => {
+    const onSearchChange = vi.fn<OnSearch>();
+    const heard = vi.fn<() => void>();
+    const listen = (event: KeyboardEvent): void => {
+      if (event.key === "Escape") {
+        heard();
+      }
+    };
+    document.addEventListener("keydown", listen);
+    try {
+      await render(<Trails searchLabel="Search trails" onSearchChange={onSearchChange} />);
+      await userEvent.type(searchField()!, "ced{Enter}");
+      await userEvent.keyboard("{Escape}");
+      expect(onSearchChange.mock.calls).toEqual([["ced"], [""]]);
+      expect(searchField()!.value).toBe("");
+      expect(document.activeElement).toBe(searchField());
+      // Clearing is all it does: nothing around the table hears it, such as a sheet.
+      expect(heard).not.toHaveBeenCalled();
+      // With no text, Escape is left to the page.
+      await userEvent.keyboard("{Escape}");
+      expect(heard).toHaveBeenCalledTimes(1);
+      expect(onSearchChange).toHaveBeenCalledTimes(2);
+    } finally {
+      document.removeEventListener("keydown", listen);
+    }
+  });
+
+  it("no browser clear button", async () => {
+    await render(<Trails searchLabel="Search trails" defaultSearch="cedar" />);
+    const field = searchField()!;
+    expect(field.type).toBe("search");
+    // Browsers don't give a pseudo-element's computed style, so find the loaded rule that hides it
+    // and check it matches this field only, not a plain search field (D-285).
+    const hiding = [...document.styleSheets]
+      .flatMap((sheet) => Array.from(sheet.cssRules))
+      .filter(
+        (rule): rule is CSSStyleRule =>
+          rule instanceof CSSStyleRule &&
+          rule.selectorText.endsWith("::-webkit-search-cancel-button") &&
+          rule.style.display === "none",
+      );
+    expect(hiding).toHaveLength(1);
+    const owner = hiding[0]!.selectorText.replace("::-webkit-search-cancel-button", "");
+    expect(field.matches(owner)).toBe(true);
+    const plain = document.createElement("input");
+    plain.type = "search";
+    plain.className = "tl-control tl-input";
+    expect(plain.matches(owner)).toBe(false);
+  });
+
+  it("a pending report is cancelled", async () => {
+    const onSearchChange = vi.fn<OnSearch>();
+    const screen = await render(
+      <Trails searchLabel="Search trails" onSearchChange={onSearchChange} />,
+    );
+    // Typed but not yet reported: clearing reports nothing, since "" is what the app has.
+    await userEvent.type(searchField()!, "ce");
+    await screen.getByRole("button", { name: "Clear search" }).click();
+    await pause();
+    expect(onSearchChange).not.toHaveBeenCalled();
+    // Reported, then more typed: only the clear is reported, never the pending text.
+    await userEvent.type(searchField()!, "cedar{Enter}x");
+    await screen.getByRole("button", { name: "Clear search" }).click();
+    await pause();
+    expect(onSearchChange.mock.calls).toEqual([["cedar"], [""]]);
   });
 });
 

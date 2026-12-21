@@ -16,6 +16,8 @@ export interface DataTableFooterText {
   nextPage: string;
   /** Which rows show, such as "1–10 of 60". */
   range: (from: number, to: number, total: number) => string;
+  /** The phone's capsule: which page shows, such as "2 of 6". */
+  pageOf: (page: number, pages: number) => string;
   /** Endless scroll, while more rows are on their way. */
   loadingMore: string;
   /** Endless scroll, with more to come, such as "Showing 50 of 240". */
@@ -37,6 +39,7 @@ export const FOOTER_TEXT: DataTableFooterText = {
   previousPage: "Previous page",
   nextPage: "Next page",
   range: (from, to, total) => `${from}–${to} of ${total}`,
+  pageOf: (page, pages) => `${page} of ${pages}`,
   loadingMore: "Loading more…",
   loaded: (shown, total) => `Showing ${shown} of ${total}`,
   everything: (shown, total) => `That's everything · Showing ${shown} of ${total}`,

@@ -183,16 +183,18 @@ Files: as F14, plus the phone parts in `src/components/data-table/`.
 
 ##### F15b: the phone footers and search's clear button
 
-- [ ] The `groupBy` column leaves the default second line only while groups show, and returns when
+- [x] The `groupBy` column leaves the default second line only while groups show, and returns when
       another sort hides them, with a test in `StackedLayout.browser.test.tsx` › groups (D-385)
-- [ ] Footer: pager row, capsule or endless scroll (the default) (D-242)
-- [ ] tideline's own 44px clear button in the search field, the same in every browser, in place of the
+- [x] Footer: pager row, capsule or endless scroll (the default) (D-242)
+- [x] tideline's own 44px clear button in the search field, the same in every browser, in place of the
       browser's own (D-281)
 
 ##### F15c: the filter button, chips and the filter sheet
 
 - [ ] Search field with a filter button and a badge counting filters (`Input` `icon` and `end` with
       `InputButton`, D-279); active filters as chips whose ✕ removes them (D-237)
+- [ ] The filter button shares the search field's `end` with F15b's clear button (D-391): Input's end
+      padding must fit both — `src/components/field/field.css`
 - [ ] Filter sheet: Sort first, then each filter, search in long lists, Clear all, Apply; changes wait
       for Apply, then the loading look runs; closing without Apply drops them (D-238)
 - [ ] Filter sheet: arrow keys, Escape, focus taken, kept and returned (D-254)

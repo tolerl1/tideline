@@ -36,6 +36,12 @@
   max-inline-size: 100%;
 }
 
+/* tideline's own clear button takes the place of the browser's, the same in every browser (D-391). */
+.tl-data-table__search::-webkit-search-cancel-button {
+  display: none;
+  appearance: none;
+}
+
 /*
  * The bar's place takes the rest of its line, so where it wraps is decided by the bar's own width
  * alone; the bar fills it only once it has its own line (D-227).
@@ -1281,6 +1287,57 @@ thead .tl-data-table__filler {
 /* Open, when the app draws it as a link, sits among the buttons as one of them. */
 .tl-data-table__details-open {
   display: contents;
+}
+
+/*
+ * The phone footers (D-389, D-390): the pager as a slim row, the range then round 44px Previous and
+ * Next, or as a capsule. Both are a phone's look, so the buttons are 44px at every width.
+ */
+.tl-data-table__footer[data-look="row"] {
+  flex-wrap: nowrap;
+  padding: 0.125rem 0.375rem 0.125rem var(--space-4);
+}
+
+.tl-data-table__footer[data-look="row"] > .tl-data-table__paging {
+  gap: 0;
+}
+
+:is(.tl-data-table__footer[data-look="row"], .tl-data-table__capsule) .tl-button {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: 999px;
+}
+
+/*
+ * The capsule's dock: below the rows, so at the end it rests under the last one, and stuck 12px
+ * above the foot of the nearest scrolling box while the table runs past it. Over the rows and their
+ * stuck headings; only the capsule itself takes a press.
+ */
+.tl-data-table__dock {
+  position: sticky;
+  inset-block-end: 0.75rem;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  margin-block-start: 0.75rem;
+  pointer-events: none;
+}
+
+/* On --card, not --secondary, so the buttons' hover and pressed fills show (D-082). */
+.tl-data-table__capsule {
+  display: flex;
+  align-items: center;
+  padding: 0.125rem;
+  border: 1px solid var(--input);
+  border-radius: 999px;
+  background-color: var(--card);
+  box-shadow: var(--shadow-md);
+  color: var(--foreground);
+  pointer-events: auto;
+}
+
+.tl-data-table__capsule > .tl-data-table__range {
+  padding-inline: 0.375rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

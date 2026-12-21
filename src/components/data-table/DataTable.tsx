@@ -15,6 +15,7 @@ import { Button } from "../button/Button.js";
 import { withClass } from "../class-name.js";
 import { EmptyState } from "../empty-state/EmptyState.js";
 import { Input } from "../field/Input.js";
+import { InputButton } from "../field/InputButton.js";
 import { Icon } from "../icon/Icon.js";
 import { Menu } from "../menu/Menu.js";
 import { Checkbox } from "../selection/Checkbox.js";
@@ -169,6 +170,18 @@ export interface DataTableLoadMore {
   limit: number;
 }
 
+/** How rows load: page by page, or more as people scroll (D-387). */
+export type DataTableLoading = "pager" | "scroll";
+
+/**
+ * The footer: one for both layouts, or one for each. On phones, `pager` is a slim row and `capsule`
+ * a floating pill; both page the same way (D-386, D-389, D-390).
+ */
+export type DataTableFooter =
+  | "pager"
+  | "scroll"
+  | { wide: "pager" | "scroll"; phone: "pager" | "capsule" | "scroll" };
+
 /** Props for `DataTable`. Every native `<div>` prop is accepted too. */
 export interface DataTableProps<Row> extends Omit<ComponentPropsWithRef<"div">, "children"> {
   /** The table's name for screen readers, such as "Trail reports". */
@@ -211,10 +224,19 @@ export interface DataTableProps<Row> extends Omit<ComponentPropsWithRef<"div">, 
   /** Called by the error state's Try again button. Load the rows again. */
   onRetry?: () => void;
   /**
-   * `pager` adds Rows per page, Previous and Next below the rows. `scroll` scrolls the rows in the
-   * table's own box and asks for more near the end. Leave it out to show every row.
+   * `pager` adds Rows per page, Previous and Next below the rows (on phones, the range with
+   * Previous and Next). `scroll` scrolls the rows in the table's own box and asks for more near the
+   * end. `{ wide, phone }` picks one per layout, where the phone may also have `capsule`: a
+   * floating pill with Previous, "2 of 6" and Next. Leave it out to show every row.
    */
-  footer?: "pager" | "scroll";
+  footer?: DataTableFooter;
+  /**
+   * Called when a switch between the wide and stacked layouts changes how rows load, with the new
+   * way. The table goes back to page 1 and its top: set `loading`, set `page` to 1 if you keep it,
+   * and load the first page or the first rows. Pager and capsule page alike, so a switch between
+   * them calls nothing.
+   */
+  onFooterChange?: (loading: "pager" | "scroll") => void;
   /**
    * The matching rows on the server, for "1–10 of 60" or "Showing 50 of 240". Pass it: without it,
    * the table counts the rows it's given, so endless scroll never asks for more.
@@ -676,6 +698,7 @@ export function DataTable<Row>({
   error,
   onRetry,
   footer,
+  onFooterChange,
   total,
   page,
   defaultPage = 1,
@@ -846,7 +869,14 @@ export function DataTable<Row>({
   const lastPage = Math.max(1, Math.ceil(count / size));
   const wanted = page ?? ownPage;
   const shownPage = Math.min(Math.max(1, wanted), lastPage);
-  const paging = footer === "pager";
+  /** The footer of the layout shown (D-386); unmeasured counts as wide. */
+  const shownFooter =
+    footer === undefined || typeof footer === "string"
+      ? footer
+      : stacked
+        ? footer.phone
+        : footer.wide;
+  const paging = shownFooter === "pager" || shownFooter === "capsule";
   const goTo = (next: number): void => {
     if (page === undefined) {
       setOwnPage(next);
@@ -879,7 +909,7 @@ export function DataTable<Row>({
   const showsRows = view === "rows" || paused;
 
   // Endless scroll (D-333 to D-339).
-  const scrolling = footer === "scroll";
+  const scrolling = shownFooter === "scroll";
   const loaded = Math.max(total ?? rows.length, rows.length);
   const noteRef = useRef<HTMLDivElement>(null);
   const [ask, setAsk] = useState<Ask | null>(null);
@@ -1023,6 +1053,12 @@ export function DataTable<Row>({
     },
     TEXT_RULES,
   );
+  /** Empties the search and reports it at once, dropping a pending report (D-391). */
+  const clearSearch = (): void => {
+    typedSearch.change("");
+    typedSearch.commit();
+    searchRef.current?.focus();
+  };
   const changeFilters = (next: DataTableFilters): void => {
     const on = onesOn(next);
     if (filters === undefined) {
@@ -1158,7 +1194,7 @@ export function DataTable<Row>({
   const noResultsWords = { ...NO_RESULTS, ...noResults };
 
   /** The full count for screen readers, with either footer (D-338). */
-  const counted = footer !== undefined && showsRows;
+  const counted = shownFooter !== undefined && showsRows;
   const firstIndex = paging ? (shownPage - 1) * size : 0;
 
   const shown = sort === undefined ? ownSort : sort;
@@ -1170,7 +1206,6 @@ export function DataTable<Row>({
 
   // The stacked layout: each row's lines (D-235, D-372, D-380) and its groups (D-376, D-384).
   const stackedWords = { ...STACKED_TEXT, ...stackedText };
-  const lineColumns = linesOf(columns, stackedLines, groupBy);
   const contentOf = (row: Row, column: DataTableColumn<Row> | undefined): ReactNode =>
     column === undefined
       ? null
@@ -1180,6 +1215,8 @@ export function DataTable<Row>({
   const groupColumn = columns.find((column) => column.key === groupBy);
   const grouping =
     stacked && groupColumn !== undefined && (sorted === null || sorted.key === groupColumn.key);
+  // The group's column leaves the second line only while its headings show it (D-385).
+  const lineColumns = linesOf(columns, stackedLines, grouping ? groupBy : undefined);
   const lines: StackedLine[] =
     stacked && showsRows
       ? rows.map((row, at) => ({
@@ -1267,6 +1304,29 @@ export function DataTable<Row>({
   const lastPageShown = useRef(pageNow);
   /** Whether rows or No results have shown: a later placeholder isn't the first load. */
   const shownBefore = useRef(false);
+  // A switch that changes how rows load starts over, as a new search does, and tells the app; the
+  // rows it has are trimmed from once new ones land (D-387, D-388). Pager and capsule page alike.
+  // Before this, so the selection's rules below see the trim and don't clear it as a page move. A
+  // change of `footer` itself is the app's own doing, so only a switch counts.
+  const way: DataTableLoading | null = paging ? "pager" : scrolling ? "scroll" : null;
+  const lastWay = useRef({ way, stacked });
+  useLayoutEffect(() => {
+    const last = lastWay.current;
+    lastWay.current = { way, stacked };
+    if (last.stacked === stacked || last.way === way || way === null) {
+      return;
+    }
+    if (page === undefined) {
+      setOwnPage(1);
+    }
+    trimFrom.current ??= rows;
+    // One side is always a pager, whose box doesn't scroll: it's back at its top already.
+    asks.current += 1;
+    setAsk(null);
+    setNearAt(null);
+    setWatch((now) => now + 1);
+    onFooterChange?.(way);
+  });
   useLayoutEffect(() => {
     const before = lastRows.current;
     lastRows.current = rows;
@@ -1496,6 +1556,14 @@ export function DataTable<Row>({
       setCellNames(next);
     }
   });
+
+  /** A phone pager's buttons both turned off with focus: the rows take it (D-389). */
+  const stranded = useCallback((): void => {
+    const list = listRef.current;
+    (list?.querySelector<HTMLElement>("[data-key][tabindex='0']") ?? list)?.focus({
+      preventScroll: true,
+    });
+  }, []);
 
   const press = (column: DataTableColumn<Row>): void => {
     const next: DataTableSort =
@@ -1741,7 +1809,7 @@ export function DataTable<Row>({
       ref={setRoot}
       className={withClass("tl-data-table", className)}
       data-layout={stacked ? "stacked" : undefined}
-      data-footer={paging && showsRows ? "" : undefined}
+      data-footer={paging && showsRows && shownFooter !== "capsule" ? "" : undefined}
       data-scrolls={scrolling ? "" : undefined}
       data-density={density === "compact" ? "compact" : undefined}
       data-pin-first={pinFirst ? "" : undefined}
@@ -1761,10 +1829,27 @@ export function DataTable<Row>({
                 value={typedSearch.draft}
                 onChange={(event) => typedSearch.change(event.currentTarget.value)}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                  if (event.nativeEvent.isComposing) {
+                    return;
+                  }
+                  if (event.key === "Enter") {
                     typedSearch.commit();
+                  } else if (event.key === "Escape" && typedSearch.draft !== "") {
+                    // As the clear button, in every browser, and nothing else hears it (D-391).
+                    event.preventDefault();
+                    event.stopPropagation();
+                    clearSearch();
                   }
                 }}
+                end={
+                  typedSearch.draft === "" ? undefined : (
+                    <InputButton
+                      icon="close"
+                      label={filterWords.clearSearch}
+                      onClick={clearSearch}
+                    />
+                  )
+                }
               />
             ) : null}
             {/* The phone's own selection comes with select mode (D-381). */}
@@ -2086,6 +2171,8 @@ export function DataTable<Row>({
       {/* Below the box, so it doesn't scroll sideways with the columns; hidden in every state (D-248). */}
       {paging && showsRows ? (
         <Pager
+          look={!stacked ? "wide" : shownFooter === "capsule" ? "capsule" : "row"}
+          onStranded={stranded}
           page={shownPage}
           size={size}
           sizes={pageSizes}

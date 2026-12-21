@@ -728,3 +728,38 @@ the agent for the owner to review.
 - D-370 The handle is a focusable separator named "Resize <label> column", with its width as its
   value; the arrows move it 16px, and Enter or a double-click fits the content. A drag reports once,
   on release. Reset column widths is off while nothing is resized. (agent's call)
+- D-371 F15 is four PRs: F15a the switch, stacked rows, groups, the details sheet and states; F15b the
+  phone footers and search's own clear button; F15c the filter button with its badge, filter chips
+  and the filter sheet; F15d select mode, then the export and the whole phone check. (user)
+- D-372 An optional `stacked` prop (`primary`, `secondary` and `trailing` column keys, `icon(row)`)
+  sets what a phone row shows. Defaults: the first column, then the next two joined by " · ", and
+  the first number column at the end. Values use each column's `cell`. (user)
+- D-373 A tap on a phone row always opens the details sheet; when the row opens (`onRowOpen`,
+  `rowHref`), the sheet's first button is Open, with wording the app can replace. Keeps D-239. (user)
+- D-374 The table switches to stacked rows when its box is 600px wide or narrower, the same line as
+  the 601px media queries. It measures before the first paint, draws the table while the box has no
+  width, and has no prop to force a layout. (agent's call)
+- D-375 Phone rows are a list of buttons, one Tab stop with arrow keys (D-298). No full-text tooltip,
+  since the details sheet shows every value in full. (agent's call)
+- D-376 `groupBy` takes any column's key: a date column groups by local day, any other by its value.
+  The app's server sorts by that column first, so date groups keep date order. Amends D-236. (user)
+- D-377 The details sheet is a `Sheet` (along the foot on phones): the primary value as its title,
+  the trailing value large, every other field, then Open, the row actions and Close. An action runs
+  after the sheet closes and focus is back on the row. Words in `stackedText`, with English
+  defaults (D-318). (agent's call)
+- D-378 Until F15b to F15d, the stacked layout keeps the current search field, pager and end note,
+  and shows no View menu, filters or checkboxes. (agent's call)
+- D-379 Tests of the wide layout at narrow windows put the table in a 640px box. D-301 ends.
+  (agent's call)
+- D-380 The stacked layout uses every column, hidden ones included, since it has no View menu.
+  (agent's call)
+- D-381 While stacked, the selection is kept but not shown, and the selection bar isn't drawn,
+  until F15d. (agent's call)
+- D-382 Space on a phone row opens the details sheet, as on any button, until F15d's select mode
+  decides what it does there. (agent's call)
+- D-383 The details sheet closes when its row leaves `rows` or the table switches to the wide
+  layout; focus goes to that row, the Tab-stop row or the list. (agent's call)
+- D-384 Groups show only while the table is sorted by the `groupBy` column or has no sort; sorted by
+  another column, rows show without groups. (user)
+- D-385 The `groupBy` column stays out of the default second line only while groups show; when
+  another sort hides the groups (D-384), it returns to the second line. Amends F15a's AC-2. (user)

@@ -646,6 +646,12 @@ const LONG: Trail[] = [
   ...TRAILS.slice(1),
 ];
 const NARROW: DataTableColumn<Trail>[] = [{ ...COLUMNS[0]!, width: 140 }, ...COLUMNS.slice(1)];
+/** Six columns of at least 120px: too wide for a 640px box, which is too wide to stack (D-379). */
+const SIX: DataTableColumn<Trail>[] = [
+  ...COLUMNS,
+  { key: "status", label: "Status", type: "options" },
+  { key: "id", label: "Code" },
+];
 
 describe("long text", () => {
   it("ends in … on one line, and shows the full text after hovering it", async () => {
@@ -721,17 +727,19 @@ describe("long text", () => {
 
   it("on keyboard focus, skips cut-off cells scrolled out of the table's box", async () => {
     const both = [{ ...LONG[0]!, region: "The Foothills above the Cedar Hollow trailhead" }];
-    // Trail is too wide to stay pinned in a box this narrow (D-366), so it scrolls away.
+    // Trail is too wide to stay pinned in a box this narrow (D-366), so it scrolls away. A box
+    // under 601px would stack its rows (D-379).
     const columns = [
-      { ...NARROW[0]!, width: 200 },
+      { ...NARROW[0]!, width: 300 },
       { ...COLUMNS[1]!, width: 140 },
-      ...COLUMNS.slice(2),
+      { ...COLUMNS[2]!, width: 200 },
+      { ...COLUMNS[3]!, width: 200 },
     ];
     // The window's resize event comes a frame later, and hides any tooltip: wait it out.
     const resized = new Promise<void>((done) => {
       window.addEventListener("resize", () => done(), { once: true });
     });
-    await page.viewport(400, 800);
+    await page.viewport(680, 800);
     await render(between({ rows: both, columns }));
     await resized;
     // Tabbing past the last heading scrolls the box to its end, past the Trail column.
@@ -758,8 +766,19 @@ describe("long text", () => {
   });
 
   it("hides when the table's box scrolls or the window resizes", async () => {
-    await page.viewport(400, 800);
-    await render(<Trails rows={LONG} columns={NARROW} />);
+    // Too wide for its box, which is wide enough not to stack its rows (D-379).
+    await page.viewport(680, 800);
+    await render(
+      <Trails
+        rows={LONG}
+        columns={[
+          NARROW[0]!,
+          { ...COLUMNS[1]!, width: 200 },
+          { ...COLUMNS[2]!, width: 200 },
+          { ...COLUMNS[3]!, width: 200 },
+        ]}
+      />,
+    );
     const text = query(".tl-data-table__text");
     const box = text.getBoundingClientRect();
     await commands.moveMouse(box.left + 10, box.top + 5);
@@ -771,7 +790,7 @@ describe("long text", () => {
     scroller.scrollLeft = 0;
     await commands.moveMouse(box.left + 10, box.top + 5);
     await expect.poll(tipShown).not.toBe(null);
-    await page.viewport(390, 800);
+    await page.viewport(670, 800);
     await expect.poll(tipShown).toBe(null);
   });
 
@@ -853,10 +872,11 @@ describe("widths", () => {
   });
 
   it("scrolls sideways in its own box when the columns don't fit, never the page", async () => {
-    await page.viewport(390, 800);
+    // A box under 601px would stack its rows (D-379): six columns don't fit in 640px.
+    await page.viewport(700, 800);
     await render(
-      <div style={{ inlineSize: "300px" }}>
-        <Trails rowActions={[{ label: "Rename", onSelect: () => {} }]} />
+      <div style={{ inlineSize: "640px" }}>
+        <Trails columns={SIX} rowActions={[{ label: "Rename", onSelect: () => {} }]} />
       </div>,
     );
     const widths = [...document.querySelectorAll("th")].map(
@@ -865,8 +885,8 @@ describe("widths", () => {
     expect(Math.min(...widths.slice(0, 4))).toBeGreaterThanOrEqual(120);
     const scroller = query(".tl-data-table__scroll");
     expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
-    expect(scroller.getBoundingClientRect().width).toBe(300);
-    expect(document.documentElement.scrollWidth).toBe(390);
+    expect(scroller.getBoundingClientRect().width).toBe(640);
+    expect(document.documentElement.scrollWidth).toBe(700);
   });
 });
 
@@ -1259,10 +1279,10 @@ describe("states", () => {
   });
 
   it("keeps the state in view in a narrow container, as the box scrolls sideways", async () => {
-    await page.viewport(400, 800);
+    await page.viewport(700, 800);
     await render(
-      <div style={{ inlineSize: 360 }}>
-        <Trails rows={[]} error={FAILED} onRetry={() => {}} />
+      <div style={{ inlineSize: 640 }}>
+        <Trails columns={SIX} rows={[]} error={FAILED} onRetry={() => {}} />
       </div>,
     );
     const scroll = query(".tl-data-table__scroll");
@@ -1973,8 +1993,8 @@ describe("endless scroll", () => {
       },
     ],
   ])("offers Try again when loading more %s", async (_, fail) => {
-    // A phone's width, where Try again is tallest.
-    await page.viewport(390, 800);
+    // A phone's width, where Try again is tallest, in a box too wide to stack its rows (D-379).
+    await page.viewport(760, 800);
     const onLoadMore = vi.fn<LoadMore>(fail);
     const screen = await render(<Trails footer="scroll" total={60} onLoadMore={onLoadMore} />);
     const before = noteOf()!.getBoundingClientRect().height;
@@ -3394,6 +3414,13 @@ function actionsWith(onEdit: OnAction = () => {}, onDelete: OnAction = () => {})
   ];
 }
 
+/** Selection actions too long for one line beside search in a 640px box. */
+const WORDY = [
+  ...actionsWith(),
+  { label: "Move to another region", onSelect: () => {} },
+  { label: "Export as a spreadsheet", onSelect: () => {} },
+];
+
 /** A table that can select, with any other props. */
 function Selecting(props: Partial<DataTableProps<Trail>>): React.ReactNode {
   return <Trails selectionActions={actionsWith()} {...props} />;
@@ -3797,8 +3824,8 @@ describe("selection", () => {
     expect(bar()!.getBoundingClientRect().width).toBeLessThan(toolbar.width / 2);
     expect(bar()!.hasAttribute("data-wrapped")).toBe(false);
     await screen.rerender(
-      <div style={{ inlineSize: "340px" }}>
-        <Selecting searchLabel="Search trails" />
+      <div style={{ inlineSize: "640px" }}>
+        <Selecting searchLabel="Search trails" selectionActions={WORDY} />
       </div>,
     );
     await vi.waitFor(() => expect(bar()!.hasAttribute("data-wrapped")).toBe(true));
@@ -3819,8 +3846,8 @@ describe("selection", () => {
 
   it("puts the checkbox column at the start in right-to-left text, and wraps the bar the same way", async () => {
     await render(
-      <div dir="rtl" style={{ inlineSize: "340px" }}>
-        <Selecting searchLabel="Search trails" />
+      <div dir="rtl" style={{ inlineSize: "640px" }}>
+        <Selecting searchLabel="Search trails" selectionActions={WORDY} />
       </div>,
     );
     const row = rowNamed("Cedar Hollow");
@@ -4128,8 +4155,8 @@ describe("view", () => {
 
   it("puts View at the end of the first line", async () => {
     const screen = await render(
-      <div style={{ inlineSize: "340px" }}>
-        <Selecting searchLabel="Search trails" selected={["t1"]} />
+      <div style={{ inlineSize: "640px" }}>
+        <Selecting searchLabel="Search trails" selectionActions={WORDY} selected={["t1"]} />
       </div>,
     );
     await vi.waitFor(() => expect(bar()!.hasAttribute("data-wrapped")).toBe(true));
@@ -4140,8 +4167,8 @@ describe("view", () => {
     expect(bar()!.getBoundingClientRect().top).toBeGreaterThanOrEqual(view.bottom);
     // At the left in right-to-left text.
     await screen.rerender(
-      <div dir="rtl" style={{ inlineSize: "340px" }}>
-        <Selecting searchLabel="Search trails" selected={["t1"]} />
+      <div dir="rtl" style={{ inlineSize: "640px" }}>
+        <Selecting searchLabel="Search trails" selectionActions={WORDY} selected={["t1"]} />
       </div>,
     );
     expect(viewButton().getBoundingClientRect().left).toBe(
@@ -4542,12 +4569,15 @@ async function nudge(label: string, key: "ArrowLeft" | "ArrowRight", times: numb
 /** An iPhone has no mouse, and a touch never drags a column's edge (D-367). */
 const dragsByMouse = !isIphone;
 
-/** Trails whose columns are too wide for a narrow box, so it scrolls sideways. */
+/**
+ * Trails whose columns are too wide for a 640px box, so it scrolls sideways; a narrower box would
+ * stack its rows (D-379).
+ */
 const WIDE: DataTableColumn<Trail>[] = [
   { ...COLUMNS[0]!, width: 120 },
-  { ...COLUMNS[1]!, width: 200 },
-  { ...COLUMNS[2]!, width: 200 },
-  { ...COLUMNS[3]!, width: 200 },
+  { ...COLUMNS[1]!, width: 300 },
+  { ...COLUMNS[2]!, width: 300 },
+  { ...COLUMNS[3]!, width: 300 },
 ];
 
 /** Whether each row's first cell is cut off. */
@@ -4588,7 +4618,7 @@ describe("resizing", () => {
   it.skipIf(!dragsByMouse)("stops at the least and most width", async () => {
     await page.viewport(1400, 800);
     await render(
-      <div style={{ inlineSize: "400px" }}>
+      <div style={{ inlineSize: "640px" }}>
         <Trails />
       </div>,
     );
@@ -4915,7 +4945,7 @@ const ringOf = (row: HTMLTableRowElement): string[] => {
 describe("pinned columns", () => {
   it("pins the checkbox and first column", async () => {
     await render(
-      <div style={{ inlineSize: "500px" }}>
+      <div style={{ inlineSize: "640px" }}>
         <Selecting columns={WIDE} />
       </div>,
     );
@@ -4936,7 +4966,7 @@ describe("pinned columns", () => {
     root.style.fontSize = "20px";
     try {
       await render(
-        <div style={{ inlineSize: "500px" }}>
+        <div style={{ inlineSize: "640px" }}>
           <Selecting columns={WIDE} />
         </div>,
       );
@@ -4950,7 +4980,7 @@ describe("pinned columns", () => {
 
   it("pins the first column alone without checkboxes", async () => {
     await render(
-      <div style={{ inlineSize: "400px" }}>
+      <div style={{ inlineSize: "640px" }}>
         <Trails columns={WIDE} />
       </div>,
     );
@@ -4960,20 +4990,20 @@ describe("pinned columns", () => {
   });
 
   it("unpins the first column past 40% of the box", async () => {
-    const wideFirst = [{ ...WIDE[0]!, width: 200 }, ...WIDE.slice(1)];
+    const wideFirst = [{ ...WIDE[0]!, width: 300 }, ...WIDE.slice(1)];
     const screen = await render(
-      <div style={{ inlineSize: "500px" }}>
+      <div style={{ inlineSize: "640px" }}>
         <Selecting columns={wideFirst} />
       </div>,
     );
-    // 48 + 200 is more than 40% of the box: only the checkbox stays.
+    // 48 + 300 is more than 40% of the box: only the checkbox stays.
     boxOf().scrollLeft = 100;
     await vi.waitFor(() => expect(fromStart(firstCell())).toBe(-52));
     expect(fromStart(rowsOf()[0]!.cells[0]!)).toBe(0);
     expect(getComputedStyle(rowsOf()[0]!.cells[0]!, "::after").borderInlineEndWidth).toBe("1px");
     // A wider box pins it again.
     await screen.rerender(
-      <div style={{ inlineSize: "700px" }}>
+      <div style={{ inlineSize: "900px" }}>
         <Selecting columns={wideFirst} />
       </div>,
     );
@@ -4981,7 +5011,7 @@ describe("pinned columns", () => {
     await vi.waitFor(() => expect(fromStart(firstCell())).toBe(48));
     // So does a narrower column; with no checkboxes, it alone counts.
     await screen.rerender(
-      <div style={{ inlineSize: "450px" }}>
+      <div style={{ inlineSize: "640px" }}>
         <Trails columns={wideFirst} />
       </div>,
     );
@@ -4995,7 +5025,7 @@ describe("pinned columns", () => {
 
   it("pins to the right in right-to-left text", async () => {
     await render(
-      <div dir="rtl" style={{ inlineSize: "500px" }}>
+      <div dir="rtl" style={{ inlineSize: "640px" }}>
         <Selecting columns={WIDE} />
       </div>,
     );
@@ -5011,7 +5041,7 @@ describe("pinned columns", () => {
 
   it("pinned cells match their row", async () => {
     await render(
-      <div style={{ inlineSize: "500px" }}>
+      <div style={{ inlineSize: "640px" }}>
         <Selecting columns={WIDE} selected={["t1"]} onRowOpen={() => {}} />
       </div>,
     );
@@ -5039,7 +5069,7 @@ describe("pinned columns", () => {
 
   it("focus scrolls clear of the pinned area", async () => {
     await render(
-      <div style={{ inlineSize: "500px" }}>
+      <div style={{ inlineSize: "640px" }}>
         <Selecting columns={WIDE} />
       </div>,
     );
@@ -5055,7 +5085,7 @@ describe("pinned columns", () => {
 
   it("the corner heading stays above both ways in endless scroll", async () => {
     await render(
-      <div style={{ inlineSize: "500px" }}>
+      <div style={{ inlineSize: "640px" }}>
         <Selecting
           columns={WIDE}
           rows={MANY}

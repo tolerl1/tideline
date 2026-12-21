@@ -75,6 +75,10 @@ function control(text: string): HTMLElement {
       (row) =>
         row.cells[row.cells[0]?.querySelector("input") === null ? 0 : 1]?.textContent.trim() ===
         text,
+    ) ??
+    // A button named apart from its text, such as a filter sheet's row or a button with a badge.
+    [...document.querySelectorAll<HTMLButtonElement>("button[aria-label]")].find(
+      (button) => button.getAttribute("aria-label") === text,
     );
   if (found === undefined) {
     throw new Error(`no control "${text}"`);
@@ -82,12 +86,15 @@ function control(text: string): HTMLElement {
   return found;
 }
 
-/** The part of a control that shows its state: the input of a checkbox, radio or switch row. */
+/**
+ * The part of a control that shows its state: the input of a checkbox, radio or switch row, or the
+ * pill inside a data table's filter chip, whose button is a taller tap area.
+ */
 function faceOf(element: HTMLElement): HTMLElement {
   // A table row is its own face, though it holds a checkbox.
   return element instanceof HTMLTableRowElement
     ? element
-    : (element.querySelector("input") ?? element);
+    : (element.querySelector<HTMLElement>("input, .tl-data-table__chip-face") ?? element);
 }
 
 /** A wide table with search, selection, filters, row actions, View and a pager. */
@@ -156,12 +163,34 @@ function StackedTable({
   );
 }
 
+/** A stacked table with a Status filter on, for its chips and filter sheet. */
+function FilteredStackedTable(): React.ReactNode {
+  return (
+    <StackedTable
+      columns={[
+        { key: "trail", label: "Trail" },
+        {
+          key: "status",
+          label: "Status",
+          type: "options",
+          options: [
+            { value: "Open", count: 1 },
+            { value: "Closed", count: 1 },
+          ],
+        },
+      ]}
+      defaultFilters={{ status: { values: ["Open"] } }}
+      onFiltersChange={none}
+    />
+  );
+}
+
 interface Scene {
   /** The viewport's width. */
   width: number;
   draw: () => React.ReactNode;
   /** Opens what the controls are in. */
-  open?: () => void;
+  open?: () => void | Promise<void>;
   /** The controls that react, by their text. */
   controls: string[];
   /** Controls that only go on cards, or bring their own surface. */
@@ -430,6 +459,32 @@ const SCENES: Record<string, Scene> = {
     controls: ["Next page"],
     surfaces: BOTH,
   },
+  // The phone's filter chips, and its filter sheet's first page and a filter's page (D-237, D-238).
+  "data table chips": {
+    width: 400,
+    draw: () => <FilteredStackedTable />,
+    controls: ["Status: Open"],
+    surfaces: BOTH,
+  },
+  "data table filter sheet": {
+    width: 400,
+    draw: () => <FilteredStackedTable />,
+    open: () => control("Filter and sort, 1 filter on").click(),
+    controls: ["Sort by, None", "Status, Open", "Clear all", "Cancel", "Apply"],
+    surfaces: ["card"],
+  },
+  "data table filter page": {
+    width: 400,
+    draw: () => <FilteredStackedTable />,
+    open: async () => {
+      control("Filter and sort, 1 filter on").click();
+      await expect.poll(() => document.querySelector("dialog[open] [data-page]")).not.toBeNull();
+      control("Status, Open").click();
+      await expect.poll(() => document.querySelector("dialog[open] h3")).not.toBeNull();
+    },
+    controls: ["Back", "Clear", "Cancel", "Apply"],
+    surfaces: ["card"],
+  },
   "data table capsule": {
     width: 400,
     draw: () => <StackedTable footer={{ wide: "pager", phone: "capsule" }} />,
@@ -473,7 +528,7 @@ async function show(
       {scene.draw()}
     </div>,
   );
-  scene.open?.();
+  await scene.open?.();
   return { ...scene, close: async () => screen.unmount() };
 }
 
@@ -534,7 +589,8 @@ async function pressProblems(controls: string[]): Promise<string[]> {
     const behind = paintedBackground(faceOf(element).parentElement ?? element);
     const { pressed, readable } = await whileForced(element, ["active"], () => ({
       pressed: edgeAndFill(element),
-      readable: textContrast(element),
+      // A chip's text is on its pill.
+      readable: textContrast(element.querySelector(".tl-data-table__chip-face") ?? element),
     }));
     return [
       ...(pressShows(rest, pressed, behind) ? [] : [`${text} doesn't show a press`]),
@@ -682,7 +738,7 @@ function tableTapAreas(): { name: string; width: number; height: number; iconOnl
   return shown
     .filter((element) => !element.matches(".tl-data-table__resize"))
     .map((element) => {
-      const area = element.matches("input[type='checkbox']")
+      const area = element.matches("input[type='checkbox'], input[type='radio']")
         ? (element.closest(".tl-selection") ?? element)
         : element;
       const { width, height } = area.getBoundingClientRect();
@@ -752,6 +808,26 @@ describe("the whole data table", () => {
     await expect.poll(() => sheetButtons().length).toBe(4);
     const buttons = sheetButtons();
     expect(buttons.filter((button) => button.getBoundingClientRect().height < 44)).toEqual([]);
+  });
+
+  it("the filter button, chips and filter sheet have 44px tap areas", async () => {
+    await page.viewport(400, 900);
+    await render(<FilteredStackedTable />);
+    expect(document.querySelector(".tl-data-table__chip")).not.toBeNull();
+    expect(tooSmall()).toEqual([]);
+    control("Filter and sort, 1 filter on").click();
+    await expect.poll(() => document.querySelector("dialog[open]")).not.toBeNull();
+    expect(tooSmall()).toEqual([]);
+    control("Status, Open").click();
+    await expect.poll(() => document.querySelector("dialog[open] h3")).not.toBeNull();
+    expect(tooSmall()).toEqual([]);
+    control("Back").click();
+    await expect.poll(() => document.querySelector("dialog[open] [data-page]")).not.toBeNull();
+    control("Sort by, None").click();
+    await expect
+      .poll(() => document.querySelector("dialog[open] [role='radiogroup']"))
+      .not.toBeNull();
+    expect(tooSmall()).toEqual([]);
   });
 
   it("stacked footers and the clear button have 44px tap areas", async () => {

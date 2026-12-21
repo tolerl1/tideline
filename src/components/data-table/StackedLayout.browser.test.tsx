@@ -1856,4 +1856,34 @@ describe.each(combinations)("looks in %s, %s", (palette, theme) => {
     ).toBeGreaterThanOrEqual(3);
     expect(textContrast(query(".tl-data-table__field > dt"))).toBeGreaterThanOrEqual(4.5);
   });
+
+  it.each(["card", "background"])(
+    "chips, the filter button and the filter sheet read at 4.5:1 on --%s",
+    async (surface) => {
+      const screen = await render(
+        <div style={{ background: `var(--${surface})`, padding: 8 }}>
+          <Filtered defaultFilters={TWO_ON} />
+        </div>,
+      );
+      const faces = [...document.querySelectorAll(".tl-data-table__chip-face")];
+      expect(faces).toHaveLength(2);
+      for (const face of faces) {
+        expect(textContrast(face)).toBeGreaterThanOrEqual(4.5);
+      }
+      // Chips' focus ring, at 3:1 on what's behind them.
+      const chip = query(".tl-data-table__chip");
+      chip.focus();
+      await userEvent.keyboard("{Shift>}{Tab}{/Shift}{Tab}");
+      const ring = getComputedStyle(query(".tl-data-table__chip-face"));
+      expect(ring.outlineStyle).toBe("solid");
+      expect(contrast(paint(ring.outlineColor), paintedBackground(chip))).toBeGreaterThanOrEqual(3);
+      await userEvent.click(sheetButton());
+      await expect.element(screen.getByRole("dialog")).toBeVisible();
+      for (const part of dialog().querySelectorAll(
+        ".tl-data-table__sheet-label, .tl-data-table__sheet-value",
+      )) {
+        expect(textContrast(part)).toBeGreaterThanOrEqual(4.5);
+      }
+    },
+  );
 });

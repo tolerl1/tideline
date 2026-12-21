@@ -231,6 +231,34 @@ describe.each(["ltr", "rtl"] as const)("in %s text", (dir) => {
     },
   );
 
+  it("makes room for a second button that arrives after the first draw", async () => {
+    const field = (both: boolean): React.ReactNode => (
+      <div dir={dir} style={{ inlineSize: "20rem" }}>
+        <Input
+          type="search"
+          aria-label="Search trails"
+          defaultValue="Cedar Hollow Trail to the lookout and back down the ridge"
+          end={
+            <>
+              {both ? <InputButton icon="close" label="Clear search" /> : null}
+              <InputButton icon="filter" label="Filter and sort" />
+            </>
+          }
+        />
+      </div>
+    );
+    const screen = await render(field(false));
+    await screen.rerender(field(true));
+    const input = screen.getByRole("searchbox").element();
+    if (!(input instanceof HTMLInputElement)) {
+      throw new Error("no search field");
+    }
+    const clear = screen.getByRole("button", { name: "Clear search" }).element();
+    const text = contentBox(input);
+    const first = clear.getBoundingClientRect();
+    expect(dir === "ltr" ? text.right <= first.left : text.left >= first.right).toBe(true);
+  });
+
   it("puts the badge on the button's top end corner", async () => {
     const screen = await render(
       <div dir={dir}>

@@ -143,7 +143,7 @@ scrolling page with every filter on it; the owner chose pages, as in the referen
 - [x] T4: The filter sheet: pages, Sort, filters, drafts, Clear all, Cancel, Apply — `FilterSheet.tsx`,
       `Filter.tsx`, `DataTable.tsx`, `filter-text.ts`, `data-table.css`,
       `StackedLayout.browser.test.tsx`
-- [ ] T5: Tap targets, pressed looks, high contrast, reduced motion, contrast —
+- [x] T5: Tap targets, pressed looks, high contrast, reduced motion, contrast —
       `src/components/touch.browser.test.tsx`, `forced-colors.browser.test.tsx`, `test/hover.test.ts`,
       `test/token-names.ts` and `docs/guidelines/color.md` if a new pair
 - [ ] T6: Guideline, story, TASKS — `docs/guidelines/data-table.md`,

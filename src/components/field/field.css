@@ -150,7 +150,7 @@
 }
 
 /* Two buttons, such as a search field's clear and filter buttons (D-394): room for both. */
-.tl-input-group[data-end]:has(> .tl-input__end > :nth-child(2)) > .tl-input {
+.tl-input-group[data-ends="2"] > .tl-input {
   padding-inline-end: 5rem;
 }
 
@@ -256,7 +256,7 @@
     inset-inline-end: 0;
   }
 
-  .tl-input-group[data-end]:has(> .tl-input__end > :nth-child(2)) > .tl-input {
+  .tl-input-group[data-ends="2"] > .tl-input {
     padding-inline-end: 5.5rem;
   }
 

@@ -140,6 +140,8 @@ baseline, not a spec (D-082).
 - [x] F15e: DataTable, phone layout: the export and the whole phone check (D-401)
 - [ ] F16: Data table patterns — delete with a confirmation and Undo, and bulk edit, as stories and a
       guideline linked from DataTable's
+- [x] F17: Example app — a Vite + React app in `examples/basic` built from the packed package in CI,
+      and published on Pages at `/tideline/example/`
 
 ## Not doing
 

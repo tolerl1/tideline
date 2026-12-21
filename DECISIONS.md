@@ -848,3 +848,19 @@ the agent for the owner to review.
   parent. (agent's call)
 - D-411 DataTable's page stays in the Data display folder (D-180), and the guide to choosing a control
   says when to use it instead of a `List` (D-213). (user)
+- D-412 `vite` is approved as a dev dependency of `examples/basic` only; no `@vitejs/plugin-react`.
+  (user)
+- D-413 The example app is a separate pnpm project with its own lockfile and 7-day cooldown, outside
+  the root install. (agent's call)
+- D-414 The example installs the unpacked `pnpm pack` archive from a git-ignored folder, since a
+  `.tgz` dependency's checksum makes a frozen install fail after every rebuild. (agent's call)
+- D-415 The example's sample content is a made-up task list (title, project, status, due date,
+  estimate) from an in-page fake server with 300–600 ms delays. (agent's call)
+- D-416 A browser check of the built example runs with the catalog checks in the `build` job.
+  (agent's call)
+- D-417 Pages serves the example at `example/` inside the Storybook site, from one deploy.
+  (agent's call)
+- D-418 The example's PR is titled `docs: …`: the npm package doesn't change, so no release.
+  (agent's call)
+- D-419 The README tells apps served under a sub-path to load `theme-boot.js` by a relative path; the
+  `build` job's limit goes to 20 minutes if the example pushes it past 12. (user)

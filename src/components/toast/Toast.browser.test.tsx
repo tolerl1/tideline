@@ -92,6 +92,34 @@ function mixed(token: string, percent: number): string {
   return value;
 }
 
+/** A toast whose View action moves focus to a field itself. */
+function Moves(): React.ReactNode {
+  const [message, setMessage] = useState<ToastMessage | null>({
+    text: "Photo moved to Archive",
+    action: { label: "View", onAction: () => document.getElementById("archive")?.focus() },
+  });
+  return (
+    <>
+      <input aria-label="Name" />
+      <input aria-label="Archive" id="archive" />
+      <Toast message={message} duration={60_000} onDismiss={() => setMessage(null)} />
+    </>
+  );
+}
+
+/** A toast reached from a field that goes when focus leaves it. */
+function Gone(): React.ReactNode {
+  const [shown, setShown] = useState(true);
+  const [message, setMessage] = useState<ToastMessage | null>(MOVED);
+  return (
+    <>
+      {shown ? <input aria-label="Name" onBlur={() => setShown(false)} /> : null}
+      <Toast message={message} duration={60_000} onDismiss={() => setMessage(null)} />
+      <input aria-label="Other" />
+    </>
+  );
+}
+
 describe("Toast", () => {
   it("is a live region that's always in the page, empty without a message", async () => {
     const screen = await render(<Toast message={null} onDismiss={() => {}} />);
@@ -354,19 +382,6 @@ describe("Toast", () => {
   });
 
   it("leaves focus where its action put it", async () => {
-    function Moves(): React.ReactNode {
-      const [message, setMessage] = useState<ToastMessage | null>({
-        text: "Photo moved to Archive",
-        action: { label: "View", onAction: () => document.getElementById("archive")?.focus() },
-      });
-      return (
-        <>
-          <input aria-label="Name" />
-          <input aria-label="Archive" id="archive" />
-          <Toast message={message} duration={60_000} onDismiss={() => setMessage(null)} />
-        </>
-      );
-    }
     const screen = await render(<Moves />);
     await userEvent.click(screen.getByRole("textbox", { name: "Name" }));
     await userEvent.keyboard("{Tab}{Tab}");
@@ -377,17 +392,6 @@ describe("Toast", () => {
   });
 
   it("doesn't move focus when where it came from has gone", async () => {
-    function Gone(): React.ReactNode {
-      const [shown, setShown] = useState(true);
-      const [message, setMessage] = useState<ToastMessage | null>(MOVED);
-      return (
-        <>
-          {shown ? <input aria-label="Name" onBlur={() => setShown(false)} /> : null}
-          <Toast message={message} duration={60_000} onDismiss={() => setMessage(null)} />
-          <input aria-label="Other" />
-        </>
-      );
-    }
     const screen = await render(<Gone />);
     await userEvent.click(screen.getByRole("textbox", { name: "Name" }));
     await userEvent.keyboard("{Tab}");

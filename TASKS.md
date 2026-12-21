@@ -201,16 +201,16 @@ Files: as F14, plus the phone parts in `src/components/data-table/`.
 
 ##### F15d: select mode (D-401)
 
-- [ ] Select mode: Select button or long press (500ms, cancelled past 8px), square checkboxes, a bar
+- [x] Select mode: Select button or long press (500ms, cancelled past 8px), square checkboxes, a bar
       in place of search (visible-rows checkbox, "Select all" or "N selected", Actions ▾, ✕ ends and
       clears), Actions as a ⋯ named "Actions" when the count crowds it, and a tap outside the menu
       only closes it (D-240)
-- [ ] Search and filter first, then select: the bar covers search and filters (D-241)
-- [ ] Selection rules on phones (D-231 to D-234)
-- [ ] A selection kept from the wide layout must show in select mode or be cleared, never stay
-      hidden (D-381)
-- [ ] Actions menu: arrow keys, Escape, focus taken, kept and returned (D-254)
-- [ ] Phone bar: tap targets, pressed looks, high-contrast mode, reduced motion, contrast (D-254)
+- [x] Search and filter first, then select: the bar covers search and filters (D-241)
+- [x] Selection rules on phones (D-231 to D-234)
+- [x] A selection kept from the wide layout must show in select mode or be cleared, never stay
+      hidden (D-381): it shows (D-403)
+- [x] Actions menu: arrow keys, Escape, focus taken, kept and returned (D-254)
+- [x] Phone bar: tap targets, pressed looks, high-contrast mode, reduced motion, contrast (D-254)
 
 ##### F15e: the export and the whole phone check (D-401)
 

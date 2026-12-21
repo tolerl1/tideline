@@ -288,7 +288,8 @@ const isFooter = (value: string): value is PhoneFooter => FOOTERS.some((each) =>
  * distance at the end. Tap a row for all its fields and actions. Group by a column, add an icon, pick
  * the phone's footer, and search: the × clears it. The filter button at the end of search opens Sort
  * and every filter on pages of their own; nothing changes until Apply. Each filter that's on shows as
- * a chip, and tapping it removes the filter.
+ * a chip, and tapping it removes the filter. Select, or holding a row, starts select mode: tick rows,
+ * then use Actions; Delete clears the selection, which ends select mode, and ✕ ends it too.
  */
 export const StackedLayout = meta.story({
   name: "Stacked layout",
@@ -302,6 +303,7 @@ export const StackedLayout = meta.story({
     const [sort, setSort] = useState<DataTableSort | null>(GROUP_SORTS.report);
     const [shownPage, setShownPage] = useState(1);
     const [shown, setShown] = useState(10);
+    const [selected, setSelected] = useState<string[]>([]);
     // The "server": the matching reports in order, then a page of them or the rows loaded so far.
     const found = sortedReports(sort, serverMatching(MANY, "trail", search, filters));
     const rows =
@@ -387,6 +389,24 @@ export const StackedLayout = meta.story({
           loadMoreSize={10}
           onLoadMore={({ offset, limit }) => setShown(offset + limit)}
           maxHeight="26rem"
+          selected={selected}
+          onSelectionChange={setSelected}
+          selectionActions={[
+            {
+              label: "Edit",
+              icon: <Icon name="edit" />,
+              onSelect: (chosen) => setOpened(`Edit ${named(chosen)}`),
+            },
+            {
+              label: "Delete",
+              icon: <Icon name="trash" />,
+              tone: "danger",
+              onSelect: (chosen) => {
+                setOpened(`Delete ${named(chosen)}`);
+                setSelected([]);
+              },
+            },
+          ]}
         />
         <p role="status" style={{ margin: 0, color: "var(--muted-foreground)" }}>
           {opened}

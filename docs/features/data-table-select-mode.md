@@ -126,18 +126,18 @@ leave a half select mode.
 
 ## Tasks
 
-- [ ] T1: Doc, decisions, plan (tick F15d, add F15e), TASKS (move the export and phone check under
+- [x] T1: Doc, decisions, plan (tick F15d, add F15e), TASKS (move the export and phone check under
       F15e), mark `data-table-phone-filters.md` done — `docs/features/`, `DECISIONS.md`,
       `docs/PLAN.md`, `TASKS.md`
-- [ ] T2: Select mode, the Select button, the bar (checkbox, count, ✕), rows as checkboxes, Space —
+- [x] T2: Select mode, the Select button, the bar (checkbox, count, ✕), rows as checkboxes, Space —
       `DataTable.tsx`, `SelectModeBar.tsx`, `StackedRows.tsx`, `selection-text.ts`, `data-table.css`,
       `StackedLayout.browser.test.tsx`
-- [ ] T3: Actions menu, the ⋯ swap, the swallowed outside tap — same files
-- [ ] T4: Long press — `StackedRows.tsx`, `data-table.css`, `test/browser-commands.ts` if a finger
+- [x] T3: Actions menu, the ⋯ swap, the swallowed outside tap — same files
+- [x] T4: Long press — `StackedRows.tsx`, `data-table.css`, `test/browser-commands.ts` if a finger
       move is needed, `test/emulate.ts`, `StackedLayout.browser.test.tsx`
-- [ ] T5: Ending and keeping rules, layout switch — `DataTable.tsx`, `StackedLayout.browser.test.tsx`
-- [ ] T6: Tap targets, pressed looks, high contrast, reduced motion, contrast —
+- [x] T5: Ending and keeping rules, layout switch — `DataTable.tsx`, `StackedLayout.browser.test.tsx`
+- [x] T6: Tap targets, pressed looks, high contrast, reduced motion, contrast —
       `touch.browser.test.tsx`, `forced-colors.browser.test.tsx`, `test/hover.test.ts`,
       `test/token-names.ts` and `docs/guidelines/color.md` if a new pair
-- [ ] T7: Guideline, story, catalog, TASKS — `docs/guidelines/data-table.md`,
+- [x] T7: Guideline, story, catalog, TASKS — `docs/guidelines/data-table.md`,
       `stories/components/data-table.stories.tsx`, `test/catalog.test.ts`, `TASKS.md`

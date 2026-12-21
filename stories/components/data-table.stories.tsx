@@ -11,6 +11,7 @@ import {
   type DataTableSort,
 } from "../../src/index.js";
 import { matching as serverMatching } from "../support/sample-server.js";
+import { TrailPatterns } from "../support/table-patterns.js";
 
 /** One trail's latest report. Made up. */
 interface Report {
@@ -788,6 +789,26 @@ export const Selection = meta.story({
       </div>
     );
   },
+});
+
+/**
+ * Delete asks first, with Cancel focused, then hides the rows and offers Undo in a toast; the rows go
+ * for good only when the toast does. Tick rows and use Delete in the bar, or a row's ⋯. See the
+ * guideline on table patterns.
+ */
+export const DeleteWithUndo = meta.story({
+  name: "Delete with Undo",
+  render: () => <TrailPatterns />,
+});
+
+/**
+ * Edit opens one form, whatever the count: fields the rows share show their value, the others say
+ * "Mixed", and only the fields you change are saved. Three rows start selected; a row's ⋯ edits just
+ * that row.
+ */
+export const BulkEdit = meta.story({
+  name: "Bulk edit",
+  render: () => <TrailPatterns initialSelected={["p1", "p3", "p5"]} />,
 });
 
 /** Columns too wide to fit together, so the table scrolls sideways under its pinned columns. */

@@ -2190,11 +2190,20 @@ describe("select mode", () => {
     it("holds back a touch's long-press menu, not a mouse's right-click, and selects no text", async () => {
       await render(<Picking />);
       const row = rowOf("t1");
+      const menu = (): boolean =>
+        row.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+      // Held down: no menu.
       pointer(row, "pointerdown");
-      pointer(row, "pointercancel");
-      expect(
-        row.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })),
-      ).toBe(false);
+      expect(menu()).toBe(false);
+      // Lifted: the keyboard's menu key, after a tap, still opens the browser's.
+      pointer(row, "pointerup");
+      expect(menu()).toBe(true);
+      // The browser's own event says which pointer it came from.
+      const sent = (pointerType: string): boolean =>
+        row.dispatchEvent(
+          new PointerEvent("contextmenu", { bubbles: true, cancelable: true, pointerType }),
+        );
+      expect([sent("touch"), sent("pen"), sent("mouse")]).toEqual([false, false, true]);
       pointer(row, "pointerdown", { pointerType: "mouse", button: 2 });
       expect(
         row.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })),
@@ -2438,6 +2447,20 @@ describe("select mode", () => {
       expect(selectBar()).not.toBeNull();
       expect(barCount()).toBe("1 selected");
       expect(actionsButton().getAttribute("aria-disabled")).toBe("true");
+    });
+
+    it("a press outside that became a scroll leaves the next key's click alone", async () => {
+      await render(<Picking initial={["t1"]} />);
+      await userEvent.click(actionsButton());
+      await vi.waitFor(() => expect(openMenu()).not.toBeNull());
+      // A finger lands on a row, then scrolls: no click follows.
+      pointer(rowOf("t3"), "pointerdown");
+      pointer(rowOf("t3"), "pointercancel");
+      await userEvent.keyboard("{Escape}");
+      await vi.waitFor(() => expect(openMenu()).toBeNull());
+      stopButton().focus();
+      await userEvent.keyboard("{Enter}");
+      expect(selectBar()).toBeNull();
     });
 
     it.each([

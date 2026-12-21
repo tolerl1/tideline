@@ -106,13 +106,17 @@ export function StackedRows({
   const press = useRef<Press | null>(null);
   /** The row a long press just picked: the release that follows does nothing more. */
   const held = useRef<string | null>(null);
-  /** The last press's pointer, so only a touch's long-press menu is held back (D-404). */
-  const pointerType = useRef("");
+  /** A finger or pen is down on a row: only its long-press menu is held back (D-404). */
+  const touching = useRef(false);
   const cancel = (): void => {
     if (press.current !== null) {
       clearTimeout(press.current.timer);
       press.current = null;
     }
+  };
+  const lift = (): void => {
+    touching.current = false;
+    cancel();
   };
   // A scroll anywhere cancels a long press; so does going away.
   useEffect(() => {
@@ -131,7 +135,7 @@ export function StackedRows({
   }, [longPresses]);
 
   const onPointerDown = (event: PointerEvent<HTMLButtonElement>): void => {
-    pointerType.current = event.pointerType;
+    touching.current = event.pointerType !== "mouse";
     held.current = null;
     if (press.current !== null) {
       // A second pointer: not a long press (D-404).
@@ -251,12 +255,18 @@ export function StackedRows({
           }}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
-          onPointerUp={cancel}
-          onPointerCancel={cancel}
+          onPointerUp={lift}
+          onPointerCancel={lift}
           onPointerLeave={cancel}
           onContextMenu={(event) => {
             // A touch's long press brings no menu; a mouse's right-click keeps the browser's (D-404).
-            if (selectable && pointerType.current !== "mouse" && pointerType.current !== "") {
+            // The menu's own event says which pointer, where the browser sends one.
+            const native = event.nativeEvent;
+            const byTouch =
+              native instanceof PointerEvent
+                ? native.pointerType === "touch" || native.pointerType === "pen"
+                : touching.current;
+            if (selectable && byTouch) {
               event.preventDefault();
             }
           }}

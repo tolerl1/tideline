@@ -55,7 +55,6 @@ afterEach(async () => {
   await setForcedColors(false);
 });
 
-/** The button, link or row with exactly this text. */
 /** The element a selector finds, which must be there. */
 function findIn(selector: string): HTMLElement {
   const element = document.querySelector<HTMLElement>(selector);
@@ -65,6 +64,7 @@ function findIn(selector: string): HTMLElement {
   return element;
 }
 
+/** The button, link or row with exactly this text. */
 function control(text: string): HTMLElement {
   const all = [...document.querySelectorAll<HTMLElement>("button, a, label")].filter(
     (element) => element.textContent.trim() === text,

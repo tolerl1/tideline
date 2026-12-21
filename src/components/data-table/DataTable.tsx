@@ -1544,8 +1544,13 @@ export function DataTable<Row>({
         root.contains(target) &&
         !menu.contains(target);
     };
+    // A press that turns into a scroll sends no click: forget it, so a later key's click isn't lost.
+    const onCancel = (): void => {
+      swallow = false;
+    };
     const onClick = (event: globalThis.MouseEvent): void => {
-      if (swallow) {
+      // Only a pointer's click: Enter or Space gives a click with no count.
+      if (swallow && event.detail > 0) {
         swallow = false;
         event.preventDefault();
         event.stopPropagation();
@@ -1553,7 +1558,9 @@ export function DataTable<Row>({
     };
     document.addEventListener("pointerdown", onDown, true);
     document.addEventListener("click", onClick, true);
+    document.addEventListener("pointercancel", onCancel, true);
     return () => {
+      document.removeEventListener("pointercancel", onCancel, true);
       document.removeEventListener("pointerdown", onDown, true);
       document.removeEventListener("click", onClick, true);
     };

@@ -250,14 +250,6 @@ DataTable's page (`stories/components/data-table.stories.tsx`), a link from
 - [ ] The patterns story carries out a held delete as soon as an edit is saved, but the edit's toast
       replaces the delete's 300ms later: for that moment Undo does nothing. Dismiss the delete's toast
       when it's carried out — `stories/support/table-patterns.tsx`
-- [ ] Flaky on CI: Toast's "styles the action: 40px…" read 44px (the phone size) at desktop width once
-      (PR #57's `ci`, passed on a rerun); the test before it sets a phone viewport, so wait for the
-      desktop width to apply before measuring — `src/components/toast/Toast.browser.test.tsx`
-- [ ] Flaky under load: DataTable's "endless scroll › asks for the next rows near the end" failed once in
-      a full `pnpm check` ("Showing 50 of 240" where "Loading more…" was expected) and passed 5 of 5
-      alone. Two List look tests ("match the reference rows…", "show a title link in ink…") failed
-      once the same way in another full run. Find what they race —
-      `src/components/data-table/DataTable.browser.test.tsx`, `src/components/list/`
 - [ ] The select-mode bar clears its swallowed outside tap on any pointer's cancel; clear it only
       for the pointer that pressed — `src/components/data-table/DataTable.tsx`
 - [ ] A chip's pending focus move stays set when the app doesn't drop that filter; clear it when the

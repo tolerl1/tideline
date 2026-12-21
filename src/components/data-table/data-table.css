@@ -36,6 +36,12 @@
   max-inline-size: 100%;
 }
 
+/* tideline's own clear button takes the place of the browser's, the same in every browser (D-391). */
+.tl-data-table__search::-webkit-search-cancel-button {
+  display: none;
+  appearance: none;
+}
+
 /*
  * The bar's place takes the rest of its line, so where it wraps is decided by the bar's own width
  * alone; the bar fills it only once it has its own line (D-227).

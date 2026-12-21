@@ -15,6 +15,7 @@ import { Button } from "../button/Button.js";
 import { withClass } from "../class-name.js";
 import { EmptyState } from "../empty-state/EmptyState.js";
 import { Input } from "../field/Input.js";
+import { InputButton } from "../field/InputButton.js";
 import { Icon } from "../icon/Icon.js";
 import { Menu } from "../menu/Menu.js";
 import { Checkbox } from "../selection/Checkbox.js";
@@ -1052,6 +1053,12 @@ export function DataTable<Row>({
     },
     TEXT_RULES,
   );
+  /** Empties the search and reports it at once, dropping a pending report (D-391). */
+  const clearSearch = (): void => {
+    typedSearch.change("");
+    typedSearch.commit();
+    searchRef.current?.focus();
+  };
   const changeFilters = (next: DataTableFilters): void => {
     const on = onesOn(next);
     if (filters === undefined) {
@@ -1822,10 +1829,27 @@ export function DataTable<Row>({
                 value={typedSearch.draft}
                 onChange={(event) => typedSearch.change(event.currentTarget.value)}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                  if (event.nativeEvent.isComposing) {
+                    return;
+                  }
+                  if (event.key === "Enter") {
                     typedSearch.commit();
+                  } else if (event.key === "Escape" && typedSearch.draft !== "") {
+                    // As the clear button, in every browser, and nothing else hears it (D-391).
+                    event.preventDefault();
+                    event.stopPropagation();
+                    clearSearch();
                   }
                 }}
+                end={
+                  typedSearch.draft === "" ? undefined : (
+                    <InputButton
+                      icon="close"
+                      label={filterWords.clearSearch}
+                      onClick={clearSearch}
+                    />
+                  )
+                }
               />
             ) : null}
             {/* The phone's own selection comes with select mode (D-381). */}

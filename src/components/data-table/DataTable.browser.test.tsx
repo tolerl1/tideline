@@ -2313,6 +2313,98 @@ describe("search", () => {
     await userEvent.type(searchField()!, "x");
     expect(searchField()!.value).toBe("x");
   });
+
+  it("the clear button shows with text and clears at once", async () => {
+    const onSearchChange = vi.fn<OnSearch>();
+    const screen = await render(
+      <Trails searchLabel="Search trails" onSearchChange={onSearchChange} />,
+    );
+    const clear = screen.getByRole("button", { name: "Clear search" });
+    expect(clear.query()).toBeNull();
+    await userEvent.type(searchField()!, "ced{Enter}");
+    expect(onSearchChange.mock.calls).toEqual([["ced"]]);
+    // In the field's end: 36px on a desktop.
+    await expect.element(clear).toBeVisible();
+    const clearing = clear.element();
+    expect(clearing.closest(".tl-input__end")).not.toBeNull();
+    expect(clearing.getBoundingClientRect().width).toBe(36);
+    expect(clearing.querySelector("svg")?.innerHTML).toBe(drawn("close"));
+    await clear.click();
+    // At once, with no pause, and focus back in the empty field.
+    expect(onSearchChange.mock.calls).toEqual([["ced"], [""]]);
+    expect(searchField()!.value).toBe("");
+    expect(document.activeElement).toBe(searchField());
+    expect(clear.query()).toBeNull();
+    await pause();
+    expect(onSearchChange).toHaveBeenCalledTimes(2);
+  });
+
+  it("Escape clears in every browser", async () => {
+    const onSearchChange = vi.fn<OnSearch>();
+    const heard = vi.fn<() => void>();
+    const listen = (event: KeyboardEvent): void => {
+      if (event.key === "Escape") {
+        heard();
+      }
+    };
+    document.addEventListener("keydown", listen);
+    try {
+      await render(<Trails searchLabel="Search trails" onSearchChange={onSearchChange} />);
+      await userEvent.type(searchField()!, "ced{Enter}");
+      await userEvent.keyboard("{Escape}");
+      expect(onSearchChange.mock.calls).toEqual([["ced"], [""]]);
+      expect(searchField()!.value).toBe("");
+      expect(document.activeElement).toBe(searchField());
+      // Clearing is all it does: nothing around the table hears it, such as a sheet.
+      expect(heard).not.toHaveBeenCalled();
+      // With no text, Escape is left to the page.
+      await userEvent.keyboard("{Escape}");
+      expect(heard).toHaveBeenCalledTimes(1);
+      expect(onSearchChange).toHaveBeenCalledTimes(2);
+    } finally {
+      document.removeEventListener("keydown", listen);
+    }
+  });
+
+  it("no browser clear button", async () => {
+    await render(<Trails searchLabel="Search trails" defaultSearch="cedar" />);
+    const field = searchField()!;
+    expect(field.type).toBe("search");
+    // Browsers don't give a pseudo-element's computed style, so find the loaded rule that hides it
+    // and check it matches this field only, not a plain search field (D-285).
+    const hiding = [...document.styleSheets]
+      .flatMap((sheet) => Array.from(sheet.cssRules))
+      .filter(
+        (rule): rule is CSSStyleRule =>
+          rule instanceof CSSStyleRule &&
+          rule.selectorText.endsWith("::-webkit-search-cancel-button") &&
+          rule.style.display === "none",
+      );
+    expect(hiding).toHaveLength(1);
+    const owner = hiding[0]!.selectorText.replace("::-webkit-search-cancel-button", "");
+    expect(field.matches(owner)).toBe(true);
+    const plain = document.createElement("input");
+    plain.type = "search";
+    plain.className = "tl-control tl-input";
+    expect(plain.matches(owner)).toBe(false);
+  });
+
+  it("a pending report is cancelled", async () => {
+    const onSearchChange = vi.fn<OnSearch>();
+    const screen = await render(
+      <Trails searchLabel="Search trails" onSearchChange={onSearchChange} />,
+    );
+    // Typed but not yet reported: clearing reports nothing, since "" is what the app has.
+    await userEvent.type(searchField()!, "ce");
+    await screen.getByRole("button", { name: "Clear search" }).click();
+    await pause();
+    expect(onSearchChange).not.toHaveBeenCalled();
+    // Reported, then more typed: only the clear is reported, never the pending text.
+    await userEvent.type(searchField()!, "cedar{Enter}x");
+    await screen.getByRole("button", { name: "Clear search" }).click();
+    await pause();
+    expect(onSearchChange.mock.calls).toEqual([["cedar"], [""]]);
+  });
 });
 
 /** A radio or checkbox in a panel, by its text. */

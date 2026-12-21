@@ -269,7 +269,7 @@ describe("the switch", () => {
     expect(document.querySelector(".tl-data-table__filter")).toBeNull();
     expect(document.querySelector("input[type='checkbox']")).toBeNull();
     expect(document.querySelector(".tl-data-table__bar")).toBeNull();
-    // Search stays until F15b gives the phone its own (D-378).
+    // Search stays on phones, with its own clear button (D-378, D-391).
     expect(document.querySelector("input[type='search']")).not.toBeNull();
   });
 });

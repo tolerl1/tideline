@@ -165,9 +165,9 @@ to `phone: "capsule"`: one prop says everything about footers (user).
       `docs/features/data-table-stacked.md`
 - [x] T2: `footer` per layout and `onFooterChange` — `DataTable.tsx`, tests
 - [x] T3: The pager row and the capsule — `Pager.tsx`, `footer-text.ts`, `data-table.css`, tests
-- [ ] T4: The clear button — `DataTable.tsx`, `filter-text.ts`, `data-table.css`,
+- [x] T4: The clear button — `DataTable.tsx`, `filter-text.ts`, `data-table.css`,
       `DataTable.browser.test.tsx`
-- [ ] T5: Touch, high contrast, hover rules — `touch.browser.test.tsx`,
+- [x] T5: Touch, high contrast, hover rules — `touch.browser.test.tsx`,
       `forced-colors.browser.test.tsx`
 - [ ] T6: Story, guideline, `TASKS.md`, `DECISIONS.md` — `stories/components/data-table.stories.tsx`,
       `docs/guidelines/data-table.md`

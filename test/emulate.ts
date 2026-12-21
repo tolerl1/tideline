@@ -14,6 +14,12 @@ export const isIphone = !isChromium && window.matchMedia("(pointer: coarse)").ma
 export const hasTouch = isChromium || isIphone;
 
 /**
+ * Whether a test can hold a finger down, as for a long press. Playwright can tap an iPhone's screen
+ * but not hold a finger on it, and desktop WebKit has no touch screen.
+ */
+export const holdsTouch = isChromium;
+
+/**
  * Turns touch-screen emulation on or off.
  *
  * @param on - Whether the screen is a touch screen.

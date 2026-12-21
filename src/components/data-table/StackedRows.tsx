@@ -1,10 +1,14 @@
 // The DataTable's stacked rows, for a box 600px wide or narrower (D-218, D-235): a list of buttons,
-// one Tab stop with arrow keys (D-298, D-375), in groups when `groupBy` makes them (D-376).
+// one Tab stop with arrow keys (D-298, D-375), in groups when `groupBy` makes them (D-376). In select
+// mode each is a checkbox; a long press or Space starts it (D-240, D-404, D-405).
 import {
   Fragment,
+  useEffect,
   useId,
+  useRef,
   type FocusEvent,
   type KeyboardEvent,
+  type PointerEvent,
   type ReactNode,
   type Ref,
 } from "react";
@@ -14,6 +18,18 @@ import type { Group } from "./stacked.js";
 
 /** The keys that move between rows (D-298). */
 const ROW_KEYS = new Set(["ArrowDown", "ArrowUp", "Home", "End"]);
+/** How long a press is held to start select mode, in ms, and how far it may move, in px (D-240). */
+export const LONG_PRESS = 500;
+export const LONG_PRESS_SLOP = 8;
+
+/** A press that may become a long press. */
+interface Press {
+  key: string;
+  pointerId: number;
+  x: number;
+  y: number;
+  timer: ReturnType<typeof setTimeout>;
+}
 
 /** What a stacked row shows. */
 export interface StackedLine {
@@ -39,6 +55,14 @@ interface StackedRowsProps {
   hinted: boolean;
   /** During a later load: rows don't open (D-311). */
   paused: boolean;
+  /** Whether rows can be selected: a long press and Space start select mode. */
+  selectable: boolean;
+  /** Select mode: each row is a checkbox (D-405). */
+  selecting: boolean;
+  /** The selected rows' keys. */
+  chosen: ReadonlySet<string>;
+  /** In select mode, ticks or unticks a row; outside it, starts select mode with the row. */
+  onPick: (key: string) => void;
   busy: boolean;
   /** With a footer and no groups: the full count and where these rows start (D-338). */
   count: number | null;
@@ -65,6 +89,10 @@ export function StackedRows({
   hintId,
   hinted,
   paused,
+  selectable,
+  selecting,
+  chosen,
+  onPick,
   busy,
   count,
   firstIndex,
@@ -74,9 +102,96 @@ export function StackedRows({
   onBlur,
 }: StackedRowsProps): ReactNode {
   const headingId = useId();
+  /** The press under way, while it may still become a long press. */
+  const press = useRef<Press | null>(null);
+  /** The row a long press just picked: the release that follows does nothing more. */
+  const held = useRef<string | null>(null);
+  /** The last press's pointer, so only a touch's long-press menu is held back (D-404). */
+  const pointerType = useRef("");
+  const cancel = (): void => {
+    if (press.current !== null) {
+      clearTimeout(press.current.timer);
+      press.current = null;
+    }
+  };
+  // A scroll anywhere cancels a long press; so does going away.
+  useEffect(() => {
+    const onScroll = (): void => cancel();
+    window.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll, { capture: true });
+      cancel();
+    };
+  }, []);
+  const longPresses = selectable && !selecting && !paused;
+  useEffect(() => {
+    if (!longPresses) {
+      cancel();
+    }
+  }, [longPresses]);
+
+  const onPointerDown = (event: PointerEvent<HTMLButtonElement>): void => {
+    pointerType.current = event.pointerType;
+    held.current = null;
+    if (press.current !== null) {
+      // A second pointer: not a long press (D-404).
+      cancel();
+      return;
+    }
+    if (!longPresses || !event.isPrimary || event.button !== 0) {
+      return;
+    }
+    const button = event.currentTarget;
+    const key = button.dataset["key"];
+    if (key === undefined) {
+      return;
+    }
+    press.current = {
+      key,
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      timer: setTimeout(() => {
+        press.current = null;
+        held.current = key;
+        button.focus({ preventScroll: true });
+        onPick(key);
+      }, LONG_PRESS),
+    };
+  };
+  const onPointerMove = (event: PointerEvent<HTMLButtonElement>): void => {
+    const now = press.current;
+    if (
+      now !== null &&
+      now.pointerId === event.pointerId &&
+      Math.hypot(event.clientX - now.x, event.clientY - now.y) > LONG_PRESS_SLOP
+    ) {
+      cancel();
+    }
+  };
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>): void => {
-    if (!ROW_KEYS.has(event.key) || event.altKey || event.ctrlKey || event.metaKey) {
+    if (event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
+    const key = event.currentTarget.dataset["key"];
+    if (event.key === " " && selectable && key !== undefined) {
+      // Space ticks the row in select mode, and starts select mode outside it (D-405).
+      event.preventDefault();
+      if (!paused && !event.repeat) {
+        onPick(key);
+      }
+      return;
+    }
+    if (event.key === "Enter" && selecting && key !== undefined) {
+      // In select mode Enter still opens the row's details (D-254).
+      event.preventDefault();
+      if (!paused && !event.repeat) {
+        onOpen(key);
+      }
+      return;
+    }
+    if (!ROW_KEYS.has(event.key)) {
       return;
     }
     event.preventDefault();
@@ -96,6 +211,7 @@ export function StackedRows({
   const row = (line: StackedLine, at: number): ReactNode => {
     const isStop = line.key === stopKey;
     const secondary = line.secondary.filter(hasContent);
+    const isChosen = chosen.has(line.key);
     return (
       <li
         key={line.key}
@@ -108,15 +224,50 @@ export function StackedRows({
           className="tl-data-table__stacked-row"
           data-key={line.key}
           tabIndex={isStop ? 0 : -1}
+          role={selecting ? "checkbox" : undefined}
+          aria-checked={selecting ? isChosen : undefined}
           aria-describedby={isStop && hinted ? hintId : undefined}
           aria-disabled={paused ? true : undefined}
           onClick={() => {
-            if (!paused) {
+            if (held.current === line.key) {
+              held.current = null;
+              return;
+            }
+            if (paused) {
+              return;
+            }
+            if (selecting) {
+              onPick(line.key);
+            } else {
               onOpen(line.key);
             }
           }}
           onKeyDown={onKeyDown}
+          onKeyUp={(event) => {
+            // The button's own Space click is taken by the key down above.
+            if (event.key === " " && selectable) {
+              event.preventDefault();
+            }
+          }}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={cancel}
+          onPointerCancel={cancel}
+          onPointerLeave={cancel}
+          onContextMenu={(event) => {
+            // A touch's long press brings no menu; a mouse's right-click keeps the browser's (D-404).
+            if (selectable && pointerType.current !== "mouse" && pointerType.current !== "") {
+              event.preventDefault();
+            }
+          }}
         >
+          {selecting ? (
+            <span
+              className="tl-data-table__stacked-check"
+              data-checked={isChosen ? "" : undefined}
+              aria-hidden="true"
+            />
+          ) : null}
           {hasContent(line.icon) ? (
             <span className="tl-data-table__stacked-icon" aria-hidden="true">
               {line.icon}

@@ -56,6 +56,15 @@ afterEach(async () => {
 });
 
 /** The button, link or row with exactly this text. */
+/** The element a selector finds, which must be there. */
+function findIn(selector: string): HTMLElement {
+  const element = document.querySelector<HTMLElement>(selector);
+  if (element === null) {
+    throw new Error(`no ${selector}`);
+  }
+  return element;
+}
+
 function control(text: string): HTMLElement {
   const all = [...document.querySelectorAll<HTMLElement>("button, a, label")].filter(
     (element) => element.textContent.trim() === text,
@@ -793,6 +802,53 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
       whileForced(button, ["hover", "active"], () => colorsOf(button).fill),
     );
     expect(pressed).toEqual([highlight, highlight]);
+  });
+
+  it("a data table's select mode shows its boxes, ticked rows and bar in system colors (D-240)", async () => {
+    await render(
+      <div style={{ inlineSize: 360 }}>
+        <DataTable
+          label="Trails"
+          columns={[{ key: "trail", label: "Trail" }]}
+          rows={[
+            { id: "cedar", trail: "Cedar Hollow" },
+            { id: "otter", trail: "Otter Bend" },
+          ]}
+          rowKey={(row) => row.id}
+          loadingLabel="Loading trails"
+          empty={{ title: "No trails yet" }}
+          selected={["cedar"]}
+          selectionActions={[{ label: "Edit", onSelect: () => {} }]}
+        />
+      </div>,
+    );
+    const canvas = systemColor("Canvas");
+    const highlight = systemColor("Highlight");
+    const ticked = findIn(".tl-data-table__stacked-row[aria-checked='true']");
+    const plain = findIn(".tl-data-table__stacked-row[aria-checked='false']");
+    const tickedBox = findIn("[aria-checked='true'] .tl-data-table__stacked-check");
+    const plainBox = findIn("[aria-checked='false'] .tl-data-table__stacked-check");
+    const outline = getComputedStyle(ticked);
+    expect([outline.outlineStyle, paint(outline.outlineColor).join()]).toEqual([
+      "solid",
+      highlight,
+    ]);
+    expect(getComputedStyle(plain).outlineStyle).toBe("none");
+    expect(paint(getComputedStyle(tickedBox).backgroundColor).join()).toBe(highlight);
+    expect(paint(getComputedStyle(tickedBox, "::before").backgroundColor).join()).toBe(
+      systemColor("HighlightText"),
+    );
+    const edge = getComputedStyle(plainBox);
+    expect([
+      edge.borderTopStyle,
+      paint(edge.borderTopColor).join() === canvas ? "hidden" : "shown",
+      paint(edge.backgroundColor).join(),
+    ]).toEqual(["solid", "shown", canvas]);
+    const bar = getComputedStyle(findIn(".tl-data-table__select-bar"));
+    expect([
+      bar.borderTopStyle,
+      paint(bar.borderTopColor).join() === canvas ? "hidden" : "shown",
+    ]).toEqual(["solid", "shown"]);
   });
 
   it("a data table's filter chips and filter sheet rows keep their edges and mark hover and press", async () => {

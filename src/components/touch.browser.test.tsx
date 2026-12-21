@@ -485,6 +485,27 @@ const SCENES: Record<string, Scene> = {
     controls: ["Back", "Clear", "Cancel", "Apply"],
     surfaces: ["card"],
   },
+  // Select mode: the Select button, then the bar and ticked and unticked rows (D-240).
+  "data table Select button": {
+    width: 400,
+    draw: () => <StackedTable selectionActions={[{ label: "Edit", onSelect: none }]} />,
+    controls: ["Select"],
+    surfaces: BOTH,
+  },
+  "data table select mode": {
+    width: 400,
+    draw: () => (
+      <StackedTable
+        selected={["cedar"]}
+        selectionActions={[
+          { label: "Edit", onSelect: none },
+          { label: "Delete", tone: "danger", onSelect: none },
+        ]}
+      />
+    ),
+    controls: ["Cedar Hollow", "Otter Bend", "Actions▾", "Stop selecting"],
+    surfaces: BOTH,
+  },
   "data table capsule": {
     width: 400,
     draw: () => <StackedTable footer={{ wide: "pager", phone: "capsule" }} />,
@@ -734,7 +755,12 @@ function tableTapAreas(): { name: string; width: number; height: number; iconOnl
     ...table.querySelectorAll<HTMLElement>(
       "button, a, input, tbody tr, [role='separator'][tabindex]",
     ),
-  ].filter((element) => element.closest("[popover]:not(:popover-open)") === null);
+  ].filter(
+    (element) =>
+      element.closest("[popover]:not(:popover-open)") === null &&
+      // The select-mode bar's unseen copy, which only measures (D-240).
+      element.closest("[inert]") === null,
+  );
   return shown
     .filter((element) => !element.matches(".tl-data-table__resize"))
     .map((element) => {
@@ -826,6 +852,34 @@ describe("the whole data table", () => {
     control("Sort by, None").click();
     await expect
       .poll(() => document.querySelector("dialog[open] [role='radiogroup']"))
+      .not.toBeNull();
+    expect(tooSmall()).toEqual([]);
+  });
+
+  it("Select, the select-mode bar and its rows have 44px tap areas", async () => {
+    await page.viewport(400, 900);
+    const screen = await render(
+      <StackedTable selectionActions={[{ label: "Edit", onSelect: none }]} />,
+    );
+    expect(control("Select").getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    expect(tooSmall()).toEqual([]);
+    await screen.rerender(
+      <StackedTable selected={["cedar"]} selectionActions={[{ label: "Edit", onSelect: none }]} />,
+    );
+    expect(document.querySelector(".tl-data-table__select-bar")).not.toBeNull();
+    expect(tooSmall()).toEqual([]);
+    // Crowded, Actions is a 44px ⋯ (D-240).
+    await screen.rerender(
+      <div style={{ inlineSize: 260 }}>
+        <StackedTable
+          selected={["cedar"]}
+          selectionActions={[{ label: "Edit", onSelect: none }]}
+          selectionText={{ selected: (count) => `${count} trails picked so far` }}
+        />
+      </div>,
+    );
+    await expect
+      .poll(() => document.querySelector(".tl-data-table__select-actions[data-icon-only]"))
       .not.toBeNull();
     expect(tooSmall()).toEqual([]);
   });
@@ -926,6 +980,8 @@ it("a press shows at once, then fades out, without any fade under reduced motion
       "Undo",
       "Trail",
       "Cedar Hollow",
+      // A select-mode row on the phone (D-240).
+      "Otter Bend",
     ];
     const duration = (text: string): string =>
       [...new Set(getComputedStyle(faceOf(control(text))).transitionDuration.split(", "))].join();
@@ -934,6 +990,7 @@ it("a press shows at once, then fades out, without any fade under reduced motion
         {["buttons", "chips", "tabs and rows", "toast", "data table"].map((name) => (
           <div key={name}>{SCENES[name]?.draw()}</div>
         ))}
+        <div style={{ inlineSize: 400 }}>{SCENES["data table select mode"]?.draw()}</div>
         {/* Room to scroll the last controls up from under the toast. */}
         <div style={{ blockSize: "50vh" }} />
       </>,

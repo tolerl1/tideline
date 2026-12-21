@@ -57,8 +57,10 @@ export const CONTRAST_PAIRS: ReadonlyArray<readonly [string, string, number]> = 
   ...["positive-soft", "warning-soft", "danger-soft", "info-soft"].map(
     (bg) => ["foreground", bg, 4.5] as const,
   ),
-  // Secondary text on the main surfaces.
-  ...["background", "card", "secondary"].map((bg) => ["muted-foreground", bg, 4.5] as const),
+  // Secondary text on the main surfaces, and on a data table's ticked phone row (D-360).
+  ...["background", "card", "secondary", "accent-soft"].map(
+    (bg) => ["muted-foreground", bg, 4.5] as const,
+  ),
   // Accent-colored text; --accent itself is never text.
   ...["background", "card", "secondary", "accent-soft"].map(
     (bg) => ["accent-text", bg, 4.5] as const,

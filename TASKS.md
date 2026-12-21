@@ -237,7 +237,7 @@ DataTable's page (`stories/components/data-table.stories.tsx`), and a link from
 ## Later
 
 - [ ] Chromium warns that `position-visibility: anchors-visible` is deprecated (use `anchor-visible`):
-      check which engines support the new value before switching — `grep -rn anchors-visible src`
+      check which engines support the new value before switching — `src/components/tooltip/tooltip.css`
 - [ ] Flaky under load: DataTable's "endless scroll › asks for the next rows near the end" failed once in
       a full `pnpm check` ("Showing 50 of 240" where "Loading more…" was expected) and passed 5 of 5
       alone. Two List look tests ("match the reference rows…", "show a title link in ink…") failed

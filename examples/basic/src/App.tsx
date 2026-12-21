@@ -1,6 +1,6 @@
 import { Alert, Button, Card, StatRow, StatTile, Switch } from "@tolerl1/tideline";
 import { useState } from "react";
-import { fetchCounts, resetTasks, setFailNext } from "./server";
+import { failNextRequest, fetchCounts, resetTasks } from "./server";
 import { TaskTable } from "./TaskTable";
 import { ThemeControls } from "./ThemeControls";
 
@@ -42,11 +42,11 @@ export function App() {
           <ThemeControls />
           <Switch
             label="Make the next request fail"
-            hint="Shows the table's error state on its next load."
+            hint="Shows the table's error state on its next load, then turns off."
             checked={failNext}
             onChange={(event) => {
               setFail(event.target.checked);
-              setFailNext(event.target.checked);
+              failNextRequest(event.target.checked ? () => setFail(false) : null);
             }}
           />
           <Button

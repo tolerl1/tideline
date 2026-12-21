@@ -29,7 +29,8 @@ export interface Counts {
 
 const DAY = 24 * 60 * 60 * 1000;
 let tasks = sampleTasks();
-let failNext = false;
+/** Called when the next request has failed, so the page's switch can turn itself off. */
+let failNext: (() => void) | null = null;
 
 /** Waits 300–600 ms, like a network round trip. */
 function delay(): Promise<void> {
@@ -67,16 +68,22 @@ function compare(a: Task, b: Task, sort: DataTableSort): number {
   return sort.direction === "ascending" ? order : -order;
 }
 
-/** Makes the next request fail, to show the table's error state. */
-export function setFailNext(fail: boolean): void {
-  failNext = fail;
+/**
+ * Makes the next request fail, to show the table's error state, or stops that.
+ *
+ * @param onFailed - Called once that request has failed; `null` stops it.
+ */
+export function failNextRequest(onFailed: (() => void) | null): void {
+  failNext = onFailed;
 }
 
 /** Fetches one page of tasks that match a query. */
 export async function fetchTasks(query: TaskQuery): Promise<TaskPage> {
   await delay();
-  if (failNext) {
-    failNext = false;
+  if (failNext !== null) {
+    const failed = failNext;
+    failNext = null;
+    failed();
     throw new Error("The server didn't answer.");
   }
   const matches = tasks.filter(

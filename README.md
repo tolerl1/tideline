@@ -14,8 +14,9 @@ version, see the [releases](https://github.com/tolerl1/tideline/releases).
 mode, with the usage guidelines.
 
 **Example app:** https://tolerl1.github.io/tideline/example/ is a small made-up task app that uses every
-component, built from the packed package the way your app would install it. Its code is in
-[examples/basic](examples/basic).
+component, built from the packed package the way your app would install it. Every task in it is
+invented, and its "server" runs in the page, with short delays so the loading states show. Its code
+is in [examples/basic](examples/basic).
 
 ## Requirements
 

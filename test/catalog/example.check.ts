@@ -247,7 +247,10 @@ describe("Overview", () => {
       // Placeholders first: the server waits at least 300 ms.
       await expect.poll(async () => page.locator(".tl-skeleton").count()).toBeGreaterThan(0);
       await expect.poll(async () => page.locator(".tl-stat").count()).toBe(4);
-      expect(await page.locator(".tl-alert").getByText("Made-up data").count()).toBe(1);
+      // The one alert at rest is the blocked tasks' warning.
+      expect(await page.locator(".tl-alert").allInnerTexts()).toEqual([
+        expect.stringMatching(/^Warning:\s+\d+ blocked/),
+      ]);
       expect(await page.getByRole("meter", { name: "Hours done" }).count()).toBe(1);
       expect(await page.getByRole("listitem").count()).toBeGreaterThan(3);
 

@@ -145,10 +145,6 @@ export function Overview({
           setPicking(false);
         }}
       />
-      <Alert tone="info" title="Made-up data">
-        Every task here is invented, and the "server" runs in this page, with short delays so the
-        loading states show.
-      </Alert>
       {failed ? (
         <Alert
           tone="danger"

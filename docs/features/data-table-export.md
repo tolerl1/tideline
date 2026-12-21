@@ -1,6 +1,6 @@
 # DataTable, phone layout: the export and the whole phone check (F15e)
 
-Status: in review
+Status: done
 
 ## Goal
 

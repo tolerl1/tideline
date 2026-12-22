@@ -1,6 +1,6 @@
 # Small component fixes
 
-Status: in review
+Status: done
 
 ## Goal
 

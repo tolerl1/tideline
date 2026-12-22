@@ -364,10 +364,11 @@ describe("tap targets", () => {
     const screen = await render(
       <>
         <PickerChip>This week</PickerChip>
+        <ChoiceChip>Open now</ChoiceChip>
         <Groups />
       </>,
     );
-    const short = ["This week", "Gear", "Date", "Name"].filter(
+    const short = ["This week", "Open now", "Gear", "Date", "Name"].filter(
       (name) => screen.getByRole("button", { name }).element().getBoundingClientRect().height < 44,
     );
     expect(short).toEqual([]);

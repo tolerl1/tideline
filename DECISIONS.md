@@ -908,3 +908,9 @@ the agent for the owner to review.
   tried. (agent's call)
 - D-437 Two more flaky tests, found by the component fixes' CI run, get their own `test:` PR, merged
   before that one. (user)
+- D-438 `InputButton` keeps having no transition. Its reduced-motion test stays: it fails once the button
+  gets a transition without a rule for reduced motion. (agent's call)
+- D-439 Browser tests find a part with `findIn` (`test/find.ts`), which throws when it's missing, instead
+  of falling back to the page. (agent's call)
+- D-440 `expect.poll` waits up to 5 seconds in the catalog checks, as in the browser tests, since the
+  example's fake server alone can take more than half of the default second. (agent's call)

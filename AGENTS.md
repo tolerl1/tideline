@@ -148,6 +148,8 @@ React components and usage guidelines that apps install and build on.
   named in `test/emulate.ts`; say why wherever a test is left out.
 - In WebKit, focusing a control from script after a mouse click gives it no `:focus-visible`, so a
   forced focus ring fails: use the keyboard before a test reads focus rings.
+- WebKit scrolls to a control a moment after the key that focuses it, and skips the scroll if the next key
+  comes first: wait for the scroll before the next Tab in a test that relies on it.
 - WebKit can count the mouse as still down after many presses in one test: draw each thing a test
   compares on its own, then unmount it.
 - In WebKit a real press lands on whatever is on top: a test page with a fixed toast needs room to
@@ -167,8 +169,10 @@ React components and usage guidelines that apps install and build on.
   read it once after waiting for the call.
 - Waiting for text the page may already show, such as a second toast with the first one's words, waits for
   nothing: give the second its own words, such as another count.
-- The example's fake server takes up to 600ms an answer, and `expect.poll` gives up after a second in the
-  catalog checks: wait for its answer with `rowsShow` or `ROUND_TRIPS` (`test/catalog/example.check.ts`).
+- A test finds a part it checks with `findIn` (`test/find.ts`), which throws when it's missing. Falling
+  back to `document.body` or the part's parent reads something else, and can pass.
+- In high-contrast mode, an element without a fill reads as `rgba(255, 255, 255, 0)`, not
+  `rgba(0, 0, 0, 0)`: paint it over what's behind it instead of comparing the text.
 - A story in its own frame (`inline: false`) sends its default palette and mode back to the docs
   page, so previews are inline.
 - Storybook reloads a page whose toolbar changes while a story is still rendering, which loses the

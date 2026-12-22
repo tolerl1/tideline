@@ -457,7 +457,9 @@ describe("size", () => {
   );
 
   it("has no transition under reduced motion", async () => {
+    // It has none either way today: this fails once it gets one without a rule for reduced motion.
     await setMedia({ "prefers-reduced-motion": "reduce" });
+    expect(matchMedia("(prefers-reduced-motion: reduce)").matches).toBe(true);
     const screen = await render(<Search />);
     const { button } = parts(screen);
     expect([

@@ -33,6 +33,18 @@ async function emulateDevice(scheme: "light" | "dark"): Promise<void> {
   await setMedia({ "prefers-color-scheme": scheme });
 }
 
+/**
+ * Changes the device's setting, and waits until the page has heard. This listener is newer than any
+ * the theme left behind, and browsers call them in order, so those have run by then too.
+ */
+async function deviceChanges(scheme: "light" | "dark"): Promise<void> {
+  const heard = new Promise((resolve) => {
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", resolve, { once: true });
+  });
+  await emulateDevice(scheme);
+  await heard;
+}
+
 /** In-memory storage holding the given saved value. */
 function memoryStorage(saved?: string): ThemeStorage & { values: Map<string, string> } {
   const values = new Map<string, string>();
@@ -132,20 +144,16 @@ describe("following the device", () => {
 
   it("ignores the device in light and dark modes", async () => {
     stop = startTheme({ storage: memoryStorage('{"mode":"light","palette":"olympic-coast"}') });
-    await emulateDevice("dark");
-    // Give a missed listener time to fire before checking it didn't.
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await deviceChanges("dark");
     expect(root.dataset.theme).toBe("light");
     setTheme({ mode: "dark", palette: "olympic-coast" });
-    await emulateDevice("light");
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await deviceChanges("light");
     expect(root.dataset.theme).toBe("dark");
   });
 
   it("stops following once stopped", async () => {
     startTheme({ storage: memoryStorage('{"mode":"system","palette":"olympic-coast"}') })();
-    await emulateDevice("dark");
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await deviceChanges("dark");
     expect(root.dataset.theme).toBe("light");
   });
 });

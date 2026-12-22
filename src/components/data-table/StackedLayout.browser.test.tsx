@@ -1923,7 +1923,10 @@ describe.each(combinations)("looks in %s, %s", (palette, theme) => {
       expect(textContrast(button)).toBeGreaterThanOrEqual(4.5);
     }
     await userEvent.keyboard("{Tab}");
-    const focused = document.activeElement ?? document.body;
+    const focused = document.activeElement;
+    if (focused === null) {
+      throw new Error("nothing has focus");
+    }
     expect(buttons).toContain(focused);
     const buttonRing = getComputedStyle(focused);
     expect(buttonRing.outlineStyle).not.toBe("none");

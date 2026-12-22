@@ -37,6 +37,7 @@ afterEach(() => {
   }
   document.documentElement.removeAttribute("data-palette");
   document.documentElement.removeAttribute("data-theme");
+  document.documentElement.style.removeProperty("--foreground");
 });
 
 /** The value cell of each color row, by token. */
@@ -106,5 +107,26 @@ describe("the contrast page", () => {
     expect(ratios.filter((ratio) => !/^\d+\.\d\d:1$/.test(ratio))).toEqual([]);
     const results = rows.map((row) => row.querySelector("[data-result]")?.textContent);
     expect(results.filter((result) => result !== "✓ Pass")).toEqual([]);
+  });
+
+  it("says Fail for exactly the pairs below their minimum", async () => {
+    // Text in the card's own color can't be read on it, nor can what builds on it.
+    document.documentElement.style.setProperty("--foreground", "var(--card)");
+    const page = await show((choice) => <ContrastPairs choice={choice} />, {
+      palette: "olympic-coast",
+      mode: "light",
+    });
+    const results = CONTRAST_PAIRS.map(([fg, bg, minimum]) => {
+      const row = page.querySelector(`tr[data-pair="${fg}/${bg}"]`);
+      const ratio = Number.parseFloat(row?.querySelector("[data-ratio]")?.textContent ?? "");
+      return {
+        pair: `${fg}/${bg}`,
+        says: row?.querySelector("[data-result]")?.textContent,
+        should: ratio >= minimum ? "✓ Pass" : "✗ Fail",
+      };
+    });
+    expect(results.find(({ pair }) => pair === "foreground/card")?.says).toBe("✗ Fail");
+    expect(results.some(({ says }) => says === "✓ Pass")).toBe(true);
+    expect(results.filter(({ says, should }) => says !== should)).toEqual([]);
   });
 });

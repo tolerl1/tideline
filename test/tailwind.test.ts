@@ -11,6 +11,17 @@ const theme = readRules(join(src, "tailwind.css")).find((rule) =>
 );
 const entries = new Map(theme?.declarations ?? []);
 
+/** The scale tokens and their values: `base.css`, and the shadows in `semantic.css`. */
+const scales = new Map(
+  ["base.css", "semantic.css"].flatMap((file) =>
+    readRules(join(src, "tokens", file)).flatMap((rule) => rule.declarations),
+  ),
+);
+
+/** The breakpoints in a file's tokens. */
+const breakpointsIn = (from: ReadonlyMap<string, string>): Record<string, string> =>
+  Object.fromEntries([...from].filter(([name]) => name.startsWith("--breakpoint-")));
+
 /** Every custom property the token files declare. */
 const declaredTokens = new Set(
   globSync("tokens/**/*.css", { cwd: src }).flatMap((file) =>
@@ -35,26 +46,23 @@ describe("tailwind.css", () => {
     expect(unmapped).toEqual([]);
   });
 
-  it("maps fonts, type sizes, radius and shadows to the tideline tokens", () => {
-    const names = [
-      "--font-sans",
-      "--font-mono",
-      "--text-xs",
-      "--text-base",
-      "--text-3xl",
-      "--radius-sm",
-      "--radius-2xl",
-      "--shadow-sm",
-      "--shadow-lg",
-    ];
-    expect(names.filter((name) => entries.get(name) !== `var(${name})`)).toEqual([]);
+  it("maps every font, type size, radius and shadow token under its own name", () => {
+    const names = [...scales.keys()].filter((name) => /^--(font|text|radius|shadow)-/.test(name));
+    for (const kind of ["font", "text", "radius", "shadow"]) {
+      expect(names.some((name) => name.startsWith(`--${kind}-`))).toBe(true);
+    }
+    // Tailwind has its own rounded-full, and --shadow-color is a color, not a shadow.
+    const unmapped = names.filter(
+      (name) =>
+        !["--radius-full", "--shadow-color"].includes(name) && entries.get(name) !== `var(${name})`,
+    );
+    expect(unmapped).toEqual([]);
   });
 
-  it("uses the 4px spacing unit and literal breakpoints", () => {
-    expect(entries.get("--spacing")).toBe("0.25rem");
-    expect(entries.get("--breakpoint-sm")).toBe("601px");
-    expect(entries.get("--breakpoint-md")).toBe("761px");
-    expect(entries.get("--breakpoint-lg")).toBe("1001px");
+  it("repeats the 4px spacing unit and the breakpoints, which can't be variables", () => {
+    expect(entries.get("--spacing")).toBe(scales.get("--space-1"));
+    expect(Object.keys(breakpointsIn(scales)).length).toBeGreaterThan(0);
+    expect(breakpointsIn(entries)).toEqual(breakpointsIn(scales));
   });
 
   it("refers only to tokens that exist", () => {

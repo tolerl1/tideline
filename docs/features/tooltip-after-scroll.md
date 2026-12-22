@@ -1,6 +1,6 @@
 # The table's tooltip after a scroll, and two fixes in the example
 
-Status: building
+Status: in review
 
 ## Goal
 

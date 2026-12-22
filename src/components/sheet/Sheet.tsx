@@ -165,7 +165,11 @@ export function Sheet({
           onClose();
         }
       }}
-      onClose={() => {
+      onClose={(event: SyntheticEvent<HTMLDialogElement>) => {
+        // This comes a moment after the sheet closes: opened again by then, it's old news.
+        if (event.currentTarget.open) {
+          return;
+        }
         // Closed without the app's say (see above): focus goes back all the same.
         giveBack();
         // Let the app catch up.

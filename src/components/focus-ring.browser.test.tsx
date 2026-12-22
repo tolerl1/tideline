@@ -4,6 +4,7 @@
 import "../tokens.css";
 import "../components.css";
 import { useState } from "react";
+import { flushSync } from "react-dom";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -393,6 +394,60 @@ describe("a row's ring itself", () => {
     await vi.waitFor(() => expect(row.getAttribute("aria-checked")).toBe("true"), SLOW);
     expect([document.activeElement, getComputedStyle(row).outlineStyle]).toEqual([row, "none"]);
   });
+});
+
+/** A sheet that its Refresh closes and opens again in the same moment. */
+function RefreshedSheet(): React.ReactNode {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Rename</Button>
+      <Sheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Rename file"
+        actions={
+          <Button
+            onClick={() => {
+              flushSync(() => setOpen(false));
+              flushSync(() => setOpen(true));
+            }}
+          >
+            Refresh
+          </Button>
+        }
+      />
+    </>
+  );
+}
+
+it("a sheet that closes and reopens at once still gives focus back when it closes", async () => {
+  await render(<RefreshedSheet />);
+  const press = pressBy("the keyboard");
+  await press("Rename");
+  const dialog = findIn("dialog");
+  let closes = 0;
+  dialog.addEventListener("close", () => {
+    closes += 1;
+  });
+  await press("Refresh");
+  // Its `close` event came once it was open again.
+  await vi.waitFor(() => expect(closes).toBe(1), SLOW);
+  expect(dialog.hasAttribute("open")).toBe(true);
+  await userEvent.keyboard("{Escape}");
+  await vi.waitFor(() => expect(dialog.hasAttribute("open")).toBe(false), SLOW);
+  await vi.waitFor(() => expect(focusNow()).toEqual({ on: "Rename", ring: true }), SLOW);
+});
+
+it("a sheet the browser closes by itself gives focus back too", async () => {
+  await render(<SheetPage />);
+  control("Rename").focus();
+  await userEvent.keyboard("{Enter}");
+  const dialog = document.querySelector("dialog");
+  await vi.waitFor(() => expect(dialog?.open).toBe(true), SLOW);
+  // As after a second Escape that a browser won't let the page hold back.
+  dialog?.close();
+  await vi.waitFor(() => expect(focusNow()).toEqual({ on: "Rename", ring: true }), SLOW);
 });
 
 it("a tap on the backdrop gives focus back with no ring", async () => {

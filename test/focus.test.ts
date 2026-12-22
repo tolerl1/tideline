@@ -11,14 +11,13 @@ function bareCalls(code: string): string[] {
   return code
     .split("\n")
     .filter((line) => !/^\s*(\/\/|\/?\*)/.test(line))
-    .filter((line) => /\.focus\(/.test(line))
+    .filter((line) => /\.focus\s*(\?\.)?\(/.test(line))
     .map((line) => line.trim());
 }
 
 it("finds a bare call, and not a comment about one", () => {
-  expect(bareCalls("button.focus();\nref.current?.focus({ preventScroll: true });")).toHaveLength(
-    2,
-  );
+  const calls = ["button.focus();", "ref.current?.focus({ preventScroll: true });", "b.focus?.();"];
+  expect(bareCalls(calls.join("\n"))).toEqual(calls);
   expect(bareCalls("// never `.focus()`\n * `.focus()`\nmoveFocus(button);")).toEqual([]);
 });
 

@@ -153,6 +153,8 @@ React components and usage guidelines that apps install and build on.
   (`focus-ring.browser.test.tsx`).
 - Nothing may touch `document` or `window` on import, not even `typeof document`: a server imports tideline
   (D-454). Do it in an effect or a handler.
+- A dialog's `close` event comes a moment after it closes, when it may be open again: check
+  `currentTarget.open` before acting on it.
 - A paused ⋯ button has no `popovertarget`: find a menu's button by its `aria-controls`.
 - In WebKit, focusing a control from script after a mouse click gives it no `:focus-visible`, so a
   forced focus ring fails: use the keyboard before a test reads focus rings.

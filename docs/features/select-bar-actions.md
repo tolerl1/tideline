@@ -1,6 +1,6 @@
 # Select mode's Actions button
 
-Status: building
+Status: in review
 
 ## Goal
 

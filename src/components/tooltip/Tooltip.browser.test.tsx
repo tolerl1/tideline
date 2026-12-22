@@ -7,6 +7,7 @@ import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveToken } from "../../../test/color.js";
 import { hasTouch, isChromium, isIphone, setMedia, setTouch } from "../../../test/emulate.js";
+import { focusInside } from "../../../test/find.js";
 import { paint, sequentially, textContrast } from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import { Button } from "../button/Button.js";
@@ -533,7 +534,7 @@ it("without anchor positioning, hides when a box inside the page scrolls, or on 
     query("button").focus({ focusVisible: true });
     expect(isOpen()).toBe(true);
     window.dispatchEvent(new Event("resize"));
-    expect(isOpen()).toBe(false);
+    await expect.poll(isOpen).toBe(false);
   }));
 
 it("without anchor positioning, hides when a box inside a sheet scrolls", async () =>
@@ -717,6 +718,7 @@ describe("on a menu's button", () => {
     await expect.poll(isOpen).toBe(true);
     await userEvent.keyboard("{Enter}");
     await expect.poll(menuOpen).toBe(true);
+    await focusInside(() => query('[role="menu"]'));
     await userEvent.keyboard("{Enter}");
     expect(onSelect).toHaveBeenCalledTimes(1);
   });

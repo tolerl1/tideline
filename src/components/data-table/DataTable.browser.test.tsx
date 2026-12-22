@@ -7,9 +7,10 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { cdp, commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { contrast, resolveToken, type Rgb } from "../../../test/color.js";
 import { hasTouch, isChromium, isIphone, setMedia, setTouch } from "../../../test/emulate.js";
+import { focusInside } from "../../../test/find.js";
 import {
   composite,
   paint,
@@ -1222,10 +1223,18 @@ describe("states", () => {
       query('[role="status"]', query(".tl-data-table")).textContent,
       query('[role="alert"]', query(".tl-data-table")).textContent,
     ];
-    const screen = await render(<Trails loading rows={[]} />);
-    expect(query("table").getAttribute("aria-busy")).toBe("true");
-    // Not at once: screen readers miss text that's there from the start.
-    expect(lines()).toEqual(["", ""]);
+    // The page's clock stands still, so a slow machine can't reach the moment before the first look.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    let screen: Awaited<ReturnType<typeof render>>;
+    try {
+      screen = await render(<Trails loading rows={[]} />);
+      expect(query("table").getAttribute("aria-busy")).toBe("true");
+      // Not at once: screen readers miss text that's there from the start.
+      expect(lines()).toEqual(["", ""]);
+      vi.advanceTimersByTime(1000);
+    } finally {
+      vi.useRealTimers();
+    }
     await expect.poll(lines).toEqual(["Loading trails", ""]);
     // Outside the busy table.
     expect(query("table").contains(query('[role="status"]', query(".tl-data-table")))).toBe(false);
@@ -1280,8 +1289,10 @@ describe("states", () => {
     expect(cell.getAttribute("colspan")).toBe("4");
     expect(query(".tl-empty-state__icon svg", cell).innerHTML).toBe(drawn("list"));
     const box = query(".tl-data-table__scroll").getBoundingClientRect();
-    const title = screen.getByText("No trails yet").element().getBoundingClientRect();
-    expect(Math.abs((title.left + title.right) / 2 - (box.left + box.right) / 2)).toBeLessThan(2);
+    const title = query(".tl-empty-state__title", cell);
+    expect(title.textContent).toBe("No trails yet");
+    const { left, right } = title.getBoundingClientRect();
+    expect(Math.abs((left + right) / 2 - (box.left + box.right) / 2)).toBeLessThan(2);
   });
 
   it("keeps the state in view in a narrow container, as the box scrolls sideways", async () => {
@@ -1889,7 +1900,8 @@ describe("endless scroll", () => {
     const props = { footer: "scroll", total: 240, onLoadMore } as const;
     const screen = await render(<Trails {...props} rows={MANY.slice(0, 50)} />);
     await toEnd();
-    await vi.waitFor(() => expect(onLoadMore).toHaveBeenCalledTimes(1));
+    await expect.poll(noteText).toBe("Loading more…");
+    expect(onLoadMore).toHaveBeenCalledTimes(1);
     // The promise has settled, but the app's rows haven't landed yet.
     await settle();
     expect(noteText()).toBe("Loading more…");
@@ -1970,7 +1982,7 @@ describe("endless scroll", () => {
     // The load settles and brings nothing: once the landing wait ends, the end is near, so it asks
     // again without having to leave once more.
     finish?.();
-    await vi.waitFor(() => expect(onLoadMore).toHaveBeenCalledTimes(2));
+    await expect.poll(() => onLoadMore).toHaveBeenCalledTimes(2);
     expect(onLoadMore.mock.lastCall).toEqual([{ offset: 50, limit: 50 }]);
   });
 
@@ -2215,6 +2227,7 @@ const isOpen = (column: string): boolean => panelOf(column).matches(":popover-op
 async function openFilter(column: string): Promise<HTMLElement> {
   await userEvent.click(filterButton(column));
   await vi.waitFor(() => expect(isOpen(column)).toBe(true));
+  await focusInside(() => panelOf(column));
   return panelOf(column);
 }
 const choices = (panel: HTMLElement): string[] =>
@@ -2251,6 +2264,23 @@ async function framesUntil(done: () => boolean): Promise<void> {
     await new Promise((next) => requestAnimationFrame(next));
   }
   expect(done()).toBe(true);
+}
+/**
+ * Types in an open panel's field, closes the panel with Escape and waits for its report. The page's
+ * clock stands still but for the moment the key takes, so the report comes from the closing, not from the
+ * typing pause.
+ */
+async function typeAndEscape(field: HTMLInputElement, text: string, reports: Mock): Promise<void> {
+  const before = reports.mock.calls.length;
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  try {
+    typeAtOnce(field, text);
+    expect(reports).toHaveBeenCalledTimes(before);
+    await userEvent.keyboard("{Escape}");
+    await framesUntil(() => reports.mock.calls.length > before);
+  } finally {
+    vi.useRealTimers();
+  }
 }
 /** Waits past the typing pause. */
 const pause = async (): Promise<void> => new Promise((done) => setTimeout(done, 400));
@@ -2585,8 +2615,7 @@ describe("filters", () => {
     expect(document.activeElement).toBe(filterButton("Trail"));
     // Closing with Escape reports what's pending at once.
     await openFilter("Trail");
-    await userEvent.type(query("input", panelOf("Trail")), "s");
-    await userEvent.keyboard("{Escape}");
+    await typeAndEscape(inputIn(panelOf("Trail")), "gorges", onFiltersChange);
     expect(onFiltersChange.mock.lastCall).toEqual([{ ...others, trail: { contains: "gorges" } }]);
     await pause();
     expect(onFiltersChange).toHaveBeenCalledTimes(3);
@@ -2633,8 +2662,8 @@ describe("filters", () => {
       />,
     );
     const panel = await openFilter("Trail");
-    await userEvent.type(query("input", panel), "g");
-    await userEvent.keyboard("{Escape}");
+    // Its report has come before the mock is cleared.
+    await typeAndEscape(inputIn(panel), "gorg", onFiltersChange);
     onFiltersChange.mockClear();
     // The pause runs out only when the test says so, however slow the browser is. Vitest's own
     // clicks and typing move a fake clock on by the real time they take, so these act on the page
@@ -2957,8 +2986,7 @@ describe("filters", () => {
     expect(isOpen("Distance")).toBe(false);
     // Closing with Escape reports what's pending at once.
     await openFilter("Distance");
-    await userEvent.type(rangeIn(panel)[1], "0");
-    await userEvent.keyboard("{Escape}");
+    await typeAndEscape(rangeIn(panel)[1], "80", onFiltersChange);
     expect(onFiltersChange.mock.lastCall).toEqual([{ ...others, distance: { min: 2, max: 80 } }]);
     await pause();
     expect(onFiltersChange).toHaveBeenCalledTimes(3);
@@ -3341,8 +3369,10 @@ describe("No results", () => {
     expect([clear.textContent, clear.dataset["variant"]]).toEqual(["Clear filters", "outline"]);
     // Centered, like No data.
     const box = query(".tl-data-table__scroll").getBoundingClientRect();
-    const title = screen.getByText("No results").element().getBoundingClientRect();
-    expect(Math.abs((title.left + title.right) / 2 - (box.left + box.right) / 2)).toBeLessThan(2);
+    const title = query(".tl-empty-state__title", cell);
+    expect(title.textContent).toBe("No results");
+    const { left, right } = title.getBoundingClientRect();
+    expect(Math.abs((left + right) / 2 - (box.left + box.right) / 2)).toBeLessThan(2);
     // Screen readers hear its title.
     await expect
       .poll(() => query('[role="status"]', query(".tl-data-table")).textContent)
@@ -4218,6 +4248,7 @@ function viewItem(text: string): HTMLElement {
 async function openView(): Promise<void> {
   await userEvent.click(viewButton());
   await vi.waitFor(() => expect(viewOpen()).toBe(true));
+  await focusInside(viewList);
 }
 /** The headings' text, in order, skipping the checkbox and ⋯ columns. */
 const headingTexts = (): string[] =>
@@ -4441,7 +4472,10 @@ describe("view", () => {
     const last = viewItem("Column 11");
     expect(document.activeElement).toBe(last);
     const box = columnsPart.getBoundingClientRect();
-    expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(box.bottom + 1);
+    // WebKit scrolls to it a moment after the key.
+    await expect
+      .poll(() => last.getBoundingClientRect().bottom)
+      .toBeLessThanOrEqual(box.bottom + 1);
     expect(viewItem("Comfortable").getBoundingClientRect().top).toBeGreaterThanOrEqual(listBox.top);
   });
 
@@ -5190,7 +5224,8 @@ describe("pinned columns", () => {
     const sort = document.activeElement!;
     expect(sort.textContent).toBe("Region");
     const pinnedEnd = headingOf("Trail").getBoundingClientRect().right;
-    expect(sort.getBoundingClientRect().left).toBeGreaterThanOrEqual(pinnedEnd);
+    // WebKit scrolls to it a moment after the key.
+    await expect.poll(() => sort.getBoundingClientRect().left).toBeGreaterThanOrEqual(pinnedEnd);
   });
 
   it("the corner heading stays above both ways in endless scroll", async () => {
@@ -5254,6 +5289,7 @@ describe("whole table", () => {
     viewButton().focus();
     await userEvent.keyboard("{Enter}");
     await vi.waitFor(() => expect(viewOpen()).toBe(true));
+    await focusInside(viewList);
     const first = document.activeElement;
     await userEvent.keyboard("{ArrowDown}");
     expect(document.activeElement).not.toBe(first);
@@ -5278,7 +5314,7 @@ describe("whole table", () => {
     await userEvent.keyboard("{Enter}");
     await vi.waitFor(() => expect(isOpen("Last report")).toBe(true));
     const panel = panelOf("Last report");
-    expect(panel.contains(document.activeElement)).toBe(true);
+    await focusInside(() => panel);
     const before = document.activeElement;
     await userEvent.keyboard("{ArrowDown}");
     expect(document.activeElement).not.toBe(before);

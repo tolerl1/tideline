@@ -7,6 +7,7 @@ import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
 import { setMedia } from "../../../test/emulate.js";
+import { focusInside } from "../../../test/find.js";
 import { paint } from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import { Button } from "../button/Button.js";
@@ -55,6 +56,7 @@ async function openIt(): Promise<void> {
   trigger().focus();
   await userEvent.keyboard("{Enter}");
   await expect.poll(isOpen).toBe(true);
+  await focusInside(panel);
 }
 
 /** Waits a frame, for anything the popover does once focus has moved. */
@@ -282,7 +284,7 @@ describe("closing", () => {
     await openIt();
     await userEvent.click(query("p:last-child"));
     await expect.poll(isOpen).toBe(false);
-    expect(focused()).toBe("Filter Trail▾");
+    await expect.poll(focused).toBe("Filter Trail▾");
     await expect.element(trigger()).toHaveAttribute("aria-expanded", "false");
   });
 

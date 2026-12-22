@@ -962,3 +962,6 @@ the agent for the owner to review.
 - D-465 The Storybook and example checks count as browser tests here. (agent's call)
 - D-466 Each test that fails with late events is judged first: an impatient test is fixed here; a wrong
   component is only listed, in the PR and `TASKS.md`, and its test stays as it is. (user)
+- D-467 The late run keeps a list of tests that fail because a component is wrong, and expects them to fail:
+  so `pnpm check` stays usable, the tests stay as they are, and the run says so once one passes. (agent's
+  call)

@@ -50,6 +50,17 @@ the only place with a delay.
 Considered: a rule that searches the test files for single checks after an input. It would flag those 1,200
 lines and still not know which are races.
 
+## What was wrong
+
+- **Impatient tests, fixed:** 34 in the browser suite and 4 in the example check. Most pressed a key once a menu
+  or panel was open, but before focus had moved into it. Others read a scroll, a note or a table's rows
+  before it changed, allowed 100ms for something that can take longer, or looked for words that a hidden
+  status line repeats a moment later.
+- **What the late run can't see:** on the unchanged tests it finds 26 of these 35. The others showed up in the
+  trial probes, mostly when React's test helper was slowed too, which takes 4 minutes instead of 80 seconds.
+- **Component problems, only listed:** 1. The table's tooltip for cut-off text is lost when a scroll event comes
+  after the mouse has settled ("hides when the table's box scrolls or the window resizes").
+
 ## Out of scope
 
 - Component changes, including the tooltip that WebKit's late focus scroll hides on a very slow machine
@@ -68,13 +79,15 @@ lines and still not know which are races.
 - D-465 The Storybook and example checks count as browser tests here. (agent's call)
 - D-466 Each test that fails with late events is judged first: an impatient test is fixed here; a wrong
   component is only listed, in the PR and `TASKS.md`, and its test stays as it is. (user)
+- D-467 The late run keeps a list of tests that fail because a component is wrong, and expects them to fail.
+  (agent's call)
 
 ## Tasks
 
-- [ ] T1: late mode, its test, the script — `test/late.ts`, `src/components/late.browser.test.ts`,
-      `vitest.config.ts`, `package.json`, `test/engines.ts`, `test/engines.test.ts`
-- [ ] T2: DataTable — `DataTable.browser.test.tsx`, `StackedLayout.browser.test.tsx`
-- [ ] T3: the other components — `Popover`, `Tooltip`, `skeleton` and `focus-ring` browser tests
-- [ ] T4: the example — `test/catalog/example.check.ts`
+- [x] T1: late mode, its test, the script — `test/late.ts`, `test/late-setup.ts`,
+      `test/late.browser.test.ts`, `vitest.config.ts`, `package.json`
+- [x] T2: DataTable — `DataTable.browser.test.tsx`, `StackedLayout.browser.test.tsx`
+- [x] T3: the other components — `Popover`, `Tooltip`, `skeleton` and `focus-ring` browser tests
+- [x] T4: the example — `test/catalog/example.check.ts`
 - [ ] T5: the loaded runs, before and after
-- [ ] T6: the rule and bookkeeping — `AGENTS.md`, `TASKS.md`, `DECISIONS.md`
+- [x] T6: the rule and bookkeeping — `AGENTS.md`, `TASKS.md`, `DECISIONS.md`

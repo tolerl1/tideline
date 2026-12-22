@@ -37,9 +37,17 @@ const moveMouse: BrowserCommand<[x: number, y: number]> = async (context, x, y) 
   await context.page.mouse.move(...point);
 };
 
-/** Moves the mouse in small steps from where it is, so it crosses everything on the way. */
-const glideMouse: BrowserCommand<[x: number, y: number]> = async (context, x, y) => {
-  await context.page.mouse.move(...(await pagePoint(context, x, y)), { steps: 12 });
+/**
+ * Moves the mouse in small steps from where it is, so it crosses everything on the way. In one step, as
+ * a quick hand does, it skips what's between.
+ */
+const glideMouse: BrowserCommand<[x: number, y: number, steps?: number]> = async (
+  context,
+  x,
+  y,
+  steps = 12,
+) => {
+  await context.page.mouse.move(...(await pagePoint(context, x, y)), { steps });
 };
 
 /** Touches a point with a finger. Chromium can hold it there; an iPhone only taps. */
@@ -86,7 +94,7 @@ declare module "vitest/browser" {
   interface BrowserCommands {
     emulateMedia: (features: MediaFeatures) => Promise<void>;
     moveMouse: (x: number, y: number) => Promise<void>;
-    glideMouse: (x: number, y: number) => Promise<void>;
+    glideMouse: (x: number, y: number, steps?: number) => Promise<void>;
     touch: (x: number, y: number, hold: number) => Promise<void>;
     pressMouse: () => Promise<void>;
     releaseMouse: () => Promise<void>;

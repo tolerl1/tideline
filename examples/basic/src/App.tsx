@@ -85,7 +85,7 @@ export function App() {
 
   return (
     <>
-      <div className="example-app">
+      <div className="example-app" data-page={section.slice(1)}>
         <Sidebar groups={GROUPS} current={section} renderLink={renderLink} header="Example tasks" />
         <main className="example-main">
           {section === "#overview" ? <Overview shell={shell} heading={heading} /> : null}

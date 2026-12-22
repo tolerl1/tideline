@@ -15,6 +15,16 @@ body {
   padding: var(--space-5) var(--space-4) calc(120px + env(safe-area-inset-bottom));
 }
 
+/*
+ * On phones, the Tasks page leaves only the bar's height and the 12px the table's capsule pager floats
+ * above it, so the capsule stays in one place to the end of the list.
+ */
+@media (max-width: 760px) {
+  .example-app[data-page="tasks"] {
+    padding-bottom: calc(4rem + 1px + 0.75rem + env(safe-area-inset-bottom));
+  }
+}
+
 @media (min-width: 761px) {
   .example-app {
     display: grid;
@@ -47,6 +57,11 @@ body {
 
 .example-header h1 {
   margin: 0;
+}
+
+/* The title takes focus from the navigation only, never from Tab: no ring. */
+.example-header h1:focus {
+  outline: none;
 }
 
 .example-actions {

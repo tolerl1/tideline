@@ -58,7 +58,16 @@ const renderLink = ({ href, ...props }: NavLinkProps) => <Link to={href} {...pro
 - **Pass everything on:** `className`, `aria-current` and `children`. Some router links also mark
   the current page themselves; make sure both agree.
 - **Move focus to the new page.** After your router changes the page, move focus to its main heading
-  so keyboard and screen reader users start there.
+  so keyboard and screen reader users start there. Give the heading `tabindex="-1"` (`tabIndex={-1}`
+  in React): your code can focus it, and Tab still skips it. Hide its focus ring, after a tap or a key: it
+  isn't a control, so a ring there says there's something to press. A [`Sheet`](sheet.md)'s title does the
+  same. Every link and button keeps its ring.
+
+  ```css
+  h1[tabindex="-1"]:focus {
+    outline: none;
+  }
+  ```
 
 ## Icons
 

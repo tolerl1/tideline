@@ -307,6 +307,12 @@ describe("the data table props table", () => {
     expect(props["footer"]?.type?.replaceAll(/\s+/g, " ")).toBe(
       '| "pager" | "scroll" | { wide: "pager" | "scroll"; phone: "pager" | "capsule" | "scroll" }',
     );
+    // When to use each phone footer (D-470).
+    const footer = props["footer"]?.description.replaceAll(/\s+/g, " ");
+    expect(footer).toContain(
+      "`capsule` when the table is the page's main content and the last thing on it",
+    );
+    expect(footer).toContain("`pager` when it shares the page or has something below it");
     expect(props["onFooterChange"]?.type).toBe('(loading: "pager" | "scroll") => void');
     expect(props["defaultPage"]?.default).toBe("1");
     expect(props["footerText"]?.type).toBe("Partial<DataTableFooterText>");

@@ -380,6 +380,25 @@ so the two layouts could take turns.
   [`BottomNav`](bottom-nav.md) covers that foot, it stays 12px above the bar instead, and a
   [`Toast`](toast.md) keeps clear of it. It doesn't know about a bar of your own. Every footer hides
   with placeholder rows, No data, No results and an error.
+- **Which phone footer.**
+  - **Capsule:** when the table is the page's main content and the last thing on it. The capsule
+    floats over the page, so it looks like the page's own.
+  - **Pager row:** when the table shares the page or has something below it. The row stays with its
+    table, so it's clear what it pages.
+- **Leave the right space under a table with a capsule,** so it stays in one place to the end of the
+  list: 12px (`0.75rem`) and the height of whatever it floats above. With a `BottomNav` whose labels fit
+  on one line, that's 77px and the phone's safe area. With more space the capsule moves up at the end by
+  the difference. Use `rem`, as below, so it holds with larger text too:
+
+  ```css
+  @media (max-width: 760px) {
+    .tasks-page {
+      /* The bar, its 1px line, then the capsule's 12px. */
+      padding-bottom: calc(4rem + 1px + 0.75rem + env(safe-area-inset-bottom));
+    }
+  }
+  ```
+
 - **Endless scroll suits phones best**: people scroll anyway, and there are no small buttons to
   aim for. Pair it with a pager on wide screens, as in the example below.
   Without `footer`, every row you pass shows in both layouts.
@@ -409,7 +428,8 @@ Rows are one Tab stop, as in the table: Up, Down, Home and End move between them
 
 Text too long for its column ends in "…". Its full text shows in a tooltip when people rest the pointer
 on it, when a row gets keyboard focus (for its first cut-off cell in view), or when people tap it in a row that
-doesn't open. One shows at a time. Screen readers already read the full text, so they skip the tooltip.
+doesn't open. A scroll or a new window size hides it, and it's back once the mouse has rested on the text
+again. One shows at a time. Screen readers already read the full text, so they skip the tooltip.
 
 ## Loading, no data and errors
 

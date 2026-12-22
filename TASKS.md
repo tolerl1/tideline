@@ -258,10 +258,8 @@ DataTable's page (`stories/components/data-table.stories.tsx`), a link from
 - [ ] On a very slow machine, WebKit's scroll to a focused row can come more than 100ms after its tooltip
       shows, which hides the tooltip (seen at 101 to 120ms with 24 busy processes). Tell the focus scroll
       from the person's own another way than by time — `src/components/data-table/DataTable.tsx`
-- [ ] A scroll event that comes after the mouse has settled on cut-off text cancels its tooltip for good:
-      resting there, or moving within the text, doesn't bring it back until the mouse leaves and returns (seen
-      in Chromium with one event 100 to 300ms late). The late run expects "hides when the table's box scrolls
-      or the window resizes" to fail until it's fixed; then take it off the list in `test/late-setup.ts` —
+- [x] A scroll event that comes after the mouse has settled on cut-off text cancelled its tooltip until the
+      mouse left and returned. It now comes back once the mouse has rested again (D-472) —
       `src/components/data-table/DataTable.tsx`
 - [ ] "focus scrolls clear of the pinned area" passes in Chromium and WebKit even without the scroll padding
       it's about: make it scroll to a control that would end up under the pinned column —

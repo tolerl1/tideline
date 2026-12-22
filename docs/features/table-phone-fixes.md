@@ -11,9 +11,9 @@ pressed danger action in the wide selection bar has its text on the wrong backgr
 ## Acceptance criteria
 
 - AC-1: Given a stacked table used by tap or mouse, when the details sheet closes, or Edit (or another
-  sheet) opened from it closes, then focus is on the row, with no focus ring.
+  sheet) opened from it closes, then focus is on the row, with no focus ring. Test: `src/components/focus-ring.browser.test.tsx` › focus moves to a row, once … closes; › a row's ring itself
 - AC-2: Given the same steps with the keyboard (Enter to open, Escape or Enter to close), or a sheet
-  opened by a tap and closed with Escape, then focus is on the row, with its ring.
+  opened by a tap and closed with Escape, then focus is on the row, with its ring. Test: the same, after the keyboard; › a row's ring itself › isn't drawn after taps, and is after Escape …
 - AC-3: Every other place tideline moves focus after a tap shows no ring, and shows one after the same
   steps with keys:
   - a `Sheet` closes: its opener, by Close or Cancel, the backdrop, or the app
@@ -24,21 +24,24 @@ pressed danger action in the wide selection bar has its text on the wrong backgr
     Select after ✕; Actions after a sheet it opened closes; the next chip after one is removed; a row held
     to select it
   - a confirmation opens: Cancel
+
+  Test: `src/components/focus-ring.browser.test.tsx` › focus moves to …; › a toast's action; › a tap on the backdrop …; › isn't drawn on a row held to select it; › a row's ⋯ menu that closes for a load …
+
 - AC-4: Given a text field that gets focus, then it always has its ring, as browsers do. Given a browser
   without `focusVisible` (Safari before 18.4), then focus still goes to the same place, with the
-  browser's own choice of ring.
+  browser's own choice of ring. Test: › a text field keeps its ring after a tap; › focus still goes back in a browser that doesn't know focusVisible
 - AC-5: AC-1 to AC-3 hold whether or not the browser gives a tapped button focus (Safari doesn't), in
-  Chromium, WebKit and the emulated iPhone.
+  Chromium, WebKit and the emulated iPhone. Test: each case after a tap, after a tap that doesn't focus the button, and after the keyboard; `pnpm test`, `pnpm test:webkit`, `pnpm test:iphone`
 - AC-6: Given a stacked table, then the toolbar row (search and Select; the filter button alone; select
   mode's bar, with and without rows selected) starts and ends exactly where the list does, in
   left-to-right and right-to-left text. A wide table without its View menu lines up too, and one with
   it is laid out as before. The test compares the left and right edges of the row's first and last parts
-  with the list's.
+  with the list's. Test: `StackedLayout.browser.test.tsx` › the toolbar row, ltr and rtl. With the filter button alone the row is as wide as the list, and the button starts it: nothing there fills the row
 - AC-7: Given high-contrast mode, when a danger action in the wide selection bar is pressed, then it's
   `HighlightText` on `Highlight`, by the same rule as the details sheet's danger rows. A paused action there,
-  and Select while it's off, stay `ButtonText` on `ButtonFace`, by the same rule as its paused rows.
+  and Select while it's off, stay `ButtonText` on `ButtonFace`, by the same rule as its paused rows. Test: `forced-colors.browser.test.tsx` › the wide selection bar's actions show a press, …; › a phone table's Select shows no press while it's off
 - AC-8: Given Node without a DOM, when the built package is imported, then it loads and every export is there:
-  nothing touches `document` or `window` until a component is used in a browser.
+  nothing touches `document` or `window` until a component is used in a browser. Test: `test/package.test.ts` › imports on a server, without touching a page
 
 ## Approach
 
@@ -74,12 +77,13 @@ The toolbar keeps room for the View menu even without one: the room moves to the
 
 ## Tasks
 
-- [ ] T1: The helper, `Sheet`, `Menu`, `Popover`, `Toast`, `Tabs`, with tests — `src/components/focus.ts`,
-      `src/components/{sheet,menu,popover,toast,tabs}/`, `test/focus.test.ts`, `test/server-import.test.ts`
-- [ ] T2: The table's own focus moves, with tests — `DataTable.tsx`, `StackedRows.tsx`, `SelectModeBar.tsx`,
+- [x] T1: The helper, `Sheet`, `Menu`, `Popover`, `Toast`, `Tabs`, with tests — `src/components/focus.ts`,
+      `src/components/{sheet,menu,popover,toast,tabs}/`, `src/components/focus-ring.browser.test.tsx`, `test/focus.test.ts`,
+      `test/package.test.ts`
+- [x] T2: The table's own focus moves, with tests — `DataTable.tsx`, `StackedRows.tsx`, `SelectModeBar.tsx`,
       `SelectionBar.tsx`, `FilterSheet.tsx`, `FilterChips.tsx`, `Pager.tsx`
-- [ ] T3: The toolbar's edges — `data-table.css`, `StackedLayout.browser.test.tsx`
-- [ ] T4: The high-contrast press — `data-table.css`, `src/components/forced-colors.browser.test.tsx`
-- [ ] T5: Guidelines, `AGENTS.md` "Watch for", `TASKS.md` (its toolbar and high-contrast entries leave the Later
+- [x] T3: The toolbar's edges — `data-table.css`, `StackedLayout.browser.test.tsx`
+- [x] T4: The high-contrast press — `data-table.css`, `src/components/forced-colors.browser.test.tsx`
+- [x] T5: Guidelines, `AGENTS.md` "Watch for", `TASKS.md` (its toolbar and high-contrast entries leave the Later
       list, D-432), `docs/features/select-bar-actions.md` marked done —
       `docs/guidelines/{sheet,data-table}.md`

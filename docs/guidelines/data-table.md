@@ -326,7 +326,8 @@ so the two layouts could take turns.
   its heading, and the heading stays at the top of the box while its group scrolls.
 - **A tap** on a row, or Enter on it, opens a details sheet (so does Space, when rows can't be
   selected): the row's name as its title, its value large, then every other column's label and value, in
-  full. Focus starts on its title, not on an action.
+  full. Focus starts on its title, not on an action, and goes back to the row when it closes. The row
+  shows a focus ring then only for someone using a keyboard, so a tapped row never looks selected.
 - **Its actions** are a list under one line, one full-width row each: Open first, when the row opens
   (`onRowOpen`, or a link to `rowHref`), then your `rowActions` in their order, with danger ones in the
   danger color. Give all of them an icon, or none; if only some have one, the labels still line up.

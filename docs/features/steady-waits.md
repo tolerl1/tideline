@@ -1,0 +1,80 @@
+# Tests that wait
+
+Status: building
+
+## Goal
+
+Some browser tests read a result once, right after a key, tap, scroll or resize, while the browser may
+finish a moment later. They pass on a quiet machine and fail now and then on a busy one, which costs CI
+reruns and trust. This makes them wait for the result, and adds a check that finds the next one. It's one
+`test:` PR and releases nothing.
+
+## Acceptance criteria
+
+- AC-1: Given a browser whose late events (scroll, resize, `toggle`, `close`, media changes, animation
+  frames, observers, React's deferred draws, and the scroll to a control that takes focus) come 150ms
+  later still, when the browser suite runs in Chromium, WebKit and on the iPhone, then every test passes,
+  except those that fail because a component is wrong (AC-9). Before: 28 tests failed, "a long column list
+  scrolls on its own" among them. Test: `pnpm test:late`,
+  and the same with `TIDELINE_BROWSER=webkit` and `iphone`
+- AC-2: Given the same late events, when the example app's check runs in Chromium and WebKit, then every
+  test passes, with the same exception. Before: 4 of 15 failed. Test: `example.check.ts`, in `pnpm test:late`
+- AC-3: Given 24 busy processes, when the full browser suite runs 10 times in each engine and the catalog
+  checks 3 times in Chromium and WebKit, one engine at a time, then no test fails. If
+  one still does, the PR names it with its cause: one that read too early gets fixed, and one caused by a
+  component goes in `TASKS.md`, since fixing it would release something. The PR lists the failures before
+  (the same runs on `main`) and after, and says so if the load had to be lowered for the container's sake
+- AC-4: Given the changed tests, then each still compares the same thing with the same expected value, no
+  test is removed or skipped, no test body has a new fixed delay, and
+  no failed test is retried. "A long column
+  list scrolls on its own" still fails when the list doesn't scroll to its last item (shown by breaking it,
+  then putting it back)
+- AC-5: Given late mode, when an event it covers fires, then it arrives late; so the check can't quietly stop
+  checking. Test: `late.browser.test.ts` › each kind comes late
+- AC-6: Given `pnpm check`, then it runs `pnpm test:late` in Chromium. CI doesn't, so it uses no Actions
+  minutes. Checked by running it
+- AC-7: Given `AGENTS.md`, then it says: after an input, wait for the result with `expect.poll` or
+  `expect.element`, never measure once; and how to run the check
+- AC-8: Given the PR, then it changes nothing under `src/` but tests, so nothing apps install changes
+- AC-9: Given each test that failed with late events, then the PR says whether the test was impatient or the
+  component is wrong when the event comes late. A component problem is listed in the PR and `TASKS.md`, and
+  its test isn't changed to pass
+
+## Approach
+
+A probe on `main` made each late event later still: only the tests that read too early failed, so it tells a
+race from the roughly 1,200 single checks after an input that are fine (React draws a click or key at once).
+Each found check waits with `expect.poll` or `expect.element`; checks of what's immediate stay as
+they are. The probe then stays as `pnpm test:late`: one setup file that Vitest loads only for that run,
+the only place with a delay.
+Considered: a rule that searches the test files for single checks after an input. It would flag those 1,200
+lines and still not know which are races.
+
+## Out of scope
+
+- Component changes, including the tooltip that WebKit's late focus scroll hides on a very slow machine
+  (stays in `TASKS.md`).
+- Tests that check nothing happened right after an input: waiting for "still nothing" needs a fixed delay.
+- Late mode in CI.
+
+## Decisions
+
+- D-462 One `test:` PR fixes the timing races; no loosened checks, fixed delays or retries of failed tests.
+  (user)
+- D-463 Races are found by making the browser's late events later still, not by searching the code.
+  (agent's call)
+- D-464 `pnpm check` runs the late mode in Chromium, about a minute and a half more before each push; CI
+  doesn't, to save Actions minutes. (user)
+- D-465 The Storybook and example checks count as browser tests here. (agent's call)
+- D-466 Each test that fails with late events is judged first: an impatient test is fixed here; a wrong
+  component is only listed, in the PR and `TASKS.md`, and its test stays as it is. (user)
+
+## Tasks
+
+- [ ] T1: late mode, its test, the script — `test/late.ts`, `src/components/late.browser.test.ts`,
+      `vitest.config.ts`, `package.json`, `test/engines.ts`, `test/engines.test.ts`
+- [ ] T2: DataTable — `DataTable.browser.test.tsx`, `StackedLayout.browser.test.tsx`
+- [ ] T3: the other components — `Popover`, `Tooltip`, `skeleton` and `focus-ring` browser tests
+- [ ] T4: the example — `test/catalog/example.check.ts`
+- [ ] T5: the loaded runs, before and after
+- [ ] T6: the rule and bookkeeping — `AGENTS.md`, `TASKS.md`, `DECISIONS.md`

@@ -5,11 +5,12 @@ import "../../components.css";
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { commands, page, userEvent } from "vitest/browser";
+import { commands, page, userEvent, type Locator } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
 import { holdsTouch, setMedia, setTouch } from "../../../test/emulate.js";
+import { focusInside } from "../../../test/find.js";
 import {
   paint,
   paintedBackground,
@@ -651,18 +652,22 @@ describe("the details sheet", () => {
     ["the middle button", "auxclick", { button: 1 }],
   ])("stays open when Open is clicked with %s, which opens it elsewhere", async (_, type, held) => {
     const screen = await render(<Boxed rowHref={(row) => `#trail-${row.id}`} />);
-    await userEvent.click(rowOf("t3"));
-    const link = screen.getByRole("link", { name: "Open" }).element();
-    // The browser's own part, a new tab or a download, stays out of the test.
-    link.addEventListener(type, (event) => event.preventDefault());
-    link.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, ...held }));
-    await wait(100);
+    /** Opens the row's sheet, and clicks Open. */
+    const clickOpen = async (event: string, init: MouseEventInit = {}): Promise<void> => {
+      await userEvent.click(rowOf("t3"));
+      const link = screen.getByRole("link", { name: "Open" }).element();
+      // The browser's own part, a new tab or a download, stays out of the test.
+      link.addEventListener(event, (each) => each.preventDefault());
+      link.dispatchEvent(new MouseEvent(event, { bubbles: true, cancelable: true, ...init }));
+    };
+    // A plain click closes the sheet: how long that takes here says how long to watch it stay open.
+    await clickOpen("click");
+    const clicked = performance.now();
+    await expect.poll(sheet).toBeNull();
+    const closing = performance.now() - clicked;
+    await clickOpen(type, held);
+    await wait(Math.max(100, closing * 2));
     expect(sheet()).not.toBeNull();
-    // The same wait is long enough for a plain click to close it.
-    link.addEventListener("click", (event) => event.preventDefault());
-    link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
-    await wait(100);
-    expect(sheet()).toBeNull();
   });
 
   it("runs a row action after closing, keeping its tone", async () => {
@@ -800,6 +805,18 @@ const MANY_COLUMNS: DataTableColumn<Trail>[] = [
 const actionRows = (): HTMLElement[] => [
   ...dialog().querySelectorAll<HTMLElement>(".tl-data-table__details-button"),
 ];
+/** The action row with focus, if one has it. */
+const focusedRow = (): Element | null =>
+  actionRows().find((row) => row === document.activeElement) ?? null;
+/** The focused action's name, if the sheet's foot or edge covers it. */
+const coveredRow = (): string | null => {
+  const row = focusedRow();
+  const foot = query(".tl-sheet__actions", dialog()).getBoundingClientRect();
+  const box = row?.getBoundingClientRect();
+  const hidden =
+    box !== undefined && (box.bottom > foot.top || box.top < dialog().getBoundingClientRect().top);
+  return hidden ? (row?.textContent ?? "") : null;
+};
 /** Where an element's own text starts: its left edge, or its right one in right-to-left text. */
 const textStart = (element: Element, dir = "ltr"): number => {
   const text = [...element.childNodes].find((node) => node.nodeType === Node.TEXT_NODE);
@@ -984,7 +1001,6 @@ describe("the details sheet's Close (D-446)", () => {
     await page.viewport(390, 400);
     await render(<Boxed columns={MANY_COLUMNS} rowActions={MIXED_ACTIONS} />);
     await openDetails();
-    const covered: string[] = [];
     const reached = new Set<string>();
     for (const key of [
       ...Array.from({ length: 6 }, () => "{Tab}"),
@@ -992,21 +1008,15 @@ describe("the details sheet's Close (D-446)", () => {
     ]) {
       // oxlint-disable-next-line no-await-in-loop -- key presses happen in order
       await userEvent.keyboard(key);
-      // WebKit scrolls a moment after the key.
+      // WebKit scrolls to it a moment after the key.
       // oxlint-disable-next-line no-await-in-loop -- as above
-      await wait(100);
-      const active = document.activeElement;
-      if (active instanceof HTMLElement && actionRows().includes(active)) {
+      await expect.poll(coveredRow).toBeNull();
+      const active = focusedRow();
+      if (active !== null) {
         reached.add(active.textContent);
-        const box = active.getBoundingClientRect();
-        const foot = query(".tl-sheet__actions", dialog()).getBoundingClientRect();
-        if (box.bottom > foot.top || box.top < dialog().getBoundingClientRect().top) {
-          covered.push(active.textContent);
-        }
       }
     }
     expect([...reached].toSorted()).toEqual(["Delete", "Mark done", "Rename", "Share"]);
-    expect(covered).toEqual([]);
   });
 
   it("leaves the fields to the keyboard's scrolling, with no actions to move to", async () => {
@@ -1015,9 +1025,10 @@ describe("the details sheet's Close (D-446)", () => {
     await openDetails();
     expect(document.activeElement?.tagName).toBe("H2");
     await userEvent.keyboard("{End}");
-    await vi.waitFor(() =>
-      expect(lastFieldEnds()).toBeLessThanOrEqual(closeButton().getBoundingClientRect().top),
-    );
+    // WebKit's scroll is animated, and took up to 1.4 seconds on a busy machine: `vi.waitFor` gives up at one.
+    await expect
+      .poll(() => lastFieldEnds() - closeButton().getBoundingClientRect().top)
+      .toBeLessThanOrEqual(0);
   });
 });
 
@@ -1268,7 +1279,7 @@ describe("footers", () => {
     box.scrollTop = box.scrollHeight;
     await vi.waitFor(() => expect(onLoadMore).toHaveBeenCalledTimes(1));
     expect(box.scrollTop).toBeGreaterThan(0);
-    expect(query(".tl-data-table__end").textContent).toBe("Loading more…");
+    await expect.poll(() => query(".tl-data-table__end").textContent).toBe("Loading more…");
     // To the phone's pager: page 1, though the app's first page was 3, with no onPageChange, and at
     // the top.
     await screen.rerender(draw(360));
@@ -2196,6 +2207,10 @@ describe("filter sheet", () => {
   });
 });
 
+/** Text in the state the table shows: its status line says the same words a moment later. */
+const inState = (text: string): Locator =>
+  page.elementLocator(query(".tl-data-table__state")).getByText(text);
+
 describe("states", () => {
   it("shows placeholder rows on a first load, hidden from screen readers", async () => {
     await render(<Boxed rows={[]} loading />);
@@ -2216,12 +2231,12 @@ describe("states", () => {
 
   it("shows No data, No results and Error", async () => {
     const screen = await render(<Boxed rows={[]} />);
-    await expect.element(screen.getByText("No trails yet")).toBeVisible();
+    await expect.element(inState("No trails yet")).toBeVisible();
     await screen.rerender(<Boxed rows={[]} searchLabel="Search trails" search="zzz" />);
     await expect.element(screen.getByRole("button", { name: "Clear filters" })).toBeVisible();
     const onRetry = vi.fn<() => void>();
     await screen.rerender(<Boxed rows={[]} error={FAILED} onRetry={onRetry} />);
-    await expect.element(screen.getByText("Couldn't load trails")).toBeVisible();
+    await expect.element(inState("Couldn't load trails")).toBeVisible();
     await screen.getByRole("button", { name: "Retry" }).click();
     expect(onRetry).toHaveBeenCalledTimes(1);
     expect(stackedRows()).toHaveLength(0);
@@ -2373,7 +2388,7 @@ describe.each(combinations)("looks in %s, %s", (palette, theme) => {
       );
       actionsButton().focus();
       await userEvent.keyboard("{Enter}");
-      await vi.waitFor(() => expect(openMenu()).not.toBeNull());
+      await focusInside(openMenu);
       actionsText.push(textContrast(actionsButton()));
       await userEvent.keyboard("{Escape}");
       await vi.waitFor(() => expect(openMenu()).toBeNull());
@@ -2944,7 +2959,7 @@ describe("select mode", () => {
       expect(actionsButton().getAttribute("aria-label")).toBe("Actions");
       expect(actionsButton().textContent).toBe("");
       await userEvent.click(actionsButton());
-      await vi.waitFor(() => expect(openMenu()).not.toBeNull());
+      await focusInside(openMenu);
       await userEvent.keyboard("{Escape}");
       await screen.rerender(<Picking width={600} initial={["t1"]} selectionText={LONG} />);
       await vi.waitFor(() => expect(actionsButton().hasAttribute("data-icon-only")).toBe(false));
@@ -2973,7 +2988,7 @@ describe("select mode", () => {
     it("closes an open menu when Actions changes shape, with focus on the button in its place", async () => {
       const screen = await render(<Picking width={600} initial={["t1"]} selectionText={LONG} />);
       await userEvent.click(actionsButton());
-      await vi.waitFor(() => expect(openMenu()).not.toBeNull());
+      await focusInside(openMenu);
       await screen.rerender(<Picking width={300} initial={["t1"]} selectionText={LONG} />);
       await vi.waitFor(() => expect(actionsButton().hasAttribute("data-icon-only")).toBe(true));
       await vi.waitFor(() => expect(openMenu()).toBeNull());
@@ -2986,7 +3001,7 @@ describe("select mode", () => {
       const screen = await render(<Picking initial={["t2"]} />);
       actionsButton().focus();
       await userEvent.keyboard("{ArrowDown}");
-      await vi.waitFor(() => expect(openMenu()).not.toBeNull());
+      await focusInside(openMenu);
       const items = screen.getByRole("menuitem").elements();
       expect(items.map((item) => item.textContent)).toEqual(["Edit", "Delete"]);
       expect(items[1]?.getAttribute("data-tone")).toBe("danger");
@@ -3045,7 +3060,7 @@ describe("select mode", () => {
     it("a press outside that became a scroll leaves the next key's click alone", async () => {
       await render(<Picking initial={["t1"]} />);
       await userEvent.click(actionsButton());
-      await vi.waitFor(() => expect(openMenu()).not.toBeNull());
+      await focusInside(openMenu);
       // A finger lands on a row, then scrolls: no click follows.
       pointer(rowOf("t3"), "pointerdown");
       pointer(rowOf("t3"), "pointercancel");
@@ -3071,7 +3086,7 @@ describe("select mode", () => {
     ])("a tap outside only closes it, whatever %s does", async (_, other) => {
       await render(<Picking initial={["t1"]} />);
       await userEvent.click(actionsButton());
-      await vi.waitFor(() => expect(openMenu()).not.toBeNull());
+      await focusInside(openMenu);
       const click = (): boolean =>
         rowOf("t3").dispatchEvent(
           new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }),
@@ -3095,7 +3110,7 @@ describe("select mode", () => {
       const onSelectionChange = vi.fn<(keys: string[]) => void>();
       await render(<Picking initial={["t1"]} onSelectionChange={onSelectionChange} />);
       await userEvent.click(actionsButton());
-      await vi.waitFor(() => expect(openMenu()).not.toBeNull());
+      await focusInside(openMenu);
       await userEvent.click(target());
       await vi.waitFor(() => expect(openMenu()).toBeNull());
       expect(onSelectionChange).not.toHaveBeenCalled();
@@ -3228,7 +3243,7 @@ describe("select mode", () => {
     it("closes an open Actions menu when turning wide", async () => {
       const screen = await render(<Picking initial={["t1"]} />);
       await userEvent.click(actionsButton());
-      await vi.waitFor(() => expect(openMenu()).not.toBeNull());
+      await focusInside(openMenu);
       await screen.rerender(<Picking width={800} initial={["t1"]} />);
       await vi.waitFor(() => expect(isTable()).toBe(true));
       expect(document.querySelector(".tl-menu__list:popover-open")).toBeNull();
@@ -3424,7 +3439,7 @@ describe.each(["ltr", "rtl"] as const)("whole phone table, %s", (dir) => {
     await userEvent.keyboard(" ");
     actionsButton().focus();
     await userEvent.keyboard("{ArrowDown}");
-    await vi.waitFor(() => expect(openMenu()).not.toBeNull());
+    await focusInside(openMenu);
     const items = screen.getByRole("menuitem").elements();
     expect(document.activeElement).toBe(items[0]);
     await userEvent.keyboard("{ArrowDown}");

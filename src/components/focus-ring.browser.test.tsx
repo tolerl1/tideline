@@ -462,7 +462,7 @@ it("a row's ⋯ menu that closes for a load gives focus back with no ring after 
   await page.viewport(1000, 800);
   const screen = await render(<Table width={900} />);
   await pressBy("a tap")("Actions for Cedar Hollow");
-  expect(focusNow().on).toBe("Edit");
+  await expect.poll(() => focusNow().on).toBe("Edit");
   await screen.rerender(<Table width={900} loading />);
   await vi.waitFor(
     () => expect(focusNow()).toEqual({ on: "Actions for Cedar Hollow", ring: false }),

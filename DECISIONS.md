@@ -953,3 +953,15 @@ the agent for the owner to review.
 - D-460 The example's "By page" is the capsule pager on phones and the pager on wide screens. (user)
 - D-461 Both CI jobs may take 20 minutes, up from 15: slow downloads in the setup step used up `build`'s
   limit once. (user)
+- D-462 One `test:` PR fixes the timing races; no loosened checks, fixed delays or retries of failed tests.
+  (user)
+- D-463 Races are found by making the browser's late events later still, not by searching the code.
+  (agent's call)
+- D-464 `pnpm check` runs the late mode in Chromium, about two minutes more before each push; CI
+  doesn't, to save Actions minutes. (user)
+- D-465 The Storybook and example checks count as browser tests here. (agent's call)
+- D-466 Each test that fails with late events is judged first: an impatient test is fixed here; a wrong
+  component is only listed, in the PR and `TASKS.md`, and its test stays as it is. (user)
+- D-467 The late run keeps a list of tests that fail because a component is wrong, and expects them to fail:
+  so `pnpm check` stays usable, the tests stay as they are, and the run says so once one passes. (agent's
+  call)

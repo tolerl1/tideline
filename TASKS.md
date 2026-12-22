@@ -255,9 +255,17 @@ DataTable's page (`stories/components/data-table.stories.tsx`), a link from
 - [ ] On phones, a row that takes keyboard focus near the foot of the screen can sit under the capsule pager or
       `BottomNav`: keep it clear when it scrolls into view — `src/components/data-table/data-table.css`,
       `StackedRows.tsx`
-- [ ] Flaky on the emulated iPhone: "a long column list scrolls on its own" reads the last item's place right
-      after End, but WebKit scrolls a moment later. On a busy machine it failed 4 of 60 runs on `main`. Wait
-      for the scroll — `src/components/data-table/DataTable.browser.test.tsx`
 - [ ] On a very slow machine, WebKit's scroll to a focused row can come more than 100ms after its tooltip
       shows, which hides the tooltip (seen at 101 to 120ms with 24 busy processes). Tell the focus scroll
       from the person's own another way than by time — `src/components/data-table/DataTable.tsx`
+- [ ] A scroll event that comes after the mouse has settled on cut-off text cancels its tooltip for good:
+      resting there, or moving within the text, doesn't bring it back until the mouse leaves and returns (seen
+      in Chromium with one event 100 to 300ms late). The late run expects "hides when the table's box scrolls
+      or the window resizes" to fail until it's fixed; then take it off the list in `test/late-setup.ts` —
+      `src/components/data-table/DataTable.tsx`
+- [ ] "focus scrolls clear of the pinned area" passes in Chromium and WebKit even without the scroll padding
+      it's about: make it scroll to a control that would end up under the pinned column —
+      `src/components/data-table/DataTable.browser.test.tsx`
+- [ ] "links between guidelines all go to a page that exists" opens all 40 docs pages in one test, inside one
+      60-second limit. With 24 busy processes it ran out of time in WebKit in 6 of 6 runs, and took 48 seconds
+      in Chromium. Give each page its own test — `test/catalog/docs-pages.check.ts`

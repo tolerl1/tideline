@@ -6,6 +6,7 @@ import { extname, join, normalize } from "node:path";
 import { chromium, webkit, type Browser, type Locator, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { chosenEngine } from "../engines.js";
+import { LATE, comeLate, isLateRun } from "../late.js";
 
 const DIST = join(import.meta.dirname, "..", "..", "examples", "basic", "dist");
 /** Where Pages serves the example. */
@@ -70,6 +71,9 @@ interface Opened {
 /** Opens the example at a width. */
 async function open(width: number): Promise<Opened> {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
+  if (isLateRun()) {
+    await page.addInitScript(comeLate, LATE);
+  }
   const errors: string[] = [];
   page.on("console", (message) => {
     if (message.type() === "error") {
@@ -224,6 +228,24 @@ describe("the built example", () => {
   });
 });
 
+// Or the late run would check nothing here (test/late.ts).
+it.runIf(isLateRun())("the page's late events come late in a late run", () =>
+  using(1280, async ({ page }) => {
+    const late = await page.evaluate(
+      async () =>
+        new Promise<number>((resolve) => {
+          const box = document.createElement("div");
+          box.style.cssText = "block-size: 100px; overflow: auto";
+          box.innerHTML = '<div style="block-size: 1000px"></div>';
+          document.body.append(box);
+          box.addEventListener("scroll", (event) => resolve(performance.now() - event.timeStamp));
+          box.scrollTop = 50;
+        }),
+    );
+    expect(late).toBeGreaterThanOrEqual(LATE - 1);
+  }),
+);
+
 describe("theme boot and switch", () => {
   it("sets the theme before the app runs, switches it in Settings, and keeps it", () =>
     using(1280, async ({ page, bootSeen }) => {
@@ -266,7 +288,7 @@ describe("the shell", () => {
     "switches sections with the navigation at $width px (dark: $dark), and nothing overflows",
     ({ width, nav, dark }) =>
       using(width, async ({ page }) => {
-        expect(await page.locator(nav).isVisible()).toBe(true);
+        await expect.poll(async () => page.locator(nav).isVisible()).toBe(true);
         if (dark) {
           await go(page, "Settings");
           await page
@@ -403,9 +425,10 @@ describe("Tasks", () => {
       await form.getByLabel("Status").selectOption("Blocked");
       await form.getByRole("button", { name: "Save" }).click();
       await toastSays(page, "2 tasks updated");
+      // The rows load again a moment after the toast.
+      await expect.poll(async () => (await cells(4)).slice(0, 2)).toEqual(["Blocked", "Blocked"]);
       await rowsLoaded(page);
       expect((await shownTitles(page)).slice(0, 2)).toEqual([first, second]);
-      expect((await cells(4)).slice(0, 2)).toEqual(["Blocked", "Blocked"]);
       expect((await cells(3)).slice(0, 2)).toEqual(projects);
       expect(await page.locator(".tl-data-table tbody input:checked").count()).toBe(0);
     }));

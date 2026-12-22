@@ -15,10 +15,13 @@ React components and usage guidelines that apps install and build on.
 - TypeScript 7 on Node 26 (`.nvmrc`), managed with pnpm 12 (`packageManager` in `package.json`).
   `pnpm-lock.yaml` is committed.
 - Before you push, run: `pnpm check` (format check, lint, type check, build, Storybook build,
-  Chromium tests, Storybook check).
+  Chromium tests, the late run, Storybook check).
 - Browser tests use one engine per run, Chromium by default, with at most 4 workers. On demand:
   `pnpm test:webkit`, `pnpm test:iphone` and `pnpm test:catalog:webkit`, one at a time. Never
   start several at once: it can freeze a development container (D-124).
+- `pnpm test:late` runs the browser tests and the example check with the browser's late events (scroll,
+  resize, `toggle`, observers and so on) 150ms later still, so a test that reads too early fails every time
+  (D-463). `TIDELINE_BROWSER` picks its engine too. CI doesn't run it (D-464).
 - Example app (`examples/basic`, its own pnpm project, D-414): `pnpm build-example` packs the
   package, installs it there from its own lockfile, lints, type-checks and builds it.
   `pnpm example:install` refreshes that lockfile when tideline's dependencies change. It must use
@@ -91,6 +94,13 @@ React components and usage guidelines that apps install and build on.
 - Contrast pairs live in `test/token-names.ts`; `docs/guidelines/color.md` must list the same
   pairs (a test checks this).
 - Tests never touch a network service or real data.
+- After an input (a key, tap, click, scroll or resize), wait for the result with `expect.poll` or
+  `expect.element`: never measure once. Only what React draws for that click or key is there at once. Before
+  the next key in a menu or panel that's opening, wait for focus inside it (`focusInside`, `test/find.ts`).
+  `pnpm test:late` finds the ones that don't wait. `vi.waitFor` gives up after one second, too soon for an
+  animated scroll in WebKit on a busy machine: `expect.poll` allows five.
+- A test that waits, and still fails in the late run, has found a component problem: don't change it to pass.
+  Add it to `COMPONENT_PROBLEMS` in `test/late-setup.ts` and to `TASKS.md` (D-466, D-467).
 
 ## Security and data
 

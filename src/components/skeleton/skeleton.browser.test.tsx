@@ -1,9 +1,9 @@
 // Skeleton and Loading in a real browser: shapes, motion, and what screen readers get.
 import "../../tokens.css";
 import "../../components.css";
-import { userEvent } from "vitest/browser";
+import { userEvent, type Locator } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { resolveToken } from "../../../test/color.js";
 import { setMedia } from "../../../test/emulate.js";
 import { paint } from "../../../test/states.js";
@@ -117,13 +117,19 @@ describe("Loading", () => {
   };
 
   it("fills its status line just after it appears, when it starts out loading", async () => {
-    const screen = await render(<Loading {...props} loading />);
-    const texts: string[] = [];
-    const status = screen.getByRole("status");
-    // The line is there and empty first, so the text arrives as a change.
-    texts.push(status.element().textContent);
+    // The page's clock stands still, so a slow machine can't fill the line before the first look.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    let status: Locator;
+    try {
+      const screen = await render(<Loading {...props} loading />);
+      status = screen.getByRole("status");
+      // The line is there and empty first, so the text arrives as a change.
+      expect(status.element().textContent).toBe("");
+      vi.advanceTimersByTime(1000);
+    } finally {
+      vi.useRealTimers();
+    }
     await expect.element(status).toHaveTextContent("Loading messages");
-    expect(texts).toEqual([""]);
     expect(status.element().closest("[aria-busy]")).toBeNull();
   });
 
@@ -142,9 +148,15 @@ describe("Loading", () => {
     expect(line.textContent).toBe("");
 
     // The same line stays on the page, and speaks again next time.
-    await screen.rerender(<Loading {...props} loading />);
-    expect(screen.getByRole("status").element()).toBe(line);
-    expect(line.textContent).toBe("");
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      await screen.rerender(<Loading {...props} loading />);
+      expect(screen.getByRole("status").element()).toBe(line);
+      expect(line.textContent).toBe("");
+      vi.advanceTimersByTime(1000);
+    } finally {
+      vi.useRealTimers();
+    }
     await expect.element(status).toHaveTextContent("Loading messages");
   });
 

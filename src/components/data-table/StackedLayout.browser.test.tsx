@@ -10,7 +10,13 @@ import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
 import { holdsTouch, setMedia, setTouch } from "../../../test/emulate.js";
-import { paint, paintedBackground, textContrast } from "../../../test/states.js";
+import {
+  paint,
+  paintedBackground,
+  sequentially,
+  textContrast,
+  whileForced,
+} from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import { Icon } from "../icon/Icon.js";
 import {
@@ -502,9 +508,9 @@ describe("the details sheet", () => {
       ["Status", "Open"],
     ]);
     expect(query(".tl-data-table__details-value").textContent).toBe("4.2");
-    expect(
-      [...dialog.element().querySelectorAll(".tl-sheet__actions button")].map((b) => b.textContent),
-    ).toEqual(["Close"]);
+    expect([...dialog.element().querySelectorAll("button, a")].map((b) => b.textContent)).toEqual([
+      "Close",
+    ]);
   });
 
   it.each([
@@ -556,8 +562,8 @@ describe("the details sheet", () => {
     await expect.element(link).toBeVisible();
     expect(link.element().getAttribute("href")).toBe("#trail-t3");
     expect(link.element().hasAttribute("data-router")).toBe(true);
-    // Button's accent look at the large size.
-    expect(link.element().dataset["variant"]).toBe("accent");
+    // Button's ghost look, as the other rows (D-447).
+    expect(link.element().dataset["variant"]).toBe("ghost");
     await link.click();
     await vi.waitFor(() => expect(location.hash).toBe("#trail-t3"));
     await vi.waitFor(() => expect(sheet()).toBeNull());
@@ -651,6 +657,18 @@ describe("the details sheet", () => {
     await screen.getByRole("button", { name: "Rename" }).click({ force: true });
     expect([onRowOpen.mock.calls.length, onSelect.mock.calls.length]).toEqual([0, 0]);
     expect(sheet()).not.toBeNull();
+    // Faded, with no hover or pressed look.
+    const looks = await sequentially(actionRows(), async (row) =>
+      sequentially([["hover"], ["hover", "active"]] as const, async (states) =>
+        whileForced(row, states, () => {
+          const style = getComputedStyle(row);
+          return [style.opacity, style.backgroundColor, style.borderTopColor, style.transform];
+        }),
+      ),
+    );
+    expect(looks.flat()).toEqual(
+      Array.from({ length: 4 }, () => ["0.5", "rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0)", "none"]),
+    );
     await screen.getByRole("button", { name: "Close" }).click();
     await vi.waitFor(() => expect(sheet()).toBeNull());
   });
@@ -677,6 +695,258 @@ describe("the details sheet", () => {
     await vi.waitFor(() => expect(sheet()).toBeNull());
     expect(document.activeElement?.tagName).toBe("TR");
     expect(focusedKey()).toBe("t2");
+  });
+});
+
+/** An icon of this width, to test that labels line up whatever the icons. */
+function Square({ size }: { size: number }): React.ReactNode {
+  return (
+    <svg width={size} height={16} viewBox="0 0 16 16">
+      <path d="M0 0h16v16H0z" />
+    </svg>
+  );
+}
+
+/** Four row actions: icons of two widths, none, and a danger one. */
+const MIXED_ACTIONS = [
+  { label: "Mark done", icon: <Square size={16} />, onSelect: () => {} },
+  { label: "Rename", onSelect: () => {} },
+  { label: "Share", icon: <Square size={12} />, onSelect: () => {} },
+  { label: "Delete", icon: <Icon name="trash" />, tone: "danger" as const, onSelect: () => {} },
+];
+
+/** Enough columns to make the sheet scroll. */
+const MANY_COLUMNS: DataTableColumn<Trail>[] = [
+  { key: "trail", label: "Trail" },
+  ...Array.from({ length: 24 }, (_, index) => ({
+    key: `extra${index}`,
+    label: `Field ${index + 1}`,
+    cell: () => `Value ${index + 1}`,
+  })),
+];
+
+/** The details sheet's action rows, Open included. */
+const actionRows = (): HTMLElement[] => [
+  ...dialog().querySelectorAll<HTMLElement>(".tl-data-table__details-button"),
+];
+/** Where an element's own text starts: its left edge, or its right one in right-to-left text. */
+const textStart = (element: Element, dir = "ltr"): number => {
+  const text = [...element.childNodes].find((node) => node.nodeType === Node.TEXT_NODE);
+  if (text === undefined) {
+    throw new Error("no text of its own");
+  }
+  const range = document.createRange();
+  range.selectNodeContents(text);
+  const box = range.getBoundingClientRect();
+  return Math.round(dir === "rtl" ? box.right : box.left);
+};
+const closeButton = (): HTMLElement => query(".tl-data-table__details-close", dialog());
+/** Opens a row's details with the keyboard, once its opening is over. */
+const openDetails = async (key = "t1"): Promise<void> => {
+  rowOf(key).focus();
+  await userEvent.keyboard("{Enter}");
+  await vi.waitFor(() => expect(sheet()).not.toBeNull());
+  await Promise.all(
+    dialog()
+      .getAnimations({ subtree: true })
+      .map((run) => run.finished),
+  );
+};
+
+describe("the details sheet's actions (D-446)", () => {
+  it.each([
+    ["on a phone", 390],
+    ["centred, for a narrow table in a wide window", 1280],
+  ])("are full-width rows, Open first, then the app's order, %s", async (_, width) => {
+    await page.viewport(width, 900);
+    await render(<Boxed onRowOpen={() => {}} rowActions={MIXED_ACTIONS} />);
+    await openDetails();
+    const rows = actionRows();
+    expect(rows.map((row) => row.textContent)).toEqual([
+      "Open",
+      "Mark done",
+      "Rename",
+      "Share",
+      "Delete",
+    ]);
+    const boxes = rows.map((row) => row.getBoundingClientRect());
+    // One under the other, all as wide as the fields and a little over.
+    const fields = query(".tl-data-table__fields", dialog()).getBoundingClientRect();
+    expect(new Set(boxes.map((box) => Math.round(box.width)))).toEqual(
+      new Set([Math.round(fields.width) + 16]),
+    );
+    for (const [index, box] of boxes.entries()) {
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.top).toBeGreaterThanOrEqual(boxes[index - 1]?.bottom ?? fields.bottom);
+    }
+    // Each icon comes before its label.
+    const icon = query("svg", rows[1]).getBoundingClientRect();
+    expect(icon.right).toBeLessThan(textStart(rows[1]!));
+    // Close is as wide as the fields, under everything.
+    const close = closeButton().getBoundingClientRect();
+    expect(Math.round(close.width)).toBe(Math.round(fields.width));
+    expect(close.top).toBeGreaterThanOrEqual(boxes.at(-1)?.bottom ?? 0);
+    expect(closeButton().dataset["variant"]).toBe("outline");
+  });
+
+  it.each([
+    ["ltr", "a button", { onRowOpen: () => {} }],
+    ["rtl", "a button", { onRowOpen: () => {} }],
+    ["ltr", "a link", { rowHref: () => "#trail" }],
+    ["rtl", "a link", { rowHref: () => "#trail" }],
+  ])("line their labels up in %s, with Open as %s and only some icons", async (dir, _, opens) => {
+    await render(
+      <div dir={dir}>
+        <Boxed {...opens} rowActions={MIXED_ACTIONS} />
+      </div>,
+    );
+    await openDetails();
+    expect(actionRows()).toHaveLength(5);
+    expect(new Set(actionRows().map((row) => textStart(row, dir))).size).toBe(1);
+  });
+
+  it("start their labels where the fields' do when none has an icon", async () => {
+    await render(
+      <Boxed rowHref={() => "#trail"} rowActions={[{ label: "Rename", onSelect: () => {} }]} />,
+    );
+    await openDetails();
+    const field = textStart(query(".tl-data-table__field > dt", dialog()));
+    expect(actionRows().map((row) => textStart(row))).toEqual([field, field]);
+  });
+
+  it("have one line above them, and none between them or between fields", async () => {
+    const screen = await render(<Boxed rowActions={MIXED_ACTIONS} />);
+    await openDetails();
+    const lines = (): string[] =>
+      [...dialog().querySelectorAll(".tl-sheet__body *, .tl-sheet__actions")]
+        .filter((part) => {
+          const style = getComputedStyle(part);
+          return (["Top", "Bottom"] as const).some(
+            (side) =>
+              style[`border${side}Width`] !== "0px" &&
+              paint(style[`border${side}Color`]).join() !== paint("transparent").join() &&
+              !style[`border${side}Color`].endsWith(", 0)"),
+          );
+        })
+        .filter((part) => !part.matches(".tl-button, .tl-button *"))
+        .map((part) => part.className);
+    expect(lines()).toEqual(["tl-data-table__details-actions"]);
+    const list = getComputedStyle(query(".tl-data-table__details-actions", dialog()));
+    expect([list.borderTopWidth, list.borderBottomWidth]).toEqual(["1px", "0px"]);
+    expect(paint(list.borderTopColor)).toEqual(resolveToken("border"));
+    // At rest a row has no edge or fill.
+    for (const row of actionRows()) {
+      const style = getComputedStyle(row);
+      expect([style.borderTopColor, style.backgroundColor]).toEqual([
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+      ]);
+    }
+    // With nothing to do, there's no list and no line.
+    await userEvent.keyboard("{Escape}");
+    await screen.rerender(<Boxed />);
+    await openDetails();
+    expect(dialog().querySelector(".tl-data-table__details-actions")).toBeNull();
+    expect(lines()).toEqual([]);
+  });
+
+  it("wrap a long label, and fit a 320px screen", async () => {
+    await page.viewport(320, 700);
+    await render(
+      <Boxed
+        width={300}
+        rowActions={[
+          { label: "Send this report to everyone who follows the trail", onSelect: () => {} },
+          { label: "Unbreakable".repeat(6), icon: <Icon name="copy" />, onSelect: () => {} },
+        ]}
+      />,
+    );
+    await openDetails();
+    expect(dialog().scrollWidth).toBeLessThanOrEqual(dialog().clientWidth);
+    for (const row of actionRows()) {
+      expect(row.getBoundingClientRect().height).toBeGreaterThan(50);
+      expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth);
+    }
+  });
+});
+
+/** Whether Close is wholly inside the sheet's box, and on top there. */
+const closeShows = (): boolean => {
+  const box = closeButton().getBoundingClientRect();
+  const panel = dialog().getBoundingClientRect();
+  const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+  return box.top >= panel.top && box.bottom <= panel.bottom && closeButton().contains(top);
+};
+/** Where the details sheet's last field ends. */
+const lastFieldEnds = (): number =>
+  [...dialog().querySelectorAll(".tl-data-table__field")].at(-1)?.getBoundingClientRect().bottom ??
+  Infinity;
+
+describe("the details sheet's Close (D-446)", () => {
+  it.each([390, 1280])("stays in view at %ipx while the rest scrolls", async (width) => {
+    await page.viewport(width, 500);
+    await render(<Boxed columns={MANY_COLUMNS} rowActions={MIXED_ACTIONS} />);
+    await openDetails();
+    const panel = dialog();
+    expect(panel.scrollHeight).toBeGreaterThan(panel.clientHeight);
+    const shown = [0, panel.scrollHeight / 2, panel.scrollHeight].map((top) => {
+      panel.scrollTop = top;
+      return [
+        closeShows(),
+        Math.round(
+          panel.getBoundingClientRect().bottom - closeButton().getBoundingClientRect().bottom,
+        ),
+      ];
+    });
+    // The same place each time: the panel's 16px padding and its 1px edge.
+    expect(shown).toEqual([
+      [true, 17],
+      [true, 17],
+      [true, 17],
+    ]);
+    // At the end, the last action is clear of it.
+    const last = actionRows().at(-1)?.getBoundingClientRect().bottom ?? Infinity;
+    expect(last).toBeLessThanOrEqual(closeButton().getBoundingClientRect().top);
+  });
+
+  it("never covers the control that gets keyboard focus", async () => {
+    await page.viewport(390, 400);
+    await render(<Boxed columns={MANY_COLUMNS} rowActions={MIXED_ACTIONS} />);
+    await openDetails();
+    const covered: string[] = [];
+    const reached = new Set<string>();
+    for (const key of [
+      ...Array.from({ length: 6 }, () => "{Tab}"),
+      ...Array.from({ length: 6 }, () => "{Shift>}{Tab}{/Shift}"),
+    ]) {
+      // oxlint-disable-next-line no-await-in-loop -- key presses happen in order
+      await userEvent.keyboard(key);
+      // WebKit scrolls a moment after the key.
+      // oxlint-disable-next-line no-await-in-loop -- as above
+      await wait(100);
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && actionRows().includes(active)) {
+        reached.add(active.textContent);
+        const box = active.getBoundingClientRect();
+        const foot = query(".tl-sheet__actions", dialog()).getBoundingClientRect();
+        if (box.bottom > foot.top || box.top < dialog().getBoundingClientRect().top) {
+          covered.push(active.textContent);
+        }
+      }
+    }
+    expect([...reached].toSorted()).toEqual(["Delete", "Mark done", "Rename", "Share"]);
+    expect(covered).toEqual([]);
+  });
+
+  it("leaves the fields to the keyboard's scrolling, with no actions to move to", async () => {
+    await page.viewport(390, 400);
+    await render(<Boxed columns={MANY_COLUMNS} />);
+    await openDetails();
+    expect(document.activeElement?.tagName).toBe("H2");
+    await userEvent.keyboard("{End}");
+    await vi.waitFor(() =>
+      expect(lastFieldEnds()).toBeLessThanOrEqual(closeButton().getBoundingClientRect().top),
+    );
   });
 });
 
@@ -1923,7 +2193,13 @@ describe.each(combinations)("looks in %s, %s", (palette, theme) => {
 
   it("focus rings and contrast", async () => {
     const screen = await render(
-      <Between groupBy="status" rowActions={[{ label: "Rename", onSelect: () => {} }]} />,
+      <Between
+        groupBy="status"
+        rowActions={[
+          { label: "Rename", onSelect: () => {} },
+          { label: "Delete", icon: <Icon name="trash" />, tone: "danger", onSelect: () => {} },
+        ]}
+      />,
     );
     const card = resolveToken("card");
     // Rows sit on --card; text, the second line and the heading's text read at 4.5:1.
@@ -1942,9 +2218,20 @@ describe.each(combinations)("looks in %s, %s", (palette, theme) => {
     await userEvent.keyboard("{Enter}");
     await expect.element(screen.getByRole("dialog")).toBeVisible();
     const buttons = screen.getByRole("dialog").getByRole("button").elements();
-    for (const button of buttons) {
-      expect(textContrast(button)).toBeGreaterThanOrEqual(4.5);
-    }
+    expect(buttons.map((button) => button.textContent)).toEqual(["Rename", "Delete", "Close"]);
+    const read = await sequentially(buttons, async (button) =>
+      sequentially([[], ["hover"], ["hover", "active"]] as const, async (states) =>
+        whileForced(button, states, () => {
+          return textContrast(button);
+        }),
+      ),
+    );
+    expect(Math.min(...read.flat())).toBeGreaterThanOrEqual(4.5);
+    // Delete and its icon are in the danger color.
+    const remove = screen.getByRole("button", { name: "Delete" }).element();
+    expect(
+      [remove, query("svg", remove)].map((part) => paint(getComputedStyle(part).color)),
+    ).toEqual([resolveToken("danger"), resolveToken("danger")]);
     await userEvent.keyboard("{Tab}");
     const focused = document.activeElement;
     if (focused === null) {
@@ -2892,9 +3179,12 @@ describe.each(["ltr", "rtl"] as const)("whole phone table, %s", (dir) => {
     await userEvent.keyboard("{Enter}");
     await expect.element(screen.getByRole("dialog", { name: "Trail 2" })).toBeVisible();
     expect(document.activeElement).toBe(query("h2", dialog()));
-    expect(
-      [...dialog().querySelectorAll(".tl-sheet__actions button")].map((b) => b.textContent),
-    ).toEqual(["Open", "Rename", "Delete", "Close"]);
+    expect([...dialog().querySelectorAll("button")].map((b) => b.textContent)).toEqual([
+      "Open",
+      "Rename",
+      "Delete",
+      "Close",
+    ]);
     await keepsFocus();
     await userEvent.keyboard("{Escape}");
     await vi.waitFor(() => expect(sheet()).toBeNull());

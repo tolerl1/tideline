@@ -164,6 +164,25 @@ function WholePhone({ selected }: { selected: string[] }): React.ReactNode {
   );
 }
 
+/** A stacked table whose details sheet has Open as a link and a danger action. */
+function DetailsTable({ loading = false }: { loading?: boolean }): React.ReactNode {
+  return (
+    <div style={{ inlineSize: 360 }}>
+      <DataTable
+        label="Trails"
+        columns={[{ key: "trail", label: "Trail" }]}
+        rows={[{ id: "cedar", trail: "Cedar Hollow" }]}
+        rowKey={(row) => row.id}
+        loadingLabel="Loading trails"
+        empty={{ title: "No trails yet" }}
+        rowHref={() => "#trail"}
+        rowActions={[{ label: "Delete", tone: "danger", onSelect: () => {} }]}
+        loading={loading}
+      />
+    </div>
+  );
+}
+
 describe.skipIf(!isChromium)("in high-contrast mode", () => {
   it("chosen chips and options use the system's selection colors, unlike the others", async () => {
     const screen = await render(
@@ -830,6 +849,38 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
       whileForced(button, ["hover", "active"], () => colorsOf(button).fill),
     );
     expect(pressed).toEqual([highlight, highlight]);
+  });
+
+  it("a details sheet's actions show an edge and a press, but no press while paused (D-446)", async () => {
+    const screen = await render(<DetailsTable />);
+    const canvas = systemColor("Canvas");
+    const highlight = systemColor("Highlight");
+    findIn(".tl-data-table__stacked-row").click();
+    await expect.poll(() => document.querySelector("dialog[open]")).not.toBeNull();
+    const rows = [
+      ...document.querySelectorAll<HTMLElement>("dialog[open] .tl-data-table__details-button"),
+    ];
+    expect(rows.map((row) => row.textContent)).toEqual(["Open", "Delete"]);
+    expect(
+      rows.map((row) => {
+        const style = getComputedStyle(row);
+        return [
+          style.borderTopStyle,
+          paint(style.borderTopColor).join() === canvas ? "hidden" : "shown",
+        ];
+      }),
+    ).toEqual([
+      ["solid", "shown"],
+      ["solid", "shown"],
+    ]);
+    const pressedFills = async (): Promise<string[]> =>
+      sequentially(rows, async (row) =>
+        whileForced(row, ["hover", "active"], () => colorsOf(row).fill),
+      );
+    expect(await pressedFills()).toEqual([highlight, highlight]);
+    await screen.rerender(<DetailsTable loading />);
+    await expect.poll(() => rows[1]?.getAttribute("aria-disabled")).toBe("true");
+    expect(await pressedFills()).not.toContain(highlight);
   });
 
   it("a data table's select mode shows its boxes, ticked rows and bar in system colors (D-240)", async () => {

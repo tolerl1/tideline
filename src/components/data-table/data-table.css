@@ -127,22 +127,32 @@
     background-color: var(--card);
   }
 
-  .tl-data-table__details .tl-button.tl-button[data-variant="accent"][aria-disabled="true"]:hover {
-    background-color: var(--accent);
-  }
-
-  .tl-data-table__details .tl-button.tl-button[data-variant="outline"][aria-disabled="true"]:hover {
-    background-color: var(--card);
+  .tl-data-table__details-button.tl-button.tl-button[aria-disabled="true"]:hover {
+    background-color: transparent;
   }
 }
 
-.tl-data-table__bar .tl-button.tl-button[aria-disabled="true"]:active,
-.tl-data-table__details .tl-button.tl-button[data-variant="outline"][aria-disabled="true"]:active {
+.tl-data-table__bar .tl-button.tl-button[aria-disabled="true"]:active {
   background-color: var(--card);
 }
 
-.tl-data-table__details .tl-button.tl-button[data-variant="accent"][aria-disabled="true"]:active {
-  background-color: var(--accent);
+.tl-data-table__details-button.tl-button.tl-button[aria-disabled="true"]:active {
+  background-color: transparent;
+  transform: none;
+}
+
+@media (forced-colors: active) {
+  /* The danger rows' own pressed fill would keep Button's from showing. */
+  .tl-data-table__details-button.tl-button.tl-button[data-tone="danger"]:active:not(
+      [aria-disabled="true"]
+    ) {
+    background-color: Highlight;
+  }
+
+  .tl-data-table__details-button.tl-button.tl-button[aria-disabled="true"]:active {
+    background-color: ButtonFace;
+    color: ButtonText;
+  }
 }
 
 /* The checkbox column: the checkbox's own label fills the cell, so the whole cell ticks it. */
@@ -1319,8 +1329,7 @@ thead .tl-data-table__filler {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  padding-block: 0.75rem;
-  border-block-end: 1px solid var(--border);
+  padding-block: 0.5rem;
 }
 
 .tl-data-table__field > dt {
@@ -1336,9 +1345,71 @@ thead .tl-data-table__filler {
   overflow-wrap: anywhere;
 }
 
+/*
+ * Open and the row's actions: a list of full-width rows under one line (D-446). Each row's hover and
+ * press reach a little past the text, so its icon or label starts where the fields' labels do.
+ */
+.tl-data-table__details-actions {
+  margin: 0.5rem 0 0;
+  padding: 0.5rem 0 0;
+  border-block-start: 1px solid var(--border);
+  list-style: none;
+}
+
+.tl-data-table__details-button.tl-button {
+  display: flex;
+  justify-content: start;
+  gap: 0.75rem;
+  inline-size: calc(100% + 1rem);
+  block-size: auto;
+  min-block-size: 2.75rem;
+  margin-inline: -0.5rem;
+  padding: 0.5rem calc(0.5rem - 1px);
+  text-align: start;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* One width for every icon, or none, so the labels line up. A link takes no icon: it gets the space. */
+.tl-data-table__details-button > .tl-button__icon,
+.tl-data-table__details-actions[data-icons] .tl-data-table__details-open a::before {
+  flex: none;
+  justify-content: center;
+  inline-size: 1.25rem;
+}
+
+.tl-data-table__details-actions[data-icons] .tl-data-table__details-open a::before {
+  content: "";
+}
+
+.tl-data-table__details-button > .tl-button__icon > * {
+  max-inline-size: 100%;
+}
+
 /* Open, when the app draws it as a link, sits among the buttons as one of them. */
 .tl-data-table__details-open {
   display: contents;
+}
+
+/*
+ * Close stays in view at the foot while the sheet scrolls (D-446), on the sheet's own fill out to its
+ * edges, and a control that gets focus stops above it.
+ */
+.tl-data-table__details > .tl-sheet__actions {
+  position: sticky;
+  /* Browsers measure this from inside the panel's padding, which the foot covers. */
+  inset-block-end: -1rem;
+  margin: 0 -1rem -1rem;
+  padding: 0.75rem 1rem 1rem;
+  background-color: var(--card);
+}
+
+.tl-sheet.tl-data-table__details {
+  scroll-padding-block-end: 5rem;
+}
+
+.tl-data-table__details-close.tl-button {
+  flex: 1;
 }
 
 /*

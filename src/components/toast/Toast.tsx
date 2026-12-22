@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ComponentPropsWithRef, type ReactNode } from "react";
+import { moveFocus, useLastInput } from "../focus.js";
 import { withClass } from "../class-name.js";
 
 /** A button on a toast, such as "Undo" or "View". */
@@ -67,6 +68,7 @@ export function Toast({
   }, [message]);
   // Where focus came from when it entered the bar, to give it back after the action (D-425).
   const cameFrom = useRef<HTMLElement | null>(null);
+  useLastInput();
   const dismiss = useRef(onDismiss);
   dismiss.current = onDismiss;
   const remaining = useRef(duration);
@@ -123,7 +125,7 @@ export function Toast({
                 // back to where it came from, if that's still on the page.
                 const from = cameFrom.current;
                 if (document.activeElement === button && from?.isConnected === true) {
-                  from.focus({ preventScroll: true });
+                  moveFocus(from, { preventScroll: true });
                 }
                 dismiss.current();
               }}

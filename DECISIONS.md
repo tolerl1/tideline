@@ -932,3 +932,11 @@ the agent for the owner to review.
 - D-449 Actions is a ghost button at the bar's end, shown only while rows are selected; paused, it stays
   visible but off. Amends D-406. (user)
 - D-450 If Actions goes while it has focus, the bar's checkbox takes it. (agent's call)
+- D-451 After a tap or click, focus tideline moves shows no ring; after a key it does. (user)
+- D-452 This covers every component's focus moves, not only those that give it back, through one internal
+  helper; a test keeps bare `.focus()` calls out of the components. Arrow keys go
+  through it too, and keep their ring. (agent's call)
+- D-453 The high-contrast fix covers paused bar actions and Select while off, which have the same fault.
+  (agent's call)
+- D-454 The helper touches `document` and `window` only once a component is used in a browser, never on
+  import, so a server can import tideline; a test imports the built package in Node. (user)

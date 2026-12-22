@@ -146,6 +146,16 @@ React components and usage guidelines that apps install and build on.
 - In WebKit, tests hover, press and focus for real (`test/states.ts`): a mouse release with no press
   closes an open menu, and a disabled button can't be hovered. What an engine can't emulate is
   named in `test/emulate.ts`; say why wherever a test is left out.
+- Components move focus with `moveFocus` (`src/components/focus.ts`), never `.focus()`: Safari would show a
+  ring after a tap. Move it before a menu hides, and let go of it before a dialog opens, since Safari adds a
+  ring whenever the browser gives focus back by itself (D-451, D-452).
+- Playwright's WebKit focuses a tapped button; Safari doesn't. Test focus after a tap both ways
+  (`focus-ring.browser.test.tsx`).
+- Nothing may touch `document` or `window` on import, not even `typeof document`: a server imports tideline
+  (D-454). Do it in an effect or a handler.
+- A dialog's `close` event comes a moment after it closes, when it may be open again: check
+  `currentTarget.open` before acting on it.
+- A paused ⋯ button has no `popovertarget`: find a menu's button by its `aria-controls`.
 - In WebKit, focusing a control from script after a mouse click gives it no `:focus-visible`, so a
   forced focus ring fails: use the keyboard before a test reads focus rings.
 - WebKit scrolls to a control a moment after the key that focuses it, and skips the scroll if the next key

@@ -164,6 +164,37 @@ function WholePhone({ selected }: { selected: string[] }): React.ReactNode {
   );
 }
 
+/** A table with a plain and a danger selection action: wide, with its row ticked, unless told otherwise. */
+function WideSelection({
+  width = 900,
+  loading = false,
+  rows = [{ id: "cedar", trail: "Cedar Hollow" }],
+}: {
+  width?: number;
+  loading?: boolean;
+  rows?: { id: string; trail: string }[];
+}): React.ReactNode {
+  return (
+    <div style={{ inlineSize: width }}>
+      <DataTable
+        label="Trails"
+        columns={[{ key: "trail", label: "Trail" }]}
+        rows={rows}
+        rowKey={(row) => row.id}
+        loadingLabel="Loading trails"
+        empty={{ title: "No trails yet" }}
+        selected={rows.map((row) => row.id)}
+        onSelectionChange={() => {}}
+        selectionActions={[
+          { label: "Edit", onSelect: () => {} },
+          { label: "Delete", tone: "danger", onSelect: () => {} },
+        ]}
+        loading={loading}
+      />
+    </div>
+  );
+}
+
 /** A stacked table in select mode, with one row ticked. */
 function SelectingTable({ loading = false }: { loading?: boolean }): React.ReactNode {
   return (
@@ -964,6 +995,37 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
     await screen.rerender(<SelectingTable loading />);
     await expect.poll(() => actions.getAttribute("aria-disabled")).toBe("true");
     expect(await pressed()).not.toBe(highlight);
+  });
+
+  it("the wide selection bar's actions show a press, danger ones too, but none while paused (D-453)", async () => {
+    const screen = await render(<WideSelection />);
+    const pressed = { fill: systemColor("Highlight"), text: systemColor("HighlightText") };
+    const buttons = [...document.querySelectorAll<HTMLElement>(".tl-data-table__bar .tl-button")];
+    expect(buttons.map((button) => button.textContent)).toEqual(["Edit", "Delete", "Clear"]);
+    const actions = buttons.slice(0, 2);
+    const looks = async (): Promise<{ fill: string; text: string }[]> =>
+      sequentially(actions, async (action) =>
+        whileForced(action, ["hover", "active"], () => ({
+          fill: paint(getComputedStyle(action).backgroundColor).join(),
+          text: paint(getComputedStyle(action).color).join(),
+        })),
+      );
+    expect(await looks()).toEqual([pressed, pressed]);
+    await screen.rerender(<WideSelection loading />);
+    await expect.poll(() => actions[1]?.getAttribute("aria-disabled")).toBe("true");
+    const off = { fill: systemColor("ButtonFace"), text: systemColor("ButtonText") };
+    expect(await looks()).toEqual([off, off]);
+  });
+
+  it("a phone table's Select shows no press while it's off (D-453)", async () => {
+    await render(<WideSelection width={360} rows={[]} />);
+    const select = findIn(".tl-data-table__select-button");
+    expect(select.getAttribute("aria-disabled")).toBe("true");
+    const look = await whileForced(select, ["hover", "active"], () => [
+      paint(getComputedStyle(select).backgroundColor).join(),
+      paint(getComputedStyle(select).color).join(),
+    ]);
+    expect(look).toEqual([systemColor("ButtonFace"), systemColor("ButtonText")]);
   });
 
   it("a data table's filter chips and filter sheet rows keep their edges and mark hover and press", async () => {

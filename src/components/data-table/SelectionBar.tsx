@@ -1,4 +1,5 @@
 import { useState, type KeyboardEvent, type ReactNode } from "react";
+import { moveFocus } from "../focus.js";
 import { Button } from "../button/Button.js";
 
 /** One of the bar's actions, bound to the selected rows. */
@@ -48,7 +49,7 @@ function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
       : event.key === "End"
         ? buttons.length - 1
         : (from + (forward ? 1 : -1) + buttons.length) % buttons.length;
-  buttons[to]?.focus();
+  moveFocus(buttons[to]);
 }
 
 /**

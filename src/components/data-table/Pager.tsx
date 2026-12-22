@@ -2,6 +2,7 @@
 // row, 1–10 of 60 then ‹ › (D-389), or a floating capsule, ‹ 2 of 6 › (D-390). The app's server
 // does the paging: this only shows where people are and asks for another page (D-219).
 import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { moveFocus } from "../focus.js";
 import { Button } from "../button/Button.js";
 import { Icon } from "../icon/Icon.js";
 import { Menu } from "../menu/Menu.js";
@@ -82,7 +83,7 @@ export function Pager({
     if (target === null) {
       onStranded();
     } else {
-      target.focus();
+      moveFocus(target);
     }
   }, [first, last, onStranded]);
 

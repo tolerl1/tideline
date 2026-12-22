@@ -9,6 +9,7 @@ import {
   type RefObject,
   type ToggleEvent,
 } from "react";
+import { moveFocus, useLastInput } from "../focus.js";
 import { Button } from "../button/Button.js";
 import { withClass } from "../class-name.js";
 
@@ -88,9 +89,11 @@ export function Popover({
   const [open, setOpen] = useState(false);
 
   const close = (): void => {
+    // Focus first: a browser that gives it back by itself as the panel hides may add a ring (D-451).
+    moveFocus(triggerRef.current);
     panelRef.current?.hidePopover();
-    triggerRef.current?.focus();
   };
+  useLastInput();
 
   // Disabled while open: close (D-294).
   useEffect(() => {
@@ -107,7 +110,7 @@ export function Popover({
     }
     const watcher = new MutationObserver(() => {
       if (document.activeElement === document.body && focusedRef.current?.isConnected === false) {
-        panel.focus();
+        moveFocus(panel);
       }
     });
     watcher.observe(panel, { childList: true, subtree: true });
@@ -123,12 +126,12 @@ export function Popover({
     setOpen(opened);
     const panel = event.currentTarget;
     if (opened) {
-      (firstControlIn(panel) ?? panel).focus();
+      moveFocus(firstControlIn(panel) ?? panel);
     } else if (document.activeElement === document.body || panel.contains(document.activeElement)) {
       // Escape, or a press on something that can't take focus (D-287). Some browsers don't focus a
       // clicked button, so the browser can't give focus back to it by itself, and inside another
       // popover focus can stay on the hidden control.
-      triggerRef.current?.focus();
+      moveFocus(triggerRef.current);
     }
   };
 

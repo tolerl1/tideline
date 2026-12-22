@@ -1,6 +1,7 @@
 // The stacked layout's filter chips (D-237, D-395): one per filter that's on, under the search field.
 // A tap removes that filter at once.
 import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { moveFocus } from "../focus.js";
 import { Icon } from "../icon/Icon.js";
 
 /** One chip: its filter's column key and what it reads, such as "Region: North". */
@@ -55,7 +56,7 @@ export function FilterChips({
     if (next === null || next === undefined) {
       onEmptied();
     } else {
-      next.focus();
+      moveFocus(next);
     }
     // Only a change in the chips can finish a move.
   }, [keys]);
@@ -80,7 +81,7 @@ export function FilterChips({
           }}
           onClick={(event) => {
             // Safari doesn't focus a clicked button; with focus here, its leaving shows too.
-            event.currentTarget.focus({ preventScroll: true });
+            moveFocus(event.currentTarget, { preventScroll: true });
             moving.current = {
               from: chip.key,
               to: chips[at + 1]?.key ?? chips[at - 1]?.key ?? null,

@@ -6,6 +6,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { moveFocus, useLastInput } from "../focus.js";
 import { withClass } from "../class-name.js";
 
 /** One tab and its panel. */
@@ -122,6 +123,8 @@ export function Tabs({ label, items, value, onChange, className, ...rest }: Tabs
     }
   };
 
+  useLastInput();
+
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, from: number): void => {
     if (event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) {
       return;
@@ -133,7 +136,7 @@ export function Tabs({ label, items, value, onChange, className, ...rest }: Tabs
       return;
     }
     event.preventDefault();
-    tab.focus();
+    moveFocus(tab);
     choose(target);
   };
 

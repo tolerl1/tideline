@@ -252,11 +252,9 @@ DataTable's page (`stories/components/data-table.stories.tsx`), a link from
 - [ ] Make "release only from main" a hard limit (D-324): a `release` environment whose deployment
       branches are only `main`, named on the publish job and in npm's trusted-publisher settings
       (owner-only steps in GitHub and npm) — `.github/workflows/release.yml`, `AGENTS.md`
-- [ ] In high-contrast mode, a press on a danger action in the wide selection bar keeps the card's fill
-      under `HighlightText`, since its own pressed rule beats Button's. The details sheet's was fixed with
-      its list — `src/components/data-table/data-table.css`, `src/components/forced-colors.browser.test.tsx`
-- [ ] On phones, the table's toolbar row (search, or select mode's bar) ends 8px before the list's end edge —
-      `src/components/data-table/data-table.css`, `DataTable.tsx`
+- [ ] Flaky on the emulated iPhone: "a long column list scrolls on its own" reads the last item's place right
+      after End, but WebKit scrolls a moment later. On a busy machine it failed 4 of 60 runs on `main`. Wait
+      for the scroll — `src/components/data-table/DataTable.browser.test.tsx`
 - [ ] On a very slow machine, WebKit's scroll to a focused row can come more than 100ms after its tooltip
       shows, which hides the tooltip (seen at 101 to 120ms with 24 busy processes). Tell the focus scroll
       from the person's own another way than by time — `src/components/data-table/DataTable.tsx`

@@ -12,6 +12,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
+import { moveFocus } from "../focus.js";
 import { hasContent } from "../has-content.js";
 import { Skeleton } from "../skeleton/Skeleton.js";
 import type { Group } from "./stacked.js";
@@ -158,7 +159,7 @@ export function StackedRows({
       timer: setTimeout(() => {
         press.current = null;
         held.current = key;
-        button.focus({ preventScroll: true });
+        moveFocus(button, { preventScroll: true });
         onPick(key);
       }, LONG_PRESS),
     };
@@ -209,7 +210,7 @@ export function StackedRows({
           ? all.length - 1
           : Math.max(0, Math.min(all.length - 1, from + (event.key === "ArrowDown" ? 1 : -1)));
     onMoved();
-    all[to]?.focus();
+    moveFocus(all[to]);
   };
 
   const row = (line: StackedLine, at: number): ReactNode => {

@@ -11,6 +11,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
+import { moveFocus, useLastInput } from "../focus.js";
 import { Button } from "../button/Button.js";
 import { withClass } from "../class-name.js";
 import { EmptyState } from "../empty-state/EmptyState.js";
@@ -1029,7 +1030,7 @@ export function DataTable<Row>({
       const last = bodyRef.current?.querySelector<HTMLElement>(":scope > tr:last-child");
       if (last?.dataset["key"] !== undefined) {
         setUsedKey(last.dataset["key"]);
-        last.focus({ preventScroll: true });
+        moveFocus(last, { preventScroll: true });
       }
     }
     askForMore();
@@ -1062,7 +1063,7 @@ export function DataTable<Row>({
   const clearSearch = (): void => {
     typedSearch.change("");
     typedSearch.commit();
-    searchRef.current?.focus();
+    moveFocus(searchRef.current);
   };
   const changeFilters = (next: DataTableFilters): void => {
     const on = onesOn(next);
@@ -1193,7 +1194,7 @@ export function DataTable<Row>({
       onFiltersChange?.({});
     }
     startOver();
-    (searchRef.current ?? tableRef.current)?.focus();
+    moveFocus(searchRef.current ?? tableRef.current);
   };
   const filterWords = { ...FILTER_TEXT, ...filterText };
 
@@ -1234,7 +1235,7 @@ export function DataTable<Row>({
     }
     if (!sheetShown && sheetRefocus.current) {
       sheetRefocus.current = false;
-      (sheetButtonRef.current ?? searchRef.current ?? tableRef.current)?.focus();
+      moveFocus(sheetButtonRef.current ?? searchRef.current ?? tableRef.current);
     }
   });
   const applySheet = (changed: Partial<FilterDraft>): void => {
@@ -1513,18 +1514,15 @@ export function DataTable<Row>({
   useLayoutEffect(() => {
     if (selecting && focusBar.current) {
       focusBar.current = false;
-      barCheckRef.current?.focus();
+      moveFocus(barCheckRef.current);
     }
     if (!selecting && focusInSelectBar.current) {
       focusInSelectBar.current = false;
       const active = document.activeElement;
       if (active === null || active === document.body) {
-        (
-          selectButtonRef.current ??
-          selectAllRef.current ??
-          searchRef.current ??
-          tableRef.current
-        )?.focus();
+        moveFocus(
+          selectButtonRef.current ?? selectAllRef.current ?? searchRef.current ?? tableRef.current,
+        );
       }
     }
   });
@@ -1591,6 +1589,7 @@ export function DataTable<Row>({
   const barShown = selectable && keptCount > 0;
   /** The actions do nothing in No results and during a reload; Clear always works (D-359). */
   const actionsOff = !showsRows || paused;
+  useLastInput();
   const toolbarRef = useRef<HTMLDivElement>(null);
   const slotRef = useRef<HTMLDivElement>(null);
   const selectAllRef = useRef<HTMLInputElement>(null);
@@ -1627,10 +1626,11 @@ export function DataTable<Row>({
     const active = document.activeElement;
     if (active === null || active === document.body) {
       const all = selectAllRef.current;
-      (keys.length > 0 && showsRows && all !== null
-        ? all
-        : (searchRef.current ?? tableRef.current)
-      )?.focus();
+      moveFocus(
+        keys.length > 0 && showsRows && all !== null
+          ? all
+          : (searchRef.current ?? tableRef.current),
+      );
     }
   });
 
@@ -1670,6 +1670,12 @@ export function DataTable<Row>({
       for (const menu of bodyRef.current?.querySelectorAll<HTMLElement>(
         ".tl-menu__list:popover-open",
       ) ?? []) {
+        // Focus first, as Menu does (D-451).
+        if (menu.contains(document.activeElement)) {
+          moveFocus(
+            bodyRef.current?.querySelector<HTMLElement>(`[aria-controls="${CSS.escape(menu.id)}"]`),
+          );
+        }
         menu.hidePopover();
       }
     }
@@ -1740,13 +1746,13 @@ export function DataTable<Row>({
       refocus.current = null;
       const row =
         rowsIn?.querySelector<HTMLElement>(`[data-key="${CSS.escape(back.key)}"]`) ?? stopRow();
-      (row ?? fallback)?.focus({ preventScroll: true });
+      moveFocus(row ?? fallback, { preventScroll: true });
       back.run?.();
     }
     const active = document.activeElement;
     if (focusInBody.current && (active === null || active === document.body)) {
       const stop = stopRow();
-      (stop ?? fallback)?.focus({ preventScroll: true });
+      moveFocus(stop ?? fallback, { preventScroll: true });
       focusInBody.current = stop !== null && stop !== undefined;
     }
     const named = (hasActions && rowActionsLabel === undefined) || (selectable && !selectLabel);
@@ -1775,7 +1781,7 @@ export function DataTable<Row>({
   /** A phone pager's buttons both turned off with focus: the rows take it (D-389). */
   const stranded = useCallback((): void => {
     const list = listRef.current;
-    (list?.querySelector<HTMLElement>("[data-key][tabindex='0']") ?? list)?.focus({
+    moveFocus(list?.querySelector<HTMLElement>("[data-key][tabindex='0']") ?? list, {
       preventScroll: true,
     });
   }, []);
@@ -1843,7 +1849,7 @@ export function DataTable<Row>({
           ? all.length - 1
           : Math.max(0, Math.min(all.length - 1, from + (event.key === "ArrowDown" ? 1 : -1)));
     setHinted(false);
-    all[to]?.focus();
+    moveFocus(all[to]);
   };
 
   const onRowClick = (event: MouseEvent<HTMLTableRowElement>, row: Row): void => {
@@ -2209,7 +2215,7 @@ export function DataTable<Row>({
           label={filterWords.chipsLabel}
           removeLabel={filterWords.removeChip}
           onRemove={(key) => setFilter(key, undefined)}
-          onEmptied={() => sheetButtonRef.current?.focus()}
+          onEmptied={() => moveFocus(sheetButtonRef.current)}
         />
       ) : null}
       <div

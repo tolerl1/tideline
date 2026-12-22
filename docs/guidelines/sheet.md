@@ -41,7 +41,9 @@ it isn't modal, and closes when people move on.
   enough. (The navigation's More sheet has a Close button, because it has no Cancel.) A drawer has
   a × of its own.
 - **Focus** moves to the sheet's title when it opens and goes back to the button that opened it when
-  it closes. Tab and Shift+Tab never reach the page behind it.
+  it closes. Tab and Shift+Tab never reach the page behind it. After a tap or a click that button shows no
+  focus ring; for someone using a keyboard it does. Focus your own code moves is up to the browser:
+  after a tap, `focus({ focusVisible: false })` asks for no ring.
 - **`title`** is required: it names the dialog for screen readers. `description` is read as the
   dialog's description.
 

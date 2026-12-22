@@ -950,3 +950,6 @@ the agent for the owner to review.
 - D-459 A new message in an open toast keeps its place, since the toast hasn't closed. With no room left above,
   as when people scroll far past the table, the toast stays put and the capsule passes behind it. (agent's
   call)
+- D-460 The example's "By page" is the capsule pager on phones and the pager on wide screens. (user)
+- D-461 Both CI jobs may take 20 minutes, up from 15: slow downloads in the setup step used up `build`'s
+  limit once. (user)

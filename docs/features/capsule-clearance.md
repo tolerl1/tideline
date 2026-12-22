@@ -1,6 +1,6 @@
 # The capsule pager, clear of the bottom navigation and toasts
 
-Status: in review
+Status: done
 
 ## Goal
 

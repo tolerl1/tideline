@@ -965,3 +965,13 @@ the agent for the owner to review.
 - D-467 The late run keeps a list of tests that fail because a component is wrong, and expects them to fail:
   so `pnpm check` stays usable, the tests stay as they are, and the run says so once one passes. (agent's
   call)
+- D-468 At the end of the list the capsule rests outside the card, below it, on purpose, unlike the mockup.
+  Confirms D-390. (user, after trying it inside)
+- D-469 The example's Tasks page leaves the bar's height plus 12px under the table on phones, so the capsule never
+  moves. (user)
+- D-470 The capsule is for a table that's the page's main content and the last thing on it; the pager row is for
+  one that shares the page or has something below it. (user)
+- D-471 A page title that takes focus from the navigation shows no ring, after a tap or a key, as a sheet's title.
+  (user)
+- D-472 After a scroll or resize the tooltip comes back once the mouse has rested its usual half second. (user)
+  Escape, a tap and keyboard focus on a row stop that until the mouse moves. (agent's call)

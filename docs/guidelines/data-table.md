@@ -325,25 +325,28 @@ so the two layouts could take turns.
   default second line, since its heading says it. Screen readers hear each group as its own list, named by
   its heading, and the heading stays at the top of the box while its group scrolls.
 - **A tap** on a row, or Enter on it, opens a details sheet (so does Space, when rows can't be
-  selected): the row's name as its title, its
-  value large, then every other column's label and value, in full. Focus starts on its title, not on an
-  action. Its buttons are Open, when the row
-  opens (`onRowOpen`, or a link to `rowHref`), then the row's actions, then Close. An action closes
-  the sheet and runs once focus is back on the row, so an app's own confirmation opens from there.
-  During a reload, Open and the actions pause; if the row goes, or the table widens, the sheet closes.
+  selected): the row's name as its title, its value large, then every other column's label and value, in
+  full. Focus starts on its title, not on an action.
+- **Its actions** are a list under one line, one full-width row each: Open first, when the row opens
+  (`onRowOpen`, or a link to `rowHref`), then your `rowActions` in their order, with danger ones in the
+  danger color. Give all of them an icon, or none; if only some have one, the labels still line up.
+  With nothing to do there's no list and no line. **Close** runs the full width at the foot, and stays in
+  view while the rest scrolls. An action closes the sheet and runs once focus is back on the row, so an
+  app's own confirmation opens from there. During a reload, Open and the actions pause; if the row goes,
+  or the table widens, the sheet closes.
 - **Sort and filters** are behind one button at the end of the search field, after its ×, with a
   badge counting the filters that are on. Its name says the count: "Filter and sort, 2 filters on".
   With no search field it stands alone above the rows. Without `onFiltersChange` it's named Sort and
   sorts only, since phones have no headings to tap.
-- **Its sheet** opens on a first page, with focus on its title: Sort by, with the sort that's on (or None), then one row per
-  shown column that filters, with its filter's summary (or Any). Each row opens its own page, with
-  Back and the page's heading: Sort lists every column, then Ascending and Descending; a filter's
-  page holds the same field, checklist, presets or range as its wide panel, with Clear while it's
-  on. Nothing changes while you choose: **Apply**, on any page, closes the sheet and reports the new
-  sort and filters at once, then the rows fade while they load. **Cancel**, Escape or a tap outside
-  closes it and drops the changes. **Clear all** clears every filter, not the search or the sort.
-  Typed text and ranges count at once on Back and Apply, and Enter in a field applies; a range that
-  isn't valid keeps Apply from closing until it's fixed.
+- **Its sheet** opens on a first page, with focus on its title: Sort by, with the sort that's on (or
+  None), then one row per shown column that filters, with its filter's summary (or Any). Each row opens
+  its own page, with Back and the page's heading: Sort lists every column, then Ascending and
+  Descending; a filter's page holds the same field, checklist, presets or range as its wide panel, with
+  Clear while it's on. Nothing changes while you choose: **Apply**, on any page, closes the sheet and
+  reports the new sort and filters at once, then the rows fade while they load. **Cancel**, Escape or a
+  tap outside closes it and drops the changes. **Clear all** clears every filter, not the search or the
+  sort. Typed text and ranges count at once on Back and Apply, and Enter in a field applies; a range
+  that isn't valid keeps Apply from closing until it's fixed.
 - **Chips** under the search field show each filter that's on, such as "Region: Foothills". Tapping
   one removes that filter at once, and focus moves to the next chip, or back to the button.
 - **Select mode** is how phones select, when the table has `selectionActions` or

@@ -11,27 +11,27 @@ what they can do with the row, and a Close that's always in reach.
 
 - AC-2.1: Given a row that opens and has row actions, when its details sheet opens, then the actions are
   full-width rows, one per line, with no lines between them: Open first, then `rowActions` in the app's
-  order, each with its icon at the start, then its label.
+  order, each with its icon at the start, then its label. Test: `StackedLayout.browser.test.tsx` › the details sheet's actions › are full-width rows, Open first, …
 - AC-2.2: Given only some actions have icons, then every label starts at the same x, Open's included, in
   left-to-right and right-to-left text, with icons of different widths too. With no icons at all, labels
-  start where the detail labels do.
+  start where the detail labels do. Test: › the details sheet's actions › line their labels up in …; › start their labels where the fields' do when none has an icon
 - AC-2.3: Given `tone: "danger"`, then the row's icon and label are `--danger`, at 4.5:1 at rest, on
-  hover and pressed, in both palettes and modes.
+  hover and pressed, in both palettes and modes. Test: `StackedLayout.browser.test.tsx` › looks in … › focus rings and contrast
 - AC-2.4: The fields have no lines between them. One 1px `--border` line separates the details from the
-  actions; with neither Open nor `rowActions` there's no line and no list.
+  actions; with neither Open nor `rowActions` there's no line and no list. Test: › the details sheet's actions › have one line above them, …
 - AC-2.5: Close is an `outline` button as wide as the sheet's content, at the bottom. With content taller
   than the screen it stays wholly in view, at the top and the end of the scroll, and a control that
   gets keyboard focus isn't hidden behind it. The keyboard alone can scroll to every field, with no
-  actions too.
+  actions too. Test: › the details sheet's Close › stays in view at …; › never covers the control that gets keyboard focus; › leaves the fields to the keyboard's scrolling, …
 - AC-2.6: Behavior is unchanged: Open is a link with `rowHref` (drawn by `renderLink`), and the sheet
   stays open on a modified click (D-433); an action runs after the sheet closes, with focus on the row
   (D-377); Open and the actions pause during a reload while Close works (D-311). Paused rows are faded,
-  with no hover or pressed look.
+  with no hover or pressed look. Test: `StackedLayout.browser.test.tsx` › the details sheet › Open is a link with rowHref …; › stays open when Open is clicked with …; › runs a row action after closing …; › pauses an open sheet's buttons during a load …
 - AC-2.7: Each action and Close is at least 44px tall at 760px and narrower and on coarse pointers, has a
   hover look only in `@media (hover: hover)`, a pressed look, a visible focus ring, and shows its edge
   and press in high-contrast mode. A long label wraps; nothing spills at 320px. The list and Close also
-  hold when the sheet is centred (a narrow table in a wide window).
-- AC-2.8: The data table guideline describes the list and Close.
+  hold when the sheet is centred (a narrow table in a wide window). Test: `touch.browser.test.tsx` › data table details sheet; › stacked rows and the details sheet have 44px tap areas; `forced-colors.browser.test.tsx` › a details sheet's actions show an edge and a press, …; `test/hover.test.ts`; `StackedLayout.browser.test.tsx` › the details sheet's actions › wrap a long label, …; › are full-width rows … centred
+- AC-2.8: The data table guideline describes the list and Close. Test: `guidelines.test.ts` › explains the phone's filter button, sheet and chips
 
 ## Approach
 
@@ -55,8 +55,8 @@ title and no actions, Safari's arrow keys couldn't scroll the fields.
 
 ## Tasks
 
-- [ ] T1: The list, the lines, Close — `DetailsSheet.tsx`, `data-table.css`,
+- [x] T1: The list, the lines, Close — `DetailsSheet.tsx`, `data-table.css`,
       `StackedLayout.browser.test.tsx`
-- [ ] T2: Touch, high contrast, contrast — `touch.browser.test.tsx`, `forced-colors.browser.test.tsx`,
+- [x] T2: Touch, high contrast, contrast — `touch.browser.test.tsx`, `forced-colors.browser.test.tsx`,
       `test/hover.test.ts` if needed
-- [ ] T3: Guideline — `docs/guidelines/data-table.md`
+- [x] T3: Guideline — `docs/guidelines/data-table.md`

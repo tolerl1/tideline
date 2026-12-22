@@ -45,7 +45,10 @@ export const Playground = meta.story({
   ),
 });
 
-/** A short form with Cancel and Save. */
+/** Marks a field as the sheet's starting place. React's `autoFocus` doesn't do this. */
+const startHere = (field: HTMLInputElement | null): void => field?.setAttribute("autofocus", "");
+
+/** A short form with Cancel and Save. Its one field is marked, so focus starts there, not on the title. */
 export const Form = meta.story({
   render: () => (
     <Opener
@@ -68,7 +71,7 @@ export const Form = meta.story({
           }
         >
           <Field label="Name" hint="Up to 80 characters.">
-            <Input defaultValue="Trip notes" />
+            <Input ref={startHere} defaultValue="Trip notes" />
           </Field>
         </Sheet>
       )}
@@ -188,7 +191,7 @@ export const Confirmation = meta.story({
   ),
 });
 
-/** An edit form in a drawer: focus starts on its first field, and Cancel and Save stay in view. */
+/** An edit form in a drawer: focus starts on its title, and Cancel and Save stay in view. */
 export const EditDrawer = meta.story({
   render: () => (
     <Opener

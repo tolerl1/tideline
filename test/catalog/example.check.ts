@@ -156,6 +156,14 @@ async function focusedName(page: Page): Promise<string> {
   });
 }
 
+/** What kind of element has focus, and its text, such as "H2 Edit". */
+async function focusedTag(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const active = document.activeElement;
+    return `${active?.tagName ?? ""} ${active?.textContent ?? ""}`.trim();
+  });
+}
+
 /** Presses Tab until something whose name matches has focus, as a keyboard user would. */
 async function tabTo(page: Page, name: RegExp, left = 40): Promise<void> {
   if (name.test(await focusedName(page))) {
@@ -373,6 +381,7 @@ describe("Tasks", () => {
       await page.getByRole("toolbar").getByRole("button", { name: "Edit" }).click();
       const form = page.getByRole("dialog", { name: "Edit" });
       await form.waitFor();
+      expect(await focusedTag(page)).toBe("H2 Edit");
       expect(await form.innerText()).toContain("Only the fields you change are saved.");
       await form.getByLabel("Status").selectOption("Blocked");
       await form.getByRole("button", { name: "Save" }).click();
@@ -399,12 +408,31 @@ describe("Tasks", () => {
       ).toBe("1 selected");
     }));
 
+  it("starts a task's details and Edit on their titles, not an action or a dropdown, narrow", () =>
+    using(390, async ({ page }) => {
+      await go(page, "Tasks");
+      await rowsLoaded(page);
+      const row = page.locator(".tl-data-table__list .tl-data-table__stacked-row").first();
+      const name = await row.locator(".tl-data-table__primary").innerText();
+      await row.click();
+      const details = page.getByRole("dialog", { name });
+      await details.waitFor();
+      expect(await focusedTag(page)).toBe(`H2 ${name}`);
+      await details.getByRole("button", { name: "Edit" }).click();
+      const form = page.getByRole("dialog", { name: "Edit" });
+      await form.waitFor();
+      expect(await focusedTag(page)).toBe("H2 Edit");
+    }));
+
   it("adds a task in a sheet, checking its title first", () =>
     using(1280, async ({ page }) => {
       await go(page, "Tasks");
       await rowsLoaded(page);
       await page.getByRole("button", { name: "New task" }).click();
       const sheet = page.getByRole("dialog", { name: "New task" });
+      await sheet.waitFor();
+      // The app marks its first field as the starting place (D-445).
+      expect(await page.evaluate(() => document.activeElement?.getAttribute("name"))).toBe("title");
       await sheet.getByRole("button", { name: "Add task" }).click();
       expect(await sheet.getByText("Give the task a title.").count()).toBe(1);
       expect(await page.evaluate(() => document.activeElement?.getAttribute("name"))).toBe("title");

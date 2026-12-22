@@ -40,10 +40,37 @@ it isn't modal, and closes when people move on.
   doesn't close it. A centred or bottom sheet has no × button: Cancel, Escape and the backdrop are
   enough. (The navigation's More sheet has a Close button, because it has no Cancel.) A drawer has
   a × of its own.
-- **Focus** moves into the sheet when it opens and goes back to the button that opened it when
+- **Focus** moves to the sheet's title when it opens and goes back to the button that opened it when
   it closes. Tab and Shift+Tab never reach the page behind it.
 - **`title`** is required: it names the dialog for screen readers. `description` is read as the
   dialog's description.
+
+## Where focus starts
+
+Focus starts on the title, so a screen reader reads it first, no control looks chosen, and a
+dropdown at the top of a form doesn't open its picker on an iPhone. The title shows no focus ring, and
+Tab goes on to the first control. A confirmation (below) starts on Cancel instead.
+
+A form that people open to type in can start in its text field. Mark the field with the browser's
+`autofocus` attribute, through a `ref`:
+
+```tsx
+// Outside the component, so it stays the same function.
+const startHere = (field: HTMLInputElement | null) => field?.setAttribute("autofocus", "");
+
+<Sheet open={open} onClose={close} title="Rename file">
+  <Field label="Name">
+    <Input ref={startHere} />
+  </Field>
+</Sheet>;
+```
+
+- **React's `autoFocus` doesn't work here.** It never sets the browser's `autofocus` attribute: it
+  focuses the field once, when React first draws it, before the sheet is open. Focus then starts on the
+  title, with no warning. It works only on a field that first appears while the sheet is already open.
+- **The mark counts every time** the sheet opens, not only the first.
+- **Mark one text field,** never a dropdown or an action. On phones it brings up the keyboard, so leave
+  it out when people may want to read first.
 
 ## Drawer
 
@@ -79,10 +106,8 @@ table, and that's too long for a centred sheet.
 - **The ×** sits at the end of the title row, named "Close", or `closeLabel`, with a tooltip. It calls
   `onClose`. On phones, where the drawer covers the backdrop, it's the only way to close it by tap.
 - **Scrolling:** the title row and the actions stay put; only the content between them scrolls.
-- **Focus** starts on the first control in the content or actions, such as an edit form's first field,
-  never on the ×. With nothing to press, it starts on the drawer itself, so Escape closes it at once;
-  Tab then reaches the ×. If the × has focus, the first Escape hides its tooltip, and the next closes
-  the drawer.
+- **Focus** starts on the title, as in any sheet, never on the ×, so Escape closes it at once; Tab then
+  reaches the ×. If the × has focus, the first Escape hides its tooltip, and the next closes the drawer.
 - **Motion:** it slides in from its edge over 200ms, with no motion when the device asks for reduced
   motion.
 - **It's modal.** Like every sheet, the page behind can't be used while it's open: close it before

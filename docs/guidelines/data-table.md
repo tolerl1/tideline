@@ -326,7 +326,8 @@ so the two layouts could take turns.
   its heading, and the heading stays at the top of the box while its group scrolls.
 - **A tap** on a row, or Enter on it, opens a details sheet (so does Space, when rows can't be
   selected): the row's name as its title, its
-  value large, then every other column's label and value, in full. Its buttons are Open, when the row
+  value large, then every other column's label and value, in full. Focus starts on its title, not on an
+  action. Its buttons are Open, when the row
   opens (`onRowOpen`, or a link to `rowHref`), then the row's actions, then Close. An action closes
   the sheet and runs once focus is back on the row, so an app's own confirmation opens from there.
   During a reload, Open and the actions pause; if the row goes, or the table widens, the sheet closes.
@@ -334,7 +335,7 @@ so the two layouts could take turns.
   badge counting the filters that are on. Its name says the count: "Filter and sort, 2 filters on".
   With no search field it stands alone above the rows. Without `onFiltersChange` it's named Sort and
   sorts only, since phones have no headings to tap.
-- **Its sheet** opens on a first page: Sort by, with the sort that's on (or None), then one row per
+- **Its sheet** opens on a first page, with focus on its title: Sort by, with the sort that's on (or None), then one row per
   shown column that filters, with its filter's summary (or Any). Each row opens its own page, with
   Back and the page's heading: Sort lists every column, then Ascending and Descending; a filter's
   page holds the same field, checklist, presets or range as its wide panel, with Clear while it's

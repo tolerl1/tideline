@@ -1,6 +1,6 @@
 # Release script messages
 
-Status: in review
+Status: done
 
 ## Goal
 

@@ -256,7 +256,8 @@ describe("BottomNav", () => {
     for (const close of ways) {
       // oxlint-disable-next-line no-await-in-loop -- one way after another
       const dialog = await openMore(screen);
-      expect(dialog.contains(document.activeElement)).toBe(true);
+      // On its title, not a link or Close (D-443).
+      expect(document.activeElement).toBe(dialog.querySelector("h2"));
       // oxlint-disable-next-line no-await-in-loop -- one way after another
       await close();
       // oxlint-disable-next-line no-await-in-loop -- one way after another

@@ -106,6 +106,11 @@ describe("the sheet and toast guidelines", () => {
     expect(sheet).toContain('`placement="end"` puts the sheet at the end edge');
     expect(sheet).toContain('named "Close", or `closeLabel`');
     expect(sheet).toContain("never on the ×");
+    expect(sheet).toContain("Focus starts on the title");
+    // The code for another starting place, and React's near namesake (D-444).
+    expect(sheet).toContain('field?.setAttribute("autofocus", "")');
+    expect(sheet).toContain("<Input ref={startHere} />");
+    expect(sheet).toContain("**React's `autoFocus` doesn't work here.**");
     const picker = read("picker-sheet");
     expect(picker).toContain("**Pressing a chip only marks it.**");
     expect(picker).toContain("Open it from a [`PickerChip`](picker-chip.md)");

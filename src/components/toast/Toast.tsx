@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ComponentPropsWithRef, type ReactNode } from "react";
 import { moveFocus, useLastInput } from "../focus.js";
 import { withClass } from "../class-name.js";
+import { useKeepClear } from "./keep-clear.js";
 
 /** A button on a toast, such as "Undo" or "View". */
 export interface ToastAction {
@@ -33,7 +34,8 @@ export interface ToastProps extends Omit<ComponentPropsWithRef<"output">, "child
 
 /**
  * An ink message bar at the foot of the screen that screen readers announce and that goes away
- * by itself. Its countdown pauses while the pointer is over it or focus is inside it. Keep one
+ * by itself. Its countdown pauses while the pointer is over it or focus is inside it. It moves up to
+ * keep clear of a `DataTable`'s capsule pager. Keep one
  * `Toast` in the app and pass it the latest message.
  *
  * @param props - See `ToastProps`.
@@ -66,6 +68,7 @@ export function Toast({
       setFocused(false);
     }
   }, [message]);
+  useKeepClear(bar, message !== null);
   // Where focus came from when it entered the bar, to give it back after the action (D-425).
   const cameFrom = useRef<HTMLElement | null>(null);
   useLastInput();

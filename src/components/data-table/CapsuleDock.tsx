@@ -1,0 +1,89 @@
+// The capsule pager's dock: it sticks 12px above the foot of whatever scrolls around the table, or above a
+// `BottomNav` that covers that foot (D-390, D-455).
+import { useLayoutEffect, useRef, type ReactNode } from "react";
+import {
+  addFloating,
+  floatingChanged,
+  floatingOf,
+  onFloating,
+  onScreenMoves,
+} from "../floating.js";
+
+/** The box a sticky element inside this one sticks to, or `null` for the window. */
+function scrollBoxOf(element: HTMLElement): HTMLElement | null {
+  for (let box = element.parentElement; box !== null; box = box.parentElement) {
+    if (box === document.body || box === document.documentElement) {
+      return null;
+    }
+    if (!/^(visible|clip)$/.test(getComputedStyle(box).overflowY)) {
+      return box;
+    }
+  }
+  return null;
+}
+
+/** How much of the foot the capsule sticks to is behind a navigation bar, in pixels. */
+function coveredBy(bar: HTMLElement, box: HTMLElement | null): number {
+  const { top, height } = bar.getBoundingClientRect();
+  if (height === 0) {
+    // Hidden, as on a wide screen.
+    return 0;
+  }
+  if (box === null) {
+    // The bar is at the window's own foot.
+    return height;
+  }
+  // The foot of what scrolls: inside the box's border, and above a scroll bar along it.
+  const foot = box.getBoundingClientRect().top + box.clientTop + box.clientHeight;
+  return Math.max(0, foot - top);
+}
+
+/**
+ * Holds the capsule in place, clear of a navigation bar.
+ *
+ * @param props - The capsule.
+ * @returns The dock.
+ */
+export function CapsuleDock({ children }: { children: ReactNode }): ReactNode {
+  const ref = useRef<HTMLDivElement>(null);
+  // Before the first paint, so the capsule never shows behind the bar.
+  useLayoutEffect(() => {
+    const dock = ref.current;
+    const capsule = dock?.firstElementChild;
+    if (dock === null || !(capsule instanceof HTMLElement)) {
+      return undefined;
+    }
+    let lift = 0;
+    const watched = new Set<HTMLElement>();
+    const measure = (): void => {
+      const bars = floatingOf("bar");
+      const box = bars.length === 0 ? null : scrollBoxOf(dock);
+      const next = Math.max(0, ...bars.map((bar) => coveredBy(bar, box)));
+      if (next !== lift) {
+        lift = next;
+        dock.style.setProperty("--tl-capsule-lift", `${lift}px`);
+        floatingChanged();
+      }
+      // The bar's size can change by itself, with its labels or the screen's width.
+      for (const bar of bars.filter((each) => !watched.has(each))) {
+        watched.add(bar);
+        // Its padding too: a phone's safe area is in it.
+        sizes.observe(bar, { box: "border-box" });
+      }
+    };
+    const sizes = new ResizeObserver(measure);
+    measure();
+    const stops = [onFloating(measure), onScreenMoves(measure), addFloating("capsule", capsule)];
+    return () => {
+      sizes.disconnect();
+      for (const stop of stops) {
+        stop();
+      }
+    };
+  }, []);
+  return (
+    <div ref={ref} className="tl-data-table__dock">
+      {children}
+    </div>
+  );
+}

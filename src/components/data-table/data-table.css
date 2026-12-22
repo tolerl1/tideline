@@ -1841,12 +1841,13 @@ thead .tl-data-table__filler {
 
 /*
  * The capsule's dock: below the rows, so at the end it rests under the last one, and stuck 12px
- * above the foot of the nearest scrolling box while the table runs past it. Over the rows and their
- * stuck headings; only the capsule itself takes a press.
+ * above the foot of the nearest scrolling box while the table runs past it, or above a BottomNav that
+ * covers that foot: `CapsuleDock` sets how much is covered (D-455). Over the rows and their stuck
+ * headings; only the capsule itself takes a press.
  */
 .tl-data-table__dock {
   position: sticky;
-  inset-block-end: 0.75rem;
+  inset-block-end: calc(0.75rem + var(--tl-capsule-lift, 0px));
   z-index: 2;
   display: flex;
   justify-content: center;

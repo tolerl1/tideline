@@ -7,6 +7,7 @@ import { Button } from "../button/Button.js";
 import { Icon } from "../icon/Icon.js";
 import { Menu } from "../menu/Menu.js";
 import { Tooltip } from "../tooltip/Tooltip.js";
+import { CapsuleDock } from "./CapsuleDock.js";
 import type { DataTableFooterText } from "./footer-text.js";
 
 /** How the pager looks: the wide pager, or a phone's row or capsule. */
@@ -149,7 +150,7 @@ export function Pager({
         </div>
       );
     // The capsule floats in a dock below the rows, which keeps its place at the end (D-390).
-    return look === "row" ? group : <div className="tl-data-table__dock">{group}</div>;
+    return look === "row" ? group : <CapsuleDock>{group}</CapsuleDock>;
   }
 
   return (

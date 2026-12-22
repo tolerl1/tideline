@@ -940,3 +940,13 @@ the agent for the owner to review.
   (agent's call)
 - D-454 The helper touches `document` and `window` only once a component is used in a browser, never on
   import, so a server can import tideline; a test imports the built package in Node. (user)
+- D-455 The capsule floats 12px above `BottomNav` when the bar covers the foot it sticks to, and 12px above
+  that foot otherwise, so a table in its own box gets no extra gap. Amends D-390. (user)
+- D-456 A toast and a capsule keep clear of each other by the toast sitting 8px above the capsule. (user)
+- D-457 The capsule measures the bar rather than using a fixed height, so labels, text size and safe areas
+  can change it. (agent's call)
+- D-458 Once it shows, a toast only moves up, only when a capsule would touch it, never with a finger or the
+  mouse on it, and comes back down only by closing. (user)
+- D-459 A new message in an open toast keeps its place, since the toast hasn't closed. With no room left above,
+  as when people scroll far past the table, the toast stays put and the capsule passes behind it. (agent's
+  call)

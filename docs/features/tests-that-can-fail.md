@@ -1,6 +1,6 @@
 # Tests that can fail
 
-Status: in review
+Status: done
 
 ## Goal
 

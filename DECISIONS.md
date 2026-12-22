@@ -914,3 +914,5 @@ the agent for the owner to review.
   of falling back to the page. (agent's call)
 - D-440 `expect.poll` waits up to 5 seconds in the catalog checks, as in the browser tests, since the
   example's fake server alone can take more than half of the default second. (agent's call)
+- D-441 The publish script needs the tip of `main` only to publish: if it can't read it, it stops with an
+  error, but still adds a missing GitHub Release for a version already on npm. (agent's call)

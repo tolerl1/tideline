@@ -1,6 +1,6 @@
 # The capsule in the example app, and a shorter README paragraph
 
-Status: building
+Status: in review
 
 ## Goal
 

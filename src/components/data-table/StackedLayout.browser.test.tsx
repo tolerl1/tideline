@@ -1025,9 +1025,10 @@ describe("the details sheet's Close (D-446)", () => {
     await openDetails();
     expect(document.activeElement?.tagName).toBe("H2");
     await userEvent.keyboard("{End}");
-    await vi.waitFor(() =>
-      expect(lastFieldEnds()).toBeLessThanOrEqual(closeButton().getBoundingClientRect().top),
-    );
+    // WebKit's scroll is animated, and took up to 1.4 seconds on a busy machine: `vi.waitFor` gives up at one.
+    await expect
+      .poll(() => lastFieldEnds() - closeButton().getBoundingClientRect().top)
+      .toBeLessThanOrEqual(0);
   });
 });
 

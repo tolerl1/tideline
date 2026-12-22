@@ -97,7 +97,8 @@ React components and usage guidelines that apps install and build on.
 - After an input (a key, tap, click, scroll or resize), wait for the result with `expect.poll` or
   `expect.element`: never measure once. Only what React draws for that click or key is there at once. Before
   the next key in a menu or panel that's opening, wait for focus inside it (`focusInside`, `test/find.ts`).
-  `pnpm test:late` finds the ones that don't wait.
+  `pnpm test:late` finds the ones that don't wait. `vi.waitFor` gives up after one second, too soon for an
+  animated scroll in WebKit on a busy machine: `expect.poll` allows five.
 - A test that waits, and still fails in the late run, has found a component problem: don't change it to pass.
   Add it to `COMPONENT_PROBLEMS` in `test/late-setup.ts` and to `TASKS.md` (D-466, D-467).
 

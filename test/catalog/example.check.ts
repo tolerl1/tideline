@@ -228,6 +228,24 @@ describe("the built example", () => {
   });
 });
 
+// Or the late run would check nothing here (test/late.ts).
+it.runIf(isLateRun())("the page's late events come late in a late run", () =>
+  using(1280, async ({ page }) => {
+    const late = await page.evaluate(
+      async () =>
+        new Promise<number>((resolve) => {
+          const box = document.createElement("div");
+          box.style.cssText = "block-size: 100px; overflow: auto";
+          box.innerHTML = '<div style="block-size: 1000px"></div>';
+          document.body.append(box);
+          box.addEventListener("scroll", (event) => resolve(performance.now() - event.timeStamp));
+          box.scrollTop = 50;
+        }),
+    );
+    expect(late).toBeGreaterThanOrEqual(LATE - 1);
+  }),
+);
+
 describe("theme boot and switch", () => {
   it("sets the theme before the app runs, switches it in Settings, and keeps it", () =>
     using(1280, async ({ page, bootSeen }) => {

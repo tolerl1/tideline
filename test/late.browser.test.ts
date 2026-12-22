@@ -30,7 +30,7 @@ function addScroller(): { box: HTMLElement; button: HTMLElement } {
   return { box, button: findIn("button", box) };
 }
 
-type Arrival = (arrived: () => void) => void | Promise<void>;
+type Arrival = (arrived: (what?: unknown) => void) => void | Promise<void>;
 const kinds: Array<[kind: string, start: Arrival]> = [
   [
     "a scroll",
@@ -84,12 +84,13 @@ const kinds: Array<[kind: string, start: Arrival]> = [
 
 it.each(kinds)("%s comes late", async (_, start) => {
   const began = performance.now();
-  let came = 0;
-  await start(() => {
-    came = performance.now();
+  let late = -1;
+  await start((what) => {
+    // An event says when it happened, so the time it took to cause it, as to resize, doesn't count.
+    late = performance.now() - (what instanceof Event ? what.timeStamp : began);
   });
-  await expect.poll(() => came).toBeGreaterThan(0);
-  expect(came - began).toBeGreaterThanOrEqual(LATE - 1);
+  await expect.poll(() => late).toBeGreaterThanOrEqual(0);
+  expect(late).toBeGreaterThanOrEqual(LATE - 1);
 });
 
 /** Counts clicks, in a draw React may put off. */

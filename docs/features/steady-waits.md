@@ -30,7 +30,7 @@ reruns and trust. This makes them wait for the result, and adds a check that fin
   list scrolls on its own" still fails when the list doesn't scroll to its last item (shown by breaking it,
   then putting it back)
 - AC-5: Given late mode, when an event it covers fires, then it arrives late; so the check can't quietly stop
-  checking. Test: `late.browser.test.ts` › each kind comes late
+  checking. Test: `late.browser.test.ts`, and `example.check.ts` › the page's late events come late in a late run
 - AC-6: Given `pnpm check`, then it runs `pnpm test:late` in Chromium. CI doesn't, so it uses no Actions
   minutes. Checked by running it
 - AC-7: Given `AGENTS.md`, then it says: after an input, wait for the result with `expect.poll` or
@@ -52,14 +52,20 @@ lines and still not know which are races.
 
 ## What was wrong
 
-- **Impatient tests, fixed:** 34 in the browser suite and 4 in the example check. Most pressed a key once a menu
-  or panel was open, but before focus had moved into it. Others read a scroll, a note or a table's rows
-  before it changed, allowed 100ms for something that can take longer, or looked for words that a hidden
-  status line repeats a moment later.
-- **What the late run can't see:** on the unchanged tests it finds 26 of these 35. The others showed up in the
-  trial probes, mostly when React's test helper was slowed too, which takes 4 minutes instead of 80 seconds.
-- **Component problems, only listed:** 1. The table's tooltip for cut-off text is lost when a scroll event comes
-  after the mouse has settled ("hides when the table's box scrolls or the window resizes").
+Every number is from the unchanged tests on `main`. AC-1's 28 is from the first two trial probes; with the
+later trials, 35 browser tests failed at least once, and 4 in the example check.
+
+- **Impatient tests, fixed:** 34 of the 35, and all 4 in the example check. Most pressed a key once a menu or
+  panel was open, but before focus had moved into it. Others read a scroll, a note or a table's rows before
+  it changed, allowed 100ms for something that can take longer, or looked for words that a hidden status
+  line repeats a moment later.
+- **Component problems, only listed:** 1 of the 35, "hides when the table's box scrolls or the window
+  resizes". The table's tooltip for cut-off text is lost when a scroll event comes after the mouse has
+  settled. Tried on its own in Chromium, with nothing else delayed: the mouse rests on cut-off text, and one
+  scroll event comes 100 or 300ms later. Two seconds later there's no tooltip, moving within the text
+  brings none, and leaving and coming back does. Without the event it shows.
+- **What `pnpm test:late` can't see:** as it is now, it finds 26 of the 35. The others mostly need React's test
+  helper slowed too, which takes 4 minutes instead of a minute and a half.
 
 ## Out of scope
 

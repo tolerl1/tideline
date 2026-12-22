@@ -252,6 +252,9 @@ DataTable's page (`stories/components/data-table.stories.tsx`), a link from
 - [ ] Make "release only from main" a hard limit (D-324): a `release` environment whose deployment
       branches are only `main`, named on the publish job and in npm's trusted-publisher settings
       (owner-only steps in GitHub and npm) — `.github/workflows/release.yml`, `AGENTS.md`
+- [ ] Flaky on the emulated iPhone: "a long column list scrolls on its own" reads the last item's place right
+      after End, but WebKit scrolls a moment later. On a busy machine it failed 4 of 60 runs on `main`. Wait
+      for the scroll — `src/components/data-table/DataTable.browser.test.tsx`
 - [ ] On a very slow machine, WebKit's scroll to a focused row can come more than 100ms after its tooltip
       shows, which hides the tooltip (seen at 101 to 120ms with 24 busy processes). Tell the focus scroll
       from the person's own another way than by time — `src/components/data-table/DataTable.tsx`

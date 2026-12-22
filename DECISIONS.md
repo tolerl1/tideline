@@ -975,3 +975,7 @@ the agent for the owner to review.
   (user)
 - D-472 After a scroll or resize the tooltip comes back once the mouse has rested its usual half second. (user)
   Escape, a tap and keyboard focus on a row stop that until the mouse moves. (agent's call)
+- D-473 Each docs page gets its own links test, under the same 60-second limit. (user)
+- D-474 The pinned area's focus test goes backward, with Shift+Tab, to a button that starts under the pinned column,
+  and checks that first. (agent's call)
+- D-475 The pinned area's focus test has a right-to-left version. (user)

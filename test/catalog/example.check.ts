@@ -3,7 +3,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { extname, join, normalize } from "node:path";
-import { chromium, webkit, type Browser, type Page } from "playwright";
+import { chromium, webkit, type Browser, type Locator, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { chosenEngine } from "../engines.js";
 
@@ -181,6 +181,22 @@ async function overflows(page: Page): Promise<boolean> {
   return page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
 }
 
+/** Where something's top and bottom edges are on the screen. */
+async function edges(part: Locator): Promise<{ top: number; bottom: number }> {
+  return part.evaluate((element) => {
+    const { top, bottom } = element.getBoundingClientRect();
+    return { top, bottom };
+  });
+}
+
+/** Whether a press at something's middle lands on it, with nothing over it. */
+async function onTop(part: Locator): Promise<boolean> {
+  return part.evaluate((element) => {
+    const { left, top, width, height } = element.getBoundingClientRect();
+    return element.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+  });
+}
+
 /** Waits for the toast to say something. */
 async function toastSays(page: Page, text: string): Promise<void> {
   await expect.poll(async () => page.locator(".tl-toast").innerText()).toContain(text);
@@ -303,6 +319,7 @@ describe("Tasks", () => {
       await expect.poll(async () => page.locator('[aria-busy="true"]').count()).toBeGreaterThan(0);
       await rowsLoaded(page);
       expect(await page.getByText("1–10 of 120").count()).toBe(1);
+      expect(await page.locator(".tl-data-table__capsule").count()).toBe(0);
 
       // Search, from the keyboard.
       await tabTo(page, /Search tasks/);
@@ -406,6 +423,49 @@ describe("Tasks", () => {
       expect(
         await page.locator(".tl-data-table__select-count").locator("visible=true").innerText(),
       ).toBe("1 selected");
+    }));
+
+  it("pages with the capsule, clear of the navigation and a toast, narrow", () =>
+    using(390, async ({ page }) => {
+      await go(page, "Tasks");
+      await rowsLoaded(page);
+      const capsule = page.getByRole("group", { name: "Pages" });
+      const next = capsule.getByRole("button", { name: "Next page" });
+      expect(await capsule.getAttribute("data-look")).toBe("capsule");
+      const where = capsule.locator(".tl-data-table__range");
+      expect(await where.innerText()).toBe("1 of 12");
+
+      // Above the bar from the start, with rows still to scroll to.
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+      const bar = await edges(page.locator(".tl-bottom-nav"));
+      expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(
+        bar.bottom,
+      );
+      await expect.poll(async () => (await edges(capsule)).bottom).toBeLessThan(bar.top);
+      expect(await onTop(next)).toBe(true);
+
+      // A toast shows above it, and Next still works.
+      await page.locator(".tl-data-table__list .tl-data-table__stacked-row").first().click();
+      const details = page.locator("dialog[open]");
+      await details.getByRole("button", { name: "Mark done" }).click();
+      await toastSays(page, "Marked 1 task done.");
+      await rowsLoaded(page);
+      const toast = page.locator(".tl-toast__bar");
+      await expect
+        .poll(async () => (await edges(toast)).bottom <= (await edges(capsule)).top)
+        .toBe(true);
+      expect(await onTop(next)).toBe(true);
+      const before = await shownTitles(page);
+      await next.click();
+      await expect.poll(async () => where.innerText()).toBe("2 of 12");
+      // The number changes at once, and the rows when the server answers.
+      await expect.poll(async () => shownTitles(page)).not.toEqual(before);
+      await rowsLoaded(page);
+
+      // Endless scroll has no pager.
+      await page.getByRole("button", { name: "As you scroll" }).click();
+      await rowsLoaded(page);
+      expect(await capsule.count()).toBe(0);
     }));
 
   it("starts a task's details and Edit on their titles, not an action or a dropdown, narrow", () =>

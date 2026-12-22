@@ -71,6 +71,11 @@ describe("the CI workflow", () => {
     ]);
   });
 
+  it("gives each job 20 minutes, so slow downloads don't cancel it", () => {
+    expect(jobs["ci"]).toMatch(/^ {4}timeout-minutes: 20$/m);
+    expect(jobs["build"]).toMatch(/^ {4}timeout-minutes: 20$/m);
+  });
+
   it("passes no files between the jobs", () => {
     expect(ci).not.toMatch(/-artifact@|needs:/);
   });

@@ -11,13 +11,16 @@ paragraph about the app says more than people need. And a slow runner once used 
 
 - AC-1: Given the README's "Example app" paragraph, then it says "a small task app", and the sentence
   "Every task in it is invented, and its "server" runs in the page, with short delays so the loading states
-  show." is gone, moved nowhere else. The links stay.
+  show." is gone, moved nowhere else. The links stay. Test: `test/readme.test.ts` (links); wording checked in review
 - AC-2: Given the example's Tasks section at 390px with "By page" chosen, then the capsule shows, above the
   bottom navigation and not covered, before any scrolling, and its Next
   shows page 2. A toast after "Mark done" doesn't cover it.
+  Test: `test/catalog/example.check.ts` › pages with the capsule, clear of the navigation and a toast, narrow
 - AC-3: Given "As you scroll", then nothing changes: no capsule or pager. Given a wide screen with "By page",
-  then the pager is as before.
-- AC-4: Given a slow runner, then both CI jobs have 20 minutes instead of 15 before they're cancelled.
+  then the pager is as before. Test: the same check (narrow); › loads, searches, filters, selects and switches
+  footers, wide
+- AC-4: Given a slow runner, then both CI jobs have 20 minutes instead of 15 before they're cancelled. Test:
+  `test/ci.test.ts` › gives each job 20 minutes, …
 
 ## Approach
 
@@ -39,8 +42,8 @@ Alternative: a third choice in the switch for the capsule; it lost because the r
 
 ## Tasks
 
-- [ ] T1: README — `README.md`
-- [ ] T2: The example and its check — `examples/basic/src/sections/TaskTable.tsx`,
-  `test/catalog/example.check.ts`
-- [ ] T3: The jobs' limit — `.github/workflows/ci.yml`, `test/ci.test.ts`
-- [ ] T4: `capsule-clearance.md` marked done
+- [x] T1: README — `README.md`
+- [x] T2: The example and its check — `examples/basic/src/sections/TaskTable.tsx`,
+      `test/catalog/example.check.ts`
+- [x] T3: The jobs' limit — `.github/workflows/ci.yml`, `test/ci.test.ts`
+- [x] T4: `capsule-clearance.md` marked done

@@ -195,7 +195,8 @@ export function TaskTable({ shell }: TaskTableProps) {
         onFiltersChange={(filters) => ask({ filters })}
         sort={query.sort}
         onSortChange={(sort) => ask({ sort })}
-        footer={footer}
+        // Phones page with the floating capsule; wide screens keep the full pager.
+        footer={footer === "pager" ? { wide: "pager", phone: "capsule" } : footer}
         total={total}
         page={page}
         onPageChange={setPage}

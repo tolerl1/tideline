@@ -13,10 +13,9 @@ version, see the [releases](https://github.com/tolerl1/tideline/releases).
 **Storybook:** https://tolerl1.github.io/tideline/ shows every token and component in each palette and
 mode, with the usage guidelines.
 
-**Example app:** https://tolerl1.github.io/tideline/example/ is a small made-up task app that uses every
-component, built from the packed package the way your app would install it. Every task in it is
-invented, and its "server" runs in the page, with short delays so the loading states show. Its code
-is in [examples/basic](examples/basic).
+**Example app:** https://tolerl1.github.io/tideline/example/ is a small task app that uses every
+component, built from the packed package the way your app would install it. Its code is in
+[examples/basic](examples/basic).
 
 ## Requirements
 

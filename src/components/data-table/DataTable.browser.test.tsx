@@ -903,6 +903,25 @@ describe("long text", () => {
     await expect.poll(tipShown).toBe(LONG[0]!.trail);
   });
 
+  it("stays away after Escape with the mouse on the tooltip, over another row's cut-off text", async () => {
+    const rows = [LONG[0]!, { ...LONG[0]!, id: "second", trail: `${LONG[0]!.trail}, again` }];
+    await drawScrolling({ rows });
+    await hoverText(query(".tl-data-table__text", rowsOf()[1]));
+    await expect.poll(tipShown).toBe(rows[1]!.trail);
+    // Onto the tooltip, then to where the first row's text is under it.
+    const first = query(".tl-data-table__text", rowsOf()[0]).getBoundingClientRect();
+    const box = tip().getBoundingClientRect();
+    const top = (Math.max(first.top, box.top) + Math.min(first.bottom, box.bottom)) / 2;
+    expect(top).toBeGreaterThan(box.top);
+    await commands.glideMouse(first.left + 20, box.bottom - 2, 1);
+    await commands.glideMouse(first.left + 30, top, 1);
+    expect(tip().contains(document.elementFromPoint(first.left + 30, top))).toBe(true);
+    await userEvent.keyboard("{Escape}");
+    expect(tipShown()).toBe(null);
+    await rested();
+    expect(tipShown()).toBe(null);
+  });
+
   it("comes back when the rows scroll away from a still mouse and back, with no Escape", async () => {
     const text = await drawScrolling();
     await hoverText(text);

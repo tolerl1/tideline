@@ -276,8 +276,9 @@ describe("edit", () => {
       .toHaveAccessibleDescription(
         'Only the fields you change are saved. "Mixed" means the rows have different values.',
       );
+    // Focus starts on the title, not a field (D-442).
+    expect(document.activeElement).toBe(dialog.getByRole("heading", { name: "Edit" }).element());
     const region = field(screen, "Region");
-    expect(document.activeElement).toBe(region);
     expect([region.value, region.getAttribute("placeholder")]).toEqual(["", "Mixed"]);
     // All three are Easy; their statuses differ.
     const difficulty = select(screen, "Difficulty");
@@ -287,6 +288,25 @@ describe("edit", () => {
     ]);
     const status = select(screen, "Status");
     expect([status.value, status.options[0]?.text]).toEqual(["", "Mixed"]);
+  });
+
+  it("starts focus on its title as a bottom sheet too, with no field focused on the way", async () => {
+    await page.viewport(390, 800);
+    const { screen } = await show({ initialSelected: ["p1"] });
+    const seen: string[] = [];
+    const note = (event: FocusEvent): void => {
+      if (event.target instanceof Element && event.target.closest("dialog") !== null) {
+        seen.push(event.target.tagName);
+      }
+    };
+    document.addEventListener("focusin", note);
+    await userEvent.click(screen.getByRole("button", { name: "Actions" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Edit" }));
+    const dialog = await editForm(screen);
+    document.removeEventListener("focusin", note);
+    expect(dialog.element().hasAttribute("data-placement")).toBe(false);
+    expect(document.activeElement).toBe(dialog.getByRole("heading", { name: "Edit" }).element());
+    expect(seen).toEqual(["H2"]);
   });
 
   it("is the same form for one row, with its values and no hint", async () => {

@@ -18,6 +18,9 @@ import { addTask, resetTasks } from "../server";
 import { PRIORITIES, PROJECTS, dayFrom, type Priority } from "../tasks";
 import { TaskTable } from "./TaskTable";
 
+/** Marks a field as its sheet's starting place: React's `autoFocus` does nothing in a sheet. */
+const startHere = (field: HTMLInputElement | null): void => field?.setAttribute("autofocus", "");
+
 /** The new task form's sheet: a title (required), notes, a project, a priority and a due date. */
 function NewTaskSheet({
   open,
@@ -85,6 +88,7 @@ function NewTaskSheet({
         <FieldGroup>
           <Field label="Title" required error={error}>
             <Input
+              ref={startHere}
               name="title"
               value={title}
               onChange={(event) => {

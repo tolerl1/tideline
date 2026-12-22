@@ -26,7 +26,7 @@ import "@tolerl1/tideline/components.css";
 ```
 
 To pick a control, see [Choosing a control](choosing.md). How it opens and closes, its rules and, apart
-from its size, its look are the same as any other [sheet's](sheet.md). For the chips, see
+from its size, its look are the same as any other [sheet's](sheet.md), so focus starts on its title. For the chips, see
 [ChoiceChipGroup](choice-chip.md).
 
 - **Pressing a chip only marks it.** Apply reports the marked choice through `onApply` (even if

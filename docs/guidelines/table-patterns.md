@@ -90,6 +90,8 @@ const rows = editing ?? [];
 </Sheet>;
 ```
 
+- **Focus starts on the title,** "Edit", so a dropdown at the top doesn't open its picker on an iPhone.
+  To start in a text field instead, mark it as [Sheet](sheet.md) shows.
 - **Shared values show; the rest are "Mixed".** A text field the rows differ in is empty, with "Mixed"
   as its placeholder. A select gets a first option, "Mixed", only while the rows differ.
 - **The hint** "Only the fields you change are saved. "Mixed" means the rows have different values."

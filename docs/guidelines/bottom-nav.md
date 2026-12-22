@@ -34,7 +34,7 @@ For groups, the current page, router links, icons and the page layout, see [Page
 - Without `groups`, there's no More button.
 - Following a link in the sheet closes it, whatever `renderLink` returns. A click with Ctrl, Cmd, Shift
   or Alt leaves it open.
-- When the sheet closes, focus goes back to More.
+- Focus starts on the sheet's title; when the sheet closes, it goes back to More.
 - It closes by itself if the screen becomes wide, such as when a phone is turned.
 
 ## Safe areas and toasts

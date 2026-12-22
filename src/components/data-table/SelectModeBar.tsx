@@ -10,6 +10,7 @@ import {
   type Ref,
   type RefObject,
 } from "react";
+import { moveFocus } from "../focus.js";
 import { Button } from "../button/Button.js";
 import { Icon } from "../icon/Icon.js";
 import { Menu, type MenuItem } from "../menu/Menu.js";
@@ -72,7 +73,7 @@ function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
       : event.key === "End"
         ? items.length - 1
         : (from + (forward ? 1 : -1) + items.length) % items.length;
-  items[to]?.focus();
+  moveFocus(items[to]);
 }
 
 /** Around Actions: says whether focus was in it, or in its open menu, as it's taken away (D-450). */
@@ -148,8 +149,8 @@ export function SelectModeBar({
     lastCrowded.current = crowded;
     const open = barRef.current?.querySelector<HTMLElement>(".tl-menu__list:popover-open");
     if (open !== null && open !== undefined) {
+      moveFocus(barRef.current?.querySelector<HTMLElement>(".tl-data-table__select-actions"));
       open.hidePopover();
-      barRef.current?.querySelector<HTMLElement>(".tl-data-table__select-actions")?.focus();
     }
   }, [crowded]);
 
@@ -158,7 +159,7 @@ export function SelectModeBar({
   const hasActions = actions !== null;
   useLayoutEffect(() => {
     if (!hasActions && tookFocus.current) {
-      barRef.current?.querySelector<HTMLElement>(ITEMS)?.focus();
+      moveFocus(barRef.current?.querySelector<HTMLElement>(ITEMS));
     }
     tookFocus.current = false;
   }, [hasActions]);

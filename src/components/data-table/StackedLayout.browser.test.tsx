@@ -471,6 +471,77 @@ describe("groups", () => {
   });
 });
 
+/** An element's left and right edges, to a tenth of a pixel. */
+const edgesOf = (element: Element): number[] => {
+  const { left, right } = element.getBoundingClientRect();
+  return [left, right].map((edge) => Math.round(edge * 10) / 10);
+};
+/** The table's list or its wide box, and the row above it. */
+const boxEdges = (): number[] => edgesOf(query(".tl-data-table__scroll"));
+const toolsEdges = (): number[] => edgesOf(query(".tl-data-table__tools"));
+
+/** Where the row's visible parts start and end, from the first one's edge to the last one's. */
+const partEdges = (): number[] => {
+  const parts = [...query(".tl-data-table__tools").children].map(edgesOf);
+  return [
+    Math.min(...parts.map(([left = 0]) => left)),
+    Math.max(...parts.map(([, right = 0]) => right)),
+  ];
+};
+
+describe.each(["ltr", "rtl"] as const)("the toolbar row, %s", (dir) => {
+  it("ends where the list does, with search and Select, and with select mode's bar", async () => {
+    await render(
+      <div dir={dir}>
+        <Picking searchLabel="Search trails" />
+      </div>,
+    );
+    // The list's own edge is the box around it.
+    const list = boxEdges();
+    expect(query(".tl-data-table__tools").children).toHaveLength(2);
+    expect(partEdges()).toEqual(list);
+    await userEvent.click(theSelectButton());
+    expect(edgesOf(selectBar()!)).toEqual(list);
+    await userEvent.click(rowOf("t1"));
+    expect(barCount()).toBe("1 selected");
+    expect(edgesOf(selectBar()!)).toEqual(list);
+  });
+
+  it("is as wide as the list with the filter button alone, which starts it", async () => {
+    await render(
+      <div dir={dir}>
+        <Boxed />
+      </div>,
+    );
+    expect(toolsEdges()).toEqual(boxEdges());
+    const start = dir === "ltr" ? 0 : 1;
+    expect(edgesOf(sheetButton())[start]).toBe(boxEdges()[start]);
+  });
+
+  it("lines up in a wide table without View, and keeps 8px before View with it", async () => {
+    const wide = { width: 900, searchLabel: "Search trails" };
+    const screen = await render(
+      <div dir={dir}>
+        <Boxed {...wide} viewMenu={false} />
+      </div>,
+    );
+    expect(isTable()).toBe(true);
+    expect(toolsEdges()).toEqual(boxEdges());
+    await screen.rerender(
+      <div dir={dir}>
+        <Boxed {...wide} />
+      </div>,
+    );
+    const view = edgesOf(query(".tl-data-table__view"));
+    const tools = toolsEdges();
+    expect(
+      dir === "ltr"
+        ? [tools[0], view[0]! - tools[1]!, view[1]]
+        : [view[0], tools[0]! - view[1]!, tools[1]],
+    ).toEqual([boxEdges()[0], 8, boxEdges()[1]]);
+  });
+});
+
 describe("the details sheet", () => {
   it.each([
     ["a click", async (row: HTMLElement) => userEvent.click(row)],
@@ -2868,7 +2939,7 @@ describe("select mode", () => {
     const LONG = { selected: (count: number) => `${count} trail reports picked so far` };
 
     it("turns Actions into ⋯, still named Actions, and back with room", async () => {
-      const screen = await render(<Picking width={320} initial={["t1"]} selectionText={LONG} />);
+      const screen = await render(<Picking width={300} initial={["t1"]} selectionText={LONG} />);
       await vi.waitFor(() => expect(actionsButton().hasAttribute("data-icon-only")).toBe(true));
       expect(actionsButton().getAttribute("aria-label")).toBe("Actions");
       expect(actionsButton().textContent).toBe("");
@@ -2884,7 +2955,7 @@ describe("select mode", () => {
     });
 
     it("shows ⋯ from the first tick when crowded, never ▾ first", async () => {
-      await render(<Picking width={320} selectionText={LONG} />);
+      await render(<Picking width={300} selectionText={LONG} />);
       await userEvent.click(theSelectButton());
       rowOf("t1").click();
       // Read just before the browser first paints the change.
@@ -2903,7 +2974,7 @@ describe("select mode", () => {
       const screen = await render(<Picking width={600} initial={["t1"]} selectionText={LONG} />);
       await userEvent.click(actionsButton());
       await vi.waitFor(() => expect(openMenu()).not.toBeNull());
-      await screen.rerender(<Picking width={320} initial={["t1"]} selectionText={LONG} />);
+      await screen.rerender(<Picking width={300} initial={["t1"]} selectionText={LONG} />);
       await vi.waitFor(() => expect(actionsButton().hasAttribute("data-icon-only")).toBe(true));
       await vi.waitFor(() => expect(openMenu()).toBeNull());
       expect(document.activeElement).toBe(actionsButton());

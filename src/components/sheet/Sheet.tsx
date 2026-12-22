@@ -9,6 +9,7 @@ import {
   type ReactNode,
   type SyntheticEvent,
 } from "react";
+import { moveFocus, quietFocus, useLastInput } from "../focus.js";
 import { Button } from "../button/Button.js";
 import { withClass } from "../class-name.js";
 import { Icon } from "../icon/Icon.js";
@@ -97,6 +98,15 @@ export function Sheet({
     [ref],
   );
 
+  useLastInput();
+  /** What had focus when the sheet opened. */
+  const opener = useRef<HTMLElement | null>(null);
+  const giveBack = useCallback((): void => {
+    const to = opener.current;
+    opener.current = null;
+    moveFocus(to, { preventScroll: true });
+  }, []);
+
   useEffect(() => {
     const element = dialog.current;
     if (element === null) {
@@ -113,12 +123,23 @@ export function Sheet({
             ? element.querySelector(`.tl-sheet__actions :is(${FOCUSABLE})`)
             : null) ?? element.querySelector(".tl-sheet__title"));
       start?.setAttribute("autofocus", "");
+      // Safari adds a ring when the browser gives focus back as the sheet closes, even after a tap
+      // (D-451). It gives back what had focus on opening, so let go of that first, and give it back here.
+      const active = document.activeElement;
+      opener.current = active instanceof HTMLElement && active !== document.body ? active : null;
+      opener.current?.blur();
       element.showModal();
       start?.removeAttribute("autofocus");
+      const first = document.activeElement;
+      // The title never shows a ring; a control, such as a confirmation's Cancel, does.
+      if (first instanceof HTMLElement && first.matches(":not(.tl-sheet__title)")) {
+        quietFocus(first);
+      }
     } else if (!open && element.open) {
       element.close();
+      giveBack();
     }
-  }, [open]);
+  }, [open, giveBack]);
 
   const hasDescription = description !== undefined && description !== null && description !== false;
   const end = placement === "end";
@@ -145,7 +166,9 @@ export function Sheet({
         }
       }}
       onClose={() => {
-        // Closed without the app's say (see above): let the app catch up.
+        // Closed without the app's say (see above): focus goes back all the same.
+        giveBack();
+        // Let the app catch up.
         if (isOpen.current) {
           onClose();
         }

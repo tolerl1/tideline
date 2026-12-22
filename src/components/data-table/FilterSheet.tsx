@@ -1,6 +1,7 @@
 // The stacked layout's filter sheet (D-238, D-392 to D-400): a first page with Sort and each filter,
 // each opening its own page with Back. Every page edits a draft that only Apply reports.
 import { Fragment, useLayoutEffect, useReducer, useRef, useState, type ReactNode } from "react";
+import { moveFocus } from "../focus.js";
 import { Button } from "../button/Button.js";
 import { Icon } from "../icon/Icon.js";
 import { RadioGroup } from "../selection/RadioGroup.js";
@@ -119,7 +120,7 @@ export function FilterSheet({
         : [...(panel?.querySelectorAll<HTMLElement>("[data-page]") ?? [])].find(
             (row) => row.dataset["page"] === to,
           );
-    target?.focus();
+    moveFocus(target);
   });
 
   const open = (to: string): void => {

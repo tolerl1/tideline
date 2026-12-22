@@ -9,6 +9,7 @@ import {
   type RefObject,
   type ToggleEvent,
 } from "react";
+import { moveFocus, useLastInput } from "../focus.js";
 import { Button } from "../button/Button.js";
 import { withClass } from "../class-name.js";
 import { Icon } from "../icon/Icon.js";
@@ -205,6 +206,7 @@ export function Menu({
   const openAtEnd = useRef(false);
   const typed = useRef({ text: "", at: 0 });
   const [open, setOpen] = useState(false);
+  useLastInput();
   const rows = rowsOf(items);
   const off = disabled || rows.length === 0;
 
@@ -213,15 +215,16 @@ export function Menu({
   ];
 
   const close = (): void => {
+    // Focus first: a browser that gives it back by itself as the menu hides may add a ring (D-451).
+    moveFocus(triggerRef.current);
     menuRef.current?.hidePopover();
-    triggerRef.current?.focus();
   };
 
   // The focused action can go away while the menu is open, which would strand the keyboard.
   useEffect(() => {
     if (open && (off || document.activeElement === document.body)) {
+      moveFocus(triggerRef.current);
       menuRef.current?.hidePopover();
-      triggerRef.current?.focus();
     }
   }, [open, off, items]);
 
@@ -230,9 +233,7 @@ export function Menu({
     setOpen(opened);
     if (opened) {
       typed.current = { text: "", at: 0 };
-      itemsIn()
-        .at(openAtEnd.current ? -1 : 0)
-        ?.focus();
+      moveFocus(itemsIn().at(openAtEnd.current ? -1 : 0));
       openAtEnd.current = false;
     } else if (
       document.activeElement === document.body ||
@@ -240,7 +241,7 @@ export function Menu({
     ) {
       // Some browsers don't focus a clicked button, so they can't give focus back to it. Inside
       // another popover, Escape can leave focus on the hidden item.
-      triggerRef.current?.focus();
+      moveFocus(triggerRef.current);
     }
   };
 
@@ -299,7 +300,7 @@ export function Menu({
     const target = targetOf(event, all);
     if (target !== undefined) {
       event.preventDefault();
-      all[target]?.focus();
+      moveFocus(all[target]);
     }
   };
 
@@ -355,7 +356,7 @@ export function Menu({
         onClick={(event) => {
           if (blocked !== true) {
             // Some browsers don't focus a clicked button; keep the keyboard's place on it.
-            event.currentTarget.focus();
+            moveFocus(event.currentTarget);
             item.onCheckedChange(!item.checked);
           }
         }}

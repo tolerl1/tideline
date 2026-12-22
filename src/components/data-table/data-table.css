@@ -19,8 +19,12 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
-  gap: var(--space-2);
   margin-block-end: var(--space-3);
+}
+
+/* The room before View is View's own: without it, as on phones, the tools reach the list's end edge. */
+.tl-data-table__toolbar > .tl-data-table__view {
+  margin-inline-start: var(--space-2);
 }
 
 .tl-data-table__tools {
@@ -142,13 +146,18 @@
 }
 
 @media (forced-colors: active) {
-  /* The danger rows' own pressed fill would keep Button's from showing. */
+  /* The danger actions' own pressed fill would keep Button's from showing. */
+  .tl-data-table__bar-button.tl-button.tl-button[data-tone="danger"]:active:not(
+      [aria-disabled="true"]
+    ),
   .tl-data-table__details-button.tl-button.tl-button[data-tone="danger"]:active:not(
       [aria-disabled="true"]
     ) {
     background-color: Highlight;
   }
 
+  /* Off, they show no press. */
+  .tl-data-table__bar .tl-button.tl-button[aria-disabled="true"]:active,
   .tl-data-table__details-button.tl-button.tl-button[aria-disabled="true"]:active {
     background-color: ButtonFace;
     color: ButtonText;
@@ -1440,6 +1449,13 @@ thead .tl-data-table__filler {
 
 .tl-data-table__select-button.tl-button.tl-button[aria-disabled="true"]:active {
   background-color: transparent;
+}
+
+@media (forced-colors: active) {
+  .tl-data-table__select-button.tl-button.tl-button[aria-disabled="true"]:active {
+    background-color: ButtonFace;
+    color: ButtonText;
+  }
 }
 
 /* Select mode's bar takes the search row's whole line (D-241). */

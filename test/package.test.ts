@@ -19,6 +19,15 @@ function exportTargets(map: unknown): string[] {
   return [];
 }
 
+/** Runs a script in its own Node, from the repo's root, and reads the JSON it prints. */
+const runNode = (script: string): unknown =>
+  JSON.parse(
+    execFileSync(process.execPath, ["--input-type=module", "--eval", script], {
+      cwd: root,
+      encoding: "utf8",
+    }),
+  );
+
 let files: string[] = [];
 let manifest: unknown;
 
@@ -56,6 +65,28 @@ describe("the packed package", () => {
     const built = files.filter((path) => path.startsWith("dist/"));
     expect(built.filter((path) => !/\.(js|d\.ts|css)$/.test(path))).toEqual([]);
     expect(readFileSync(join(root, "dist", "index.js"), "utf8")).not.toContain("sourceMappingURL");
+  });
+
+  it("imports on a server, without touching a page: no document or window (D-454)", async () => {
+    const names = runNode(`
+      import * as tideline from "@tolerl1/tideline";
+      console.log(JSON.stringify([typeof document, typeof window, Object.keys(tideline).toSorted()]));
+    `);
+    const source = await import("../src/index.js");
+    expect(names).toEqual(["undefined", "undefined", Object.keys(source).toSorted()]);
+    // Even a look at whether there's a page counts, so record each one. React's own look comes first.
+    const touched = runNode(`
+      await Promise.all(["react", "react/jsx-runtime", "react-dom"].map((name) => import(name)));
+      const touched = [];
+      for (const name of ["document", "window"]) {
+        Object.defineProperty(globalThis, name, { get: () => void touched.push(name) });
+      }
+      await import("@tolerl1/tideline");
+      const onImport = [...touched];
+      void globalThis.document;
+      console.log(JSON.stringify([onImport, touched]));
+    `);
+    expect(touched).toEqual([[], ["document"]]);
   });
 
   it("names its repository in the form npm publishes, which trusted publishing matches", () => {

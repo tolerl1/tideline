@@ -183,6 +183,12 @@ React components and usage guidelines that apps install and build on.
   back to `document.body` or the part's parent reads something else, and can pass.
 - A component's own `:active` fill can beat Button's high-contrast press, which leaves `HighlightText` on
   the wrong fill: test the forced press of each tone.
+- What floats at the foot of the screen registers in `src/components/floating.ts` (`BottomNav`, the capsule),
+  and `Toast` and the capsule keep clear by it: add anything new that floats there (D-455, D-456).
+- A `ResizeObserver` watches the content box unless told otherwise: ask for `border-box` where the padding can
+  change, as with safe areas.
+- After a finger lifts, its click comes a moment later: anything that moves then takes the click away from what
+  was touched. A finger that scrolls ends its pointer events early: listen for `touchend` instead.
 - A sticky foot in a padded scroller is held inside the padding: to sit at the edge, its inset is the
   padding's negative.
 - In high-contrast mode, an element without a fill reads as `rgba(255, 255, 255, 0)`, not

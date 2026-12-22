@@ -376,7 +376,9 @@ so the two layouts could take turns.
   as in the table. To pick one per layout, pass `footer={{ wide, phone }}`: `wide` is `"pager"` or
   `"scroll"`, and `phone` is `"pager"`, `"capsule"` or `"scroll"`. The capsule is a floating pill,
   ‹ 2 of 6 ›: it stays 12px above the foot of the page, or of the box that scrolls around the
-  table, while the rows run past it, and rests below the last row at the end. Every footer hides
+  table, while the rows run past it, and rests below the last row at the end. Where a
+  [`BottomNav`](bottom-nav.md) covers that foot, it stays 12px above the bar instead, and a
+  [`Toast`](toast.md) keeps clear of it. It doesn't know about a bar of your own. Every footer hides
   with placeholder rows, No data, No results and an error.
 - **Endless scroll suits phones best**: people scroll anyway, and there are no small buttons to
   aim for. Pair it with a pager on wide screens, as in the example below.

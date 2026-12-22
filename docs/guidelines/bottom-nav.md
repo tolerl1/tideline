@@ -48,7 +48,8 @@ report them only when the page asks for the full screen:
 
 While the bar is in the page at 760px and narrower, toasts sit 96px above the bottom edge instead of
 20px, so they clear it. Your own `--tl-toast-offset` on `:root` still wins; see the
-[toast guideline](toast.md).
+[toast guideline](toast.md). A [`DataTable`](data-table.md)'s capsule pager floats 12px above the bar, by
+itself, wherever the bar would cover it.
 
 ## Names and words
 

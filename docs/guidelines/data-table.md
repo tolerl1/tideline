@@ -357,10 +357,10 @@ so the two layouts could take turns.
   readers hear each row as a checkbox.
 - **The bar** takes the place of search, the filter button and the chips, so search and filter first,
   then select. It holds a checkbox for the rows you can see (the same rules as the wide select-all),
-  "Select all" or "3 selected", **Actions ▾**, a menu of your `selectionActions`, and **✕**, which
-  empties the selection and ends select mode. Actions does nothing while nothing is selected, in No
-  results and during a reload. When the count leaves no room, Actions becomes a ⋯ button, still named
-  Actions. A tap outside the open menu only closes it, and never ticks a row. The bar is a toolbar:
+  "Select all" or "3 selected", and at the end **✕**, which empties the selection and ends select mode.
+  While rows are selected, **Actions ▾**, a menu of your `selectionActions`, shows right before ✕; with
+  nothing selected it isn't there. In No results and during a reload it stays, turned off. When the count
+  leaves no room, Actions becomes a ⋯ button, still named Actions. A tap outside the open menu only closes it, and never ticks a row. The bar is a toolbar:
   one Tab stop, with the arrow keys between its controls.
 - **When it ends:** ✕ ends it. So does an empty selection that the person didn't make, such as yours
   after an action: clear `selected` after Delete or Save, and search comes back. If you leave the

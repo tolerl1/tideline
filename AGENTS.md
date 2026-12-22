@@ -185,6 +185,8 @@ React components and usage guidelines that apps install and build on.
   before the next change.
 - A negative margin that hides a tap area's extra height needs matching room around it, or the area
   covers its neighbors.
+- To know whether a part had focus as React takes it away, read `document.activeElement` in a layout
+  effect's cleanup: it runs just before the removal. Afterwards focus is already on the page.
 - A menu or sheet gives focus back before it says it's closed (`aria-expanded`), so anything that
   waits for a closed menu must look again when that changes.
 - `aria-required` and `aria-invalid` aren't valid on a plain group (`<fieldset>`), only on a

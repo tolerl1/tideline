@@ -507,6 +507,28 @@ describe("the details sheet", () => {
     ).toEqual(["Close"]);
   });
 
+  it.each([
+    ["Open as a button", { onRowOpen: () => {} }],
+    ["Open as a link", { rowHref: (row: Trail) => `#trail-${row.id}` }],
+    ["row actions only", {}],
+  ])("starts focus on its title, not an action: %s (D-442)", async (_, props) => {
+    await render(<Boxed {...props} rowActions={[{ label: "Mark done", onSelect: () => {} }]} />);
+    const seen: EventTarget[] = [];
+    const note = (event: FocusEvent): void => {
+      if (event.target instanceof Element && event.target.closest("dialog") !== null) {
+        seen.push(event.target);
+      }
+    };
+    document.addEventListener("focusin", note);
+    rowOf("t2").focus();
+    await userEvent.keyboard("{Enter}");
+    await vi.waitFor(() => expect(sheet()).not.toBeNull());
+    await wait(100);
+    document.removeEventListener("focusin", note);
+    expect(seen).toEqual([query("h2", dialog())]);
+    expect(document.activeElement).toBe(query("h2", dialog()));
+  });
+
   it("Open calls onRowOpen after the sheet closes, with focus back on the row", async () => {
     const seen: [string, string | undefined, boolean][] = [];
     const screen = await render(
@@ -1472,7 +1494,8 @@ describe("filter sheet", () => {
       "Distance, Any",
       "Status, Any",
     ]);
-    expect(activeLabel()).toBe("Sort by, Last report, newest first");
+    // Focus starts on the title, not the first row (D-442).
+    expect(document.activeElement?.tagName).toBe("H2");
     expect(footButtons()).toEqual(["Clear all", "Cancel", "Apply"]);
     // Tab and Shift+Tab stay inside, or pass through the browser's own controls (the body).
     const reached: Array<Element | null> = [];
@@ -2868,7 +2891,7 @@ describe.each(["ltr", "rtl"] as const)("whole phone table, %s", (dir) => {
     row.focus();
     await userEvent.keyboard("{Enter}");
     await expect.element(screen.getByRole("dialog", { name: "Trail 2" })).toBeVisible();
-    expect(dialog().contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).toBe(query("h2", dialog()));
     expect(
       [...dialog().querySelectorAll(".tl-sheet__actions button")].map((b) => b.textContent),
     ).toEqual(["Open", "Rename", "Delete", "Close"]);
@@ -2881,7 +2904,7 @@ describe.each(["ltr", "rtl"] as const)("whole phone table, %s", (dir) => {
     sheetButton().focus();
     await userEvent.keyboard("{Enter}");
     await expect.element(screen.getByRole("dialog", { name: "Filter and sort" })).toBeVisible();
-    expect(activeLabel()).toBe("Sort by, Status, Z to A");
+    expect(activeLabel()).toBe("Filter and sort");
     await keepsFocus();
     await screen.getByRole("button", { name: "Sort by, Status, Z to A" }).click();
     await screen.getByRole("radio", { name: "Status" }).click();

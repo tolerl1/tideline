@@ -182,6 +182,15 @@ describe("PickerSheet", () => {
     await expect.element(screen.getByRole("button", { name: "Keep as is" })).toBeVisible();
   });
 
+  it("starts focus on its title, not a chip (D-443)", async () => {
+    const screen = await render(<FolderPicker initial="inbox" />);
+    await userEvent.click(screen.getByRole("button", { name: "Inbox" }));
+    await expect.element(screen.getByRole("dialog")).toBeVisible();
+    expect(document.activeElement).toBe(
+      screen.getByRole("heading", { name: "Move to folder" }).element(),
+    );
+  });
+
   it("returns focus to the PickerChip after Apply or Cancel", async () => {
     const screen = await render(<FolderPicker initial="inbox" />);
     const chip = screen.getByRole("button", { name: "Inbox" }).element();

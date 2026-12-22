@@ -229,7 +229,8 @@ describe("choosing", () => {
     await render(<RenameInSheet />);
     await openWith("{Enter}");
     await userEvent.keyboard("{Enter}");
-    await expect.poll(focused).toBe("Name");
+    // The sheet's title (D-442).
+    await expect.poll(focused).toBe("Rename file");
     await userEvent.keyboard("{Escape}");
     await expect.poll(focused).toBe("File▾");
   });

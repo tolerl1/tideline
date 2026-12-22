@@ -42,7 +42,7 @@ export interface SheetProps extends Omit<
   closeLabel?: string;
 }
 
-/** Controls that can take focus, for choosing where focus starts in an end sheet. */
+/** Controls that can take focus, for finding a confirmation's first action. */
 const FOCUSABLE =
   'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
@@ -60,8 +60,9 @@ function onBackdrop(dialog: HTMLDialogElement, event: { clientX: number; clientY
 /**
  * A modal panel for a short task, such as a form or a choice: along the foot of the screen on
  * phones, centred on wider screens. While it's open the page behind can't be reached or
- * scrolled. Escape or a click on the backdrop calls `onClose`; the app then sets `open` to false,
- * and focus goes back to where it was.
+ * scrolled. Focus starts on the title, or on the first action with `role="alertdialog"`. Escape or a
+ * click on the backdrop calls `onClose`; the app then sets `open` to false, and focus goes back to
+ * where it was.
  *
  * @param props - See `SheetProps`.
  * @returns The sheet.
@@ -102,28 +103,18 @@ export function Sheet({
       return;
     }
     if (open && !element.open) {
+      // Focus starts on the title, not the first control: a dropdown would open its picker on an iPhone
+      // (D-442). A confirmation starts on its first action, Cancel (D-251). The browser goes straight to
+      // what `autofocus` marks, so nothing else has focus even briefly; an app's own mark wins (D-444).
+      const marked = element.querySelector("[autofocus]") !== null;
+      const start = marked
+        ? null
+        : ((element.getAttribute("role") === "alertdialog"
+            ? element.querySelector(`.tl-sheet__actions :is(${FOCUSABLE})`)
+            : null) ?? element.querySelector(".tl-sheet__title"));
+      start?.setAttribute("autofocus", "");
       element.showModal();
-      if (element.dataset["placement"] === "end") {
-        // Runs only when the browser put focus on the × in the header, or there's no header. Start on
-        // the first control in the content or actions instead, such as a form's first field, or on the
-        // panel itself, so the ×'s tooltip doesn't open and the first Escape closes the sheet (D-277).
-        // A field the app focused itself, with `autoFocus`, keeps focus.
-        if (
-          element.querySelector(".tl-sheet__header")?.contains(document.activeElement) !== false
-        ) {
-          const candidates = element.querySelectorAll<HTMLElement>(
-            `:is(.tl-sheet__body, .tl-sheet__actions) :is(${FOCUSABLE})`,
-          );
-          // Hidden fields and controls that aren't shown can't take focus: try the next.
-          const first = [...candidates].find((candidate) => {
-            candidate.focus();
-            return document.activeElement === candidate;
-          });
-          if (first === undefined) {
-            element.focus();
-          }
-        }
-      }
+      start?.removeAttribute("autofocus");
     } else if (!open && element.open) {
       element.close();
     }
@@ -132,7 +123,7 @@ export function Sheet({
   const hasDescription = description !== undefined && description !== null && description !== false;
   const end = placement === "end";
   const heading = (
-    <h2 className="tl-sheet__title" id={titleId}>
+    <h2 className="tl-sheet__title" id={titleId} tabIndex={-1}>
       {title}
     </h2>
   );
@@ -145,7 +136,6 @@ export function Sheet({
       ref={setDialog}
       className={withClass("tl-sheet", className)}
       data-placement={end ? "end" : undefined}
-      tabIndex={end ? -1 : rest.tabIndex}
       onCancel={(event: SyntheticEvent<HTMLDialogElement>) => {
         // Escape. Keep the dialog open until the app says so. A browser may refuse to keep it
         // open (repeated Escape with no click in between); then the close handler reports it.

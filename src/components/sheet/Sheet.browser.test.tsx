@@ -701,65 +701,198 @@ it.each(tapScreens(390, 800))(
   },
 );
 
-describe("focus in the end placement", () => {
-  it.each(["click", "Enter"] as const)(
-    "starts on the form's first field, not the ×, opened by %s",
-    async (how) => {
-      const screen = await render(<Drawer content="form" />);
-      await openDrawer(screen, how);
-      expect(document.activeElement).toBe(
-        screen.getByRole("textbox", { name: "Region" }).element(),
-      );
+/** Where a form's sheet says to start, if not on its title. */
+type Start = "title" | "marked" | "autoFocus";
+
+/** Marks a field as the sheet's starting place, as the Sheet guideline shows (D-444). */
+const startHere = (field: HTMLInputElement | null): void => field?.setAttribute("autofocus", "");
+
+/** A form in a sheet: a dropdown first, then a text field that may be the starting place. */
+function FormSheet({
+  placement = "auto",
+  start = "title",
+  fresh = false,
+}: {
+  placement?: "auto" | "end";
+  start?: Start;
+  /** Draws the form only while the sheet is open, rather than keeping it. */
+  fresh?: boolean;
+}): React.ReactNode {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Edit trail</Button>
+      <Sheet
+        open={open}
+        onClose={() => setOpen(false)}
+        placement={placement}
+        title="Cedar Hollow Trail"
+        actions={<Button onClick={() => setOpen(false)}>Save</Button>}
+      >
+        {fresh && !open ? null : (
+          <form>
+            <select aria-label="Status">
+              <option>Open</option>
+            </select>
+            <input
+              aria-label="Region"
+              ref={start === "marked" ? startHere : undefined}
+              autoFocus={start === "autoFocus"}
+            />
+          </form>
+        )}
+      </Sheet>
+    </>
+  );
+}
+
+/** Records everything that takes focus from now on, by its label or text. */
+function recordFocus(): { seen: string[]; stop: () => void } {
+  const seen: string[] = [];
+  const note = (event: FocusEvent): void => {
+    const target = event.target;
+    if (target instanceof Element) {
+      seen.push(target.getAttribute("aria-label") ?? target.textContent);
+    }
+  };
+  document.addEventListener("focusin", note);
+  return { seen, stop: () => document.removeEventListener("focusin", note) };
+}
+
+/** Focuses a button, opens its sheet with Enter, and returns what took focus as it opened. */
+async function focusOnOpening(name: string): Promise<string[]> {
+  const opener = page.getByRole("button", { name }).element();
+  if (!(opener instanceof HTMLElement)) {
+    throw new Error("not an HTML element");
+  }
+  opener.focus();
+  const { seen, stop } = recordFocus();
+  await userEvent.keyboard("{Enter}");
+  await vi.waitFor(() => expect(document.querySelector("dialog[open]")).not.toBeNull(), SLOW);
+  // Long enough for a focus that comes late.
+  await new Promise((done) => setTimeout(done, 100));
+  stop();
+  return seen;
+}
+
+/** Closes the open sheet with Escape. */
+async function escape(): Promise<void> {
+  await userEvent.keyboard("{Escape}");
+  await vi.waitFor(() => expect(document.querySelector("dialog[open]")).toBeNull(), SLOW);
+}
+
+const PLACEMENTS = ["auto", "end"] as const;
+
+describe.each(PLACEMENTS)("where focus starts, placed %s", (placement) => {
+  it.each([390, 1280])(
+    "starts on the title at %ipx, and no control has focus even briefly (D-442)",
+    async (width) => {
+      await page.viewport(width, 800);
+      await render(<FormSheet placement={placement} />);
+      expect(await focusOnOpening("Edit trail")).toEqual(["Cedar Hollow Trail"]);
+      const title = document.activeElement;
+      expect(title?.tagName).toBe("H2");
+      // No ring, though the keyboard opened it.
+      expect(title && getComputedStyle(title).outlineStyle).toBe("none");
+      // Tab goes on into the sheet, and never comes back to the title.
+      const reached: Array<Element | null> = [];
+      for (let presses = 0; presses < 8; presses += 1) {
+        // oxlint-disable-next-line no-await-in-loop -- key presses happen in order
+        await userEvent.keyboard("{Tab}");
+        reached.push(document.activeElement);
+      }
+      expect(reached.map((element) => element?.getAttribute("aria-label"))).toContain("Status");
+      expect(reached).not.toContain(title);
     },
   );
 
-  it("skips hidden controls, and keeps a field marked autofocus", async () => {
-    const screen = await render(
-      <>
-        <Sheet open onClose={() => {}} placement="end" title="Hidden first">
-          <input type="hidden" name="id" value="7" />
-          <input aria-label="Not shown" style={{ display: "none" }} />
-          <input aria-label="Region" />
-        </Sheet>
-      </>,
-    );
-    await expect.element(screen.getByRole("dialog")).toBeVisible();
-    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Region" }).element());
-    await screen.unmount();
-    const own = await render(
-      <Sheet open onClose={() => {}} placement="end" title="Own focus">
-        <input aria-label="Region" />
-        {/* The HTML attribute, which the browser honours on opening; React's autoFocus isn't one. */}
-        <input aria-label="Status" ref={(input) => input?.setAttribute("autofocus", "")} />
-      </Sheet>,
-    );
-    await expect.element(own.getByRole("dialog")).toBeVisible();
-    expect(document.activeElement).toBe(own.getByRole("textbox", { name: "Status" }).element());
+  it("starts on the title when a click opens it", async () => {
+    const screen = await render(<FormSheet placement={placement} />);
+    const { seen, stop } = recordFocus();
+    await userEvent.click(screen.getByRole("button", { name: "Edit trail" }));
+    await vi.waitFor(() => expect(document.activeElement?.tagName).toBe("H2"), SLOW);
+    stop();
+    expect(seen).not.toContain("Status");
+    expect(seen).not.toContain("Region");
+    expect(seen).not.toContain("Save");
   });
 
-  it("starts on the first action when the content has no control", async () => {
-    const screen = await render(<Drawer />);
-    await openDrawer(screen, "Enter");
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Edit" }).element());
+  it.each([
+    ["kept while it's closed", false],
+    ["drawn afresh each time", true],
+  ])(
+    "starts on a field marked autofocus, on the first opening and each reopening, with the form %s (D-444)",
+    async (_, fresh) => {
+      await render(<FormSheet placement={placement} start="marked" fresh={fresh} />);
+      for (let opening = 1; opening <= 3; opening += 1) {
+        // oxlint-disable-next-line no-await-in-loop -- one opening after another
+        expect(await focusOnOpening("Edit trail"), `opening ${opening}`).toEqual(["Region"]);
+        // oxlint-disable-next-line no-await-in-loop -- one opening after another
+        await escape();
+        expect(document.activeElement?.textContent).toBe("Edit trail");
+      }
+    },
+  );
+
+  it.each([
+    ["kept while it's closed", false],
+    ["drawn afresh each time", true],
+  ])(
+    "starts on the title despite React's autoFocus, which sets no mark, with the form %s",
+    async (_, fresh) => {
+      await render(<FormSheet placement={placement} start="autoFocus" fresh={fresh} />);
+      for (let opening = 1; opening <= 2; opening += 1) {
+        // oxlint-disable-next-line no-await-in-loop -- one opening after another
+        expect(await focusOnOpening("Edit trail"), `opening ${opening}`).toEqual([
+          "Cedar Hollow Trail",
+        ]);
+        // oxlint-disable-next-line no-await-in-loop -- one opening after another
+        await escape();
+      }
+    },
+  );
+
+  it("starts a confirmation on its first action, on every opening (D-251)", async () => {
+    await render(<Confirm placement={placement} />);
+    expect(await focusOnOpening("Delete trails")).toEqual(["Cancel"]);
+    await escape();
+    expect(await focusOnOpening("Delete trails")).toEqual(["Cancel"]);
   });
 
-  it("starts on the panel when there's nothing else, so the first Escape closes it", async () => {
-    const onClose = vi.fn<() => void>();
-    const screen = await render(<Drawer content="text" onClose={onClose} />);
-    const dialog = await openDrawer(screen, "Enter");
-    expect(document.activeElement).toBe(dialog);
-    expect(document.querySelector(".tl-tooltip__text:popover-open")).toBeNull();
-    await userEvent.keyboard("{Escape}");
-    await vi.waitFor(() => expect(dialog.open).toBe(false), SLOW);
-    expect(onClose).toHaveBeenCalledTimes(1);
-    expect(document.activeElement).toBe(
-      screen.getByRole("button", { name: "Open trail" }).element(),
-    );
-    // Tab still reaches the ×.
-    await openDrawer(screen, "Enter");
-    await userEvent.keyboard("{Tab}");
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Close" }).element());
+  it("starts a confirmation without actions on its title", async () => {
+    await render(<Confirm placement={placement} actions={[]} />);
+    expect(await focusOnOpening("Delete trails")).toEqual(["Delete 2 trails?"]);
   });
+});
+
+/** An open sheet whose field, with React's `autoFocus`, may come later. */
+function LateField({ shown }: { shown: boolean }): React.ReactNode {
+  return (
+    <Sheet open onClose={() => {}} title="Cedar Hollow Trail">
+      {shown ? <input aria-label="Region" autoFocus /> : null}
+    </Sheet>
+  );
+}
+
+it("React's autoFocus works only on a field that first appears once the sheet is open", async () => {
+  const screen = await render(<LateField shown={false} />);
+  await vi.waitFor(() => expect(document.activeElement?.tagName).toBe("H2"), SLOW);
+  await screen.rerender(<LateField shown />);
+  expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Region" }).element());
+});
+
+it("a drawer's × has no tooltip on opening, so the first Escape closes it; Tab reaches it", async () => {
+  const onClose = vi.fn<() => void>();
+  const screen = await render(<Drawer content="text" onClose={onClose} />);
+  const dialog = await openDrawer(screen, "Enter");
+  expect(document.querySelector(".tl-tooltip__text:popover-open")).toBeNull();
+  await userEvent.keyboard("{Escape}");
+  await vi.waitFor(() => expect(dialog.open).toBe(false), SLOW);
+  expect(onClose).toHaveBeenCalledTimes(1);
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Open trail" }).element());
+  await openDrawer(screen, "Enter");
+  await userEvent.keyboard("{Tab}");
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Close" }).element());
 });
 
 const combinations = PALETTES.flatMap((palette) =>

@@ -887,6 +887,33 @@ describe("long text", () => {
     window.scrollTo(0, 0);
   });
 
+  it("stays away after Escape when the rows scroll away from a still mouse and back", async () => {
+    const text = await drawScrolling();
+    await hoverText(text);
+    await expect.poll(tipShown).toBe(LONG[0]!.trail);
+    await userEvent.keyboard("{Escape}");
+    window.scrollBy(0, 300);
+    await rested();
+    window.scrollTo(0, 0);
+    await rested();
+    expect(tipShown()).toBe(null);
+    // The mouse leaves and comes back to the same spot: it has moved.
+    await commands.moveMouse(0, 0);
+    await hoverText(text);
+    await expect.poll(tipShown).toBe(LONG[0]!.trail);
+  });
+
+  it("comes back when the rows scroll away from a still mouse and back, with no Escape", async () => {
+    const text = await drawScrolling();
+    await hoverText(text);
+    await expect.poll(tipShown).toBe(LONG[0]!.trail);
+    window.scrollBy(0, 300);
+    await expect.poll(tipShown).toBe(null);
+    await rested();
+    window.scrollTo(0, 0);
+    await expect.poll(tipShown).toBe(LONG[0]!.trail);
+  });
+
   it("leaves a resting mouse's text alone once a key moves focus to a row", async () => {
     const rows = [LONG[0]!, { ...LONG[0]!, id: "second", trail: "Short" }];
     const text = await drawScrolling({ rows });
@@ -901,12 +928,15 @@ describe("long text", () => {
     expect(tipShown()).toBe(null);
   });
 
-  it.skipIf(!hasTouch)("stays away after a tap's tooltip hides on a scroll", async () => {
+  it.skipIf(!hasTouch)("stays away once a tap has taken over from the mouse", async () => {
     await setTouch(true);
-    const text = await drawScrolling();
-    const box = text.getBoundingClientRect();
+    const rows = [LONG[0]!, { ...LONG[0]!, id: "second", trail: `${LONG[0]!.trail}, again` }];
+    const text = await drawScrolling({ rows });
+    await hoverText(text);
+    await expect.poll(tipShown).toBe(rows[0]!.trail);
+    const box = query(".tl-data-table__text", rowsOf()[1]).getBoundingClientRect();
     await commands.touch(box.left + 10, box.top + 5, 50);
-    await expect.poll(tipShown).toBe(LONG[0]!.trail);
+    await expect.poll(tipShown).toBe(rows[1]!.trail);
     document.dispatchEvent(new Event("scroll"));
     await expect.poll(tipShown).toBe(null);
     await rested();

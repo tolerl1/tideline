@@ -535,9 +535,11 @@ function runTip(body: HTMLElement, tip: HTMLElement, opens: boolean): () => void
   let shownFor: Element | null = null;
   /** What showed it: a tooltip shown for keyboard focus goes when that focus moves. */
   let shownBy: "pointer" | "focus" = "pointer";
-  /** Where the mouse last was on the rows, and whether it still rests there (D-472). */
+  /** Where the mouse was last seen, and whether that's on the rows (D-472). */
   let mouseAt: { x: number; y: number } | null = null;
-  let resting = false;
+  let onRows = false;
+  /** Whether Escape, a tap or the keyboard put the tooltip away: until the mouse moves. */
+  let dismissed = false;
 
   const isOpen = (): boolean => tip.matches(":popover-open");
   const show = (text: Element, by: "pointer" | "focus" = "pointer"): void => {
@@ -575,12 +577,16 @@ function runTip(body: HTMLElement, tip: HTMLElement, opens: boolean): () => void
     // Browsers also send these when what's under a still mouse changes, as in a scroll.
     if (pointerType !== "touch" && (mouseAt?.x !== x || mouseAt.y !== y)) {
       mouseAt = { x, y };
-      resting = true;
+      dismissed = false;
     }
   };
   const onOver = (event: PointerEvent): void => {
+    if (event.pointerType === "touch") {
+      return;
+    }
     onMove(event);
-    if (event.pointerType === "touch" || !resting) {
+    onRows = true;
+    if (dismissed) {
       return;
     }
     const text = cutAt(event.target);
@@ -601,8 +607,8 @@ function runTip(body: HTMLElement, tip: HTMLElement, opens: boolean): () => void
     if (event.pointerType === "touch") {
       return;
     }
-    mouseAt = null;
-    resting = false;
+    onMove(event);
+    onRows = false;
     const next = event.relatedTarget;
     if (!(next instanceof Node && (tip.contains(next) || body.contains(next)))) {
       hide();
@@ -627,7 +633,7 @@ function runTip(body: HTMLElement, tip: HTMLElement, opens: boolean): () => void
   };
   const onAnyTap = (event: PointerEvent): void => {
     if (event.pointerType === "touch") {
-      resting = false;
+      dismissed = true;
     }
     const inside = event.target instanceof Node && body.contains(event.target);
     if (event.pointerType === "touch" && !inside) {
@@ -638,7 +644,7 @@ function runTip(body: HTMLElement, tip: HTMLElement, opens: boolean): () => void
     const row = event.target;
     if (row instanceof Element && row.matches(":focus-visible")) {
       // The keyboard has taken over from the mouse, until it moves.
-      resting = false;
+      dismissed = true;
       window.clearTimeout(timer);
     }
     if (!(row instanceof HTMLTableRowElement)) {
@@ -668,14 +674,14 @@ function runTip(body: HTMLElement, tip: HTMLElement, opens: boolean): () => void
       // This press is for the tooltip only, not a sheet or menu around the table.
       event.preventDefault();
       event.stopPropagation();
-      resting = false;
+      dismissed = true;
       hide();
     }
   };
   /** Hides, then shows again for what's under a mouse that rests there: a scroll can come late. */
   const settle = (): void => {
     hide();
-    if (resting) {
+    if (onRows && !dismissed) {
       timer = window.setTimeout(() => {
         const text =
           mouseAt === null ? null : cutAt(document.elementFromPoint(mouseAt.x, mouseAt.y));
@@ -701,6 +707,7 @@ function runTip(body: HTMLElement, tip: HTMLElement, opens: boolean): () => void
   body.addEventListener("focusin", onFocus, { signal });
   body.addEventListener("focusout", onBlur, { signal });
   tip.addEventListener("pointerleave", onTipLeave, { signal });
+  tip.addEventListener("pointermove", onMove, { signal, passive: true });
   document.addEventListener("pointerdown", onAnyTap, { signal, capture: true });
   document.addEventListener("keydown", onKey, { signal, capture: true });
   // Captured, so it hears the table's own box scroll too.

@@ -266,3 +266,6 @@ DataTable's page (`stories/components/data-table.stories.tsx`), a link from
 - [ ] "focus scrolls clear of the pinned area" passes in Chromium and WebKit even without the scroll padding
       it's about: make it scroll to a control that would end up under the pinned column —
       `src/components/data-table/DataTable.browser.test.tsx`
+- [ ] "links between guidelines all go to a page that exists" opens all 40 docs pages in one test, inside one
+      60-second limit. With 24 busy processes it ran out of time in WebKit in 6 of 6 runs, and took 48 seconds
+      in Chromium. Give each page its own test — `test/catalog/docs-pages.check.ts`

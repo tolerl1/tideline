@@ -957,7 +957,7 @@ the agent for the owner to review.
   (user)
 - D-463 Races are found by making the browser's late events later still, not by searching the code.
   (agent's call)
-- D-464 `pnpm check` runs the late mode in Chromium, about a minute and a half more before each push; CI
+- D-464 `pnpm check` runs the late mode in Chromium, about two minutes more before each push; CI
   doesn't, to save Actions minutes. (user)
 - D-465 The Storybook and example checks count as browser tests here. (agent's call)
 - D-466 Each test that fails with late events is judged first: an impatient test is fixed here; a wrong

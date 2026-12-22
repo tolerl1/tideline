@@ -65,7 +65,29 @@ later trials, 35 browser tests failed at least once, and 4 in the example check.
   scroll event comes 100 or 300ms later. Two seconds later there's no tooltip, moving within the text
   brings none, and leaving and coming back does. Without the event it shows.
 - **What `pnpm test:late` can't see:** as it is now, it finds 26 of the 35. The others mostly need React's test
-  helper slowed too, which takes 4 minutes instead of a minute and a half.
+  helper slowed too, which takes 4 minutes instead of a minute and a half. Nor can it see a test that waits,
+  but not long enough: the loaded runs found one.
+
+## The loaded runs
+
+Failures with 24 busy processes on 12 cores: 10 runs of the browser suite per engine, and 3 of the catalog
+checks in Chromium and WebKit, one engine at a time.
+
+| Test                                                                                     | Engine | `main`  | Branch, first runs |
+| ---------------------------------------------------------------------------------------- | ------ | ------- | ------------------ |
+| "a long column list scrolls on its own"                                                  | iPhone | 1 of 10 | 0 of 10            |
+| "tells screen readers it's busy, then says loading, No data or the error after a moment" | WebKit | 1 of 10 | 0 of 10            |
+| "leaves the fields to the keyboard's scrolling, with no actions to move to"              | iPhone | 0 of 10 | 1 of 10            |
+| "links between guidelines all go to a page that exists"                                  | WebKit | 3 of 3  | 3 of 3             |
+
+No other test failed, and Chromium had no failures.
+
+- **"Leaves the fields to the keyboard's scrolling"** was impatient too, and `main` has the same test. It
+  allowed one second for a scroll that WebKit animates. In 80 more loaded runs the scroll always came: in
+  about 0.8 seconds, and 1.4 at worst. It now waits up to five, for the same result. Every `vi.waitFor` was
+  then timed in one loaded run per engine: no other came near its limit.
+- **"All go to a page that exists"** isn't a race: it opens all 40 docs pages within one 60-second limit,
+  and WebKit runs out of time. It's in `TASKS.md`.
 
 ## Out of scope
 
@@ -80,7 +102,7 @@ later trials, 35 browser tests failed at least once, and 4 in the example check.
   (user)
 - D-463 Races are found by making the browser's late events later still, not by searching the code.
   (agent's call)
-- D-464 `pnpm check` runs the late mode in Chromium, about a minute and a half more before each push; CI
+- D-464 `pnpm check` runs the late mode in Chromium, about two minutes more before each push; CI
   doesn't, to save Actions minutes. (user)
 - D-465 The Storybook and example checks count as browser tests here. (agent's call)
 - D-466 Each test that fails with late events is judged first: an impatient test is fixed here; a wrong

@@ -5372,21 +5372,35 @@ describe("pinned columns", () => {
     expect(chosen[5]).not.toBe(plain[5]);
   });
 
-  it("focus scrolls clear of the pinned area", async () => {
+  it.each([
+    ["focus scrolls clear of the pinned area", "ltr"],
+    ["focus scrolls clear of the pinned area in right-to-left text", "rtl"],
+  ])("%s", async (_, dir) => {
     await render(
-      <div style={{ inlineSize: "640px" }}>
+      <div dir={dir} style={{ inlineSize: "640px" }}>
         <Selecting columns={WIDE} />
       </div>,
     );
-    boxOf().scrollLeft = boxOf().scrollWidth;
-    // Select-all, then Trail's sort button and handle, then Region's sort button.
-    checkbox("Select all rows").focus();
-    await userEvent.keyboard("{Tab}{Tab}{Tab}");
-    const sort = document.activeElement!;
-    expect(sort.textContent).toBe("Region");
-    const pinnedEnd = headingOf("Trail").getBoundingClientRect().right;
+    const box = boxOf();
+    const sort = query(".tl-data-table__sort", headingOf("Region"));
+    /** How far one element's start is past another's edge, in the direction the text runs. */
+    const past = (element: Element, other: Element, edge: "start" | "end"): number => {
+      const [own, its] = [element.getBoundingClientRect(), other.getBoundingClientRect()];
+      return dir === "ltr"
+        ? own.left - (edge === "start" ? its.left : its.right)
+        : (edge === "start" ? its.right : its.left) - own.right;
+    };
+    box.scrollLeft = dir === "ltr" ? 100 : -100;
+    // The button starts under the pinned column but inside the box: a browser scrolls to what's
+    // outside it anyway.
+    await expect.poll(() => past(sort, headingOf("Trail"), "end")).toBeLessThan(0);
+    expect(past(sort, box, "start")).toBeGreaterThan(0);
+    // Back from Region's handle, which is in view, to its sort button.
+    handleOf("Region").focus({ preventScroll: true });
+    await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+    expect(document.activeElement).toBe(sort);
     // WebKit scrolls to it a moment after the key.
-    await expect.poll(() => sort.getBoundingClientRect().left).toBeGreaterThanOrEqual(pinnedEnd);
+    await expect.poll(() => past(sort, headingOf("Trail"), "end")).toBeGreaterThanOrEqual(0);
   });
 
   it("the corner heading stays above both ways in endless scroll", async () => {

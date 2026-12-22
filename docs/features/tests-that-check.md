@@ -51,7 +51,7 @@ about a minute, but one test would then check two things.
 
 ## Tasks
 
-- [ ] T1: One links test per page — `test/catalog/docs-pages.check.ts`
-- [ ] T2: The stronger focus tests, proved without the padding —
+- [x] T1: One links test per page — `test/catalog/docs-pages.check.ts`
+- [x] T2: The stronger focus tests, proved without the padding —
       `src/components/data-table/DataTable.browser.test.tsx`
-- [ ] T3: Tick both in `TASKS.md`; mark `docs/features/tooltip-after-scroll.md` done
+- [x] T3: Tick both in `TASKS.md`; mark `docs/features/tooltip-after-scroll.md` done

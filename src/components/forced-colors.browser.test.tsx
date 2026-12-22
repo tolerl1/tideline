@@ -164,6 +164,25 @@ function WholePhone({ selected }: { selected: string[] }): React.ReactNode {
   );
 }
 
+/** A stacked table in select mode, with one row ticked. */
+function SelectingTable({ loading = false }: { loading?: boolean }): React.ReactNode {
+  return (
+    <div style={{ inlineSize: 360 }}>
+      <DataTable
+        label="Trails"
+        columns={[{ key: "trail", label: "Trail" }]}
+        rows={[{ id: "cedar", trail: "Cedar Hollow" }]}
+        rowKey={(row) => row.id}
+        loadingLabel="Loading trails"
+        empty={{ title: "No trails yet" }}
+        selected={["cedar"]}
+        selectionActions={[{ label: "Edit", onSelect: () => {} }]}
+        loading={loading}
+      />
+    </div>
+  );
+}
+
 /** A stacked table whose details sheet has Open as a link and a danger action. */
 function DetailsTable({ loading = false }: { loading?: boolean }): React.ReactNode {
   return (
@@ -928,6 +947,23 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
       bar.borderTopStyle,
       paint(bar.borderTopColor).join() === canvas ? "hidden" : "shown",
     ]).toEqual(["solid", "shown"]);
+  });
+
+  it("select mode's Actions shows an edge and a press, but no press while paused (D-449)", async () => {
+    const screen = await render(<SelectingTable />);
+    const highlight = systemColor("Highlight");
+    const actions = findIn(".tl-data-table__select-bar .tl-data-table__select-actions");
+    const style = getComputedStyle(actions);
+    expect([
+      style.borderTopStyle,
+      paint(style.borderTopColor).join() === systemColor("Canvas") ? "hidden" : "shown",
+    ]).toEqual(["solid", "shown"]);
+    const pressed = async (): Promise<string> =>
+      whileForced(actions, ["hover", "active"], () => colorsOf(actions).fill);
+    expect(await pressed()).toBe(highlight);
+    await screen.rerender(<SelectingTable loading />);
+    await expect.poll(() => actions.getAttribute("aria-disabled")).toBe("true");
+    expect(await pressed()).not.toBe(highlight);
   });
 
   it("a data table's filter chips and filter sheet rows keep their edges and mark hover and press", async () => {

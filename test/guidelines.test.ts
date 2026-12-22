@@ -484,6 +484,8 @@ describe("the data table guideline", () => {
       "**Cancel**, Escape or a tap outside closes it and drops the changes",
       "**Clear all** clears every filter, not the search or the sort",
       "**Chips** under the search field",
+      "shows right before ✕; with",
+      "In No results and during a reload it stays, turned off.",
       "`filtersOn` (a function of the count)",
     ]) {
       expect(text).toContain(phrase);

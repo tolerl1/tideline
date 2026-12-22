@@ -2073,7 +2073,10 @@ export function DataTable<Row>({
                       : selectionWords.selected(keptCount)
                   }
                   actions={
-                    selectionActions === undefined || selectionActions.length === 0
+                    // Only while rows are selected: with none there's nothing to act on (D-449).
+                    selectionActions === undefined ||
+                    selectionActions.length === 0 ||
+                    keptCount === 0
                       ? null
                       : selectionActions.map((action) => ({
                           label: action.label,
@@ -2084,7 +2087,7 @@ export function DataTable<Row>({
                         }))
                   }
                   actionsLabel={selectionWords.actions}
-                  actionsOff={actionsOff || keptCount === 0}
+                  actionsOff={actionsOff}
                   stopLabel={selectionWords.stop}
                   onStop={stopSelecting}
                 />

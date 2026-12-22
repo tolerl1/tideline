@@ -1,6 +1,6 @@
 # The details sheet's actions as a list
 
-Status: in review
+Status: done
 
 ## Goal
 

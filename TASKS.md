@@ -255,6 +255,8 @@ DataTable's page (`stories/components/data-table.stories.tsx`), a link from
 - [ ] In high-contrast mode, a press on a danger action in the wide selection bar keeps the card's fill
       under `HighlightText`, since its own pressed rule beats Button's. The details sheet's was fixed with
       its list — `src/components/data-table/data-table.css`, `src/components/forced-colors.browser.test.tsx`
+- [ ] On phones, the table's toolbar row (search, or select mode's bar) ends 8px before the list's end edge —
+      `src/components/data-table/data-table.css`, `DataTable.tsx`
 - [ ] On a very slow machine, WebKit's scroll to a focused row can come more than 100ms after its tooltip
       shows, which hides the tooltip (seen at 101 to 120ms with 24 busy processes). Tell the focus scroll
       from the person's own another way than by time — `src/components/data-table/DataTable.tsx`

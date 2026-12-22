@@ -929,3 +929,6 @@ the agent for the owner to review.
   between fields or actions, and Close full width and always in view. Amends D-377. (user)
 - D-447 Open looks like the other rows, without the accent fill, and has no icon. (agent's call)
 - D-448 The title scrolls away with the content, as today; only Close stays. (agent's call)
+- D-449 Actions is a ghost button at the bar's end, shown only while rows are selected; paused, it stays
+  visible but off. Amends D-406. (user)
+- D-450 If Actions goes while it has focus, the bar's checkbox takes it. (agent's call)

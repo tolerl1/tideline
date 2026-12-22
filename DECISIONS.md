@@ -916,3 +916,12 @@ the agent for the owner to review.
   example's fake server alone can take more than half of the default second. (agent's call)
 - D-441 The publish script needs the tip of `main` only to publish: if it can't read it, it stops with an
   error, but still adds a missing GitHub Release for a version already on npm. (agent's call)
+- D-442 A sheet starts focus on its title, without a ring; a confirmation still starts on Cancel. Amends
+  D-277, and F16b's rule that Edit starts on its first field. (user)
+- D-443 It's Sheet's default, so `PickerSheet`, the navigation's More sheet and every app's sheets change
+  too. (user: fix it in Sheet if it's Sheet's default)
+- D-444 An app picks another start with the HTML `autofocus` attribute, set through a `ref`, as already
+  works; no new prop. The guideline shows the code and says whether React's `autoFocus` works. (agent's
+  call; user: the guideline's code and note)
+- D-445 The Rename story and the example's New task sheet start on their text field, to show how.
+  (agent's call)

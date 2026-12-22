@@ -86,8 +86,13 @@ const published = publishedFrom(name);
 
 // npm calls whatever is published last "latest", so retrying an old run mustn't publish.
 const [tip] = run("git", ["ls-remote", "origin", "refs/heads/main"]).split(/\s/);
+if (published === undefined && !tip) {
+  throw new Error("Couldn't read the tip of main.");
+}
 if (published === undefined && tip !== head) {
-  console.log("Nothing published: main has moved on, so the newer commit's run covers this one.");
+  console.log(
+    "Nothing published: main has moved on, so start a new run to release its newer commit.",
+  );
   process.exit(0);
 }
 

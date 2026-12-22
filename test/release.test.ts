@@ -9,6 +9,7 @@ import {
   readFileSync,
   readdirSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -142,6 +143,20 @@ function sandbox({ tag = true } = {}) {
     tag: (name: string) => git("tag", name),
     manifest: (): unknown => JSON.parse(readFileSync(join(cwd, "package.json"), "utf8")),
     status: () => git("rev-parse", "HEAD"),
+    /** Points `origin` at a repository without a main, so its tip can't be read. */
+    loseMain() {
+      const empty = join(dir, "empty.git");
+      git("init", "--quiet", "--bare", empty);
+      git("remote", "set-url", "origin", empty);
+    },
+    /** A PATH with only node, git and the stand-ins, so a command without one can't start. */
+    barePath() {
+      for (const name of ["node", "git"]) {
+        const real = execFileSync("sh", ["-c", `command -v ${name}`], { encoding: "utf8" }).trim();
+        symlinkSync(real, join(bin, name));
+      }
+      return bin;
+    },
     /** Runs a script with stand-in commands; each is the body of a shell script. */
     run(script: string, env: Record<string, string>, commands: Record<string, string>) {
       for (const [name, body] of Object.entries(commands)) {
@@ -231,7 +246,17 @@ describe("release-plan.mjs", () => {
     repo.commit("fix: newer");
     const result = runPlan(repo, repo.first);
     expect(result).toMatchObject({ status: 0, output: "version=\n", calls: [] });
-    expect(result.summary).toContain("No release: main has moved on");
+    expect(result.summary).toBe(
+      "No release: main has moved on, so start a new run to release its newer commit.\n",
+    );
+  });
+
+  it("fails when it can't read the tip of main", () => {
+    const repo = sandbox();
+    repo.loseMain();
+    const result = runPlan(repo, repo.first);
+    expect(result).toMatchObject({ status: 1, output: "", summary: "", calls: [] });
+    expect(result.stderr).toContain("Couldn't read the tip of main.");
   });
 
   it.each([
@@ -323,7 +348,42 @@ describe("release-publish.mjs", () => {
     repo.commit("feat: newer");
     const result = publish(repo, {});
     expect(result.status).toBe(0);
-    expect(result.stdout).toContain("main has moved on");
+    expect(result.stdout).toBe(
+      "Nothing published: main has moved on, so start a new run to release its newer commit.\n",
+    );
+    expect(changes(result.calls)).toEqual([]);
+  });
+
+  it("stops with an error when it can't read the tip of main", () => {
+    const repo = sandbox();
+    repo.loseMain();
+    const result = publish(repo, {});
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("Couldn't read the tip of main.");
+    expect(changes(result.calls)).toEqual([]);
+  });
+
+  it("still adds a missing release then, since the version is already on npm", () => {
+    const repo = sandbox();
+    repo.loseMain();
+    const result = publish(repo, { view: published(repo.first) });
+    expect(result.status).toBe(0);
+    expect(changes(result.calls)).toEqual([create(repo.first)]);
+  });
+
+  it.each([
+    ["npm", {}, "spawnSync npm ENOENT"],
+    [
+      "gh",
+      { npm: `case "$1" in --version) echo 11.21.3;; view) ${notFound};; esac` },
+      "Couldn't ask GitHub about v0.1.1:\nspawnSync gh ENOENT",
+    ],
+  ])("changes nothing, and says which command, when %s can't start", (_, commands, message) => {
+    const repo = sandbox();
+    const env = { GITHUB_SHA: repo.first, VERSION: "0.1.1", PATH: repo.barePath() };
+    const result = repo.run("release-publish.mjs", env, commands);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain(message);
     expect(changes(result.calls)).toEqual([]);
   });
 

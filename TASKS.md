@@ -249,14 +249,9 @@ DataTable's page (`stories/components/data-table.stories.tsx`), a link from
       `src/theme/react.ts`
 - [ ] Before upgrading to Storybook 12: its react-docgen props tables (D-041) go away, so move
       to TypeScript 6 alongside 7 or another docgen — `.storybook/main.ts`, `package.json`
-- [ ] Stop with an error, not quietly, if the publish script can't read the tip of `main`, and test
-      its message when a command can't start — `scripts/release-publish.mjs`, `test/release.test.ts`
 - [ ] Make "release only from main" a hard limit (D-324): a `release` environment whose deployment
       branches are only `main`, named on the publish job and in npm's trusted-publisher settings
       (owner-only steps in GitHub and npm) — `.github/workflows/release.yml`, `AGENTS.md`
-- [ ] Reword "main has moved on" now that nothing runs on a push (D-322): "start a new run to release
-      its newer commit", not "the newer commit's run covers this one", and assert the full text —
-      `scripts/release-plan.mjs`, `scripts/release-publish.mjs`, `test/release.test.ts`
 - [ ] On a very slow machine, WebKit's scroll to a focused row can come more than 100ms after its tooltip
       shows, which hides the tooltip (seen at 101 to 120ms with 24 busy processes). Tell the focus scroll
       from the person's own another way than by time — `src/components/data-table/DataTable.tsx`

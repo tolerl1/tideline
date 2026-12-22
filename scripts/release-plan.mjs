@@ -27,7 +27,7 @@ function plan() {
   }
   const head = process.env["GITHUB_SHA"];
   if (tip !== head) {
-    return { reason: "main has moved on, so a run on its newer commit covers this one" };
+    return { reason: "main has moved on, so start a new run to release its newer commit" };
   }
   const tags = run("git", "tag", "--merged", "HEAD", "--sort=-version:refname")
     .split("\n")

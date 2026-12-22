@@ -1,6 +1,6 @@
 # Tests that wait
 
-Status: building
+Status: in review
 
 ## Goal
 
@@ -73,14 +73,15 @@ later trials, 35 browser tests failed at least once, and 4 in the example check.
 Failures with 24 busy processes on 12 cores: 10 runs of the browser suite per engine, and 3 of the catalog
 checks in Chromium and WebKit, one engine at a time.
 
-| Test                                                                                     | Engine | `main`  | Branch, first runs |
-| ---------------------------------------------------------------------------------------- | ------ | ------- | ------------------ |
-| "a long column list scrolls on its own"                                                  | iPhone | 1 of 10 | 0 of 10            |
-| "tells screen readers it's busy, then says loading, No data or the error after a moment" | WebKit | 1 of 10 | 0 of 10            |
-| "leaves the fields to the keyboard's scrolling, with no actions to move to"              | iPhone | 0 of 10 | 1 of 10            |
-| "links between guidelines all go to a page that exists"                                  | WebKit | 3 of 3  | 3 of 3             |
+| Test                                                                                     | Engine | `main`  | Branch, first runs | Branch, final |
+| ---------------------------------------------------------------------------------------- | ------ | ------- | ------------------ | ------------- |
+| "a long column list scrolls on its own"                                                  | iPhone | 1 of 10 | 0 of 10            | 0 of 10       |
+| "tells screen readers it's busy, then says loading, No data or the error after a moment" | WebKit | 1 of 10 | 0 of 10            | not rerun     |
+| "leaves the fields to the keyboard's scrolling, with no actions to move to"              | iPhone | 0 of 10 | 1 of 10            | 0 of 10       |
+| "links between guidelines all go to a page that exists"                                  | WebKit | 3 of 3  | 3 of 3             | not rerun     |
 
-No other test failed, and Chromium had no failures.
+No other test failed, and Chromium had no failures. The final runs are the iPhone's only: one test changed after
+the first ones, and only the iPhone had failed it.
 
 - **"Leaves the fields to the keyboard's scrolling"** was impatient too, and `main` has the same test. It
   allowed one second for a scroll that WebKit animates. In 80 more loaded runs the scroll always came: in
@@ -117,5 +118,5 @@ No other test failed, and Chromium had no failures.
 - [x] T2: DataTable — `DataTable.browser.test.tsx`, `StackedLayout.browser.test.tsx`
 - [x] T3: the other components — `Popover`, `Tooltip`, `skeleton` and `focus-ring` browser tests
 - [x] T4: the example — `test/catalog/example.check.ts`
-- [ ] T5: the loaded runs, before and after
+- [x] T5: the loaded runs, before and after
 - [x] T6: the rule and bookkeeping — `AGENTS.md`, `TASKS.md`, `DECISIONS.md`

@@ -925,3 +925,7 @@ the agent for the owner to review.
   call; user: the guideline's code and note)
 - D-445 The Rename story and the example's New task sheet start on their text field, to show how.
   (agent's call)
+- D-446 The details sheet lists Open and the row actions as full-width rows under one line, with no lines
+  between fields or actions, and Close full width and always in view. Amends D-377. (user)
+- D-447 Open looks like the other rows, without the accent fill, and has no icon. (agent's call)
+- D-448 The title scrolls away with the content, as today; only Close stays. (agent's call)

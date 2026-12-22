@@ -1,5 +1,5 @@
-// The DataTable's details sheet in the stacked layout (D-239, D-373, D-377): a row's fields, then
-// Open, its actions and Close.
+// The DataTable's details sheet in the stacked layout (D-239, D-373, D-377, D-446): a row's fields, then
+// Open and its actions as a list, and Close at the foot.
 import { useLayoutEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import { Button } from "../button/Button.js";
 import { hasContent } from "../has-content.js";
@@ -56,11 +56,11 @@ export function DetailsSheet({
 }: DetailsSheetProps): ReactNode {
   const off = paused ? true : undefined;
   const linkHolder = useRef<HTMLSpanElement>(null);
-  // The app's link (`renderLink`) takes only a class: give it Button's accent look at the large size,
-  // with every state Button has.
+  // The app's link (`renderLink`) takes only a class: give it Button's ghost look at the large size, with
+  // every state Button has.
   useLayoutEffect(() => {
     const link = linkHolder.current?.querySelector("a");
-    link?.setAttribute("data-variant", "accent");
+    link?.setAttribute("data-variant", "ghost");
     link?.setAttribute("data-size", "lg");
     if (paused) {
       link?.setAttribute("aria-disabled", "true");
@@ -68,12 +68,18 @@ export function DetailsSheet({
       link?.removeAttribute("aria-disabled");
     }
   });
+  // When any action has an icon, each row keeps the same space for one, so the labels line up (D-446).
+  const icons = actions.some((action) => hasContent(action.icon));
+  const iconOf = (icon: ReactNode): { iconStart?: ReactNode } =>
+    icons ? { iconStart: icon ?? null } : {};
   let opener: ReactNode = null;
   if (open !== null && "run" in open) {
     opener = (
       <Button
-        variant="accent"
+        variant="ghost"
         size="lg"
+        className="tl-data-table__details-button"
+        {...iconOf(null)}
         aria-disabled={off}
         onClick={() => {
           if (!paused) {
@@ -104,7 +110,7 @@ export function DetailsSheet({
       >
         {open.link({
           href: open.href,
-          className: "tl-button",
+          className: "tl-button tl-data-table__details-button",
           tabIndex: 0,
           children: text.open,
         })}
@@ -118,30 +124,14 @@ export function DetailsSheet({
       title={title}
       className="tl-data-table__details"
       actions={
-        <>
-          {opener}
-          {actions.map((action) => (
-            <Button
-              key={action.label}
-              variant="outline"
-              size="lg"
-              className="tl-data-table__details-button"
-              data-tone={action.tone}
-              iconStart={action.icon}
-              aria-disabled={off}
-              onClick={() => {
-                if (!paused) {
-                  onRun(action.run);
-                }
-              }}
-            >
-              {action.label}
-            </Button>
-          ))}
-          <Button variant="outline" size="lg" onClick={onClose}>
-            {text.close}
-          </Button>
-        </>
+        <Button
+          variant="outline"
+          size="lg"
+          className="tl-data-table__details-close"
+          onClick={onClose}
+        >
+          {text.close}
+        </Button>
       }
     >
       {hasContent(value) ? <p className="tl-data-table__details-value">{value}</p> : null}
@@ -153,6 +143,34 @@ export function DetailsSheet({
           </div>
         ))}
       </dl>
+      {opener === null && actions.length === 0 ? null : (
+        <ul
+          role="list"
+          className="tl-data-table__details-actions"
+          data-icons={icons ? "" : undefined}
+        >
+          {opener === null ? null : <li>{opener}</li>}
+          {actions.map((action) => (
+            <li key={action.label}>
+              <Button
+                variant="ghost"
+                size="lg"
+                className="tl-data-table__details-button"
+                data-tone={action.tone}
+                {...iconOf(action.icon)}
+                aria-disabled={off}
+                onClick={() => {
+                  if (!paused) {
+                    onRun(action.run);
+                  }
+                }}
+              >
+                {action.label}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
     </Sheet>
   );
 }

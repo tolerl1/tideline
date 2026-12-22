@@ -477,6 +477,8 @@ describe("the data table guideline", () => {
       "**Sort and filters** are behind one button at the end of the search field",
       '"Filter and sort, 2 filters on"',
       "Without `onFiltersChange` it's named Sort",
+      "**Its actions** are a list under one line",
+      "**Close** runs the full width at the foot",
       "**Its sheet** opens on a first page",
       "**Apply**, on any page, closes the sheet",
       "**Cancel**, Escape or a tap outside closes it and drops the changes",

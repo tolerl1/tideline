@@ -1,6 +1,6 @@
 # A sheet's focus starts on its title
 
-Status: in review
+Status: done
 
 ## Goal
 

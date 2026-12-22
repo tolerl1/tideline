@@ -171,6 +171,10 @@ React components and usage guidelines that apps install and build on.
   nothing: give the second its own words, such as another count.
 - A test finds a part it checks with `findIn` (`test/find.ts`), which throws when it's missing. Falling
   back to `document.body` or the part's parent reads something else, and can pass.
+- A component's own `:active` fill can beat Button's high-contrast press, which leaves `HighlightText` on
+  the wrong fill: test the forced press of each tone.
+- A sticky foot in a padded scroller is held inside the padding: to sit at the edge, its inset is the
+  padding's negative.
 - In high-contrast mode, an element without a fill reads as `rgba(255, 255, 255, 0)`, not
   `rgba(0, 0, 0, 0)`: paint it over what's behind it instead of comparing the text.
 - A story in its own frame (`inline: false`) sends its default palette and mode back to the docs

@@ -885,9 +885,7 @@ const tooSmall = (): string[] =>
     .map(({ name, width, height }) => `${name} ${width}×${height}`);
 
 /** The open sheet's buttons. */
-const sheetButtons = (): Element[] => [
-  ...document.querySelectorAll("dialog[open] .tl-sheet__actions .tl-button"),
-];
+const sheetButtons = (): Element[] => [...document.querySelectorAll("dialog[open] .tl-button")];
 
 describe("the whole data table", () => {
   // An iPhone has no mouse: the next test covers its touch screen.

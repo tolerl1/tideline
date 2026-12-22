@@ -1,6 +1,6 @@
 # The capsule pager, clear of the bottom navigation and toasts
 
-Status: building
+Status: in review
 
 ## Goal
 

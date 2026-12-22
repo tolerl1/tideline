@@ -2295,7 +2295,25 @@ describe.each(combinations)("looks in %s, %s", (palette, theme) => {
       expect(
         textContrast(query(".tl-data-table__select-bar .tl-data-table__select-count")),
       ).toBeGreaterThanOrEqual(4.5);
-      expect(textContrast(actionsButton())).toBeGreaterThanOrEqual(4.5);
+      // Actions is borderless, so it reads against the bar's tint in every state (D-449).
+      const actionsText = await sequentially(
+        [[], ["hover"], ["hover", "active"]] as const,
+        async (states) => whileForced(actionsButton(), states, () => textContrast(actionsButton())),
+      );
+      actionsButton().focus();
+      await userEvent.keyboard("{Enter}");
+      await vi.waitFor(() => expect(openMenu()).not.toBeNull());
+      actionsText.push(textContrast(actionsButton()));
+      await userEvent.keyboard("{Escape}");
+      await vi.waitFor(() => expect(openMenu()).toBeNull());
+      expect(Math.min(...actionsText)).toBeGreaterThanOrEqual(4.5);
+      await userEvent.keyboard("{ArrowRight}{ArrowLeft}");
+      expect(document.activeElement).toBe(actionsButton());
+      const actionsRing = getComputedStyle(actionsButton());
+      expect(actionsRing.outlineStyle).toBe("solid");
+      expect(
+        contrast(paint(actionsRing.outlineColor), paintedBackground(selectBar()!)),
+      ).toBeGreaterThanOrEqual(3);
       for (const part of [
         ".tl-data-table__primary",
         ".tl-data-table__secondary",
@@ -2406,6 +2424,16 @@ const ticked = (): string[] =>
   stackedRows()
     .filter((row) => row.getAttribute("aria-checked") === "true")
     .map((row) => row.dataset["key"] ?? "");
+/** What a bar control is called. */
+const itemName = (item: Element): string => item.getAttribute("aria-label") ?? item.textContent;
+/** The select-mode bar's controls, in order. */
+const barItems = (): string[] =>
+  [...(selectBar()?.querySelectorAll("[data-bar-item]") ?? [])].map(itemName);
+/** The ones Tab reaches: always one. */
+const tabStops = (): string[] =>
+  [...(selectBar()?.querySelectorAll<HTMLElement>("[data-bar-item]") ?? [])]
+    .filter((item) => item.tabIndex === 0)
+    .map(itemName);
 const openMenu = (): HTMLElement | null =>
   document.querySelector<HTMLElement>(".tl-data-table__select-menu .tl-menu__list:popover-open");
 /** The selection's own live region, the table's last. */
@@ -2681,12 +2709,12 @@ describe("select mode", () => {
       await userEvent.click(theSelectButton());
       const bar = screen.getByRole("toolbar", { name: "Selected rows" });
       await expect.element(bar).toBeVisible();
+      await userEvent.click(rowOf("t2"));
       expect(
         [
           ...(selectBar()?.querySelectorAll("[data-bar-item], .tl-data-table__select-count") ?? []),
-        ].map((item) => item.getAttribute("aria-label") ?? item.textContent),
-      ).toEqual(["Select all rows", "Select all", "Actions▾", "Stop selecting"]);
-      await userEvent.click(rowOf("t2"));
+        ].map(itemName),
+      ).toEqual(["Select all rows", "1 selected", "Actions▾", "Stop selecting"]);
       expect(barCount()).toBe("1 selected");
       expect(barCheck().indeterminate).toBe(true);
       await userEvent.click(barCheck());
@@ -2708,10 +2736,99 @@ describe("select mode", () => {
       expect(barCheck().getAttribute("aria-label")).toBe("Select all on this page");
     });
 
-    it("is one Tab stop, with the arrow keys between its controls", async () => {
+    it.each(["ltr", "rtl"] as const)(
+      "with rows selected, puts a borderless Actions at the end, right before ✕ (D-449): %s",
+      async (dir) => {
+        await render(
+          <div dir={dir}>
+            <Picking initial={["t1"]} />
+          </div>,
+        );
+        const bar = selectBar()!.getBoundingClientRect();
+        const actions = actionsButton().getBoundingClientRect();
+        const stop = stopButton().getBoundingClientRect();
+        const count = query(".tl-data-table__select-bar .tl-data-table__select-count");
+        const words = document.createRange();
+        words.selectNodeContents(count);
+        const text = words.getBoundingClientRect();
+        // From the count to Actions, from Actions to ✕, and from ✕ to the bar's end.
+        const gaps =
+          dir === "ltr"
+            ? [actions.left - text.right, stop.left - actions.right, bar.right - stop.right]
+            : [text.left - actions.right, actions.left - stop.right, stop.left - bar.left];
+        expect(gaps[0]).toBeGreaterThan(24);
+        expect(gaps.slice(1).map(Math.round)).toEqual([4, 3]);
+        const style = getComputedStyle(actionsButton());
+        expect([
+          actionsButton().dataset["variant"],
+          style.borderTopColor,
+          style.backgroundColor,
+        ]).toEqual(["ghost", "rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0)"]);
+      },
+    );
+
+    it("with nothing selected, is only the checkbox, Select all and ✕ (D-449)", async () => {
       await render(<Picking />);
       await userEvent.click(theSelectButton());
+      expect(barItems()).toEqual(["Select all rows", "Stop selecting"]);
+      expect(barCount()).toBe("Select all");
+      await userEvent.keyboard("{ArrowRight}");
+      expect(document.activeElement).toBe(stopButton());
+      await userEvent.keyboard("{ArrowRight}");
       expect(document.activeElement).toBe(barCheck());
+      // A tick brings Actions and the last untick takes it away, with focus left on the row.
+      rowOf("t2").focus();
+      await userEvent.keyboard(" ");
+      expect(barItems()).toEqual(["Select all rows", "Actions▾", "Stop selecting"]);
+      expect(focusedKey()).toBe("t2");
+      await userEvent.keyboard(" ");
+      expect(barItems()).toEqual(["Select all rows", "Stop selecting"]);
+      expect(focusedKey()).toBe("t2");
+    });
+
+    it("keeps its Tab stop on the control used last as Actions comes and goes", async () => {
+      await render(<Picking />);
+      await userEvent.click(theSelectButton());
+      await userEvent.keyboard("{End}");
+      await expect.poll(tabStops).toEqual(["Stop selecting"]);
+      await userEvent.click(rowOf("t1"));
+      await expect.poll(tabStops).toEqual(["Stop selecting"]);
+      // Actions used last, then gone: the checkbox has it, and keeps it when Actions is back.
+      actionsButton().focus();
+      await expect.poll(tabStops).toEqual(["Actions▾"]);
+      await userEvent.click(rowOf("t1"));
+      await expect.poll(tabStops).toEqual(["Select all rows"]);
+      await userEvent.click(rowOf("t1"));
+      await expect.poll(tabStops).toEqual(["Select all rows"]);
+    });
+
+    it.each([
+      ["Actions", false],
+      ["its open menu", true],
+    ])(
+      "gives focus to the checkbox when Actions goes with focus on %s (D-450)",
+      async (_, open) => {
+        const screen = await render(<PagedPicking />);
+        await userEvent.click(theSelectButton());
+        await userEvent.click(rowOf("m2"));
+        actionsButton().focus();
+        await userEvent.keyboard(open ? "{ArrowDown}" : "{Shift}");
+        await expect.poll(() => openMenu() !== null).toBe(open);
+        const place = query(".tl-data-table__select-menu");
+        expect(place.contains(document.activeElement)).toBe(true);
+        // The page changes without a press, which would move focus: it clears the ticks.
+        const next = screen.getByRole("button", { name: "Next page" }).element();
+        next.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+        await vi.waitFor(() => expect(barCount()).toBe("Select all"));
+        expect(selectBar()?.querySelector(".tl-data-table__select-actions")).toBeNull();
+        expect(openMenu()).toBeNull();
+        expect(document.activeElement).toBe(barCheck());
+      },
+    );
+
+    it("is one Tab stop, with the arrow keys between its controls", async () => {
+      await render(<Picking initial={["t1"]} />);
+      barCheck().focus();
       await userEvent.keyboard("{ArrowRight}");
       expect(document.activeElement).toBe(actionsButton());
       await userEvent.keyboard("{End}");
@@ -2766,6 +2883,22 @@ describe("select mode", () => {
       expect(bar.scrollWidth).toBeLessThanOrEqual(bar.clientWidth);
     });
 
+    it("shows ⋯ from the first tick when crowded, never ▾ first", async () => {
+      await render(<Picking width={320} selectionText={LONG} />);
+      await userEvent.click(theSelectButton());
+      rowOf("t1").click();
+      // Read just before the browser first paints the change.
+      await new Promise((done) => requestAnimationFrame(done));
+      expect(actionsButton().hasAttribute("data-icon-only")).toBe(true);
+      expect(actionsButton().getAttribute("aria-label")).toBe("Actions");
+      // Still at the end, right before ✕.
+      expect(
+        Math.round(
+          stopButton().getBoundingClientRect().left - actionsButton().getBoundingClientRect().right,
+        ),
+      ).toBe(4);
+    });
+
     it("closes an open menu when Actions changes shape, with focus on the button in its place", async () => {
       const screen = await render(<Picking width={600} initial={["t1"]} selectionText={LONG} />);
       await userEvent.click(actionsButton());
@@ -2807,14 +2940,19 @@ describe("select mode", () => {
       expect(seen).toEqual([[["t1", "t3"], true]]);
     });
 
-    it.each([
-      ["with nothing selected", { initial: [] as string[] }],
-      ["during a reload", { initial: ["t1"], loading: true }],
-    ])("is off %s", async (_, props) => {
-      await render(<Picking {...props} />);
-      if (selectBar() === null) {
-        await userEvent.click(theSelectButton());
-      }
+    it("stays but is off during a reload, with no hover or pressed look", async () => {
+      await render(<Picking initial={["t1"]} loading />);
+      const looks = await sequentially(
+        [[], ["hover"], ["hover", "active"]] as const,
+        async (states) =>
+          whileForced(actionsButton(), states, () => {
+            const style = getComputedStyle(actionsButton());
+            return [style.opacity, style.backgroundColor, style.borderTopColor, style.transform];
+          }),
+      );
+      expect(looks).toEqual(
+        Array.from({ length: 3 }, () => ["0.5", "rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0)", "none"]),
+      );
       expect(actionsButton().getAttribute("aria-disabled")).toBe("true");
       actionsButton().click();
       actionsButton().focus();

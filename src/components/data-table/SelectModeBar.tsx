@@ -1,5 +1,6 @@
-// The phone's select-mode bar (D-240, D-406): in the search row's place, a checkbox for the rows you
-// can see, "Select all" or "N selected", Actions ▾ (or ⋯ when crowded) and ✕.
+// The phone's select-mode bar (D-240, D-406, D-449): in the search row's place, a checkbox for the rows
+// you can see, "Select all" or "N selected", and at the end Actions ▾ (or ⋯ when crowded) while rows are
+// selected, then ✕.
 import {
   useLayoutEffect,
   useRef,
@@ -7,6 +8,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
   type Ref,
+  type RefObject,
 } from "react";
 import { Button } from "../button/Button.js";
 import { Icon } from "../icon/Icon.js";
@@ -31,11 +33,11 @@ interface SelectModeBarProps {
   checkbox: BarCheckbox;
   /** "Select all" or "N selected". */
   count: string;
-  /** The app's actions as menu items, or `null` without `selectionActions`. */
+  /** The app's actions as menu items, or `null` with nothing selected or no `selectionActions`. */
   actions: MenuItem[] | null;
   /** The menu's button text, and the ⋯ button's name. */
   actionsLabel: string;
-  /** Nothing selected, No results or a reload: Actions opens nothing (D-357, D-359). */
+  /** No results or a reload: Actions stays, but opens nothing (D-357, D-359). */
   actionsOff: boolean;
   stopLabel: string;
   onStop: () => void;
@@ -44,7 +46,10 @@ interface SelectModeBarProps {
 /** Keys that move between the bar's controls, as in any toolbar. */
 const MOVES = new Set(["ArrowLeft", "ArrowRight", "Home", "End"]);
 
-/** The bar's controls, in order: its checkbox, Actions and ✕. */
+/** The bar's controls, by name: Actions comes and goes, so they aren't numbered. */
+type BarItem = "checkbox" | "actions" | "stop";
+
+/** The bar's controls, in order: its checkbox, Actions (while rows are selected) and ✕. */
 const ITEMS = "[data-bar-item]";
 
 /** Moves focus between the bar's controls with the arrow keys, Home and End. */
@@ -70,6 +75,29 @@ function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
   items[to]?.focus();
 }
 
+/** Around Actions: says whether focus was in it, or in its open menu, as it's taken away (D-450). */
+function ActionsPlace({
+  tookFocus,
+  children,
+}: {
+  tookFocus: RefObject<boolean>;
+  children: ReactNode;
+}): ReactNode {
+  const place = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = place.current;
+    // React runs this just before it removes the element, while focus is still there.
+    return () => {
+      tookFocus.current = element?.contains(document.activeElement) ?? false;
+    };
+  }, [tookFocus]);
+  return (
+    <div ref={place} className="tl-data-table__select-menu">
+      {children}
+    </div>
+  );
+}
+
 /**
  * The select-mode bar: a toolbar, one Tab stop, with the arrow keys between its controls.
  *
@@ -87,13 +115,14 @@ export function SelectModeBar({
   onStop,
 }: SelectModeBarProps): ReactNode {
   /** The control Tab reaches: the one used last, or the checkbox. */
-  const [stop, setStop] = useState(0);
+  const [stop, setStop] = useState<BarItem>("checkbox");
+  if (stop === "actions" && actions === null) {
+    setStop("checkbox");
+  }
   const barRef = useRef<HTMLDivElement>(null);
   const sizerRef = useRef<HTMLDivElement>(null);
   /** Whether "N selected" and Actions ▾ don't fit: Actions becomes ⋯ (D-240). */
   const [crowded, setCrowded] = useState(false);
-  const last = actions === null ? 1 : 2;
-  const tabStop = Math.min(stop, last);
 
   // An unseen copy with Actions ▾ says how wide the bar needs to be.
   useLayoutEffect(() => {
@@ -124,6 +153,16 @@ export function SelectModeBar({
     }
   }, [crowded]);
 
+  // Actions goes when the selection empties: the checkbox takes the focus it had (D-450).
+  const tookFocus = useRef(false);
+  const hasActions = actions !== null;
+  useLayoutEffect(() => {
+    if (!hasActions && tookFocus.current) {
+      barRef.current?.querySelector<HTMLElement>(ITEMS)?.focus();
+    }
+    tookFocus.current = false;
+  }, [hasActions]);
+
   return (
     <div className="tl-data-table__select-place">
       <div
@@ -142,8 +181,8 @@ export function SelectModeBar({
           checked={checkbox.checked}
           indeterminate={checkbox.mixed}
           aria-disabled={checkbox.off ? true : undefined}
-          tabIndex={tabStop === 0 ? 0 : -1}
-          onFocus={() => setStop(0)}
+          tabIndex={stop === "checkbox" ? 0 : -1}
+          onFocus={() => setStop("checkbox")}
           onChange={() => {
             if (!checkbox.off) {
               checkbox.onToggle();
@@ -152,31 +191,32 @@ export function SelectModeBar({
         />
         <span className="tl-data-table__select-count">{count}</span>
         {actions === null ? null : (
-          <Menu
-            label={actionsLabel}
-            items={actions}
-            className="tl-data-table__select-menu"
-            renderTrigger={({ popoverTarget, onKeyDown: onTriggerKeyDown, ...props }) => (
-              <Button
-                {...props}
-                // Off, it opens nothing: no click, Enter, Space, Up or Down (D-359).
-                popoverTarget={actionsOff ? undefined : popoverTarget}
-                onKeyDown={actionsOff ? undefined : onTriggerKeyDown}
-                aria-disabled={actionsOff ? true : undefined}
-                data-bar-item=""
-                tabIndex={tabStop === 1 ? 0 : -1}
-                onFocus={() => setStop(1)}
-                variant="outline"
-                size="sm"
-                className="tl-data-table__select-actions"
-                {...(crowded
-                  ? { iconOnly: true as const, "aria-label": actionsLabel }
-                  : { iconEnd: "▾" })}
-              >
-                {crowded ? <Icon name="more" /> : actionsLabel}
-              </Button>
-            )}
-          />
+          <ActionsPlace tookFocus={tookFocus}>
+            <Menu
+              label={actionsLabel}
+              items={actions}
+              renderTrigger={({ popoverTarget, onKeyDown: onTriggerKeyDown, ...props }) => (
+                <Button
+                  {...props}
+                  // Off, it opens nothing: no click, Enter, Space, Up or Down (D-359).
+                  popoverTarget={actionsOff ? undefined : popoverTarget}
+                  onKeyDown={actionsOff ? undefined : onTriggerKeyDown}
+                  aria-disabled={actionsOff ? true : undefined}
+                  data-bar-item=""
+                  tabIndex={stop === "actions" ? 0 : -1}
+                  onFocus={() => setStop("actions")}
+                  variant="ghost"
+                  size="sm"
+                  className="tl-data-table__select-actions"
+                  {...(crowded
+                    ? { iconOnly: true as const, "aria-label": actionsLabel }
+                    : { iconEnd: "▾" })}
+                >
+                  {crowded ? <Icon name="more" /> : actionsLabel}
+                </Button>
+              )}
+            />
+          </ActionsPlace>
         )}
         <Button
           variant="ghost"
@@ -185,8 +225,8 @@ export function SelectModeBar({
           aria-label={stopLabel}
           className="tl-data-table__select-stop"
           data-bar-item=""
-          tabIndex={tabStop === last ? 0 : -1}
-          onFocus={() => setStop(last)}
+          tabIndex={stop === "stop" ? 0 : -1}
+          onFocus={() => setStop("stop")}
           onClick={onStop}
         >
           <Icon name="close" />
@@ -203,7 +243,7 @@ export function SelectModeBar({
         <span className="tl-data-table__select-count">{count}</span>
         {actions === null ? null : (
           <Button
-            variant="outline"
+            variant="ghost"
             size="sm"
             tabIndex={-1}
             iconEnd="▾"

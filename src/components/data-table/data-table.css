@@ -1489,8 +1489,9 @@ thead .tl-data-table__filler {
   cursor: default;
 }
 
+/* It fills the bar, so Actions and ✕ sit at the end (D-449). */
 .tl-data-table__select-count {
-  flex: 0 1 auto;
+  flex: 1 1 auto;
   min-inline-size: 0;
   overflow: hidden;
   font-weight: var(--weight-medium);
@@ -1507,18 +1508,11 @@ thead .tl-data-table__filler {
   flex: none;
 }
 
-/* ✕ ends the bar. */
 .tl-data-table__select-stop.tl-button {
   flex: none;
-  margin-inline-start: auto;
 }
 
-/* Actions sits on --card, so its text is read against it, not the tint. */
-.tl-data-table__select-actions.tl-button[data-variant="outline"] {
-  background-color: var(--card);
-}
-
-/* With nothing selected, in No results and during a reload, Actions does nothing (D-406). */
+/* In No results and during a reload, Actions stays but does nothing (D-449). */
 .tl-data-table__select-actions.tl-button[aria-disabled="true"] {
   opacity: 0.5;
   cursor: default;
@@ -1526,12 +1520,19 @@ thead .tl-data-table__filler {
 
 @media (hover: hover) {
   .tl-data-table__select-actions.tl-button.tl-button[aria-disabled="true"]:hover {
-    background-color: var(--card);
+    background-color: transparent;
   }
 }
 
 .tl-data-table__select-actions.tl-button.tl-button[aria-disabled="true"]:active {
-  background-color: var(--card);
+  background-color: transparent;
+}
+
+@media (forced-colors: active) {
+  .tl-data-table__select-actions.tl-button.tl-button[aria-disabled="true"]:active {
+    background-color: ButtonFace;
+    color: ButtonText;
+  }
 }
 
 /* --ring is too faint on the tint in some palettes, as on the wide bar (D-360). */

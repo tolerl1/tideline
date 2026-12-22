@@ -252,6 +252,9 @@ DataTable's page (`stories/components/data-table.stories.tsx`), a link from
 - [ ] Make "release only from main" a hard limit (D-324): a `release` environment whose deployment
       branches are only `main`, named on the publish job and in npm's trusted-publisher settings
       (owner-only steps in GitHub and npm) — `.github/workflows/release.yml`, `AGENTS.md`
+- [ ] On phones, a row that takes keyboard focus near the foot of the screen can sit under the capsule pager or
+      `BottomNav`: keep it clear when it scrolls into view — `src/components/data-table/data-table.css`,
+      `StackedRows.tsx`
 - [ ] Flaky on the emulated iPhone: "a long column list scrolls on its own" reads the last item's place right
       after End, but WebKit scrolls a moment later. On a busy machine it failed 4 of 60 runs on `main`. Wait
       for the scroll — `src/components/data-table/DataTable.browser.test.tsx`

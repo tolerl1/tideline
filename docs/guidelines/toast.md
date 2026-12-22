@@ -43,6 +43,11 @@ to 96px while it's showing, so the toast clears the bar. Your own value on `:roo
 
 Only the bar takes clicks; the rest of the strip lets them through to the page.
 
+A [`DataTable`](data-table.md)'s capsule pager floats at the foot of a phone's screen too. Where the toast
+would touch it, the toast sits 8px above it, so both can be pressed. Once it shows, a toast only moves up, and
+only when the capsule would touch it, such as when people scroll. It never moves while a finger or the mouse is
+on it, and it's back in its usual place the next time it opens.
+
 ## Look
 
 An ink bar: a `--foreground` fill with `--card` text, 16px of side padding (8px beside an

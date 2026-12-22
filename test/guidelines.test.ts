@@ -122,6 +122,8 @@ describe("the sheet and toast guidelines", () => {
     for (const phrase of [
       "`--tl-toast-offset`",
       "20px unless set",
+      "a toast only moves up",
+      "while a finger or the mouse is",
       "The count pauses",
       "`onAction`",
     ]) {

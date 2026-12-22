@@ -1,6 +1,6 @@
 # Table fixes for phones and high contrast
 
-Status: in review
+Status: done
 
 ## Goal
 

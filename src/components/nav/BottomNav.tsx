@@ -1,5 +1,8 @@
 import {
+  useCallback,
   useEffect,
+  useLayoutEffect,
+  useRef,
   useState,
   type ComponentPropsWithRef,
   type MouseEvent,
@@ -7,7 +10,9 @@ import {
 } from "react";
 import { Button } from "../button/Button.js";
 import { withClass } from "../class-name.js";
+import { addFloating } from "../floating.js";
 import { Icon } from "../icon/Icon.js";
+import { setRef } from "../set-ref.js";
 import { Sheet } from "../sheet/Sheet.js";
 import {
   NavContent,
@@ -44,7 +49,7 @@ const PHONE = "(max-width: 760px)";
 /**
  * The app's main navigation at 760px and narrower: a bar along the foot of the screen with a few
  * main pages, and a More button that opens every page in a sheet. It's hidden on wider screens,
- * where `Sidebar` takes over, so render both. Toasts move up to clear it.
+ * where `Sidebar` takes over, so render both. Toasts and a table's capsule pager move up to clear it.
  *
  * @param props - See `BottomNavProps`.
  * @returns The bar and its More sheet.
@@ -59,9 +64,20 @@ export function BottomNav({
   closeLabel = "Close",
   "aria-label": ariaLabel = "Main",
   className,
+  ref,
   ...rest
 }: BottomNavProps): ReactNode {
   const [open, setOpen] = useState(false);
+  const bar = useRef<HTMLElement | null>(null);
+  const setBar = useCallback(
+    (element: HTMLElement | null) => {
+      bar.current = element;
+      setRef(ref, element);
+    },
+    [ref],
+  );
+  // So a table's capsule pager floats above it (D-455).
+  useLayoutEffect(() => (bar.current === null ? undefined : addFloating("bar", bar.current)), []);
 
   // On a wide screen the bar is hidden, so nothing should be left open over the page.
   useEffect(() => {
@@ -85,7 +101,12 @@ export function BottomNav({
 
   return (
     <>
-      <nav {...rest} aria-label={ariaLabel} className={withClass("tl-bottom-nav", className)}>
+      <nav
+        {...rest}
+        ref={setBar}
+        aria-label={ariaLabel}
+        className={withClass("tl-bottom-nav", className)}
+      >
         <ul role="list" className="tl-bottom-nav__tabs">
           {items.map((item) => (
             <li key={item.href}>

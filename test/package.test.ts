@@ -89,6 +89,31 @@ describe("the packed package", () => {
     expect(touched).toEqual([[], ["document"]]);
   });
 
+  it("draws a table's capsule, the bottom navigation and a toast on a server (D-454, D-455)", () => {
+    const drawn = runNode(`
+      import { createElement as h, Fragment } from "react";
+      import { renderToString } from "react-dom/server";
+      import { BottomNav, DataTable, Toast } from "@tolerl1/tideline";
+      const touched = [];
+      for (const name of ["document", "window"]) {
+        Object.defineProperty(globalThis, name, { get: () => void touched.push(name) });
+      }
+      const html = renderToString(h(Fragment, null,
+        h(DataTable, {
+          label: "Trails", columns: [{ key: "trail", label: "Trail" }],
+          rows: [{ id: "a", trail: "Cedar Hollow" }], rowKey: (row) => row.id,
+          loadingLabel: "Loading trails", empty: { title: "No trails yet" },
+          footer: { wide: "pager", phone: "capsule" }, total: 60,
+        }),
+        h(BottomNav, { items: [{ href: "#trails", label: "Trails", icon: null }] }),
+        h(Toast, { message: { text: "Trail saved" }, onDismiss: () => {} }),
+      ));
+      const has = ["Cedar Hollow", "tl-bottom-nav", "Trail saved"].map((part) => html.includes(part));
+      console.log(JSON.stringify([touched, has]));
+    `);
+    expect(drawn).toEqual([[], [true, true, true]]);
+  });
+
   it("names its repository in the form npm publishes, which trusted publishing matches", () => {
     expect(manifest).toMatchObject({
       repository: { type: "git", url: "git+https://github.com/tolerl1/tideline.git" },

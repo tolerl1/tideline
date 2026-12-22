@@ -69,11 +69,14 @@ export function useKeepClear(ref: RefObject<HTMLElement | null>, open: boolean):
     const { signal } = stop;
     let mouse = bar.matches(":hover") && window.matchMedia("(hover: hover)").matches;
     let pressed = false;
-    let touched = false;
-    let later = 0;
+    /** The fingers that came down on the toast, until they lift and their click has had time to land. */
+    const fingers = new Set<number>();
+    let clickDue = false;
+    let pressTimer = 0;
+    let touchTimer = 0;
 
     const check = (): void => {
-      if (mouse || pressed || touched) {
+      if (mouse || pressed || clickDue || fingers.size > 0) {
         return;
       }
       const capsules = floatingOf("capsule")
@@ -93,32 +96,52 @@ export function useKeepClear(ref: RefObject<HTMLElement | null>, open: boolean):
       mouse = false;
       check();
     };
-    // A press that slides off the toast is still a press on it.
-    const onDown = ({ pointerType }: PointerEvent): void => {
-      pressed = pointerType !== "touch";
+    // A press that slides off the toast is still a press on it. Only the main button's: a right-click's
+    // menu can take its release.
+    const onDown = ({ pointerType, button }: PointerEvent): void => {
+      pressed = pointerType !== "touch" && button === 0;
     };
     const onUp = (): void => {
       if (pressed) {
         pressed = false;
         // Once the press's click has landed.
-        later = window.setTimeout(check, 0);
+        window.clearTimeout(pressTimer);
+        pressTimer = window.setTimeout(check, 0);
       }
     };
     // Touch events, since a finger that scrolls the page from here sends no more pointer events.
-    const onTouch = ({ target }: TouchEvent): void => {
-      touched = true;
-      window.clearTimeout(later);
-      const onLift = ({ targetTouches }: TouchEvent): void => {
-        if (targetTouches.length === 0) {
-          later = window.setTimeout(() => {
-            touched = false;
-            check();
-          }, AFTER_TOUCH);
+    const onLift = ({ changedTouches }: TouchEvent): void => {
+      for (const { identifier } of changedTouches) {
+        fingers.delete(identifier);
+      }
+      if (fingers.size === 0) {
+        clickDue = true;
+        window.clearTimeout(touchTimer);
+        touchTimer = window.setTimeout(() => {
+          clickDue = false;
+          check();
+        }, AFTER_TOUCH);
+      }
+    };
+    const onTouch = ({ target, changedTouches, touches }: TouchEvent): void => {
+      window.clearTimeout(touchTimer);
+      clickDue = false;
+      // A lift it never heard mustn't hold the toast for good.
+      const down = new Set([...touches].map(({ identifier }) => identifier));
+      for (const finger of fingers) {
+        if (!down.has(finger)) {
+          fingers.delete(finger);
         }
-      };
-      // On what was touched, which still hears it once it's off the page.
-      for (const name of ["touchend", "touchcancel"] as const) {
-        (target instanceof HTMLElement ? target : bar).addEventListener(name, onLift, { signal });
+      }
+      for (const { identifier } of changedTouches) {
+        fingers.add(identifier);
+      }
+      // On what was touched, which hears its finger lift even once it's off the page. The same listener
+      // on the same element is only added once.
+      if (target instanceof HTMLElement || target instanceof SVGElement) {
+        const part: GlobalEventHandlers = target;
+        part.addEventListener("touchend", onLift, { signal });
+        part.addEventListener("touchcancel", onLift, { signal });
       }
     };
     bar.addEventListener("pointerenter", onEnter, { signal });
@@ -149,7 +172,8 @@ export function useKeepClear(ref: RefObject<HTMLElement | null>, open: boolean):
     watch();
     return () => {
       stop.abort();
-      window.clearTimeout(later);
+      window.clearTimeout(pressTimer);
+      window.clearTimeout(touchTimer);
       quiet();
       screen?.();
       sizes.disconnect();

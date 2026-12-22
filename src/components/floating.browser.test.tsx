@@ -210,10 +210,18 @@ describe("the capsule and the navigation bar (D-455)", () => {
 /** A place on the screen, by its top and bottom. */
 const at = (top: number, bottom: number) => ({ top, bottom, left: 0, right: 100 });
 
-/** Sends a touch event as the browser would. Desktop WebKit can't make a real one. */
-const touch = (target: Element, name: string): void => {
+/**
+ * Sends a touch event as the browser would: desktop WebKit can't make a real one.
+ *
+ * @param target - What the finger came down on.
+ * @param name - The event.
+ * @param finger - Which finger it's about.
+ * @param down - The fingers on the screen once it has happened.
+ */
+const touch = (target: Element, name: string, finger = 1, down: number[] = []): void => {
   const event = new Event(name, { bubbles: true });
-  Object.defineProperty(event, "targetTouches", { value: [] });
+  Object.defineProperty(event, "changedTouches", { value: [{ identifier: finger }] });
+  Object.defineProperty(event, "touches", { value: down.map((identifier) => ({ identifier })) });
   target.dispatchEvent(event);
 };
 
@@ -356,7 +364,7 @@ describe("a toast under a finger or the mouse (D-458)", () => {
   it.each(["touchend", "touchcancel"])("waits for a finger to lift: %s", async (end) => {
     const screen = await render(<Scene nav footer="scroll" message={SHORT} />);
     const undo = page.getByRole("button", { name: "Undo" }).element();
-    touch(undo, "touchstart");
+    touch(undo, "touchstart", 1, [1]);
     // A finger that scrolls the page sends no more pointer events, but it's still there.
     undo.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true, pointerType: "touch" }));
     undo.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "touch" }));
@@ -372,6 +380,68 @@ describe("a toast under a finger or the mouse (D-458)", () => {
     // Its click is still to come.
     expect(toastAt()).toBe(96);
     await vi.waitFor(() => expect(room()).toBe(8), SLOW);
+  });
+
+  it("hears a finger lift from an icon that has gone meanwhile", async () => {
+    const action = { label: <svg data-icon-in-toast="" width="20" height="20" />, onAction: none };
+    const screen = await render(
+      <Scene nav footer="scroll" message={{ text: "Task deleted", action }} />,
+    );
+    const icon = document.querySelector("[data-icon-in-toast]")!;
+    touch(icon, "touchstart", 1, [1]);
+    await screen.rerender(<Scene nav message={{ text: "Task restored" }} />);
+    expect(icon.isConnected).toBe(false);
+    expect(toastAt()).toBe(96);
+    touch(icon, "touchend");
+    await vi.waitFor(() => expect(room()).toBe(8), SLOW);
+  });
+
+  it("waits for the last of two fingers", async () => {
+    const screen = await render(<Scene nav footer="scroll" message={SHORT} />);
+    const undo = page.getByRole("button", { name: "Undo" }).element();
+    const text = findIn(".tl-toast__text");
+    touch(undo, "touchstart", 1, [1]);
+    touch(text, "touchstart", 2, [1, 2]);
+    await screen.rerender(<Scene nav message={SHORT} />);
+    touch(undo, "touchend", 1, [2]);
+    // Longer than the wait for a click.
+    await wait(450);
+    expect(toastAt()).toBe(96);
+    touch(text, "touchend", 2);
+    await vi.waitFor(() => expect(room()).toBe(8), SLOW);
+  });
+
+  it("starts its wait again when a finger comes back before the click", async () => {
+    const screen = await render(<Scene nav footer="scroll" message={SHORT} />);
+    const undo = page.getByRole("button", { name: "Undo" }).element();
+    for (const finger of [1, 2, 3]) {
+      touch(undo, "touchstart", finger, [finger]);
+      touch(undo, "touchend", finger);
+    }
+    touch(undo, "touchstart", 4, [4]);
+    await screen.rerender(<Scene nav message={SHORT} />);
+    await wait(450);
+    expect(toastAt()).toBe(96);
+    touch(undo, "touchend", 4);
+    await vi.waitFor(() => expect(room()).toBe(8), SLOW);
+  });
+
+  it("isn't held by a finger whose lift it never heard, once another comes", async () => {
+    const screen = await render(<Scene nav footer="scroll" message={SHORT} />);
+    const undo = page.getByRole("button", { name: "Undo" }).element();
+    touch(undo, "touchstart", 1, [1]);
+    // Finger 1 is no longer among those on the screen.
+    touch(undo, "touchstart", 2, [2]);
+    touch(undo, "touchend", 2);
+    await screen.rerender(<Scene nav message={SHORT} />);
+    await vi.waitFor(() => expect(room()).toBe(8), SLOW);
+  });
+
+  it("isn't held by a right-click, whose menu can hide its release", async () => {
+    const screen = await render(<Scene nav footer="scroll" message={SHORT} />);
+    bar().dispatchEvent(new PointerEvent("pointerdown", { pointerType: "mouse", button: 2 }));
+    await screen.rerender(<Scene nav message={SHORT} />);
+    expect(room()).toBe(8);
   });
 
   it.skipIf(!holdsTouch)("lets a held finger's tap land on the action it was on", async () => {

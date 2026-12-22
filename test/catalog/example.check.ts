@@ -68,9 +68,12 @@ interface Opened {
   bootSeen: () => Promise<unknown>;
 }
 
-/** Opens the example at a width. */
-async function open(width: number): Promise<Opened> {
-  const page = await browser.newPage({ viewport: { width, height: 900 } });
+/** Opens the example at a width, on a touch screen if asked. */
+async function open(width: number, touch = false): Promise<Opened> {
+  const page = await browser.newPage({
+    viewport: { width, height: 900 },
+    ...(touch ? { hasTouch: true, isMobile: true } : {}),
+  });
   if (isLateRun()) {
     await page.addInitScript(comeLate, LATE);
   }
@@ -97,8 +100,12 @@ async function open(width: number): Promise<Opened> {
 }
 
 /** Runs a test's steps on a fresh page, and closes it however they end. */
-async function using(width: number, steps: (opened: Opened) => Promise<void>): Promise<void> {
-  const opened = await open(width);
+async function using(
+  width: number,
+  steps: (opened: Opened) => Promise<void>,
+  touch = false,
+): Promise<void> {
+  const opened = await open(width, touch);
   try {
     await steps(opened);
     expect(opened.errors).toEqual([]);
@@ -201,6 +208,11 @@ async function onTop(part: Locator): Promise<boolean> {
   });
 }
 
+/** The room the app leaves at the page's foot. */
+async function space(page: Page): Promise<string> {
+  return page.locator(".example-app").evaluate((app) => getComputedStyle(app).paddingBottom);
+}
+
 /** Waits for the toast to say something. */
 async function toastSays(page: Page, text: string): Promise<void> {
   await expect.poll(async () => page.locator(".tl-toast").innerText()).toContain(text);
@@ -280,6 +292,45 @@ describe("theme boot and switch", () => {
 });
 
 describe("the shell", () => {
+  it.each([
+    { how: "tap", width: 390 },
+    { how: "click", width: 390 },
+    { how: "click", width: 1280 },
+    { how: "key", width: 390 },
+    { how: "key", width: 1280 },
+  ])("focuses the page's title without a ring after a $how at $width px", ({ how, width }) =>
+    using(
+      width,
+      async ({ page }) => {
+        // Safari doesn't focus a tapped link; Playwright's WebKit does.
+        for (const likeSafari of how === "key" ? [false] : [false, true]) {
+          if (likeSafari) {
+            // oxlint-disable-next-line no-await-in-loop -- one page after another
+            await page.evaluate(() =>
+              document.addEventListener("mousedown", (event) => event.preventDefault()),
+            );
+          }
+          for (const name of ["Tasks", "Settings", "Overview"] as const) {
+            const link = page.getByRole("link", { name, exact: true }).locator("visible=true");
+            // oxlint-disable no-await-in-loop -- as above
+            if (how === "key") {
+              await link.focus();
+              await page.keyboard.press("Enter");
+            } else {
+              await (how === "tap" ? link.tap() : link.click());
+            }
+            await expect.poll(async () => focusedTag(page)).toBe(`H1 ${name}`);
+            expect(
+              await page.locator("h1").evaluate((title) => getComputedStyle(title).outlineStyle),
+            ).toBe("none");
+            // oxlint-enable no-await-in-loop
+          }
+        }
+      },
+      how === "tap",
+    ),
+  );
+
   it.each([
     { width: 1280, nav: ".tl-sidebar", dark: false },
     { width: 390, nav: ".tl-bottom-nav", dark: false },
@@ -490,6 +541,60 @@ describe("Tasks", () => {
       await rowsLoaded(page);
       expect(await capsule.count()).toBe(0);
     }));
+
+  it.each([
+    { name: "", larger: 1, safe: 0 },
+    { name: ", with text at 200%", larger: 2, safe: 0 },
+    // Only Chromium can pretend to have one.
+    ...(chosenEngine() === "chromium" ? [{ name: ", with a safe area", larger: 1, safe: 34 }] : []),
+  ])("keeps the capsule in one place to the end of the list$name, narrow", ({ larger, safe }) =>
+    using(390, async ({ page }) => {
+      if (larger > 1) {
+        await page.addStyleTag({ content: `html { font-size: ${larger * 100}%; }` });
+      }
+      if (safe > 0) {
+        const devtools = await page.context().newCDPSession(page);
+        await devtools.send("Emulation.setSafeAreaInsetsOverride", { insets: { bottom: safe } });
+      }
+      await go(page, "Tasks");
+      await rowsLoaded(page);
+      const capsule = page.getByRole("group", { name: "Pages" });
+      const nav = page.locator(".tl-bottom-nav");
+      const gap = 12 * larger;
+      const above = async (): Promise<number> =>
+        (await edges(nav)).top - (await edges(capsule)).bottom;
+      await expect
+        .poll(async () => (await edges(nav)).bottom - (await edges(nav)).top)
+        .toBe(64 * larger + 1 + safe);
+      const end = await page.evaluate(
+        () => document.documentElement.scrollHeight - window.innerHeight,
+      );
+      expect(end).toBeGreaterThan(50);
+      for (const place of [0, end / 2, end]) {
+        // oxlint-disable-next-line no-await-in-loop -- one place after another
+        await page.evaluate((top) => window.scrollTo(0, top), place);
+        // oxlint-disable-next-line no-await-in-loop -- as above
+        await expect.poll(above).toBeCloseTo(gap, 0);
+      }
+      // At the end it's below the card, which it doesn't touch.
+      const card = await edges(page.locator(".tl-data-table__scroll"));
+      expect((await edges(capsule)).top - card.bottom).toBeCloseTo(gap, 0);
+      const last = page.locator(".tl-data-table__list .tl-data-table__stacked-row").last();
+      expect((await edges(last)).bottom).toBeLessThanOrEqual((await edges(capsule)).top);
+    }),
+  );
+
+  it("keeps the other pages' space at the foot, and every page's on a wide screen", async () => {
+    await using(390, async ({ page }) => {
+      expect(await space(page)).toBe("120px");
+      await go(page, "Settings");
+      expect(await space(page)).toBe("120px");
+    });
+    await using(1280, async ({ page }) => {
+      await go(page, "Tasks");
+      expect(await space(page)).toBe("20px");
+    });
+  });
 
   it("starts a task's details and Edit on their titles, not an action or a dropdown, narrow", () =>
     using(390, async ({ page }) => {

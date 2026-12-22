@@ -1,6 +1,6 @@
 # Tests that wait
 
-Status: in review
+Status: done
 
 ## Goal
 

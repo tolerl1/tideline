@@ -10,9 +10,7 @@ comeLate(LATE);
  * passes: then take it off this list. Any other run expects them to pass. Each is its file, then its
  * full name.
  */
-const COMPONENT_PROBLEMS: ReadonlySet<string> = new Set([
-  "src/components/data-table/DataTable.browser.test.tsx > long text > hides when the table's box scrolls or the window resizes",
-]);
+const COMPONENT_PROBLEMS: ReadonlySet<string> = new Set([]);
 
 beforeEach(({ task }) => {
   if (COMPONENT_PROBLEMS.has(task.fullName)) {

@@ -146,6 +146,9 @@ describe("the navigation guideline", () => {
     ]) {
       expect(nav).toContain(phrase);
     }
+    // The title that takes focus, and its CSS (D-471).
+    expect(nav.replaceAll(/\s+/g, " ")).toContain('Give the heading `tabindex="-1"`');
+    expect(nav).toMatch(/h1\[tabindex="-1"\]:focus \{\s+outline: none;/);
     expect(read("bottom-nav")).toContain("**At most four `items` beside More,**");
   });
 
@@ -160,6 +163,27 @@ describe("the navigation guideline", () => {
     );
     expect(guide).toContain("its current tab is `--accent-text` with a short line");
     expect(read("toast")).toContain("to 96px while it's showing");
+  });
+});
+
+describe("the data table guideline", () => {
+  const table = read("data-table").replaceAll(/\s+/g, " ");
+
+  it("says when to use each phone footer (D-470)", () => {
+    expect(table).toContain(
+      "**Capsule:** when the table is the page's main content and the last thing on it.",
+    );
+    expect(table).toContain(
+      "**Pager row:** when the table shares the page or has something below it.",
+    );
+  });
+
+  it("says how much space keeps the capsule in place, as the example does (D-469)", () => {
+    const space = "padding-bottom: calc(4rem + 1px + 0.75rem + env(safe-area-inset-bottom));";
+    expect(table).toContain("**Leave the right space under a table with a capsule,**");
+    expect(table).toContain(space);
+    const example = join(import.meta.dirname, "..", "examples", "basic", "src", "styles.css");
+    expect(readFileSync(example, "utf8")).toContain(space);
   });
 });
 

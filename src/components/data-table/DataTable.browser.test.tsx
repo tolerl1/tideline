@@ -653,6 +653,21 @@ const SIX: DataTableColumn<Trail>[] = [
   { key: "id", label: "Code" },
 ];
 
+/** Long enough for a rested mouse's tooltip to have shown: half a second, and what a late run adds. */
+const RESTED = 900;
+const rested = async (): Promise<void> => new Promise((done) => setTimeout(done, RESTED));
+/** The table on a page that scrolls, with cut-off text in its first column, and room to stay wide. */
+const drawScrolling = async (
+  props: Partial<React.ComponentProps<typeof Trails>> = {},
+): Promise<HTMLElement> => {
+  await render(
+    <div style={{ blockSize: 2000 }}>
+      <Trails rows={LONG} columns={NARROW} {...props} />
+    </div>,
+  );
+  return query(".tl-data-table__text");
+};
+
 describe("long text", () => {
   it("ends in … on one line, and shows the full text after hovering it", async () => {
     await render(<Trails rows={LONG} columns={NARROW} />);
@@ -799,6 +814,103 @@ describe("long text", () => {
     await expect.poll(tipShown).not.toBe(null);
     await page.viewport(670, 800);
     await expect.poll(tipShown).toBe(null);
+  });
+
+  it.each(["scroll", "resize"])(
+    "still shows when a late %s event comes while the mouse rests (D-472)",
+    async (type) => {
+      const text = await drawScrolling();
+      await hoverText(text);
+      await new Promise((done) => setTimeout(done, 200));
+      (type === "scroll" ? document : window).dispatchEvent(new Event(type));
+      await expect.poll(tipShown).toBe(LONG[0]!.trail);
+      // One that's open hides at once, and comes back the same way.
+      (type === "scroll" ? document : window).dispatchEvent(new Event(type));
+      await expect.poll(tipShown).toBe(null);
+      await expect.poll(tipShown).toBe(LONG[0]!.trail);
+    },
+  );
+
+  it("after a scroll, shows for the text now under a still mouse, or for none (D-472)", async () => {
+    const rows = [LONG[0]!, { ...LONG[0]!, id: "second", trail: `${LONG[0]!.trail}, again` }];
+    const text = await drawScrolling({ rows });
+    await hoverText(text);
+    await expect.poll(tipShown).toBe(rows[0]!.trail);
+    // One row further: the second row's text is where the first's was.
+    window.scrollBy(0, 44);
+    await expect.poll(tipShown).toBe(rows[1]!.trail);
+    // Past the table: nothing's there.
+    window.scrollBy(0, 300);
+    await expect.poll(tipShown).toBe(null);
+    await rested();
+    expect(tipShown()).toBe(null);
+    window.scrollTo(0, 0);
+  });
+
+  it("stays away after a scroll once the mouse has left, or something covers the text", async () => {
+    const text = await drawScrolling();
+    await hoverText(text);
+    await expect.poll(tipShown).toBe(LONG[0]!.trail);
+    await commands.moveMouse(0, 0);
+    await expect.poll(tipShown).toBe(null);
+    document.dispatchEvent(new Event("scroll"));
+    await rested();
+    expect(tipShown()).toBe(null);
+
+    await hoverText(text);
+    await expect.poll(tipShown).toBe(LONG[0]!.trail);
+    const cover = document.createElement("dialog");
+    cover.style.cssText = "position: fixed; inset: 0; inline-size: 100%; block-size: 100%";
+    document.body.append(cover);
+    cover.showModal();
+    document.dispatchEvent(new Event("scroll"));
+    await expect.poll(tipShown).toBe(null);
+    await rested();
+    expect(tipShown()).toBe(null);
+    cover.remove();
+  });
+
+  it("stays away after Escape until the mouse moves", async () => {
+    const text = await drawScrolling();
+    await hoverText(text);
+    await expect.poll(tipShown).toBe(LONG[0]!.trail);
+    await userEvent.keyboard("{Escape}");
+    expect(tipShown()).toBe(null);
+    window.scrollBy(0, 2);
+    await rested();
+    expect(tipShown()).toBe(null);
+    // Moving within the text, then a scroll.
+    const box = text.getBoundingClientRect();
+    await commands.moveMouse(box.left + 20, box.top + 6);
+    window.scrollBy(0, 2);
+    await expect.poll(tipShown).toBe(LONG[0]!.trail);
+    window.scrollTo(0, 0);
+  });
+
+  it("leaves a resting mouse's text alone once a key moves focus to a row", async () => {
+    const rows = [LONG[0]!, { ...LONG[0]!, id: "second", trail: "Short" }];
+    const text = await drawScrolling({ rows });
+    query(".tl-data-table__row").focus();
+    await hoverText(text);
+    await expect.poll(tipShown).toBe(rows[0]!.trail);
+    // To the second row, which has no cut-off text.
+    await userEvent.keyboard("{ArrowDown}");
+    document.dispatchEvent(new Event("scroll"));
+    await expect.poll(tipShown).toBe(null);
+    await rested();
+    expect(tipShown()).toBe(null);
+  });
+
+  it.skipIf(!hasTouch)("stays away after a tap's tooltip hides on a scroll", async () => {
+    await setTouch(true);
+    const text = await drawScrolling();
+    const box = text.getBoundingClientRect();
+    await commands.touch(box.left + 10, box.top + 5, 50);
+    await expect.poll(tipShown).toBe(LONG[0]!.trail);
+    document.dispatchEvent(new Event("scroll"));
+    await expect.poll(tipShown).toBe(null);
+    await rested();
+    expect(tipShown()).toBe(null);
   });
 
   it.skipIf(!hasTouch)(

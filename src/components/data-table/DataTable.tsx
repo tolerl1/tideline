@@ -181,7 +181,7 @@ export type DataTableLoading = "pager" | "scroll";
 
 /**
  * The footer: one for both layouts, or one for each. On phones, `pager` is a slim row and `capsule`
- * a floating pill; both page the same way (D-386, D-389, D-390).
+ * a floating pill; both page the same way (D-386, D-389, D-390). When to use each: D-470.
  */
 export type DataTableFooter =
   | "pager"
@@ -233,7 +233,9 @@ export interface DataTableProps<Row> extends Omit<ComponentPropsWithRef<"div">, 
    * `pager` adds Rows per page, Previous and Next below the rows (on phones, the range with
    * Previous and Next). `scroll` scrolls the rows in the table's own box and asks for more near the
    * end. `{ wide, phone }` picks one per layout, where the phone may also have `capsule`: a
-   * floating pill with Previous, "2 of 6" and Next. Leave it out to show every row.
+   * floating pill with Previous, "2 of 6" and Next. Use `capsule` when the table is the page's main
+   * content and the last thing on it, and `pager` when it shares the page or has something below it.
+   * Leave `footer` out to show every row.
    */
   footer?: DataTableFooter;
   /**
@@ -533,6 +535,9 @@ function runTip(body: HTMLElement, tip: HTMLElement, opens: boolean): () => void
   let shownFor: Element | null = null;
   /** What showed it: a tooltip shown for keyboard focus goes when that focus moves. */
   let shownBy: "pointer" | "focus" = "pointer";
+  /** Where the mouse last was on the rows, and whether it still rests there (D-472). */
+  let mouseAt: { x: number; y: number } | null = null;
+  let resting = false;
 
   const isOpen = (): boolean => tip.matches(":popover-open");
   const show = (text: Element, by: "pointer" | "focus" = "pointer"): void => {
@@ -566,8 +571,16 @@ function runTip(body: HTMLElement, tip: HTMLElement, opens: boolean): () => void
     return text !== null && body.contains(text) && isCut(text) ? text : null;
   };
 
+  const onMove = ({ pointerType, clientX: x, clientY: y }: PointerEvent): void => {
+    // Browsers also send these when what's under a still mouse changes, as in a scroll.
+    if (pointerType !== "touch" && (mouseAt?.x !== x || mouseAt.y !== y)) {
+      mouseAt = { x, y };
+      resting = true;
+    }
+  };
   const onOver = (event: PointerEvent): void => {
-    if (event.pointerType === "touch") {
+    onMove(event);
+    if (event.pointerType === "touch" || !resting) {
       return;
     }
     const text = cutAt(event.target);
@@ -588,6 +601,8 @@ function runTip(body: HTMLElement, tip: HTMLElement, opens: boolean): () => void
     if (event.pointerType === "touch") {
       return;
     }
+    mouseAt = null;
+    resting = false;
     const next = event.relatedTarget;
     if (!(next instanceof Node && (tip.contains(next) || body.contains(next)))) {
       hide();
@@ -611,6 +626,9 @@ function runTip(body: HTMLElement, tip: HTMLElement, opens: boolean): () => void
     }
   };
   const onAnyTap = (event: PointerEvent): void => {
+    if (event.pointerType === "touch") {
+      resting = false;
+    }
     const inside = event.target instanceof Node && body.contains(event.target);
     if (event.pointerType === "touch" && !inside) {
       hide();
@@ -618,6 +636,11 @@ function runTip(body: HTMLElement, tip: HTMLElement, opens: boolean): () => void
   };
   const onFocus = (event: globalThis.FocusEvent): void => {
     const row = event.target;
+    if (row instanceof Element && row.matches(":focus-visible")) {
+      // The keyboard has taken over from the mouse, until it moves.
+      resting = false;
+      window.clearTimeout(timer);
+    }
     if (!(row instanceof HTMLTableRowElement)) {
       // A control in the row (D-299).
       hide();
@@ -645,7 +668,21 @@ function runTip(body: HTMLElement, tip: HTMLElement, opens: boolean): () => void
       // This press is for the tooltip only, not a sheet or menu around the table.
       event.preventDefault();
       event.stopPropagation();
+      resting = false;
       hide();
+    }
+  };
+  /** Hides, then shows again for what's under a mouse that rests there: a scroll can come late. */
+  const settle = (): void => {
+    hide();
+    if (resting) {
+      timer = window.setTimeout(() => {
+        const text =
+          mouseAt === null ? null : cutAt(document.elementFromPoint(mouseAt.x, mouseAt.y));
+        if (text !== null) {
+          show(text);
+        }
+      }, HOVER_DELAY);
     }
   };
   const onScroll = (): void => {
@@ -653,11 +690,12 @@ function runTip(body: HTMLElement, tip: HTMLElement, opens: boolean): () => void
     if (isOpen() && shownFor !== null && focusScroll) {
       placeOver(shownFor, tip);
     } else {
-      hide();
+      settle();
     }
   };
 
   body.addEventListener("pointerover", onOver, { signal });
+  body.addEventListener("pointermove", onMove, { signal, passive: true });
   body.addEventListener("pointerleave", onLeave, { signal });
   body.addEventListener("pointerup", onTap, { signal });
   body.addEventListener("focusin", onFocus, { signal });
@@ -667,7 +705,7 @@ function runTip(body: HTMLElement, tip: HTMLElement, opens: boolean): () => void
   document.addEventListener("keydown", onKey, { signal, capture: true });
   // Captured, so it hears the table's own box scroll too.
   document.addEventListener("scroll", onScroll, { signal, capture: true });
-  window.addEventListener("resize", hide, { signal });
+  window.addEventListener("resize", settle, { signal });
   return () => {
     stop.abort();
     hide();

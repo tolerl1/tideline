@@ -254,6 +254,9 @@ DataTable's page (`stories/components/data-table.stories.tsx`), a link from
 - [x] Guidelines, stories and tests for the strip — `docs/guidelines/data-table.md`, `inputs.md`, `button.md`,
       `stories/components/data-table.stories.tsx` and `.mdx`, `src/components/forced-colors.browser.test.tsx`,
       `touch.browser.test.tsx`
+- [ ] The bar still remembers a focused action whose label the app changes while rows stay selected: a
+      resize with focus on the page can then move focus into the bar. Forget it when its button is replaced —
+      `src/components/data-table/SelectionBar.tsx`
 
 ## Later
 

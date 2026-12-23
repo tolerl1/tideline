@@ -1,6 +1,6 @@
 # DataTable toolbar strip
 
-Status: building
+Status: in review
 
 ## Goal
 
@@ -48,7 +48,7 @@ or narrower (D-042). Each holds in left-to-right and right-to-left text.
 - AC-8b: Given a resize that moves the focused action into the menu, then focus is on ⋯; given one that
   brings every action back while ⋯ has focus or its menu is open, then the menu closes and focus is on
   the last action; any other resize that changes what an open menu holds closes it with focus on ⋯;
-  the toolbar always has exactly one Tab stop. Test: `ToolbarRow.browser.test.tsx` "keeps focus and one Tab stop as actions move into the menu and back"
+  the toolbar always has exactly one Tab stop. Test: `ToolbarRow.browser.test.tsx` "keeps focus and one Tab stop as actions move into the menu and back"; "leaves focus where it is when it isn't in the bar"; "leaves focus on the page when a selection ended with focus in the bar"
 - AC-9: Given selectable rows (through `selectionActions` or `onSelectionChange` alone), no search and
   none selected, with or without View, then the strip shows the app's
   `noneSelected` words ("No rows selected") in `--muted-foreground` where the count will be, and they

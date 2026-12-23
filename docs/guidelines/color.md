@@ -139,8 +139,9 @@ below 3:1, so use an `Alert`, not a soft background, around buttons and fields. 
 
 ## Charts
 
-`--chart-1` to `--chart-5` are for an app's own charts. Two of them are the positive and warning colors, so
-their order matters: see [Charts](charts.md).
+`--chart-1` to `--chart-5` are for ordinary series in an app's own charts, used in order. A series that means
+good, warning or danger uses that status color, and background data is `--muted-foreground`: see
+[Charts](charts.md).
 
 ## High-contrast mode
 

@@ -989,26 +989,42 @@ describe("the feedback and overlays guideline (D-491)", () => {
   });
 });
 
-describe("the charts guideline (D-492)", () => {
+describe("the charts guideline (D-496, D-497)", () => {
   const text = flat("charts");
 
-  it("says what each chart color is, as the tokens have it, and the order to use them", () => {
-    const semantic = readFileSync(
-      join(import.meta.dirname, "..", "src", "tokens", "semantic.css"),
-      "utf8",
-    );
-    const rows = [...read("charts").matchAll(/^\| `--(chart-\d)` +\| `--([\w-]+)` +\|/gm)];
-    expect(rows.map(([, series]) => series)).toEqual([
+  it("uses the five in order, and other tokens for status and background data", () => {
+    const rows = [...read("charts").matchAll(/^\| ([^|]+?) +\| `--([\w-]+)`/gm)];
+    expect(rows.map(([, , token]) => token)).toEqual([
       "chart-1",
       "chart-2",
-      "chart-5",
       "chart-3",
       "chart-4",
+      "chart-5",
+      "positive",
+      "warning",
+      "danger",
+      "muted-foreground",
     ]);
-    for (const [, series = "", same = ""] of rows) {
-      expect(semantic).toContain(`--${series}: var(--${same});`);
+    expect(rows.at(-1)?.[1]).toBe("Background data: last year, a target or Other");
+    for (const phrase of [
+      "**Use the five in order,** starting from 1.",
+      "**Never show background data by its gray alone.**",
+      "3 and 4, 2 and 5, and, in light mode, 1 and 5",
+      "[1, 2, 3, 4, 5].map",
+      "`forced-color-adjust: none`",
+      "A palette of your own has to set `--chart-3` to `--chart-5` too",
+    ]) {
+      expect(text).toContain(phrase);
     }
-    expect(text).toContain("**Don't use 3 and 4 for ordinary series.**");
+  });
+
+  it("is the only word on it: no guideline still gives 3, 4 or 5 its old meaning", () => {
+    expect(flat("color")).toContain("for ordinary series in an app's own charts, used in order");
+    for (const name of ["charts", "color"]) {
+      expect(flat(name)).not.toMatch(
+        /Don't use 3 and 4|Two of them are the positive|`--chart-[345]` \| `--(positive|warning|muted)/,
+      );
+    }
   });
 
   it("says how to pass the colors on, follow the mode and label without color", () => {

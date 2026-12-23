@@ -1,12 +1,14 @@
 // Builds and packs the package the way an installer would see it, then checks what ships.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, globSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const root = join(import.meta.dirname, "..");
 const workdir = mkdtempSync(join(tmpdir(), "tideline-pack-"));
+/** The packed package, unpacked: all an app gets. */
+const unpacked = join(workdir, "package");
 
 /** Every value in an `exports` map, flattened to file paths. */
 function exportTargets(map: unknown): string[] {
@@ -39,6 +41,7 @@ beforeAll(() => {
     .split("\n")
     .filter(Boolean)
     .map((path) => path.replace(/^package\//, ""));
+  execFileSync("tar", ["-xzf", join(workdir, tarball), "-C", workdir]);
   manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 });
 
@@ -52,10 +55,11 @@ describe("the packed package", () => {
     expect(files).toContain("dist/index.d.ts");
   });
 
-  it("ships only dist, LICENSE, README.md and package.json", () => {
+  it("ships only dist, the guides, the example's code, LICENSE, README.md and package.json", () => {
     const stray = files.filter(
       (path) =>
-        !path.startsWith("dist/") && !["LICENSE", "README.md", "package.json"].includes(path),
+        !/^(dist|docs\/guidelines|examples\/basic)\//.test(path) &&
+        !["docs/agent-guide.md", "LICENSE", "README.md", "package.json"].includes(path),
     );
     expect(stray).toEqual([]);
     expect(files).toEqual(expect.arrayContaining(["LICENSE", "README.md", "package.json"]));
@@ -216,6 +220,87 @@ describe("the packed package", () => {
     const targets = exportTargets(exportsMap).map((target) => target.replace(/^\.\//, ""));
     expect(targets.length).toBeGreaterThan(0);
     expect(targets.filter((target) => !files.includes(target))).toEqual([]);
+  });
+});
+
+/** Every Markdown page in the unpacked package. */
+const pages = (): string[] => files.filter((path) => path.endsWith(".md"));
+
+/** Where a page's links go, code blocks left out. */
+const linksIn = (path: string): string[] =>
+  [
+    ...readFileSync(join(unpacked, path), "utf8")
+      .replaceAll(/^ *```[\s\S]*?^ *```/gm, "")
+      .matchAll(/\]\(([^)\s]+)\)/g),
+  ].map(([, href = ""]) => href);
+
+describe("the guides in the packed package", () => {
+  it("has every guideline and the agent guide, just as they are in the repo (D-505)", () => {
+    const guides = [
+      "docs/agent-guide.md",
+      ...globSync("docs/guidelines/*", { cwd: root }).map((path) => path.replaceAll("\\", "/")),
+    ];
+    expect(guides.length).toBeGreaterThan(40);
+    expect(files.filter((path) => path.startsWith("docs/")).toSorted()).toEqual(guides.toSorted());
+    for (const path of guides) {
+      expect(readFileSync(join(unpacked, path), "utf8")).toBe(
+        readFileSync(join(root, path), "utf8"),
+      );
+    }
+  });
+
+  it("has the example's code, without its own package, lockfile or build (D-504, D-507)", () => {
+    const code = globSync("examples/basic/{src,scripts}/**/*.*", { cwd: root });
+    expect(code).toContain("examples/basic/src/sections/Overview.tsx");
+    expect(files.filter((path) => path.startsWith("examples/")).toSorted()).toEqual(
+      [...code, "examples/basic/index.html", "examples/basic/vite.config.ts"].toSorted(),
+    );
+  });
+
+  it("links only to files in the package", () => {
+    const links = pages().flatMap((page) => linksIn(page).map((href) => ({ page, href })));
+    const inside = links.filter(({ href }) => !/^(https?:|#)/.test(href));
+    expect(inside.length).toBeGreaterThan(200);
+    expect(
+      inside.filter(({ page, href }) => {
+        const target = join(unpacked, dirname(page), href);
+        return !target.startsWith(unpacked) || !existsSync(target);
+      }),
+    ).toEqual([]);
+  });
+
+  it("never sends an agent to the repo's files, stories or decisions", () => {
+    for (const page of pages().filter((path) => path.startsWith("docs/"))) {
+      const text = readFileSync(join(unpacked, page), "utf8");
+      expect({ page, links: linksIn(page).filter((href) => /\/(blob|tree)\//.test(href)) }).toEqual(
+        {
+          page,
+          links: [],
+        },
+      );
+      expect(text).not.toMatch(/Storybook|\bstory\b|\bstories\b|\bD-\d|DECISIONS/);
+    }
+  });
+
+  it("runs nothing when an app installs it", () => {
+    const { scripts }: { scripts?: object } = JSON.parse(
+      readFileSync(join(unpacked, "package.json"), "utf8"),
+    );
+    expect(Object.keys(scripts ?? {})).not.toEqual(
+      expect.arrayContaining([expect.stringMatching(/^(pre|post)?install$/)]),
+    );
+  });
+
+  it("has the path in the README's snippet, which names no single agent (D-503)", () => {
+    const readme = readFileSync(join(unpacked, "README.md"), "utf8");
+    const snippet = /```md\n([\s\S]*?)```/.exec(readme)?.[1] ?? "";
+    const paths = [...snippet.matchAll(/`node_modules\/@tolerl1\/tideline\/([^`]+)`/g)].map(
+      ([, path]) => path,
+    );
+    expect(paths).toEqual(["docs/agent-guide.md"]);
+    expect(files).toEqual(expect.arrayContaining(paths));
+    expect(snippet).toContain("In a monorepo,");
+    expect(snippet).not.toMatch(/Claude|Codex|Copilot|Cursor|Gemini/i);
   });
 });
 

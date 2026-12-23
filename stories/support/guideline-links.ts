@@ -1,5 +1,5 @@
 // Guidelines link to each other by file name, which works on GitHub. In Storybook, those links open
-// the page that shows the guideline.
+// the page that shows the guideline, and links to the example's code open it on GitHub.
 
 /** The Storybook page that shows each file in `docs/guidelines/`. A test keeps them in step. */
 export const GUIDELINE_PAGES: Readonly<Record<string, string>> = {
@@ -50,14 +50,23 @@ export const GUIDELINE_PAGES: Readonly<Record<string, string>> = {
   "tooltip.md": "Feedback/Tooltip",
 };
 
+/** Where a link out of `docs/guidelines/`, such as to the example's code, leads on GitHub. */
+const REPO = "https://github.com/tolerl1/tideline";
+
 /**
  * Where a guideline's link goes in Storybook.
  *
  * @param href - The link as it's written, such as `tabs.md`.
- * @returns The address of that guideline's page, relative to the site so it works in a subfolder. Any
- *   other link comes back as it was.
+ * @returns The address of that guideline's page, relative to the site so it works in a subfolder. A link
+ *   to another file in the repo, such as `../../examples/basic`, goes to it on GitHub. Any other link
+ *   comes back as it was.
  */
 export function storybookHref(href: string): string {
+  if (href.startsWith("../../")) {
+    const path = href.slice("../../".length);
+    // GitHub shows files under `blob` and folders under `tree`.
+    return `${REPO}/${/\.\w+$/.test(path) ? "blob" : "tree"}/main/${path}`;
+  }
   const title = GUIDELINE_PAGES[href];
   if (title === undefined) {
     return href;

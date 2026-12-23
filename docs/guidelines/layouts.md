@@ -2,7 +2,7 @@
 
 How to put tideline's parts together into a whole page. Start with the frame in
 [Page navigation](nav.md): the sidebar, the bottom bar and the space around the page. This page covers what
-goes inside `<main>`. The [example app](https://github.com/tolerl1/tideline/tree/main/examples/basic) uses the
+goes inside `<main>`. The [example app](../../examples/basic) uses the
 same layouts and styles.
 
 tideline styles its components, not the page around them, so add these styles yourself:
@@ -92,7 +92,7 @@ main {
 ## Overview
 
 What matters now, most important first. Code:
-[`Overview.tsx`](https://github.com/tolerl1/tideline/blob/main/examples/basic/src/sections/Overview.tsx).
+[`Overview.tsx`](../../examples/basic/src/sections/Overview.tsx).
 
 1. The title, with a filter for the whole page if it has one.
 2. Key figures, in a `StatRow` of about four.
@@ -105,8 +105,8 @@ What matters now, most important first. Code:
 ## List
 
 Many items to find, sort and act on. Code:
-[`Tasks.tsx`](https://github.com/tolerl1/tideline/blob/main/examples/basic/src/sections/Tasks.tsx) and
-[`TaskTable.tsx`](https://github.com/tolerl1/tideline/blob/main/examples/basic/src/sections/TaskTable.tsx).
+[`Tasks.tsx`](../../examples/basic/src/sections/Tasks.tsx) and
+[`TaskTable.tsx`](../../examples/basic/src/sections/TaskTable.tsx).
 
 1. The title, with the action that adds an item as its `primary` button.
 2. An `Alert`, only when a change failed.
@@ -120,9 +120,9 @@ Many items to find, sort and act on. Code:
 
 A short form goes in a [`Sheet`](sheet.md), opened from the page it belongs to. A long one is its own page.
 Code: the New task sheet in
-[`Tasks.tsx`](https://github.com/tolerl1/tideline/blob/main/examples/basic/src/sections/Tasks.tsx), and the
+[`Tasks.tsx`](../../examples/basic/src/sections/Tasks.tsx), and the
 profile form in
-[`Settings.tsx`](https://github.com/tolerl1/tideline/blob/main/examples/basic/src/sections/Settings.tsx).
+[`Settings.tsx`](../../examples/basic/src/sections/Settings.tsx).
 
 1. The title.
 2. A `danger` `Alert`, only when saving failed.
@@ -136,7 +136,7 @@ profile form in
 
 ## Settings
 
-Code: [`Settings.tsx`](https://github.com/tolerl1/tideline/blob/main/examples/basic/src/sections/Settings.tsx).
+Code: [`Settings.tsx`](../../examples/basic/src/sections/Settings.tsx).
 
 1. The title, with no actions.
 2. One `Card` for each topic, the ones people change most first.

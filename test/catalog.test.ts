@@ -413,12 +413,20 @@ describe("links between guidelines", () => {
     expect(shown).toHaveLength(files.length);
   });
 
-  it("go only to guidelines that exist, and never as plain file names", () => {
+  it("go only to guidelines or example files that exist, and never as plain file names", () => {
     const broken = files.flatMap((file) => {
       const text = read(file);
       const links = [...text.matchAll(/\]\(([^)]+)\)/g)].map(([, href = ""]) => href);
       return [
-        ...links.filter((href) => !/^(https?:|#)/.test(href) && !files.includes(href)),
+        ...links.filter(
+          (href) =>
+            !/^(https?:|#)/.test(href) &&
+            !files.includes(href) &&
+            !(
+              href.startsWith("../../examples/basic") &&
+              existsSync(join(root, "docs", "guidelines", href))
+            ),
+        ),
         ...(text.match(/docs\/guidelines\//g) ?? []),
       ].map((problem) => `${file}: ${problem}`);
     });
@@ -455,6 +463,14 @@ describe("links between guidelines", () => {
         expect(read(shared)).toContain(`](${part})`);
       }
     }
+  });
+
+  it("open the example's code on GitHub, since Storybook can't reach it (D-504)", () => {
+    const repo = "https://github.com/tolerl1/tideline";
+    expect(storybookHref("../../examples/basic")).toBe(`${repo}/tree/main/examples/basic`);
+    expect(storybookHref("../../examples/basic/src/App.tsx")).toBe(
+      `${repo}/blob/main/examples/basic/src/App.tsx`,
+    );
   });
 
   it("leave every other link alone", () => {

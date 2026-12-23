@@ -45,7 +45,7 @@ const count = deleting?.length ?? 1;
   and the selection clears. Undo brings them back in their places, unselected; focus goes back to where
   it was before the toast.
 - **When the delete really happens** is the app's choice. Either hold the server call until the toast
-  goes without Undo (the stories do this), or delete at once and restore on Undo, if your server can.
+  goes without Undo, or delete at once and restore on Undo, if your server can.
 - **One toast at a time:** a new message replaces the old, and its Undo with it. Carry out a held
   delete before you show the next message, such as a second delete or an edit's.
 - **If Undo can't put a row back in its place,** such as after a new sort or on another page, reload
@@ -109,4 +109,4 @@ const rows = editing ?? [];
 ## Not covered
 
 Editing values in cells, grouping on wide screens, arrow keys between cells, a totals row, right-click
-menus and swipe actions aren't part of the table (D-253).
+menus and swipe actions aren't part of the table.

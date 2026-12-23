@@ -36,8 +36,12 @@ React components and usage guidelines that apps install and build on.
   Advice that several components share goes in one guideline under Guidelines, linked from theirs.
   Which control to use is only in `docs/guidelines/choosing.md` (D-213): add each new control there.
   Which message or overlay to use is only in `docs/guidelines/feedback.md` (D-491): link to it.
-- Guidelines link to the example's code by its full GitHub address, since Storybook can't follow a path into
-  the repo. `layouts.md` repeats the example's CSS values, and a test keeps them the same.
+- The package ships `docs/guidelines/`, `docs/agent-guide.md` (the entry page for agents in apps) and the example's
+  code at the same paths (D-503 to D-505). Guidelines link to the example by relative path
+  (`../../examples/basic/…`), which Storybook turns into its GitHub address, and never mention stories or `D-` numbers.
+- Add each new guideline and exported component to `docs/agent-guide.md`. It also says which parts of the example are
+  only for the demo: when you add one, list it there (D-509).
+- `layouts.md` repeats the example's CSS values, and a test keeps them the same.
 - Guidelines link to each other by file name (`[Tabs](tabs.md)`). Add each new one to
   `stories/support/guideline-links.ts`, so the link works in Storybook too.
 - The sidebar's order is `storySorts` in `.storybook/main.ts`. Storybook ignores the older

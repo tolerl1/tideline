@@ -488,22 +488,20 @@ describe("the sidebar", () => {
 });
 
 describe("links between guidelines", () => {
-  it("all go to a page that exists", async () => {
-    const pages = docsPages();
-    for (const id of pages) {
-      // oxlint-disable-next-line no-await-in-loop -- one page at a time
-      const links = await onPage(id, PHONE, LIGHT, async (page) =>
-        page.evaluate(() =>
-          [...document.querySelectorAll(".sbdocs-content a[href]")]
-            .filter((link) => link.closest(".sb-story") === null)
-            .map((link) => link.getAttribute("href") ?? ""),
-        ),
-      );
-      const broken = links.filter(
-        (href) => !/^(https?:|#)/.test(href) && !pages.includes(href.replace("./?path=/docs/", "")),
-      );
-      expect({ id, broken }).toEqual({ id, broken: [] });
-    }
+  const pages = docsPages();
+
+  it.each(pages)("all go to a page that exists, from %s", async (id) => {
+    const links = await onPage(id, PHONE, LIGHT, async (page) =>
+      page.evaluate(() =>
+        [...document.querySelectorAll(".sbdocs-content a[href]")]
+          .filter((link) => link.closest(".sb-story") === null)
+          .map((link) => link.getAttribute("href") ?? ""),
+      ),
+    );
+    const broken = links.filter(
+      (href) => !/^(https?:|#)/.test(href) && !pages.includes(href.replace("./?path=/docs/", "")),
+    );
+    expect({ id, broken }).toEqual({ id, broken: [] });
   });
 
   it("open the page when clicked, with the site in a subfolder", async () => {

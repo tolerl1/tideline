@@ -12,12 +12,15 @@ this repo, Storybook or the web. What it reads always matches the installed vers
 
 - AC-1 (guidelines): Given the packed package, then every file in `docs/guidelines/` is in it, at the same path
   and with the same content. `docs/guidelines/` stays the only source: nothing is copied or generated.
+  Test: `package.test.ts`: "has every guideline and the agent guide, just as they are in the repo".
 - AC-2 (example): The package also has the example app's code: `examples/basic/src/`, `scripts/`, `index.html`
   and `vite.config.ts`, and not its `package.json`, lockfile, build or installed packages.
+  Test: `package.test.ts`: "has the example's code, without its own package, lockfile or build".
 - AC-3 (links): Every relative link in the packed guidelines, entry page and README goes to a file or folder in the
   package. No link in the guidelines or entry page goes to this repo's files on GitHub. In Storybook, links to the
   example's code still open it on GitHub. The guidelines and entry page don't send readers to stories or
   `DECISIONS.md`, which aren't in the package.
+  Test: `package.test.ts`: "links only to files in the package" and "never sends an agent to the repo's files, stories or decisions"; Storybook's links in `guidelines.test.ts` and `catalog.test.ts`.
 - AC-4 (entry page): `docs/agent-guide.md` is in the package and is at most 150 lines. It covers setup (styles, fonts,
   page basics, theme), which page to read for which job, where the props are, and the few rules that matter most:
   tokens only, never restyle or copy a component, and read `choosing.md`, `feedback.md`, `layouts.md` and
@@ -25,10 +28,13 @@ this repo, Storybook or the web. What it reads always matches the installed vers
   It also says which of the example's files are the ones to learn from, and which parts are only for the demo and
   must stay out of an app: the fake server and its sample data, "Make the next request fail", "Reset sample tasks",
   and the switch between "By page" and "As you scroll".
+  Test: `agent-guide.test.ts`: "is short", "covers styles, fonts, page basics, the theme and where the props are", "says the rules that matter most", "sends agents to the four pages for whole pages first", and "the agent guide on the example app".
 - AC-5 (complete): The entry page links to every guideline and names every component that `src/index.ts` exports.
+  Test: `agent-guide.test.ts`: "links to every guideline" and "names every exported component, beside the page to read for it".
 - AC-6 (snippet): The README has a short snippet for an app's own `AGENTS.md`. It names no single agent, and the
   path in it exists in the package. It says to look from the app's own folder, for apps in a monorepo. The snippet is the only thing that points agents there: the package has no
   install script that runs in an app, and nothing writes to the app.
+  Test: `package.test.ts`: "has the path in the README's snippet, which names no single agent" and "runs nothing when an app installs it".
 - AC-7 (tried for real): A fresh agent gets a small app with the unpacked package installed, no web tools and no copy
   of this repo. The app's `AGENTS.md` holds only the README snippet, and the task doesn't mention the guide. The agent
   builds an overview page with a chart, a list page and a settings page for a made-up app, and lists what it had to
@@ -74,10 +80,10 @@ own rules, in an app with React and Vite already installed.
 
 ## Tasks
 
-- [ ] T1: Ship the guidelines and example code; relative links; Storybook's GitHub links — `package.json`,
+- [x] T1: Ship the guidelines and example code; relative links; Storybook's GitHub links — `package.json`,
       `docs/guidelines/layouts.md`, `table-patterns.md`, `stories/support/guideline-links.ts`, `AGENTS.md`, `test/package.test.ts`,
       `test/guidelines.test.ts`, `test/catalog/docs-pages.check.ts` if its link checks need it
-- [ ] T2: The entry page and the README snippet, with their tests — `docs/agent-guide.md`, `README.md`,
+- [x] T2: The entry page and the README snippet, with their tests — `docs/agent-guide.md`, `README.md`,
       `test/package.test.ts`, `test/readme.test.ts`
-- [ ] T3: First agent test; fix the guides — `docs/`
-- [ ] T4: Second agent test; fix the guides; list what's still unclear — `docs/`, `TASKS.md`
+- [x] T3: First agent test; fix the guides — `docs/`
+- [x] T4: Second agent test; fix the guides; list what's still unclear — `docs/`, `TASKS.md`

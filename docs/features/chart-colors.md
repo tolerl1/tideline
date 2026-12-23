@@ -37,8 +37,8 @@ warning. Today `--chart-3` and `--chart-4` are the positive and warning colors, 
 - AC-6 (sample chart): Storybook's Charts page shows lines, stacked bars and a ring, drawn by hand in SVG with made-up
   data. Together they use all five colors, and the lines include a dashed gray series. Every series is named in
   text. Lines also differ in dashes or markers, and touching bars and slices have a gap. Each chart has a name for
-  screen readers, and its numbers are in a table. Test: `chart-sample.browser.test.tsx`; "the charts page shows the
-  guideline and the sample chart" in `catalog.test.ts`
+  screen readers, and its numbers are in a table. Test: `chart-sample.browser.test.tsx`; "the charts page" ("shows the
+  guideline and the sample chart") in `catalog.test.ts`
 - AC-7 (every screen): The sample follows the toolbar's palette and mode. On a phone, the page doesn't scroll
   sideways, and chart text is at least 12px. In high-contrast mode, the series keep their colors on a `--card` fill,
   with their gaps and dashes. Test: "guidelines-charts--docs" and "the sample charts" in `docs-pages.check.ts`;
@@ -72,8 +72,8 @@ so that icons come from `Icon`, and it gets an exception for this one file.
 
 ## Tasks
 
-- [ ] T1: The colors and their tests — `src/tokens/`, `test/color.ts`, `test/token-names.ts`, `docs/PLAN.md`
-- [ ] T2: The guidelines — `docs/guidelines/charts.md`, `color.md`, `test/guidelines.test.ts`
-- [ ] T3: The sample chart — `stories/guidelines/`, `stories/support/`, `test/catalog.test.ts`,
+- [x] T1: The colors and their tests — `src/tokens/`, `test/color.ts`, `test/token-names.ts`, `docs/PLAN.md`
+- [x] T2: The guidelines — `docs/guidelines/charts.md`, `color.md`, `test/guidelines.test.ts`
+- [x] T3: The sample chart — `stories/guidelines/`, `stories/support/`, `test/catalog.test.ts`,
       `test/catalog/docs-pages.check.ts`
-- [ ] T4: `TASKS.md`; mark `page-guidelines.md` as `done`
+- [x] T4: `TASKS.md`; mark `page-guidelines.md` as `done`

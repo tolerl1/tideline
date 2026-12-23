@@ -73,6 +73,8 @@ React components and usage guidelines that apps install and build on.
   `--info` and the surface/text roles), never raw color values. Token names stay domain-neutral;
   apps define their own aliases.
 - A new palette is token values only: one file under `src/tokens/palettes/`, no component changes.
+- Any change to `--chart-1` to `--chart-5` or a status color keeps the distances in `tokens.browser.test.ts`
+  (D-498). Only `stories/support/chart-sample.tsx` may draw its own `<svg>` in stories (D-501).
 - Palettes are selected with `data-palette` and `data-theme` on the root element.
 - Mode-specific component values are `--tl-*` custom properties set in
   `:where(:root, [data-theme="light"])` and then `:where([data-theme="dark"])` blocks, so a

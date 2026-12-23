@@ -5,9 +5,9 @@ import "../tokens.css";
 import "../components.css";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { GROUPS, PAGE_NAMES, TABS } from "../../test/nav-fixtures.js";
-import { isChromium, setMedia, setSafeArea } from "../../test/emulate.js";
+import { isChromium, setSafeArea } from "../../test/emulate.js";
 import { findIn } from "../../test/find.js";
 import { Button } from "./button/Button.js";
 import { Input } from "./field/Input.js";
@@ -17,6 +17,12 @@ import { Sidebar } from "./nav/Sidebar.js";
 import { Popover } from "./popover/Popover.js";
 import { PickerSheet } from "./sheet/PickerSheet.js";
 import { Sheet } from "./sheet/Sheet.js";
+
+// Read final places, not ones partway through an animation. A style, not the device's reduced motion, which
+// can reach the next test file.
+const noMotion = document.createElement("style");
+noMotion.textContent = "*, *::before, *::after { animation: none !important; }";
+document.head.append(noMotion);
 
 const none = (): void => {};
 
@@ -132,10 +138,12 @@ const drawer = (dir: string): React.ReactNode => (
   </Sheet>
 );
 
-beforeEach(async () => {
+beforeEach(() => {
   window.scrollTo(0, 0);
-  // Read final places, not ones partway through an animation.
-  await setMedia({ "prefers-reduced-motion": "reduce" });
+});
+
+afterEach(async () => {
+  await setSafeArea({});
 });
 
 describe.skipIf(!isChromium)("a sheet and the safe areas", () => {

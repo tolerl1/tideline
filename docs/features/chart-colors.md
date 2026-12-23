@@ -1,6 +1,6 @@
 # Chart colors
 
-Status: building
+Status: in review
 
 ## Goal
 

@@ -56,8 +56,16 @@ const columns: DataTableColumn<Report>[] = [
   than 120px. Give the first column, which names the row, room for its usual text. A heading is cut off
   too, and its sort and filter buttons take about 80px: "Times borrowed" needs 190.
 - **`cell`** draws a cell, such as a formatted date or an amount with its unit. Keep each cell to one line. For an
-  icon beside its text, use a `<span>` with `display: inline-flex; align-items: center; gap: var(--space-1);
-  vertical-align: bottom`: without the last, the text sits higher than its neighbors'.
+  icon beside its text, make the icon 16px and wrap both in a `<span>` with this style. Without its last line, the
+  text sits higher than its neighbors':
+
+  ```css
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  vertical-align: bottom;
+  ```
+
 - **An empty value** can stay empty. If you show a dash, hide it from screen readers and give them words, such as "No
   due date".
 
@@ -174,8 +182,8 @@ rows that match: set `loading` while they load, so the rows fade and the bar run
   Escape does; it's the same in every browser, in place of the browser's own. Its name is
   `clearSearch` in `filterText`.
 - **`onFiltersChange`** gives each column a filter button beside its heading, and gets every filter
-  that's on whenever one changes. Set **`filter: false`** on a column your server can't filter, and on dates ahead,
-  such as when something is due: a date's choices only look back. Pass
+  that's on whenever one changes. Set **`filter: false`** on a column your server can't filter, and on dates
+  that are mostly ahead, such as when a loan is due: a date's choices only look back. Pass
   **`filters`** to keep them yourself, or **`defaultFilters`** to start from some.
 - **`filters`** maps a column's `key` to its filter. A `text` column's is `{ contains: "gorge" }`: a
   field that applies once typing pauses, at once on Enter, and when its panel closes. An `options`

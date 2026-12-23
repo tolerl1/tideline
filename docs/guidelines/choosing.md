@@ -23,9 +23,9 @@ page shows how to use it.
 - **`RadioGroup` or `Select`:** for fewer than four options, show them all with a `RadioGroup`. From four
   to six, use it if people should compare the options, and a `Select` if space is tight.
 - **`Checkbox` or `Switch`:** a `Checkbox` waits for a Save button, and a `Switch` doesn't.
-- **A setting with a few options that applies at once,** such as light or dark mode: a `SegmentedControl` for up to
-  four short options, or a `Select` in a settings row when its neighbors are rows too. A `RadioGroup` is for a form
-  with a Save button.
+- **A setting with a few options that applies at once,** such as light or dark mode: a `Select` in a
+  [settings row](inputs.md), even for two or three options, since the row shows its label. A `SegmentedControl` also
+  fits, where the options explain themselves: its legend isn't shown. A `RadioGroup` is for a form with a Save button.
 - **`ChoiceChipGroup` or `PickerSheet`:** a `PickerSheet` has the group built in. Use the group by itself
   in a panel, or in a sheet that asks for more than one thing.
 - **`PickerChip` and `PickerSheet`** go together: the chip shows the value, and the sheet changes it.

@@ -1020,3 +1020,16 @@ the agent for the owner to review.
 - D-501 The sample chart is the one place where stories draw their own SVG. (user)
 - D-502 In high-contrast mode, charts keep tideline's colors on their own `--card` fill: the system has too few
   colors for five series. (agent's call)
+- D-503 The guide is a plain Markdown page, `docs/agent-guide.md`, found through a README snippet for the app's
+  `AGENTS.md`; no skill file. (user)
+- D-504 The package includes the example app's code, and `layouts.md` links to it by relative path. (user)
+- D-505 The guidelines ship from `docs/guidelines/` as they are, at the same path, not copied at build time.
+  (agent's call)
+- D-506 The entry page isn't named `AGENTS.md`: this repo's agents would take `docs/AGENTS.md` for their own rules.
+  (agent's call)
+- D-507 The example's `package.json` and lockfile stay out: they describe this repo's own setup, not an app's.
+  (agent's call)
+- D-508 The example's `scripts/` ships too (one 406-byte file): `index.html` needs the boot script it copies.
+  (agent's call)
+- D-509 The entry page says which of the example's files to learn from, and which demo-only parts to leave out.
+  (user)

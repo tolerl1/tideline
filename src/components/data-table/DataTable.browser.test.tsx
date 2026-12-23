@@ -4380,14 +4380,14 @@ describe("selection", () => {
     ).toBeNull();
   });
 
-  it("has 44px checkboxes and bar buttons at 760px and narrower", async () => {
+  // The bar's buttons look shorter, with a 44px tap area: see `ToolbarRow.browser.test.tsx` (D-512).
+  it("has 44px checkboxes at 760px and narrower", async () => {
     await page.viewport(760, 800);
     await render(<Selecting />);
     await userEvent.click(checkbox("Select Cedar Hollow"));
     expect(sizeOf(labelOf(selectAllBox()))).toEqual([48, 44]);
     expect(sizeOf(labelOf(checkbox("Select Otter Bend")))[1]).toBeGreaterThanOrEqual(44);
     expect(sizeOf(labelOf(checkbox("Select Otter Bend")))[0]).toBe(48);
-    expect(barButtons().map((each) => each.getBoundingClientRect().height)).toEqual([44, 44, 44]);
   });
 });
 

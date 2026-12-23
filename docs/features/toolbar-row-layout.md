@@ -67,8 +67,8 @@ A trial of this passed the measurements in all three engines before the plan was
 ## Tasks
 
 - [x] T1: The toolbar — `src/components/data-table/data-table.css`, `ToolbarRow.browser.test.tsx` (new),
-      `DataTable.browser.test.tsx`. One existing test changes on purpose: it measures the bar's buttons as 44px
-      boxes, and now taps 44px areas
+      `DataTable.browser.test.tsx`. Two existing tests change on purpose: they measured the bar's buttons as 44px
+      boxes, and now their tap areas are measured (`touch.browser.test.tsx` too)
 - [x] T2: List rows — `src/components/list/list.css`, `List.browser.test.tsx`, `docs/guidelines/list.md` (rule 4 says
       `meta` breaks in the middle), and the bar's exception to 44px-tall buttons in `docs/guidelines/button.md`
 - [x] T3: Tick both in `TASKS.md`; mark `docs/features/agent-guide.md` done; look at Storybook and the example at phone

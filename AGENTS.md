@@ -181,6 +181,8 @@ React components and usage guidelines that apps install and build on.
   comes first: wait for the scroll before the next Tab in a test that relies on it.
 - WebKit can count the mouse as still down after many presses in one test: draw each thing a test
   compares on its own, then unmount it.
+- In WebKit, a test that presses a link and moves off it starts a drag, and the mouse stays down for the next file,
+  whose hovers then fail: give the link `draggable={false}`.
 - In WebKit a real press lands on whatever is on top: a test page with a fixed toast needs room to
   scroll each control clear of it, or a control pushed to the screen's foot is covered.
 - Vite adds its bundled stylesheet at the end of `<head>`, after `theme-boot.js`, which must come after

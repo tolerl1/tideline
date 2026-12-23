@@ -326,11 +326,20 @@ function Row({
   link?: boolean;
 }): React.ReactNode {
   const [title, meta] = words;
+  // Not draggable: in WebKit, pressing a link and moving off it starts a drag, which keeps the mouse down.
   return (
     <div dir={dir} style={{ inlineSize: `${width}px` }}>
       <List>
         <ListRow
-          title={link ? <a href="#item">{title}</a> : title}
+          title={
+            link ? (
+              <a href="#item" draggable={false}>
+                {title}
+              </a>
+            ) : (
+              title
+            )
+          }
           meta={meta}
           trailing={WORDS[dir].trailing}
         />

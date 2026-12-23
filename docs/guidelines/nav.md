@@ -12,11 +12,12 @@ import { BottomNav, Icon, Sidebar, type NavGroup, type NavItem } from "@tolerl1/
 const home: NavItem = { href: "/", label: "Home", icon: <Icon name="home" /> };
 const files: NavItem = { href: "/files", label: "Files", icon: <Icon name="folder" /> };
 const tasks: NavItem = { href: "/tasks", label: "Tasks", icon: <Icon name="check" /> };
+const people: NavItem = { href: "/people", label: "People", icon: <Icon name="user" /> };
 const settings: NavItem = { href: "/settings", label: "Settings", icon: <Icon name="settings" /> };
 
 const groups: NavGroup[] = [
   { items: [home] },
-  { heading: "Library", items: [files, tasks] },
+  { heading: "Library", items: [files, tasks, people] },
   { items: [settings] },
 ];
 

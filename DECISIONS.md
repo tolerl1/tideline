@@ -1033,3 +1033,6 @@ the agent for the owner to review.
   (agent's call)
 - D-509 The entry page says which of the example's files to learn from, and which demo-only parts to leave out.
   (user)
+- D-510 In a table, a good or bad status colors only its icon: `--warning` text falls to 4.1:1 on a selected row in light
+  mode. In a list on a card, its text has the color too. The example app follows this now, since it ships as a model.
+  (agent's call)

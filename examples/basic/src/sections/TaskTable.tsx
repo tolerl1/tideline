@@ -23,6 +23,7 @@ import {
   type TaskChanges,
 } from "../server";
 import type { Task } from "../tasks";
+import { TaskStatus } from "../TaskStatus";
 import { DeleteTasks, EditTasks } from "./TaskActions";
 
 /** Only the latest query's answer lands, so typing quickly never shows an older result. */
@@ -44,7 +45,14 @@ function columnsFor(counts: Counts): DataTableColumn<Task>[] {
   return [
     { key: "title", label: "Task", filter: true },
     { key: "project", label: "Project", type: "options", options: counts.project },
-    { key: "status", label: "Status", type: "options", options: counts.status },
+    {
+      key: "status",
+      label: "Status",
+      type: "options",
+      options: counts.status,
+      cell: (task) => <TaskStatus status={task.status} />,
+    },
+    // Most of these dates have passed, so a filter that only looks back still helps.
     { key: "due", label: "Due", type: "date" },
     {
       key: "estimate",

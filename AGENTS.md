@@ -248,6 +248,7 @@ React components and usage guidelines that apps install and build on.
   name the heading with `aria-labelledby` on its label.
 - A row's outline and fill paint under `position: sticky` cells: a pinned cell draws its own part
   of them.
+- `--warning` text is too faint on a selected table row in light mode: in a table, color a status's icon, not its text.
 - A press on a selected row must change its tint, not swap it for the plain pressed fill, or the
   press doesn't show.
 - Inline code in a guideline doesn't wrap: one longer than about 40 characters widens its Storybook

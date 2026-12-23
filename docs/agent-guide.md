@@ -22,8 +22,7 @@ Then read the page of each component you use. Each is short, except DataTable's.
 2. **Never restyle or copy a component.** Don't override `tl-` classes or `--tl-*` properties, except where a
    guideline says to.
 3. **Use tokens only,** such as `var(--card)` and `var(--space-4)`: never a raw color or size. The few fixed sizes a
-   page needs, such as its widths, are in [Page layouts](guidelines/layouts.md) and
-   [Page navigation](guidelines/nav.md).
+   page needs, such as its widths or a chart's height, are in the guideline for that part.
 4. **Use a color for what it means.** See [Using color](guidelines/color.md).
 5. **Don't guess a prop.** The types in `dist/index.d.ts` lead to each component's `.d.ts`, where every prop is
    explained.
@@ -90,6 +89,7 @@ from it and don't copy it whole.
 | [`src/sections/TaskTable.tsx`](../examples/basic/src/sections/TaskTable.tsx)                                                                                                                  | A `DataTable` whose server searches, filters, sorts and pages                                |
 | [`src/sections/TaskActions.tsx`](../examples/basic/src/sections/TaskActions.tsx)                                                                                                              | Confirming a delete, and editing one row or several                                          |
 | [`src/sections/Settings.tsx`](../examples/basic/src/sections/Settings.tsx)                                                                                                                    | A settings form, and palette and mode                                                        |
+| [`src/TaskStatus.tsx`](../examples/basic/src/TaskStatus.tsx)                                                                                                                                  | A status in a table or list, with an icon in its color                                       |
 | [`src/latest.ts`](../examples/basic/src/latest.ts)                                                                                                                                            | Dropping an answer that arrives after a newer one                                            |
 | [`index.html`](../examples/basic/index.html), [`src/main.tsx`](../examples/basic/src/main.tsx), [`vite.config.ts`](../examples/basic/vite.config.ts), [`scripts/`](../examples/basic/scripts) | Starting the theme, and loading its boot script with Vite                                    |
 
@@ -102,5 +102,6 @@ from it and don't copy it whole.
 - **"Reset sample tasks":** the item in `Tasks.tsx`'s menu, and `ResetTasks`.
 - **The switch between "By page" and "As you scroll"** in `TaskTable.tsx`. Pick one footer for each table: see
   [DataTable](guidelines/data-table.md).
+- **The reminder button** in `Overview.tsx`, "Remind me about tasks due soon": it only shows a message.
 - **Its names and shortcuts:** the `example-` classes, the `tideline-example` storage keys, and `App.tsx`'s pages kept
   in state. Use your app's own names and router.

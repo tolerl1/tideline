@@ -69,6 +69,10 @@ describe("docs/agent-guide.md", () => {
     );
     expect(styles).toEqual(["fonts.css", "tokens.css", "components.css"]);
     expect(styles.filter((name) => exports[`./${name}`] === undefined)).toEqual([]);
+    // Page basics: tideline styles its components, not the page.
+    for (const part of ["`body`", "](guidelines/layouts.md)", "](guidelines/nav.md)"]) {
+      expect(section("Setup")).toContain(part);
+    }
     for (const phrase of [
       "`viewport-fit=cover`",
       "`data-palette`",
@@ -108,6 +112,7 @@ describe("the agent guide on the example app (D-509)", () => {
       "Settings.tsx": ["Try the error states", "Make the next request fail"],
       "Tasks.tsx": ["Make the next request fail", "Reset sample tasks", "ResetTasks"],
       "TaskTable.tsx": ["By page", "As you scroll"],
+      "Overview.tsx": ["Remind me about tasks due soon"],
       "../App.tsx": ["failNext"],
     };
     for (const [file, names] of Object.entries(parts)) {

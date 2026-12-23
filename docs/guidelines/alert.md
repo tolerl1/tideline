@@ -39,7 +39,7 @@ To choose between an alert, a toast, a field's error and an empty state, see
 - **Only `danger` announces itself:** screen readers read it out as soon as it appears. Other tones
   are read when people reach them. If one appears in answer to something people did, pass
   `role="status"`.
-- **Something overdue is a `warning` here,** though its own text in a list or table is `--danger`: only a failure
+- **Something overdue is a `warning` here,** though it's `--danger` in a list or table: only a failure
   should interrupt a screen reader.
 
 ## Look

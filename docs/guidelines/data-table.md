@@ -57,7 +57,8 @@ const columns: DataTableColumn<Report>[] = [
   too, and its sort and filter buttons take about 80px: "Times borrowed" needs 190.
 - **`cell`** draws a cell, such as a formatted date or an amount with its unit. Keep each cell to one line. For an
   icon beside its text, make the icon 16px and wrap both in a `<span>` with this style. Without its last line, the
-  text sits higher than its neighbors':
+  text sits higher than its neighbors'. If the icon shows a status, color the icon and not the text, which would be
+  too faint on a selected row:
 
   ```css
   display: inline-flex;

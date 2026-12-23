@@ -13,24 +13,24 @@ search field beside it and sits 4px too high, and a ListRow's detail can break i
 - AC-1 (same height): Given a table wider than 600px, then the search field, the selection bar and View are each 44px
   tall, and all that share a line have the same top. This holds at both densities, with and without a search field,
   with and without selected rows, with a mouse and on a touch screen. Only a bar whose own buttons wrap is taller;
-  View then stays level with its top. Test: —
+  View then stays level with its top. Test: `ToolbarRow.browser.test.tsx`: "is 44px tall and level throughout" and "keeps View at the top of a bar whose own buttons wrap".
 - AC-2 (a bar on its own line): Given a bar that wraps below the search field, then View stays level with the search
-  field, and the bar is 44px tall unless its own buttons wrap. Test: —
+  field, and the bar is 44px tall unless its own buttons wrap. Test: `ToolbarRow.browser.test.tsx`: "keeps View level with search when the bar takes its own line".
 - AC-3 (tap areas): Given a touch screen or a window 760px wide or narrower, then each button in the selection bar can
-  still be tapped over a height of at least 44px, and no two buttons' areas overlap, also when they wrap. Test: —
+  still be tapped over a height of at least 44px, and no two buttons' areas overlap, also when they wrap. Test: `ToolbarRow.browser.test.tsx`: "gives each button in the bar a 44px tap area".
 - AC-4 (phones): Given the stacked layout (a table 600px wide or narrower), then the toolbar's row, Select and select
-  mode's bar keep the size and place they have today. Test: —
+  mode's bar keep the size and place they have today. Test: `ToolbarRow.browser.test.tsx`: "leaves the phone's row as it was".
 - AC-5 (detail whole): Given a ListRow whose title and `meta` don't fit on one line together, then `meta` starts a line
   of its own, whole, at the row's start edge. It wraps only if it's too long for a line by itself, and never runs out
-  of the row. The trailing value stays level with the title's first line. Test: —
+  of the row. The trailing value stays level with the title's first line. Test: `List.browser.test.tsx`: "takes its own line whole when it doesn't fit beside the title" and "wraps inside the row when it's too long for a line by itself".
 - AC-6 (rows that fit): Given a ListRow whose title and `meta` fit on one line, then every part has the same place and
   size as today, within 0.1px. One exception: where the text runs the other way from the page, the title now comes
   first from the page's start edge: English on a right-to-left page (chosen by the user), and Hebrew or Arabic on a
-  left-to-right page (the same rule, mirrored). Test: —
+  left-to-right page (the same rule, mirrored). Test: `List.browser.test.tsx`: "changes nothing in a row where both fit" and "comes after the title when the words run the other way from the page".
 - AC-7 (linked titles): Given a touch screen or a window 760px wide or narrower and a title that's a link, then its tap
   area is at least 44px tall, also with `meta` on the line below, and while the link is pressed, `meta` reads
   at 4.5:1 or more in both palettes and modes, on a card and on the page, and still shows in high-contrast mode.
-  Test: —
+  Test: `List.browser.test.tsx`: "leaves a linked title above it a 44px tap area", "keeps the detail below a pressed link at 4.5:1" and "shows the detail below a pressed link in high-contrast mode" (Chromium only).
 - AC-8 (everywhere): AC-1 to AC-7 are tested in Chromium, WebKit and the emulated iPhone, in left-to-right and
   right-to-left text. Desktop WebKit can't emulate touch, so the touch cases run in the other two.
 
@@ -66,10 +66,10 @@ A trial of this passed the measurements in all three engines before the plan was
 
 ## Tasks
 
-- [ ] T1: The toolbar — `src/components/data-table/data-table.css`, `DataTable.browser.test.tsx`,
-      `StackedLayout.browser.test.tsx`. One existing test changes on purpose: it measures the bar's buttons as 44px
+- [x] T1: The toolbar — `src/components/data-table/data-table.css`, `ToolbarRow.browser.test.tsx` (new),
+      `DataTable.browser.test.tsx`. One existing test changes on purpose: it measures the bar's buttons as 44px
       boxes, and now taps 44px areas
-- [ ] T2: List rows — `src/components/list/list.css`, `List.browser.test.tsx`, `docs/guidelines/list.md` (rule 4 says
+- [x] T2: List rows — `src/components/list/list.css`, `List.browser.test.tsx`, `docs/guidelines/list.md` (rule 4 says
       `meta` breaks in the middle), and the bar's exception to 44px-tall buttons in `docs/guidelines/button.md`
-- [ ] T3: Tick both in `TASKS.md`; mark `docs/features/agent-guide.md` done; look at Storybook and the example at phone
+- [x] T3: Tick both in `TASKS.md`; mark `docs/features/agent-guide.md` done; look at Storybook and the example at phone
       and desktop widths, light and dark, and in high-contrast mode

@@ -224,6 +224,10 @@ React components and usage guidelines that apps install and build on.
   before the next change.
 - A negative margin that hides a tap area's extra height needs matching room around it, or the area
   covers its neighbors.
+- An `inline-block` or flex item takes the page's text direction, not its words': English in a right-to-left page
+  changes order when inline parts become boxes. Test each direction with words that read that way.
+- An inline link's tap area made of padding lies under whatever comes after it: a box on the next line takes the taps
+  unless the link is positioned (`ListRow`).
 - To know whether a part had focus as React takes it away, read `document.activeElement` in a layout
   effect's cleanup: it runs just before the removal. Afterwards focus is already on the page.
 - A menu or sheet gives focus back before it says it's closed (`aria-expanded`), so anything that

@@ -366,7 +366,6 @@ describe("the shared guideline pages", () => {
     ["layouts", "Page layouts"],
     ["spacing", "Spacing and type"],
     ["feedback", "Choosing feedback and overlays"],
-    ["charts", "Charts"],
     ["not-included", "What tideline doesn't include"],
   ])("%s.md is on the %s page", (name, title) => {
     const page = readFileSync(join(root, "stories", "guidelines", `${name}.mdx`), "utf8");
@@ -388,6 +387,17 @@ function titleOf(page: string): string {
   const file = existsSync(join(root, stories)) ? stories : page;
   return /\btitle[:=] ?"([^"/]+\/[^"]+)"/.exec(readFileSync(join(root, file), "utf8"))?.[1] ?? "";
 }
+
+describe("the charts page", () => {
+  it("shows the guideline and the sample chart", () => {
+    const page = readFileSync(join(root, "stories", "guidelines", "charts.mdx"), "utf8");
+    expect(page).toContain('import guide from "../../docs/guidelines/charts.md?raw";');
+    expect(page).toContain("<Markdown>{guide}</Markdown>");
+    expect(page).toContain("<Canvas of={ChartStories.SampleCharts}");
+    expect(titleOf("stories/guidelines/charts.mdx")).toBe("Guidelines/Charts");
+    expect(read("charts.md")).toMatch(/^# Charts\n/);
+  });
+});
 
 describe("links between guidelines", () => {
   const files = globSync("*.md", { cwd: join(root, "docs", "guidelines") });
@@ -479,6 +489,7 @@ describe("icons in stories and guidelines", () => {
     const drawn = files.filter((file) =>
       /<svg(?!>`)|<\w+Icon\b/.test(readFileSync(join(root, file), "utf8")),
     );
-    expect(drawn).toEqual([]);
+    // The sample charts aren't icons, and tideline has no chart to draw them with (D-501).
+    expect(drawn).toEqual([join("stories", "support", "chart-sample.tsx")]);
   });
 });

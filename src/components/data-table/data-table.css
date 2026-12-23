@@ -122,6 +122,7 @@
 
 /* On a line that's too full even with every action in the menu, the words end in "…" (D-524). */
 .tl-data-table__bar-count,
+.tl-data-table__bar-sizer-count,
 .tl-data-table__bar-hint {
   flex: 0 1 auto;
   min-inline-size: 0;
@@ -131,7 +132,8 @@
   white-space: nowrap;
 }
 
-.tl-data-table__bar-count {
+.tl-data-table__bar-count,
+.tl-data-table__bar-sizer-count {
   font-weight: var(--weight-medium);
   font-variant-numeric: tabular-nums;
 }
@@ -162,7 +164,7 @@
   inline-size: max-content;
 }
 
-.tl-data-table__bar-sizer > .tl-data-table__bar-count {
+.tl-data-table__bar-sizer-count {
   flex: none;
   overflow: visible;
 }

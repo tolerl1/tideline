@@ -243,6 +243,18 @@ DataTable's page (`stories/components/data-table.stories.tsx`), a link from
 - [x] Keep D-253's list (cell editing, wide grouping, arrow keys between cells, totals row,
       right-click menus, swipe actions) out of every PR (D-253)
 
+### Table toolbar strip (D-515 to D-524)
+
+- [x] The wide table's toolbar is a strip inside the table's frame: search on a fill, plain actions, an ✕ named
+      "Clear selection", a plain View, 36px with a mouse and 44px on touch (D-515, D-516) —
+      `src/components/data-table/` (`DataTable.tsx`, `SelectionBar.tsx`, `ViewMenu.tsx`, `data-table.css`,
+      `ToolbarRow.browser.test.tsx`)
+- [x] Actions that don't fit go in a ⋯ menu, and a table with rows to select always has its strip, so no row
+      moves with a selection (D-517, D-518) — `SelectionBar.tsx`, `selection-text.ts`
+- [x] Guidelines, stories and tests for the strip — `docs/guidelines/data-table.md`, `inputs.md`, `button.md`,
+      `stories/components/data-table.stories.tsx` and `.mdx`, `src/components/forced-colors.browser.test.tsx`,
+      `touch.browser.test.tsx`
+
 ## Later
 
 - [ ] Decide on a server snapshot for `useTheme` if an app renders on the server —

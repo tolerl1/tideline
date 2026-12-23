@@ -95,7 +95,9 @@ and tells screen readers the control is required (`aria-required`); they skip th
 
 ## Rules
 
-1. **Fields are at least 44px tall at every width,** with 16px text so phones don't zoom in.
+1. **Fields are at least 44px tall at every width,** with 16px text so phones don't zoom in. The one
+   exception is the search field in a wide [DataTable's](data-table.md) strip, which is 36px tall with
+   14px text when there's a mouse, like the buttons beside it; on phones and touch screens it's 44px too.
 2. **Placeholders are examples, not labels.** They disappear as soon as someone types.
 3. **Error text is `--danger`; hint and label are `--muted-foreground`.** Both pass contrast on
    `--card` and `--background`, so fields can sit on a card or on the page.

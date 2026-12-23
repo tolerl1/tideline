@@ -230,6 +230,7 @@ export function SelectionBar({
     const bar = barRef.current;
     const open = bar?.querySelector<HTMLElement>(".tl-menu__list:popover-open") ?? null;
     const active = document.activeElement;
+    // Its button went with focus, which is on the page now, or still in the menu that's closing.
     const lost =
       focused.current !== null &&
       (active === null || active === document.body || open?.contains(active) === true);
@@ -238,9 +239,12 @@ export function SelectionBar({
       // Focus first: a browser that gives it back by itself may add a ring (D-451).
       moveFocus(next);
       open.hidePopover();
-    } else if (lost || (bar?.contains(active) === false && focused.current !== null)) {
+    } else if (lost) {
       moveFocus(next);
     }
+    // Only a button that's still there, with focus, counts from here on: never take focus from elsewhere.
+    const now = document.activeElement?.closest<HTMLElement>("[data-bar-key]");
+    focused.current = bar?.contains(now ?? null) === true ? (now?.dataset["barKey"] ?? null) : null;
   }, [shown, total]);
 
   // A reload or No results turns the actions off: an open ⋯ menu closes (D-523).
@@ -361,7 +365,7 @@ export function SelectionBar({
           className="tl-data-table__bar-sizer"
           data-divided={divided ? "" : undefined}
         >
-          <span className="tl-data-table__bar-count">{count}</span>
+          <span className="tl-data-table__bar-sizer-count">{count}</span>
           {actions.map((action) => (
             <Button
               key={action.label}

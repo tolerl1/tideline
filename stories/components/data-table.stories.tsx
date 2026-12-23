@@ -725,10 +725,12 @@ function named(rows: Report[]): string {
 }
 
 /**
- * Tick rows, or press Space on one, and the bar beside search offers the app's actions. Here Edit only
- * says which rows it got, and Delete says so and clears the selection, as an app would after an
- * action. Select-all covers this page; a new page clears the selection, and a search keeps only the
- * selected rows still shown.
+ * Tick rows, or press Space on one, and the strip offers the app's actions after search, then an ✕
+ * that clears the selection. Nothing moves when a selection starts or ends. Actions that don't fit on
+ * the line go in a ⋯ menu: narrow the window to see it. Here Edit and the others only say which rows
+ * they got, and Delete says so and clears the selection, as an app would after an action. Select-all
+ * covers this page; a new page clears the selection, and a search keeps only the selected rows still
+ * shown.
  */
 export const Selection = meta.story({
   render: () => {
@@ -781,12 +783,52 @@ export const Selection = meta.story({
                 setSelected([]);
               },
             },
+            {
+              label: "Mark as checked",
+              icon: <Icon name="check" />,
+              onSelect: (chosen) => setNote(`Mark ${named(chosen)} as checked`),
+            },
+            {
+              label: "Move to another region",
+              onSelect: (chosen) => setNote(`Move ${named(chosen)}`),
+            },
           ]}
         />
         <p role="status" style={{ margin: 0, color: "var(--muted-foreground)" }}>
           {note}
         </p>
       </div>
+    );
+  },
+});
+
+/**
+ * With no search field, the strip says "No rows selected" where the count will be, so it's as tall
+ * before a row is ticked as after, and no row moves. Here there's no View button either.
+ */
+export const SelectionWithoutSearch = meta.story({
+  render: () => {
+    const [selected, setSelected] = useState<string[]>([]);
+    return (
+      <DataTable
+        label="Trail reports"
+        columns={COLUMNS}
+        rows={REPORTS}
+        rowKey={(row) => row.id}
+        {...WORDING}
+        viewMenu={false}
+        selected={selected}
+        onSelectionChange={setSelected}
+        selectionActions={[
+          { label: "Edit", icon: <Icon name="edit" />, onSelect: () => {} },
+          {
+            label: "Delete",
+            icon: <Icon name="trash" />,
+            tone: "danger",
+            onSelect: () => setSelected([]),
+          },
+        ]}
+      />
     );
   },
 });
@@ -817,7 +859,7 @@ const WIDE_COLUMNS: DataTableColumn<Report>[] = COLUMNS.map((column, index) =>
 );
 
 /**
- * View, at the toolbar's end, picks the row density and the columns to show. Drag a column's edge,
+ * View, at the strip's end, picks the row density and the columns to show. Drag a column's edge,
  * or focus it and use the arrow keys, to resize it; Enter or a double-click fits it to its content,
  * and View → Reset column widths puts them back. The checkboxes and the trail's name stay in view as
  * the table scrolls sideways. This table saves the choices in the browser under its `settingsKey`,

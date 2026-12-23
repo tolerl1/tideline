@@ -176,6 +176,11 @@ below the stuck headings.
 The table never searches or filters rows itself. It tells you what people ask for, and you fetch the
 rows that match: set `loading` while they load, so the rows fade and the bar runs.
 
+Above the headings, a wide table has a **strip** inside its own frame: search at the start, the
+selection after it and View at the end. It shows when the table has a search field, View or rows to
+select, and it never scrolls sideways with the columns. Its controls are 36px tall with a mouse, and 44px
+on phones and touch screens.
+
 - **`searchLabel`** adds a search field above the table, such as "Search trails": it's the field's name
   and its placeholder. **`onSearchChange`** gets the text once typing pauses for 300ms, or at once on
   Enter. Pass **`search`** to keep it yourself, such as in the address, or **`defaultSearch`** to start
@@ -246,16 +251,20 @@ you can see.
 - **Select-all** covers only the rows that are shown: this page with the pager, or the rows loaded so far
   with endless scroll. It never selects rows on other pages or not yet loaded, and it's named to say so:
   "Select all on this page", "Select all loaded rows" or "Select all rows".
-- **The bar** appears beside search while rows are selected: "3 selected", your actions, then Clear. If
-  it doesn't fit beside search, it takes its own line, full width. It's a toolbar: one Tab stop, with
-  the arrow keys between its buttons. An action's `onSelect` gets the selected rows that are shown, in
-  the table's order. The count never says "All 3 selected".
+- **In the strip,** after search, the selection shows while rows are selected: "3 selected", your
+  actions as plain buttons, then an ✕ named "Clear selection". Actions that don't fit on the line go
+  in a ⋯ menu named "More actions", last first, so put the ones people use most first. The strip is
+  always one line and as tall with a selection as without, so no row moves when one starts or ends.
+  It's a toolbar: one Tab stop, with the arrow keys between its buttons. An action's `onSelect` gets
+  the selected rows that are shown, in the table's order. The count never says "All 3 selected".
+- **With no search field,** the strip says "No rows selected" where the count will be. A table whose
+  rows can be selected always has its strip, also with `viewMenu={false}`.
 - **What keeps it:** sorting, and loading more with endless scroll: 30 selected stay selected as more
   load, and ticking 10 of those makes 40. A new search or filter keeps only the selected rows still in the results, so the count never
   includes rows people can't see. When a search finds nothing, the selection stays as it was, but the
-  actions do nothing until rows show again; Clear still works.
+  actions do nothing until rows show again; ✕ still works.
 - **What clears it:** the first load, Try again, No data and an error; with the pager, a new page or page
-  size; and Clear. While the table reloads, the checkboxes and actions pause; Clear still works.
+  size; and ✕. While the table reloads, the checkboxes and actions pause; ✕ still works.
 - **On phones,** in the stacked layout, selecting has its own mode: see Select mode under On phones.
 - **`selected`** holds the selected rows' keys (from `rowKey`), when you keep the selection yourself,
   such as to clear it after an action. Every change, the table's own included, goes through
@@ -263,13 +272,12 @@ you can see.
 - Screen readers hear the count after each change, or "No rows selected". **`selectLabel`** names a
   row's checkbox when "Select" and its first column aren't clear enough, and **`selectionText`**
   replaces the selection's words: `selectRow`, `selectPage`, `selectLoaded`, `selectAll`, `bar`,
-  `selected`, `noneSelected` and `clear`, and on phones `start` ("Select"), `stop` ("Stop selecting"),
+  `selected`, `noneSelected`, `clear` ("Clear selection") and `more` ("More actions"), and on phones `start` ("Select"), `stop` ("Stop selecting"),
   `actions` ("Actions") and `selectAllShort` ("Select all").
 
 ## View and saved settings
 
-A **View** button ends the toolbar, and stays at the end of its first line, as tall as the search field and the
-selection bar. Its menu lets each person
+A **View** button ends the strip, a plain button as tall as the search field. Its menu lets each person
 shape the table:
 
 - **Row density:** Comfortable, or Compact for shorter rows and smaller text, to see more at once. On

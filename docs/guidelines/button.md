@@ -35,8 +35,7 @@ When there are more actions than fit, put the less common ones in a `Menu`. See 
 
 `md` (the default) fits most places. `sm` and `xs` are for dense rows and inline actions, `lg`
 for a [sheet's](sheet.md) buttons and a lone call to action. On phones and touch screens every size grows to at least 44px tall
-(and icon-only buttons 44px wide), so you don't need a separate mobile size. The buttons in a
-[DataTable's](data-table.md) selection bar are the exception: they look 36px tall there, with a 44px tap area.
+(and icon-only buttons 44px wide), so you don't need a separate mobile size.
 
 ## Icons
 

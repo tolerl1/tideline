@@ -547,6 +547,35 @@ describe.each(["ltr", "rtl"] as const)("the strip above a wide table, %s", (dir)
     expect(tabStops()).toBe(1);
   });
 
+  // AC-8b
+  it("leaves focus where it is when it isn't in the bar", async () => {
+    await page.viewport(1600, 800);
+    const table = {
+      dir,
+      searchLabel: "Search tools",
+      selectionActions: MANY,
+      selected: ["t1"],
+    } as const;
+    const screen = await render(<Tools {...table} width={1560} />);
+    await expect.poll(names).not.toContain("More actions");
+    // An action that had focus goes into the menu, then focus moves on to search.
+    button("Print the labels").focus();
+    await screen.rerender(<Tools {...table} width={640} />);
+    await expect.poll(focusedName).toBe("More actions");
+    findIn(FIELD).focus();
+    await screen.rerender(<Tools {...table} width={1560} />);
+    await expect.poll(names).not.toContain("More actions");
+    expect(document.activeElement).toBe(findIn(FIELD));
+    await screen.rerender(<Tools {...table} width={640} />);
+    await expect.poll(names).toContain("More actions");
+    expect(document.activeElement).toBe(findIn(FIELD));
+    // Nor from the page itself.
+    findIn(FIELD).blur();
+    await screen.rerender(<Tools {...table} width={1560} />);
+    await expect.poll(names).not.toContain("More actions");
+    expect(document.activeElement).toBe(document.body);
+  });
+
   // AC-9
   it.each([
     ["its actions", { selectionActions: FEW }],

@@ -208,6 +208,23 @@ optional theme after the tokens:
 @import "@tolerl1/tideline/tailwind.css";
 ```
 
+## Help coding agents use it
+
+The package includes its guidelines, the example app's code and a short
+[guide for coding agents](docs/agent-guide.md), so what an agent reads always matches the version you
+installed. Agents don't look in `node_modules` by themselves. To point them there, add this to your app's
+`AGENTS.md`, or to the instructions file your agent reads:
+
+```md
+## UI
+
+This app uses the `@tolerl1/tideline` design system. Before you build or change any UI, read
+`node_modules/@tolerl1/tideline/docs/agent-guide.md` and the pages it names for the job. They match the
+installed version. In a monorepo, look in the `node_modules` of the app's own folder.
+```
+
+tideline has no install script and never changes your app's files.
+
 ## Develop
 
 To work on tideline itself, use Node.js 26, as set in `.nvmrc`, and the pnpm version that's pinned in

@@ -125,7 +125,7 @@ Status colors describe the state of something. They never decorate.
 | ------------------------ | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `--positive`             | A good outcome, or a value moving the way you want. | Success messages, completed steps, values that are on track.                                               |
 | `--warning`              | Needs attention soon. Not broken yet.               | Approaching or past a soft limit, something due soon, a recoverable problem.                               |
-| `--danger`               | Something is wrong, or an action deletes something. | Errors, failed actions, a hard limit exceeded, delete and other destructive buttons.                       |
+| `--danger`               | Something is wrong, or an action deletes something. | Errors, failed actions, something overdue, a hard limit exceeded, delete and other destructive buttons.    |
 | `--info` / `--info-text` | Neutral information, neither good nor bad.          | Tips, notices, "for your information" messages. `--info` is the fill or marker; `--info-text` is the text. |
 
 Each status also has a soft background derived from the card color: `--positive-soft`,
@@ -167,6 +167,7 @@ use tokens.
    as a field's error message, may also sit on `--background` and on its own soft tint
    (`--danger-soft`), because it passes there. Danger buttons are different: their tinted fill
    is too faint on the light page background, so put them on cards.
+   In a table, color only a status's icon: colored text is too faint on a selected row.
    A list row with a status-toned value (`trailingTone`) sits on a card for the same reason. A stat
    tile has its own `--card` fill, so its trend can be toned anywhere: `--positive` for good,
    `--danger` for bad; see the [stat tile guideline](stat.md).

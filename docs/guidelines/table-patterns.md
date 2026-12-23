@@ -6,7 +6,8 @@ delete with a confirmation and Undo, and one edit form for any number of rows. C
 
 ## Delete, with a confirmation and Undo
 
-Offer Delete as a row action and a selection action, with `tone: "danger"`. Pressing it asks first:
+Offer Delete as a row action, with `tone: "danger"`, and as a selection action too if people may delete several at
+once. Pressing it asks first:
 
 ```tsx
 // `deleting` holds the rows to delete, or null while the sheet is closed.
@@ -31,7 +32,7 @@ const count = deleting?.length ?? 1;
 />;
 ```
 
-- **Ask with the count:** "Delete 2 trails?", or "Delete this trail?" for one, whether it came from a
+- **Ask with the count:** "Delete 2 trails?", or "Delete this trail?" for one, or its name, whether it came from a
   row's ⋯ or the selection bar. Say that Undo follows.
 - **Cancel is focused** when it opens, so a stray Enter deletes nothing. Side by side on wide screens,
   Delete stacks above Cancel on phones (the `alertdialog` role does that, see
@@ -45,7 +46,7 @@ const count = deleting?.length ?? 1;
   and the selection clears. Undo brings them back in their places, unselected; focus goes back to where
   it was before the toast.
 - **When the delete really happens** is the app's choice. Either hold the server call until the toast
-  goes without Undo (the stories do this), or delete at once and restore on Undo, if your server can.
+  goes without Undo, or delete at once and restore on Undo, if your server can.
 - **One toast at a time:** a new message replaces the old, and its Undo with it. Carry out a held
   delete before you show the next message, such as a second delete or an edit's.
 - **If Undo can't put a row back in its place,** such as after a new sort or on another page, reload
@@ -109,4 +110,4 @@ const rows = editing ?? [];
 ## Not covered
 
 Editing values in cells, grouping on wide screens, arrow keys between cells, a totals row, right-click
-menus and swipe actions aren't part of the table (D-253).
+menus and swipe actions aren't part of the table.

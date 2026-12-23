@@ -9,7 +9,13 @@
     "url": "git+https://github.com/tolerl1/tideline.git"
   },
   "files": [
-    "dist"
+    "dist",
+    "docs/agent-guide.md",
+    "docs/guidelines",
+    "examples/basic/index.html",
+    "examples/basic/scripts",
+    "examples/basic/src",
+    "examples/basic/vite.config.ts"
   ],
   "type": "module",
   "sideEffects": [

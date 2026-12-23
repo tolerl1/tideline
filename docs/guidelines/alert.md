@@ -39,6 +39,8 @@ To choose between an alert, a toast, a field's error and an empty state, see
 - **Only `danger` announces itself:** screen readers read it out as soon as it appears. Other tones
   are read when people reach them. If one appears in answer to something people did, pass
   `role="status"`.
+- **Something overdue is a `warning` here,** though it's `--danger` in a list or table: only a failure
+  should interrupt a screen reader.
 
 ## Look
 
@@ -52,6 +54,8 @@ text. The tint is 14% over `--card` in light mode, and 10% over `--background` i
 2. **One or two actions at most.** Use `outline` or `ghost` buttons, or `primary` for the one that
    solves it. They move below the message when space is tight. Keep `danger` buttons out: they're
    tested on cards only.
-3. **Take it away once it no longer applies.** To let people dismiss it, put a "Dismiss" button in
+3. **To go to another page, put a link in `actions`,** not a button: underlined, in `--foreground`, and at least 44px
+   tall on phones and touch screens.
+4. **Take it away once it no longer applies.** To let people dismiss it, put a "Dismiss" button in
    `actions`.
-4. **Don't stack alerts.** Sum them up in one.
+5. **Don't stack alerts.** Sum them up in one.

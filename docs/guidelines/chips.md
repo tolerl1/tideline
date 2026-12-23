@@ -33,6 +33,8 @@ and a controlled `value` with `onChange`. Labels can be text or text with an ico
    36px on desktop and grow to 44px on phones and touch screens.
 2. **Keep labels short.** [`ChoiceChip`](choice-chip.md) and
    [`SegmentedControl`](segmented-control.md) say what happens to long ones.
-3. **Don't use a chip to show status.** A status gets text and an icon in the status color, on a
-   card (see [Using color](color.md)), not a colored chip.
+3. **Never color a chip to show status.** A status that's good or bad, such as Overdue, gets text and an icon in
+   the status color, on a card (see [Using color](color.md)). In a table, only the icon gets the color, since
+   colored text is too faint on a selected row. One that's neither, such as In progress, is plain
+   text in a table, and plain text or a [`Badge`](badge.md) in a list.
 4. **Don't restyle chips with raw colors.** Use the tokens.

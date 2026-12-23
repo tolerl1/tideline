@@ -2,7 +2,7 @@
 
 How to put tideline's parts together into a whole page. Start with the frame in
 [Page navigation](nav.md): the sidebar, the bottom bar and the space around the page. This page covers what
-goes inside `<main>`. The [example app](https://github.com/tolerl1/tideline/tree/main/examples/basic) uses the
+goes inside `<main>`. The [example app](../../examples/basic) uses the
 same layouts and styles.
 
 tideline styles its components, not the page around them, so add these styles yourself:
@@ -75,6 +75,7 @@ main {
 - **The page's actions** share the title's row, at its end, and wrap below it on phones. Put one `primary`
   [`Button`](button.md) last, `ghost` icon buttons before it, and the rest in a [`Menu`](menu.md).
 - **A filter for the whole page,** such as a [`PickerChip`](picker-chip.md), goes there too.
+- **Where it sits:** beside the sidebar, at its start. On a very wide screen the rest stays empty.
 - **Space:** 16px (`--space-4`) at a phone's sides, or its safe area where that's larger. 24px
   (`--space-6`) between sections. See [Spacing and type](spacing.md).
 - **Loading, failed and empty** take the content's place, and the title stays. See
@@ -92,7 +93,7 @@ main {
 ## Overview
 
 What matters now, most important first. Code:
-[`Overview.tsx`](https://github.com/tolerl1/tideline/blob/main/examples/basic/src/sections/Overview.tsx).
+[`Overview.tsx`](../../examples/basic/src/sections/Overview.tsx).
 
 1. The title, with a filter for the whole page if it has one.
 2. Key figures, in a `StatRow` of about four.
@@ -100,13 +101,16 @@ What matters now, most important first. Code:
 4. Cards: a [`Meter`](meter.md), or a short [`List`](list.md) with a link to the full page.
 
 - **On phones,** the cards stack in one column, in order of importance, and the tiles wrap two to a row.
-- **From 1001px,** the cards sit side by side, a narrow one and a wide one.
+- **From 1001px,** the cards sit side by side, a narrow one and a wide one. A chart needs the wide one: if it
+  comes first, swap the two column widths.
+- **The `Alert` is for one thing people should act on,** even if a figure counts it too. Leave it out when a list on
+  the page already shows it.
 
 ## List
 
 Many items to find, sort and act on. Code:
-[`Tasks.tsx`](https://github.com/tolerl1/tideline/blob/main/examples/basic/src/sections/Tasks.tsx) and
-[`TaskTable.tsx`](https://github.com/tolerl1/tideline/blob/main/examples/basic/src/sections/TaskTable.tsx).
+[`Tasks.tsx`](../../examples/basic/src/sections/Tasks.tsx) and
+[`TaskTable.tsx`](../../examples/basic/src/sections/TaskTable.tsx).
 
 1. The title, with the action that adds an item as its `primary` button.
 2. An `Alert`, only when a change failed.
@@ -120,9 +124,9 @@ Many items to find, sort and act on. Code:
 
 A short form goes in a [`Sheet`](sheet.md), opened from the page it belongs to. A long one is its own page.
 Code: the New task sheet in
-[`Tasks.tsx`](https://github.com/tolerl1/tideline/blob/main/examples/basic/src/sections/Tasks.tsx), and the
+[`Tasks.tsx`](../../examples/basic/src/sections/Tasks.tsx), and the
 profile form in
-[`Settings.tsx`](https://github.com/tolerl1/tideline/blob/main/examples/basic/src/sections/Settings.tsx).
+[`Settings.tsx`](../../examples/basic/src/sections/Settings.tsx).
 
 1. The title.
 2. A `danger` `Alert`, only when saving failed.
@@ -136,7 +140,7 @@ profile form in
 
 ## Settings
 
-Code: [`Settings.tsx`](https://github.com/tolerl1/tideline/blob/main/examples/basic/src/sections/Settings.tsx).
+Code: [`Settings.tsx`](../../examples/basic/src/sections/Settings.tsx).
 
 1. The title, with no actions.
 2. One `Card` for each topic, the ones people change most first.

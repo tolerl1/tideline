@@ -76,7 +76,7 @@ and tells screen readers the control is required (`aria-required`); they skip th
 
 - **Explain the asterisk once,** near the top of the form: "\* Required".
 - **If every field is required, don't mark each one.** Say so once before the form instead: "All
-  fields are required".
+  fields are required". Set `aria-required` on each control, so screen readers still say it there.
 - **It doesn't check anything.** Validate on submit or when a field loses focus, and put the message
   in the Field's `error`.
 - **The browser's own validation stays off,** so its popups never show. An app that wants them can set

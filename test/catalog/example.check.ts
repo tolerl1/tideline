@@ -422,6 +422,20 @@ describe("Tasks", () => {
       await page.keyboard.press("Escape");
       await rowsShow(page, 4, "Blocked");
       await rowsLoaded(page);
+      // Only the icon has the status color: colored text is too faint on a selected row.
+      const colors = await page
+        .locator('.tl-data-table .example-status[data-tone="warning"]')
+        .first()
+        .evaluate((status) => {
+          const icon = status.querySelector("svg");
+          return {
+            text: getComputedStyle(status).color,
+            icon: icon === null ? null : getComputedStyle(icon).color,
+            cell: getComputedStyle(status.closest("td") ?? document.body).color,
+          };
+        });
+      expect(colors.text).toBe(colors.cell);
+      expect(colors.icon).not.toBe(colors.cell);
 
       // Selection, with the app's action.
       await page.locator(".tl-data-table tbody input[type=checkbox]").first().check();

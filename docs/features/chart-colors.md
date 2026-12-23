@@ -1,6 +1,6 @@
 # Chart colors
 
-Status: in review
+Status: done
 
 ## Goal
 

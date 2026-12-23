@@ -39,5 +39,7 @@ whole row, so the row's other parts stay selectable and screen readers hear one 
 2. **Color is never the only signal.** The trailing text must say what the tone means ("Failed",
    "Due today", "+3"), so it still reads without the color.
 3. **Use `danger` sparingly.** It's for real problems, not for every value that goes down.
-4. **Keep it short.** A list in a card shows a handful of rows, then a link to the full set.
+4. **Keep `meta` to one short detail.** It follows the title on the same line and wraps with it, so two
+   details, such as a name and a date, break in the middle.
+5. **Keep it short.** A list in a card shows a handful of rows, then a link to the full set.
    Large, sortable sets of data aren't lists: use a [`DataTable`](data-table.md).

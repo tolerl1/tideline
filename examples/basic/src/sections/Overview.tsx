@@ -22,6 +22,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import type { Shell } from "../App";
 import { fetchSummary, type Summary } from "../server";
 import { PROJECTS, type Task } from "../tasks";
+import { STATUS_TONES, TaskStatus } from "../TaskStatus";
 
 const ALL = "all";
 const PROJECT_OPTIONS = [
@@ -73,14 +74,19 @@ function DueList({
   }
   return (
     <List>
-      {shown.map((task) => (
-        <ListRow
-          key={task.id}
-          title={task.title}
-          meta={`${task.project} · ${shortDate(task.due)}`}
-          trailing={<Badge>{task.status}</Badge>}
-        />
-      ))}
+      {shown.map((task) => {
+        const tone = STATUS_TONES[task.status];
+        return (
+          <ListRow
+            key={task.id}
+            title={task.title}
+            meta={shortDate(task.due)}
+            {...(tone === undefined
+              ? { trailing: <Badge>{task.status}</Badge> }
+              : { trailing: <TaskStatus status={task.status} />, trailingTone: tone })}
+          />
+        );
+      })}
     </List>
   );
 }

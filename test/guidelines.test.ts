@@ -869,15 +869,13 @@ describe("the page layouts guideline (D-488 to D-490)", () => {
       const section = read("layouts").split(`\n## ${page}\n`)[1]?.split("\n## ")[0] ?? "";
       expect(section).toMatch(/^1\. The title/m);
       expect(section).toContain("- **On phones,**");
-      expect(section).toContain(
-        "https://github.com/tolerl1/tideline/blob/main/examples/basic/src/",
-      );
+      expect(section).toContain("](../../examples/basic/src/");
     }
   });
 
   it("links only to example files that exist", () => {
     const pages = ["layouts", "spacing", "feedback", "charts", "not-included"].map(read).join("\n");
-    const links = [...pages.matchAll(/tideline\/(?:blob|tree)\/main\/([^)]+)\)/g)];
+    const links = [...pages.matchAll(/\]\(\.\.\/\.\.\/([^)]+)\)/g)];
     expect(links.length).toBeGreaterThan(5);
     expect(
       links.map(([, path = ""]) => path).filter((path) => !existsSync(join(root, path))),

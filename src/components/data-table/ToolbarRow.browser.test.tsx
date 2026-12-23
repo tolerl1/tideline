@@ -179,6 +179,17 @@ describe.each(["ltr", "rtl"] as const)("the strip above a wide table, %s", (dir)
   const edges = (box: DOMRect): [start: number, end: number] =>
     dir === "ltr" ? [round(box.left), round(box.right)] : [round(-box.right), round(-box.left)];
 
+  /** Search, the count, the bar's buttons and View, as they run along the line. */
+  const lineParts = (): Array<[start: number, end: number]> => [
+    ...[SEARCH, COUNT].map((part) => edges(boxOf(part))),
+    ...buttons().map((each) => edges(each.getBoundingClientRect())),
+    edges(boxOf(VIEW)),
+  ];
+  /** Whether each of them starts after the one before it ends, with the count and buttons whole. */
+  const inOrder = (): boolean =>
+    lineParts().every(([start], at, parts) => at === 0 || start >= parts[at - 1]![1]) &&
+    [findIn(COUNT), ...buttons()].every((each) => each.scrollWidth <= each.clientWidth);
+
   /** Where everything a selection mustn't move is. */
   const places = (): Record<string, unknown> => ({
     strip: stripHeight(),
@@ -421,22 +432,30 @@ describe.each(["ltr", "rtl"] as const)("the strip above a wide table, %s", (dir)
     const shown = (): number =>
       names().includes("More actions") ? names().indexOf("More actions") : labels.length;
     let last = labels.length;
+    const seen: number[] = [];
     await sequentially([1200, 900, 760, 640], async (width) => {
       await screen.rerender(<Tools {...table} width={width} selected={["t2"]} />);
-      await expect.poll(shown).toBeLessThan(last);
+      // How many fit depends on the font: wait for a line with nothing over anything else.
+      await expect.poll(() => inOrder() && round(boxOf(SEARCH).width) === 240).toBe(true);
+      expect(shown()).toBeLessThanOrEqual(last);
       last = shown();
+      seen.push(last);
       // The first ones stay, in the app's order; ⋯ and ✕ end the bar.
-      expect(names()).toEqual([...labels.slice(0, last), "More actions", "Clear selection"]);
+      expect(names()).toEqual(
+        [...labels.slice(0, last), "More actions", "Clear selection"].filter(
+          (name) => name !== "More actions" || last < labels.length,
+        ),
+      );
       // One line, nothing cut off, nothing over anything else, and nothing to scroll.
-      const parts = [SEARCH, COUNT].map((part) => edges(boxOf(part)));
-      parts.push(...buttons().map((each) => edges(each.getBoundingClientRect())));
-      parts.push(edges(boxOf(VIEW)));
-      expect(parts.every(([start], at) => at === 0 || start >= parts[at - 1]![1])).toBe(true);
+      const parts = lineParts();
       expect(parts.at(-1)![1]).toBeLessThanOrEqual(edges(boxOf(STRIP))[1] - 9);
       expect(round(boxOf(SEARCH).width)).toBe(240);
       expect(findIn(STRIP).scrollWidth).toBe(findIn(STRIP).clientWidth);
       expect(root.scrollWidth).toBe(root.clientWidth);
     });
+    // Fewer and fewer fit, and the last two never do in the narrowest box.
+    expect(new Set(seen).size).toBeGreaterThan(1);
+    expect(last).toBeLessThan(labels.length - 1);
     // The rest are in the menu, in order, with their icons and danger tone.
     await userEvent.click(button("More actions"));
     await focusInside(() => document.querySelector(`${BAR} .tl-menu__list`));
@@ -478,19 +497,37 @@ describe.each(["ltr", "rtl"] as const)("the strip above a wide table, %s", (dir)
   it("narrows search, then ends the count in …, when even ⋯ and ✕ don't fit", async () => {
     await page.viewport(1280, 800);
     const long = {
-      selected: (count: number) => `${count} of the tools in this long list are selected right now`,
+      selected: (count: number) =>
+        `${count} of the tools in this long list are selected right now, all told`,
     };
     const table = { dir, searchLabel: "Search tools", selectionActions: MANY } as const;
     const screen = await render(
-      <Tools {...table} width={760} selectionText={long} selected={["t1"]} />,
+      <Tools {...table} width={1100} selectionText={long} selected={["t1"]} />,
     );
-    await expect.poll(names).toEqual(["More actions", "Clear selection"]);
-    // Search gives way first; the words are still whole.
-    await expect.poll(() => round(boxOf(SEARCH).width)).toBeLessThan(240);
+    /** The widest box, in steps of 20px, where search has given way: it depends on the font. */
+    const narrowFrom = async (width: number): Promise<number> => {
+      await screen.rerender(
+        <Tools {...table} width={width} selectionText={long} selected={["t1"]} />,
+      );
+      // Search narrows only once every action is in the menu.
+      await expect
+        .poll(() => inOrder() && (round(boxOf(SEARCH).width) === 240 || names().length === 2))
+        .toBe(true);
+      return round(boxOf(SEARCH).width) < 240 || width <= 620 ? width : narrowFrom(width - 20);
+    };
+    const tight = await narrowFrom(1100);
+    // Search gives way last, after every action, and first before the words, which are still whole.
+    expect(round(boxOf(SEARCH).width)).toBeLessThan(240);
     expect(round(boxOf(SEARCH).width)).toBeGreaterThanOrEqual(160);
+    expect(names()).toEqual(["More actions", "Clear selection"]);
     expect(findIn(COUNT).scrollWidth).toBe(findIn(COUNT).clientWidth);
-    await screen.rerender(<Tools {...table} width={610} selectionText={long} selected={["t1"]} />);
-    await expect.poll(() => round(boxOf(SEARCH).width)).toBe(160);
+    // Still a wide table once search has no more to give.
+    expect(tight - 120).toBeGreaterThan(600);
+    await screen.rerender(
+      <Tools {...table} width={tight - 120} selectionText={long} selected={["t1"]} />,
+    );
+    // Its least width, to the pixel: the bar asks for whole pixels beside a View of any width.
+    await expect.poll(() => Math.floor(boxOf(SEARCH).width)).toBe(160);
     const count = findIn(COUNT);
     // The bar hears of the new width a moment after search does.
     await expect.poll(() => count.scrollWidth - count.clientWidth).toBeGreaterThan(0);
@@ -504,7 +541,7 @@ describe.each(["ltr", "rtl"] as const)("the strip above a wide table, %s", (dir)
     }
     expect(root.scrollWidth).toBe(root.clientWidth);
     // Search is back at its full width when the selection ends.
-    await screen.rerender(<Tools {...table} width={610} selectionText={long} />);
+    await screen.rerender(<Tools {...table} width={tight - 120} selectionText={long} />);
     await expect.poll(() => round(boxOf(SEARCH).width)).toBe(240);
   });
 

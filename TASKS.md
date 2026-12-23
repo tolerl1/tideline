@@ -268,6 +268,10 @@ DataTable's page (`stories/components/data-table.stories.tsx`), a link from
       60-second limit. With 24 busy processes it ran out of time in WebKit in 6 of 6 runs, and took 48 seconds
       in Chromium. Give each page its own test — `test/catalog/docs-pages.check.ts`
 
+- [ ] Give charts colors of their own. `--chart-3` and `--chart-4` are `--positive` and `--warning`, so an ordinary
+      series looks good or like a warning, and in light mode 2, 3 and 5 are hard to tell apart (D-492) —
+      `src/tokens/semantic.css`, `src/tokens/palettes/`, `docs/guidelines/charts.md`
+
 ### Safe areas components get wrong (D-476)
 
 Measured with an iPhone's safe areas set in Chromium. All six are fixed (D-482); the last two were found since.

@@ -123,8 +123,16 @@ props, and the guideline.
 | `Toast`                         | Confirm something that just happened, with an optional action                    | [Toast](docs/guidelines/toast.md)                        |
 | `Tooltip`                       | Show what an icon-only button does                                               | [Tooltip](docs/guidelines/tooltip.md)                    |
 
-To pick the right control for a form, a filter or a setting, see
-[Choosing a control](docs/guidelines/choosing.md). For advice that several components share, see
+To build a whole page, start with these:
+
+- [Page layouts](docs/guidelines/layouts.md): an overview, a list, a form and a settings page
+- [Spacing and type](docs/guidelines/spacing.md): which size tokens to use where
+- [Choosing a control](docs/guidelines/choosing.md): for a form, a filter or a setting
+- [Choosing feedback and overlays](docs/guidelines/feedback.md): a toast or an alert, a popover or a sheet
+- [Charts](docs/guidelines/charts.md): tideline's colors in your own chart library
+- [What tideline doesn't include](docs/guidelines/not-included.md), and what to use instead
+
+For advice that several components share, see
 [Form fields](docs/guidelines/inputs.md), [Selection controls](docs/guidelines/selection.md),
 [Chips](docs/guidelines/chips.md), and [Page navigation](docs/guidelines/nav.md).
 

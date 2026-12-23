@@ -35,6 +35,9 @@ React components and usage guidelines that apps install and build on.
   since people use them together (D-204, D-212); `InputButton` is on Input's.
   Advice that several components share goes in one guideline under Guidelines, linked from theirs.
   Which control to use is only in `docs/guidelines/choosing.md` (D-213): add each new control there.
+  Which message or overlay to use is only in `docs/guidelines/feedback.md` (D-491): link to it.
+- Guidelines link to the example's code by its full GitHub address, since Storybook can't follow a path into
+  the repo. `layouts.md` repeats the example's CSS values, and a test keeps them the same.
 - Guidelines link to each other by file name (`[Tabs](tabs.md)`). Add each new one to
   `stories/support/guideline-links.ts`, so the link works in Storybook too.
 - The sidebar's order is `storySorts` in `.storybook/main.ts`. Storybook ignores the older

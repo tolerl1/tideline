@@ -39,8 +39,8 @@ For groups, the current page, router links, icons and the page layout, see [Page
 
 ## Safe areas and toasts
 
-The bar adds the device's safe areas (such as a phone's home indicator) to its padding. Browsers
-report them only when the page asks for the full screen:
+The bar and its More sheet keep their content clear of the device's safe areas (such as a phone's home
+indicator). Browsers report them only when the page asks for the full screen:
 
 ```html
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

@@ -15,12 +15,16 @@
 .tl-popover__panel {
   box-sizing: border-box;
   position: fixed;
-  inset: auto 0.75rem 0.75rem;
+  inset: auto max(0.75rem, env(safe-area-inset-right, 0px))
+    max(0.75rem, env(safe-area-inset-bottom, 0px)) max(0.75rem, env(safe-area-inset-left, 0px));
   inline-size: auto;
   min-inline-size: min(13rem, 100vw - 1.5rem);
   max-inline-size: 20rem;
   block-size: fit-content;
-  max-block-size: calc(100dvh - 1.5rem);
+  max-block-size: calc(
+    100dvh - max(0.75rem, env(safe-area-inset-top, 0px)) -
+      max(0.75rem, env(safe-area-inset-bottom, 0px))
+  );
   margin: 0 auto;
   padding: 0.75rem;
   overflow: hidden auto;
@@ -46,7 +50,8 @@
  * Attached to the button, as a menu is (D-290): below it at its start edge, else above, else at its
  * end edge, else across the screen when it's too wide for either edge. Browsers may try only five
  * fallbacks, so height has none: at just under half the screen, the panel always fits above or below,
- * and taller content scrolls (D-117).
+ * and taller content scrolls (D-117). As in menu.css, it stops at the safe areas, so each fallback is spelled
+ * out.
  */
 @supports (anchor-scope: --tl-popover) {
   .tl-popover {
@@ -55,25 +60,79 @@
   }
 
   .tl-popover__panel {
+    --tl-popover-start: env(safe-area-inset-left, 0px);
+    --tl-popover-end: env(safe-area-inset-right, 0px);
+    /*
+     * How near each edge of the screen it may start. Without a safe area there, there's no limit (far off
+     * the screen), so it stays with a button that's partly off the screen.
+     */
+    --tl-popover-top-limit: calc(
+      env(safe-area-inset-top, 0px) - max(0px, 1px - env(safe-area-inset-top, 0px)) * 99999
+    );
+    --tl-popover-bottom-limit: calc(
+      env(safe-area-inset-bottom, 0px) - max(0px, 1px - env(safe-area-inset-bottom, 0px)) * 99999
+    );
+    --tl-popover-start-limit: calc(
+      var(--tl-popover-start) - max(0px, 1px - var(--tl-popover-start)) * 99999
+    );
+    --tl-popover-end-limit: calc(
+      var(--tl-popover-end) - max(0px, 1px - var(--tl-popover-end)) * 99999
+    );
     position-anchor: --tl-popover;
-    position-area: self-block-end span-self-inline-end;
     position-try-fallbacks:
-      flip-block,
-      flip-inline,
-      flip-block flip-inline,
-      --tl-popover-across,
-      --tl-popover-across flip-block;
-    inset: auto;
+      --tl-popover-above, --tl-popover-end, --tl-popover-above-end, --tl-popover-across,
+      --tl-popover-across-above;
+    inset-block: max(anchor(bottom) + 0.25rem, var(--tl-popover-top-limit))
+      calc(0.25rem + env(safe-area-inset-bottom, 0px));
+    inset-inline: max(anchor(self-start), var(--tl-popover-start-limit)) var(--tl-popover-end);
+    place-self: start;
     inline-size: max-content;
-    max-inline-size: min(20rem, 100vw - 1.5rem);
-    max-block-size: calc(50dvh - 2.25rem);
-    margin: 0.25rem 0;
+    max-inline-size: min(
+      20rem,
+      100vw - 1.5rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)
+    );
+    max-block-size: calc(
+      (100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / 2 - 2.25rem
+    );
+    margin: 0;
+  }
+
+  .tl-popover__panel:dir(rtl) {
+    --tl-popover-start: env(safe-area-inset-right, 0px);
+    --tl-popover-end: env(safe-area-inset-left, 0px);
   }
 }
 
+@position-try --tl-popover-above {
+  inset-block: calc(0.25rem + env(safe-area-inset-top, 0px))
+    max(anchor(top) + 0.25rem, var(--tl-popover-bottom-limit));
+  align-self: end;
+}
+
+@position-try --tl-popover-end {
+  inset-inline: var(--tl-popover-start) max(anchor(self-end), var(--tl-popover-end-limit));
+  justify-self: end;
+}
+
+@position-try --tl-popover-above-end {
+  inset-block: calc(0.25rem + env(safe-area-inset-top, 0px))
+    max(anchor(top) + 0.25rem, var(--tl-popover-bottom-limit));
+  inset-inline: var(--tl-popover-start) max(anchor(self-end), var(--tl-popover-end-limit));
+  place-self: end;
+}
+
 @position-try --tl-popover-across {
-  position-area: self-block-end span-all;
-  margin: 0.25rem 0.75rem;
+  inset-inline: var(--tl-popover-start) var(--tl-popover-end);
+  justify-self: anchor-center;
+  margin-inline: 0.75rem;
+}
+
+@position-try --tl-popover-across-above {
+  inset-block: calc(0.25rem + env(safe-area-inset-top, 0px))
+    max(anchor(top) + 0.25rem, var(--tl-popover-bottom-limit));
+  inset-inline: var(--tl-popover-start) var(--tl-popover-end);
+  place-self: end anchor-center;
+  margin-inline: 0.75rem;
 }
 
 @keyframes tl-popover-fade {

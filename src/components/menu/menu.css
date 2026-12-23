@@ -15,12 +15,16 @@
 .tl-menu__list {
   box-sizing: border-box;
   position: fixed;
-  inset: auto 0.75rem 0.75rem;
+  inset: auto max(0.75rem, env(safe-area-inset-right, 0px))
+    max(0.75rem, env(safe-area-inset-bottom, 0px)) max(0.75rem, env(safe-area-inset-left, 0px));
   inline-size: auto;
   min-inline-size: 10rem;
   max-inline-size: 20rem;
   block-size: fit-content;
-  max-block-size: calc(100dvh - 1.5rem);
+  max-block-size: calc(
+    100dvh - max(0.75rem, env(safe-area-inset-top, 0px)) -
+      max(0.75rem, env(safe-area-inset-bottom, 0px))
+  );
   margin: 0 auto;
   padding: 0.25rem;
   overflow: hidden auto;
@@ -46,7 +50,8 @@
  * Attached to the button: below it at its start edge, else above, else at its end edge, else across
  * the screen when it's too wide for either edge. Browsers may try only five fallbacks, so height
  * has none: at just under half the screen, the list always fits above or below, and a longer one
- * scrolls.
+ * scrolls. It's placed by the button's edges, not in a `position-area`, so it can stop at a safe area that
+ * the button is in. Each fallback is spelled out: a `flip-block` would swap the top and bottom safe areas.
  */
 @supports (anchor-scope: --tl-menu) {
   .tl-menu {
@@ -55,25 +60,76 @@
   }
 
   .tl-menu__list {
+    --tl-menu-start: env(safe-area-inset-left, 0px);
+    --tl-menu-end: env(safe-area-inset-right, 0px);
+    /*
+     * How near each edge of the screen it may start. Without a safe area there, there's no limit (far off
+     * the screen), so it stays with a button that's partly off the screen.
+     */
+    --tl-menu-top-limit: calc(
+      env(safe-area-inset-top, 0px) - max(0px, 1px - env(safe-area-inset-top, 0px)) * 99999
+    );
+    --tl-menu-bottom-limit: calc(
+      env(safe-area-inset-bottom, 0px) - max(0px, 1px - env(safe-area-inset-bottom, 0px)) * 99999
+    );
+    --tl-menu-start-limit: calc(
+      var(--tl-menu-start) - max(0px, 1px - var(--tl-menu-start)) * 99999
+    );
+    --tl-menu-end-limit: calc(var(--tl-menu-end) - max(0px, 1px - var(--tl-menu-end)) * 99999);
     position-anchor: --tl-menu;
-    position-area: self-block-end span-self-inline-end;
     position-try-fallbacks:
-      flip-block,
-      flip-inline,
-      flip-block flip-inline,
-      --tl-menu-across,
-      --tl-menu-across flip-block;
-    inset: auto;
+      --tl-menu-above, --tl-menu-end, --tl-menu-above-end, --tl-menu-across, --tl-menu-across-above;
+    inset-block: max(anchor(bottom) + 0.25rem, var(--tl-menu-top-limit))
+      calc(0.25rem + env(safe-area-inset-bottom, 0px));
+    inset-inline: max(anchor(self-start), var(--tl-menu-start-limit)) var(--tl-menu-end);
+    place-self: start;
     inline-size: max-content;
-    max-inline-size: min(20rem, 100vw - 1.5rem);
-    max-block-size: calc(50dvh - 2.25rem);
-    margin: 0.25rem 0;
+    max-inline-size: min(
+      20rem,
+      100vw - 1.5rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)
+    );
+    max-block-size: calc(
+      (100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / 2 - 2.25rem
+    );
+    margin: 0;
+  }
+
+  .tl-menu__list:dir(rtl) {
+    --tl-menu-start: env(safe-area-inset-right, 0px);
+    --tl-menu-end: env(safe-area-inset-left, 0px);
   }
 }
 
+@position-try --tl-menu-above {
+  inset-block: calc(0.25rem + env(safe-area-inset-top, 0px))
+    max(anchor(top) + 0.25rem, var(--tl-menu-bottom-limit));
+  align-self: end;
+}
+
+@position-try --tl-menu-end {
+  inset-inline: var(--tl-menu-start) max(anchor(self-end), var(--tl-menu-end-limit));
+  justify-self: end;
+}
+
+@position-try --tl-menu-above-end {
+  inset-block: calc(0.25rem + env(safe-area-inset-top, 0px))
+    max(anchor(top) + 0.25rem, var(--tl-menu-bottom-limit));
+  inset-inline: var(--tl-menu-start) max(anchor(self-end), var(--tl-menu-end-limit));
+  place-self: end;
+}
+
 @position-try --tl-menu-across {
-  position-area: self-block-end span-all;
-  margin: 0.25rem 0.75rem;
+  inset-inline: var(--tl-menu-start) var(--tl-menu-end);
+  justify-self: anchor-center;
+  margin-inline: 0.75rem;
+}
+
+@position-try --tl-menu-across-above {
+  inset-block: calc(0.25rem + env(safe-area-inset-top, 0px))
+    max(anchor(top) + 0.25rem, var(--tl-menu-bottom-limit));
+  inset-inline: var(--tl-menu-start) var(--tl-menu-end);
+  place-self: end anchor-center;
+  margin-inline: 0.75rem;
 }
 
 .tl-menu__item {

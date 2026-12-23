@@ -270,21 +270,23 @@ DataTable's page (`stories/components/data-table.stories.tsx`), a link from
 
 ### Safe areas components get wrong (D-476)
 
-Measured in the example with an iPhone's safe areas set in Chromium. When one is fixed, take its sheets off
-`sheetsOut` in `test/catalog/example.check.ts`.
+Measured with an iPhone's safe areas set in Chromium. All fixed but the last (D-482).
 
-- [ ] A Sheet and a PickerSheet sit 12px above the screen's foot whatever the safe area, so upright on a phone
+- [x] A Sheet and a PickerSheet sit 12px above the screen's foot whatever the safe area, so upright on a phone
       (34px) their last buttons go 1 to 5px into the home indicator's space. A very tall sheet would also start
       12px from the top, under the status bar — `src/components/sheet/sheet.css`
-- [ ] A Sheet at the end edge has a plain 16px padding at 601px and wider: on a phone's side (59px) its fields and
+- [x] A Sheet at the end edge has a plain 16px padding at 601px and wider: on a phone's side (59px) its fields and
       Close go 43 to 51px into the camera area, and its buttons 5px into the foot's. On a tablet (32px) Close goes
       16px under the status bar and the title 6px — `src/components/sheet/sheet.css`
-- [ ] With no `BottomNav`, the capsule pager floats 12px above the screen's foot, 9px into a phone's 21px on its
+- [x] With no `BottomNav`, the capsule pager floats 12px above the screen's foot, 9px into a phone's 21px on its
       side — `src/components/data-table/data-table.css`, `CapsuleDock.tsx`
-- [ ] A Menu opens up to the screen's edge: on a phone's side the ⋯ menu goes 53px into the camera area. Popover is
+- [x] A Menu opens up to the screen's edge: on a phone's side the ⋯ menu goes 53px into the camera area. Popover is
       placed the same way, though the example's stays clear — `src/components/menu/menu.css`,
       `src/components/popover/popover.css`
-- [ ] Sidebar sticks 20px from the top, so once a tablet's page scrolls, 12px of its empty top edge is under a 32px
+- [x] Sidebar sticks 20px from the top, so once a tablet's page scrolls, 12px of its empty top edge is under a 32px
       status bar (D-481). Its height limit leaves out the safe areas too — `src/components/nav/nav.css`
-- [ ] BottomNav's More sheet has no side safe areas, so on a zoomed phone's side (47px) its links would start in
+- [x] BottomNav's More sheet has no side safe areas, so on a zoomed phone's side (47px) its links would start in
       the camera area (from its CSS, not measured: the example has no More) — `src/components/nav/nav.css`
+- [ ] Tooltip and the table's full-text tooltip keep 8px from the screen's edge, not from the safe areas. Tooltip
+      never shows on touch; the full text also shows on a tap in a wide table whose rows don't open —
+      `src/components/tooltip/tooltip.css`, `Tooltip.tsx`, `src/components/data-table/DataTable.tsx`

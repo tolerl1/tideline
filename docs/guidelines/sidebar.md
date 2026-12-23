@@ -24,5 +24,7 @@ import "@tolerl1/tideline/components.css";
 For groups, the current page, router links, icons and the page layout, see [Page navigation](nav.md).
 
 - **Its landmark is named "Pages".** Change it with `aria-label`.
+- **It sticks** 20px from the top of the screen as the page scrolls, and a long one scrolls inside, 20px
+  from the foot. Both count from the device's safe areas, such as a tablet's status bar.
 - **Links** are 40px tall (at least 44px on touch screens) in 15px text, with a `--secondary` fill on
   hover, except on touch screens.

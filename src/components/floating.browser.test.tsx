@@ -34,6 +34,8 @@ interface SceneProps {
   box?: number;
   /** The room above the table. */
   above?: number;
+  /** Puts the table in the middle of a wide screen, where the toast is. */
+  centred?: boolean;
   message?: ToastMessage | null;
   duration?: number;
   onDismiss?: () => void;
@@ -48,6 +50,7 @@ function Scene({
   navStyle = {},
   box,
   above = 16,
+  centred = false,
   message = null,
   duration = 60_000,
   onDismiss = none,
@@ -71,7 +74,13 @@ function Scene({
   );
   return (
     <>
-      <div style={{ padding: `${above}px 16px 120px`, maxInlineSize: 360 }}>
+      <div
+        style={{
+          padding: `${above}px 16px 120px`,
+          maxInlineSize: 360,
+          marginInline: centred ? "auto" : undefined,
+        }}
+      >
         {box === undefined ? (
           table
         ) : (
@@ -95,6 +104,8 @@ function Scene({
   );
 }
 
+/** Where the foot of the box around the table is. */
+const foot = (): number => boxOf(findIn("[data-box]")).bottom;
 const capsule = (): HTMLElement => findIn(".tl-data-table__capsule");
 const bar = (): HTMLElement => findIn(".tl-toast__bar");
 const boxOf = (element: Element): DOMRect => element.getBoundingClientRect();
@@ -167,6 +178,51 @@ describe("the capsule and the navigation bar (D-455)", () => {
     );
     await vi.waitFor(() => expect(above(boxOf(findIn(".tl-bottom-nav")).top)).toBe(12), SLOW);
   });
+
+  // A hidden bar is a wide screen's (D-485).
+  it.skipIf(!isChromium).each([
+    ["no bar", false],
+    ["a hidden bar", true],
+  ])("floats 12px above the safe area with %s, and a toast 8px above that", async (_, nav) => {
+    await page.viewport(844, 390);
+    await setSafeArea({ bottom: 21, left: 59, right: 59 });
+    const screen = await render(<Scene nav={nav} centred />);
+    await expect.poll(() => above(window.innerHeight)).toBe(12 + 21);
+    await screen.rerender(<Scene nav={nav} centred message={SHORT} />);
+    expect(room()).toBe(8);
+    expect(above(window.innerHeight)).toBe(12 + 21);
+  });
+
+  it.skipIf(!isChromium)("keeps its place as the screen turns and the bar goes", async () => {
+    await setSafeArea({ bottom: 34 });
+    await render(<Scene nav />);
+    await expect.poll(() => above(boxOf(findIn(".tl-bottom-nav")).top)).toBe(12);
+    await page.viewport(844, 390);
+    await setSafeArea({ bottom: 21 });
+    await expect.poll(() => above(window.innerHeight)).toBe(12 + 21);
+    await page.viewport(390, 800);
+    await setSafeArea({ bottom: 34 });
+    await expect.poll(() => above(boxOf(findIn(".tl-bottom-nav")).top)).toBe(12);
+  });
+
+  it.skipIf(!isChromium)(
+    "in its own box, rises only by what the safe area covers of that box's foot",
+    async () => {
+      await setSafeArea({ bottom: 34 });
+      const screen = await render(<Scene box={400} />);
+      // Well above it.
+      await expect.poll(() => above(foot())).toBe(12);
+      // Its last 14px are in the safe area.
+      const start = 800 - 400 - 20;
+      await screen.rerender(<Scene box={400} above={start} />);
+      expect(foot()).toBe(780);
+      window.dispatchEvent(new Event("resize"));
+      await expect.poll(() => above(foot())).toBe(12 + 14);
+      // A scroll takes it clear.
+      await scrollPage(50);
+      await expect.poll(() => above(foot())).toBe(12);
+    },
+  );
 
   it("keeps 12px above its own scrolling box's foot when the bar isn't over it", async () => {
     await render(<Scene nav box={400} />);

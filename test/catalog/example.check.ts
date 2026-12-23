@@ -701,8 +701,6 @@ interface Screen {
   safe: { top: number; right: number; bottom: number; left: number };
   /** Whether the table stacks its rows there, which decides the sheets it has. */
   stacked: boolean;
-  /** The sheets that put something outside the safe areas: a component's fault, listed in TASKS.md (D-480). */
-  sheetsOut: string[];
 }
 
 const BAR_SCREENS: Screen[] = [
@@ -712,7 +710,6 @@ const BAR_SCREENS: Screen[] = [
     height: 844,
     safe: { top: 59, right: 0, bottom: 34, left: 0 },
     stacked: true,
-    sheetsOut: ["Projects", "New task", "Details", "Edit", "Delete", "Filters"],
   },
   {
     name: "a zoomed phone on its side",
@@ -720,7 +717,6 @@ const BAR_SCREENS: Screen[] = [
     height: 320,
     safe: { top: 0, right: 47, bottom: 21, left: 47 },
     stacked: true,
-    sheetsOut: ["Edit"],
   },
 ];
 const SIDEBAR_SCREENS: Screen[] = [
@@ -730,7 +726,6 @@ const SIDEBAR_SCREENS: Screen[] = [
     height: 390,
     safe: { top: 0, right: 59, bottom: 21, left: 59 },
     stacked: true,
-    sheetsOut: ["Edit"],
   },
   {
     name: "a tablet",
@@ -738,7 +733,6 @@ const SIDEBAR_SCREENS: Screen[] = [
     height: 768,
     safe: { top: 32, right: 0, bottom: 20, left: 0 },
     stacked: false,
-    sheetsOut: ["Edit"],
   },
 ];
 const SCREENS = [...BAR_SCREENS, ...SIDEBAR_SCREENS];
@@ -910,10 +904,10 @@ describe.runIf(chosenEngine() === "chromium")("safe areas", () => {
     onScreen(screen, async (page) => {
       const sidebar = page.locator(".tl-sidebar");
       expect(await outside(sidebar, screen)).toBe(0);
-      // Its empty top edge goes under a tablet's status bar once the page scrolls (D-481), not its text.
+      // And once it sticks (D-485).
       await toEnd(page);
       expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(20 + screen.safe.top);
-      expect(await partsOutside(sidebar, screen)).toEqual([]);
+      expect(await outside(sidebar, screen)).toBe(0);
       await page.getByRole("button", { name: "Remind me about tasks due soon" }).click();
       await toastSays(page, "reminder");
       expect(await outside(page.locator(".tl-toast__bar"), screen)).toBe(0);
@@ -954,10 +948,9 @@ describe.runIf(chosenEngine() === "chromium")("safe areas", () => {
     }),
   );
 
-  // A new name here is a new fault. A missing one is fixed: take it off the screen's list and TASKS.md.
-  it.each(SCREENS)("are kept by every sheet but the ones known to be wrong on $name", (screen) =>
+  it.each(SCREENS)("are kept by every sheet on $name", (screen) =>
     onScreen(screen, async (page) => {
-      expect(await sheetsOutside(page, screen)).toEqual(screen.sheetsOut);
+      expect(await sheetsOutside(page, screen)).toEqual([]);
     }),
   );
 });

@@ -84,7 +84,8 @@ The panel opens 4px below the button, lined up with its start. Where it doesn't 
 lines up with the button's end; in a window narrower than the panel, it spans the window, 12px from each
 side. This follows the text's direction, so in right-to-left text it lines up with the button's right
 edge. It's at most just under half the window tall, then it scrolls. Nothing on the page cuts it off,
-and it works inside a sheet.
+and it works inside a sheet. It never opens in a phone's safe areas (the status bar, the camera and the
+home indicator), even from a button that's partly in one.
 
 Keep the button at least 8px from the window's edges, as a page's padding does, so the panel that lines
 up with it is too.

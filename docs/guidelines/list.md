@@ -20,7 +20,7 @@ import { Card, List, ListRow } from "@tolerl1/tideline";
 | Prop           | Use it for                                                                                      |
 | -------------- | ----------------------------------------------------------------------------------------------- |
 | `title`        | What the item is. Long titles wrap. Put a link here to open the item.                           |
-| `meta`         | Quiet detail right after the title, such as a folder, a date or a count. 14px muted text.       |
+| `meta`         | Quiet detail after the title, or below it if there's no room, such as a date. 14px muted text.  |
 | `trailing`     | A short value at the end, such as a size or a status. It never wraps and uses tabular numbers.  |
 | `trailingTone` | `positive`, `warning`, `danger` or `info`: colors the trailing text by status. See Rules below. |
 | `children`     | Content under the row's top line, such as a `Meter` showing the item's progress.                |
@@ -39,7 +39,7 @@ whole row, so the row's other parts stay selectable and screen readers hear one 
 2. **Color is never the only signal.** The trailing text must say what the tone means ("Failed",
    "Due today", "+3"), so it still reads without the color.
 3. **Use `danger` sparingly.** It's for real problems, not for every value that goes down.
-4. **Keep `meta` to one short detail.** It follows the title on the same line and wraps with it, so two
-   details, such as a name and a date, break in the middle.
+4. **Keep `meta` to one short detail.** It follows the title on the same line, or takes the next one when
+   there's no room. One too long for a line by itself wraps, and could break in the middle of a date.
 5. **Keep it short.** A list in a card shows a handful of rows, then a link to the full set.
    Large, sortable sets of data aren't lists: use a [`DataTable`](data-table.md).

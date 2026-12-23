@@ -27,6 +27,11 @@
   margin-inline-start: var(--space-2);
 }
 
+/* As tall as the search field beside it, and as the selection bar (D-511). */
+.tl-data-table__view > .tl-button {
+  --tl-button-height: 2.75rem;
+}
+
 .tl-data-table__tools {
   display: flex;
   flex-wrap: wrap;
@@ -55,7 +60,10 @@
   max-inline-size: 100%;
 }
 
-/* While rows are selected: "N selected", the app's actions, then Clear, on the accent's soft tint. */
+/*
+ * While rows are selected: "N selected", the app's actions, then Clear, on the accent's soft tint. One
+ * line of buttons makes it 44px tall, like the search field (D-511).
+ */
 .tl-data-table__bar {
   box-sizing: border-box;
   display: inline-flex;
@@ -63,7 +71,7 @@
   align-items: center;
   gap: var(--space-1);
   max-inline-size: 100%;
-  padding-block: 0.1875rem;
+  padding-block: 0.4375rem;
   padding-inline: 0.75rem 0.25rem;
   border: 1px solid var(--input);
   border-radius: var(--radius-lg);
@@ -85,6 +93,29 @@
 /* Clear ends the bar. */
 .tl-data-table__bar-clear.tl-button {
   margin-inline-start: auto;
+}
+
+/*
+ * Phones and touch screens: the buttons look 36px tall, so the bar stays 44px, and an unseen part of
+ * each makes its tap area 44px tall (D-512). Lines that wrap are far enough apart for two such areas.
+ */
+@media (max-width: 760px), (pointer: coarse) {
+  .tl-data-table__bar {
+    row-gap: var(--space-2);
+    padding-block: 0.1875rem;
+  }
+
+  .tl-data-table__bar-button.tl-button {
+    position: relative;
+    min-block-size: 2.25rem;
+  }
+
+  .tl-data-table__bar-button.tl-button::after {
+    content: "";
+    position: absolute;
+    inset-block: -0.3125rem;
+    inset-inline: -1px;
+  }
 }
 
 /* The actions sit on --card, so their text is read against it, not the tint. */

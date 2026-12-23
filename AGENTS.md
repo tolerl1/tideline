@@ -181,6 +181,8 @@ React components and usage guidelines that apps install and build on.
   comes first: wait for the scroll before the next Tab in a test that relies on it.
 - WebKit can count the mouse as still down after many presses in one test: draw each thing a test
   compares on its own, then unmount it.
+- In WebKit, a test that presses a link and moves off it starts a drag, and the mouse stays down for the next file,
+  whose hovers then fail: give the link `draggable={false}`.
 - In WebKit a real press lands on whatever is on top: a test page with a fixed toast needs room to
   scroll each control clear of it, or a control pushed to the screen's foot is covered.
 - Vite adds its bundled stylesheet at the end of `<head>`, after `theme-boot.js`, which must come after
@@ -194,6 +196,8 @@ React components and usage guidelines that apps install and build on.
 - Touch, media features and safe areas belong to the browser page, which test files share one after
   another, so `test/browser-setup.ts` sets them back before every test. Set them in a test or a
   `beforeEach`, never once for a whole file (D-430).
+- High-contrast mode needs its own `afterEach(() => setForcedColors(false))`: the reset before each test comes too late
+  for the next file, whose colors all read black.
 - Browsers send `pointerover` and `pointermove` for a still mouse when a scroll changes what's under it:
   compare places before taking one for a move.
 - A mock call is recorded before React draws what follows from it: wait for the text on the page, don't
@@ -224,6 +228,10 @@ React components and usage guidelines that apps install and build on.
   before the next change.
 - A negative margin that hides a tap area's extra height needs matching room around it, or the area
   covers its neighbors.
+- An `inline-block` or flex item takes the page's text direction, not its words': English in a right-to-left page
+  changes order when inline parts become boxes. Test each direction with words that read that way.
+- An inline link's tap area made of padding lies under whatever comes after it: a box on the next line takes the taps
+  unless the link is positioned (`ListRow`).
 - To know whether a part had focus as React takes it away, read `document.activeElement` in a layout
   effect's cleanup: it runs just before the removal. Afterwards focus is already on the page.
 - A menu or sheet gives focus back before it says it's closed (`aria-expanded`), so anything that

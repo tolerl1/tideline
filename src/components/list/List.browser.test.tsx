@@ -6,8 +6,16 @@ import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
-import { isIphone, setTouch, tapScreens } from "../../../test/emulate.js";
-import { paint, sequentially, textContrast, whileForced } from "../../../test/states.js";
+import { isChromium, isIphone, setTouch, tapScreens } from "../../../test/emulate.js";
+import { findIn } from "../../../test/find.js";
+import { setForcedColors } from "../../../test/forced-colors.js";
+import {
+  paint,
+  paintedBackground,
+  sequentially,
+  textContrast,
+  whileForced,
+} from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import { Card } from "../card/Card.js";
 import { List } from "./List.js";
@@ -31,6 +39,15 @@ const TONES: Array<[ListRowTone, string]> = [
   ["danger", "danger"],
   ["info", "info-text"],
 ];
+
+/**
+ * What draws a title link's focus ring: on phones and touch screens the title does when a detail comes
+ * after it, so the ring stays clear of a detail on the next line (D-513).
+ */
+function ringed(link: Element): CSSStyleDeclaration {
+  const own = getComputedStyle(link);
+  return own.outlineStyle === "none" ? getComputedStyle(link.parentElement ?? link) : own;
+}
 
 /** A list of rows that uses every part: a link title, meta, trailing values and every tone. */
 function Rows(): React.ReactNode {
@@ -179,7 +196,7 @@ describe("List and ListRow", () => {
     // A touch screen never shows hover (D-140).
     expect(hover).toBe(isIphone ? "1px" : "2px");
     const ring = await whileForced(link, ["focus", "focus-visible"], () => {
-      const style = getComputedStyle(link);
+      const style = ringed(link);
       return [style.outlineStyle, style.outlineWidth, style.outlineOffset].join(" ");
     });
     expect(ring).toBe("solid 2px 2px");
@@ -260,6 +277,182 @@ describe("title links as tap targets", () => {
   });
 });
 
+/** Words for both text directions, so a row reads the way its page does. */
+const WORDS = {
+  ltr: {
+    short: ["Water the plants", "Tue"],
+    tight: ["Order the snack rota", "Wed, Dec 23"],
+    long: ["Update the January issue and send it to everyone", "Fri, Dec 25"],
+    wordy: ["Notes", "A detail that is far too long to fit on any single line here"],
+    trailing: "In progress",
+  },
+  rtl: {
+    short: ["השקיית הצמחים", "יום ג׳"],
+    tight: ["סידור לוח הזמנים של החטיפים", "יום ד׳, 23 בדצמבר"],
+    long: ["עדכון גיליון ינואר ושליחתו לכל חברי הקבוצה", "יום ו׳, 25 בדצמבר"],
+    wordy: ["הערות", "פרט ארוך מדי שלא יכול להיכנס בשום אופן לשורה אחת בכרטיס הזה"],
+    trailing: "בביצוע",
+  },
+} as const;
+
+/** The lines a part's text takes, as boxes. */
+function linesOf(part: Element): DOMRect[] {
+  const range = document.createRange();
+  range.selectNodeContents(part);
+  const lines: DOMRect[] = [];
+  for (const rect of range.getClientRects()) {
+    // Text of both directions on one line comes in several boxes.
+    if (rect.width > 0 && !lines.some((line) => Math.abs(line.top - rect.top) < 4)) {
+      lines.push(rect);
+    }
+  }
+  return lines;
+}
+
+const TITLE = ".tl-list-row__title";
+const META = ".tl-list-row__meta";
+const TRAILING = ".tl-list-row__trailing";
+
+/** One row in a box, with words for its direction. */
+function Row({
+  dir,
+  words,
+  width,
+  link = false,
+}: {
+  dir: "ltr" | "rtl";
+  words: readonly [string, string];
+  width: number;
+  link?: boolean;
+}): React.ReactNode {
+  const [title, meta] = words;
+  // Not draggable: in WebKit, pressing a link and moving off it starts a drag, which keeps the mouse down.
+  return (
+    <div dir={dir} style={{ inlineSize: `${width}px` }}>
+      <List>
+        <ListRow
+          title={
+            link ? (
+              <a href="#item" draggable={false}>
+                {title}
+              </a>
+            ) : (
+              title
+            )
+          }
+          meta={meta}
+          trailing={WORDS[dir].trailing}
+        />
+      </List>
+    </div>
+  );
+}
+
+describe.each(["ltr", "rtl"] as const)("a row's detail, %s (D-513)", (dir) => {
+  it.each(["tight", "long"] as const)(
+    "takes its own line whole when it doesn't fit beside the title: %s",
+    async (name) => {
+      await render(<Row dir={dir} words={WORDS[dir][name]} width={290} />);
+      const row = findIn(".tl-list-row").getBoundingClientRect();
+      const title = linesOf(findIn(TITLE));
+      const meta = linesOf(findIn(META));
+      expect(title.length > 1).toBe(name === "long");
+      expect(meta).toHaveLength(1);
+      expect(meta[0]!.top).toBeGreaterThan(title.at(-1)!.top + 10);
+      const box = findIn(META).getBoundingClientRect();
+      expect(dir === "ltr" ? box.left - row.left : row.right - box.right).toBeCloseTo(0, 0);
+      // The value at the end stays level with the title's first line.
+      expect(linesOf(findIn(TRAILING))[0]!.top).toBeCloseTo(title[0]!.top, 0);
+    },
+  );
+
+  it("wraps inside the row when it's too long for a line by itself", async () => {
+    await render(<Row dir={dir} words={WORDS[dir].wordy} width={290} />);
+    const title = linesOf(findIn(TITLE));
+    const meta = linesOf(findIn(META));
+    expect(meta.length).toBeGreaterThan(1);
+    expect(meta[0]!.top).toBeGreaterThan(title[0]!.top + 10);
+    const row = findIn(".tl-list-row");
+    expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth);
+  });
+
+  it.each([false, true])(
+    "changes nothing in a row where both fit (a linked title: %s)",
+    async (link) => {
+      // The reference is plain running text, which is what the row was.
+      const plain = document.createElement("style");
+      plain.textContent = `${TITLE}, ${META} { display: inline !important; }`;
+      const measure = (): number[] =>
+        [".tl-list-row", TITLE, META, TRAILING].flatMap((part) => {
+          const element = findIn(part);
+          const [text] = linesOf(element);
+          const row = element.closest("li")!.getBoundingClientRect();
+          return [text!.left - row.left, text!.top - row.top, text!.width, row.height];
+        });
+      await render(<Row dir={dir} words={WORDS[dir].tight} width={600} link={link} />);
+      expect(linesOf(findIn(META))[0]!.top).toBeLessThan(linesOf(findIn(TITLE))[0]!.bottom);
+      const now = measure();
+      document.head.append(plain);
+      const before = measure();
+      plain.remove();
+      for (const [index, value] of now.entries()) {
+        expect(Math.abs(value - before[index]!)).toBeLessThanOrEqual(0.1);
+      }
+    },
+  );
+
+  it("comes after the title when the words run the other way from the page", async () => {
+    const other = dir === "ltr" ? "rtl" : "ltr";
+    await render(<Row dir={dir} words={WORDS[other].tight} width={600} />);
+    const title = findIn(TITLE).getBoundingClientRect();
+    const meta = findIn(META).getBoundingClientRect();
+    const [first, second] = dir === "ltr" ? [title, meta] : [meta, title];
+    expect(first.right).toBeLessThanOrEqual(second.left);
+  });
+
+  it.each(tapScreens(320, 700))(
+    "leaves a linked title above it a 44px tap area %s",
+    async (_label, setUp) => {
+      await setUp();
+      await render(<Row dir={dir} words={WORDS[dir].tight} width={290} link />);
+      const link = findIn(`${TITLE} a`);
+      const box = link.getBoundingClientRect();
+      expect(linesOf(findIn(META))[0]!.top).toBeGreaterThan(linesOf(link)[0]!.top + 10);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      // Near the detail's start, where it would take the tap.
+      const x = dir === "ltr" ? box.left + 10 : box.right - 10;
+      for (let y = Math.ceil(box.top); y < box.bottom - 0.5; y += 1) {
+        expect(document.elementFromPoint(x, y)).toBe(link);
+      }
+    },
+  );
+
+  it.each(tapScreens(320, 700))(
+    "keeps a linked title's focus ring clear of the detail below it %s",
+    async (_label, setUp) => {
+      await setUp();
+      await render(<Row dir={dir} words={WORDS[dir].tight} width={290} link />);
+      const link = findIn(`${TITLE} a`);
+      const ring = await whileForced(link, ["focus", "focus-visible"], () => {
+        const drawn = [link, findIn(TITLE)].filter(
+          (part) => getComputedStyle(part).outlineStyle !== "none",
+        );
+        return drawn.map((part) => {
+          const { outlineWidth, outlineOffset } = getComputedStyle(part);
+          return (
+            part.getBoundingClientRect().bottom +
+            Number.parseFloat(outlineWidth) +
+            Number.parseFloat(outlineOffset)
+          );
+        });
+      });
+      expect(ring).toHaveLength(1);
+      // Capitals and digits start about 4px below the top of the detail's line.
+      expect(ring[0]!).toBeLessThanOrEqual(findIn(META).getBoundingClientRect().top + 5);
+    },
+  );
+});
+
 const combinations = PALETTES.flatMap((palette) =>
   THEMES.map((theme) => [palette, theme] as const),
 );
@@ -297,7 +490,7 @@ describe.each(combinations)("%s in %s mode", (palette, theme) => {
       async (states) =>
         whileForced(link, states, () => ({
           text: textContrast(link),
-          ring: contrast(paint(getComputedStyle(link).outlineColor), resolveToken("card")),
+          ring: contrast(paint(ringed(link).outlineColor), resolveToken("card")),
         })),
     );
     if ((hovered?.text ?? 0) < 4.5) {
@@ -308,6 +501,35 @@ describe.each(combinations)("%s in %s mode", (palette, theme) => {
     }
     expect(failures).toEqual([]);
   });
+
+  it.each([
+    ["card", "ltr"],
+    ["card", "rtl"],
+    ["background", "ltr"],
+    ["background", "rtl"],
+  ] as const)(
+    "keeps the detail below a pressed link at 4.5:1 on --%s, and lets the finger through, %s",
+    async (surface, dir) => {
+      await page.viewport(320, 700);
+      await render(
+        <div style={{ background: `var(--${surface})`, padding: "16px" }}>
+          <Row dir={dir} words={WORDS[dir].tight} width={270} link />
+        </div>,
+      );
+      const link = findIn(`${TITLE} a`);
+      const meta = findIn(META);
+      const pressed = await whileForced(link, ["active"], () => ({
+        // The upper part is over the link's fill, the rest over the surface.
+        overFill: contrast(paint(getComputedStyle(meta).color), paintedBackground(link)),
+        below: textContrast(meta),
+        place: getComputedStyle(meta).position,
+        taps: getComputedStyle(meta).pointerEvents,
+      }));
+      expect(pressed.overFill).toBeGreaterThanOrEqual(4.5);
+      expect(pressed.below).toBeGreaterThanOrEqual(4.5);
+      expect([pressed.place, pressed.taps]).toEqual(["relative", "none"]);
+    },
+  );
 
   it("keeps untoned row text at 4.5:1 on --background", async () => {
     const screen = await render(
@@ -322,5 +544,24 @@ describe.each(combinations)("%s in %s mode", (palette, theme) => {
       .filter(({ ratio }) => ratio < 4.5)
       .map(({ text, ratio }) => `${palette} ${theme}: ${text} ${ratio.toFixed(2)}:1`);
     expect(failures).toEqual([]);
+  });
+});
+
+// Only Chromium can both force a press and pretend to be in high-contrast mode.
+describe.skipIf(!isChromium)("in high-contrast mode", () => {
+  // The next test file starts in the page this one leaves: its colors would all be the system's.
+  afterEach(async () => setForcedColors(false));
+
+  it.each(["ltr", "rtl"] as const)("shows the detail below a pressed link, %s", async (dir) => {
+    await page.viewport(320, 700);
+    await setForcedColors(true);
+    await render(<Row dir={dir} words={WORDS[dir].tight} width={290} link />);
+    const meta = findIn(META);
+    const pressed = await whileForced(findIn(`${TITLE} a`), ["active"], () => {
+      const style = getComputedStyle(meta);
+      return { ink: paint(style.color), fill: style.backgroundColor };
+    });
+    expect(pressed.fill).not.toMatch(/, 0\)$/);
+    expect(contrast(pressed.ink, paint(pressed.fill))).toBeGreaterThanOrEqual(4.5);
   });
 });

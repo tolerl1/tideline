@@ -268,7 +268,8 @@ you can see.
 
 ## View and saved settings
 
-A **View** button ends the toolbar, and stays at the end of its first line. Its menu lets each person
+A **View** button ends the toolbar, and stays at the end of its first line, as tall as the search field and the
+selection bar. Its menu lets each person
 shape the table:
 
 - **Row density:** Comfortable, or Compact for shorter rows and smaller text, to see more at once. On

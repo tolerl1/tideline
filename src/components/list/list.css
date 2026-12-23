@@ -27,7 +27,19 @@
   overflow-wrap: anywhere;
 }
 
+/*
+ * A title and its detail each move to a new line whole, so a date never breaks in the middle (D-513). At
+ * the top of its line, a title that wraps keeps its first line level with the trailing value.
+ */
+.tl-list-row__title:not(:only-child) {
+  display: inline-block;
+  max-inline-size: 100%;
+  vertical-align: top;
+}
+
 .tl-list-row__meta {
+  display: inline-block;
+  max-inline-size: 100%;
   color: var(--muted-foreground);
   font-size: var(--text-sm);
 }
@@ -80,6 +92,28 @@
   .tl-list-row:has(> .tl-list-row__line .tl-list-row__title a) {
     padding-block: 0.875rem;
   }
+
+  /* Its area reaches over a detail on the next line, which would take the tap. */
+  .tl-list-row__title a {
+    position: relative;
+  }
+
+  /* So its focus ring goes around the title's text: around the whole area, it would cross that detail. */
+  .tl-list-row__title:not(:only-child):has(a:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .tl-list-row__title:not(:only-child) a:focus-visible {
+    outline: none;
+  }
+
+  /* While it's pressed, the detail shows over its fill, and the finger still lets go of the link. */
+  .tl-list-row__title:has(a:active) + .tl-list-row__meta {
+    position: relative;
+    color: var(--foreground);
+    pointer-events: none;
+  }
 }
 
 /* Status tones: text on cards only (see the color guideline). */
@@ -105,5 +139,10 @@
     background-color: Highlight;
     color: HighlightText;
     forced-color-adjust: none;
+  }
+
+  .tl-list-row__title:has(a:active) + .tl-list-row__meta {
+    background-color: Canvas;
+    color: CanvasText;
   }
 }

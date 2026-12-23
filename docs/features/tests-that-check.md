@@ -1,6 +1,6 @@
 # Two tests that check what they say
 
-Status: in review
+Status: done
 
 ## Goal
 

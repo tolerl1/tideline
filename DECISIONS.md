@@ -979,3 +979,13 @@ the agent for the owner to review.
 - D-474 The pinned area's focus test goes backward, with Shift+Tab, to a button that starts under the pinned column,
   and checks that first. (agent's call)
 - D-475 The pinned area's focus test has a right-to-left version. (user)
+- D-476 The example keeps its own content clear of every safe area; component faults are only listed. (user)
+- D-477 `nav.md`'s page layout and the Sidebar story get the same safe areas. (user)
+- D-478 At the sides the larger of the padding and the safe area counts; at the top and foot they add up.
+  (agent's call)
+- D-479 Landscape is checked at 844px, with the sidebar, and at 693px, a zoomed iPhone's width, with BottomNav,
+  since most iPhones are wider than 760px on their side. (agent's call)
+- D-480 The sheets' check keeps a list of the ones known to be wrong, as the late run does (D-467), so this PR
+  passes without a component fix and says so once one is fixed. (agent's call)
+- D-481 The sidebar's sticking position stays Sidebar's own: once a tablet's page scrolls, up to 12px of its empty
+  top edge is under a 32px status bar, and its text is clear. Listed in `TASKS.md`. (agent's call)

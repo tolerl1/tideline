@@ -208,9 +208,9 @@ async function onTop(part: Locator): Promise<boolean> {
   });
 }
 
-/** The room the app leaves at the page's foot. */
+/** The room the app leaves around the page. */
 async function space(page: Page): Promise<string> {
-  return page.locator(".example-app").evaluate((app) => getComputedStyle(app).paddingBottom);
+  return page.locator(".example-app").evaluate((app) => getComputedStyle(app).padding);
 }
 
 /** Waits for the toast to say something. */
@@ -237,6 +237,7 @@ describe("the built example", () => {
     // A relative path, after the stylesheet, so it works under a sub-path and can read --card.
     expect(html).toMatch(/<script\s+src="\.\/theme-boot\.js"\s+data-storage-key="[^"]+"/);
     expect(html.indexOf("theme-boot.js")).toBeGreaterThan(html.indexOf('rel="stylesheet"'));
+    expect(html).toMatch(/<meta name="viewport" content="[^"]*\bviewport-fit=cover\b[^"]*"/);
   });
 });
 
@@ -584,15 +585,17 @@ describe("Tasks", () => {
     }),
   );
 
-  it("keeps the other pages' space at the foot, and every page's on a wide screen", async () => {
+  it("leaves the usual space around each page without safe areas, narrow and wide", async () => {
     await using(390, async ({ page }) => {
-      expect(await space(page)).toBe("120px");
+      expect(await space(page)).toBe("20px 16px 120px");
       await go(page, "Settings");
-      expect(await space(page)).toBe("120px");
+      expect(await space(page)).toBe("20px 16px 120px");
+      await go(page, "Tasks");
+      expect(await space(page)).toBe("20px 16px 77px");
     });
     await using(1280, async ({ page }) => {
       await go(page, "Tasks");
-      expect(await space(page)).toBe("20px");
+      expect(await space(page)).toBe("20px 16px");
     });
   });
 
@@ -688,4 +691,273 @@ describe("Settings", () => {
       await toastSays(page, "Settings saved.");
       expect(await page.getByText("Enter a name.").count()).toBe(0);
     }));
+});
+
+/** A screen with safe areas: what a phone or tablet keeps for its status bar, camera and home indicator. */
+interface Screen {
+  name: string;
+  width: number;
+  height: number;
+  safe: { top: number; right: number; bottom: number; left: number };
+  /** Whether the table stacks its rows there, which decides the sheets it has. */
+  stacked: boolean;
+  /** The sheets that put something outside the safe areas: a component's fault, listed in TASKS.md (D-480). */
+  sheetsOut: string[];
+}
+
+const BAR_SCREENS: Screen[] = [
+  {
+    name: "a phone upright",
+    width: 390,
+    height: 844,
+    safe: { top: 59, right: 0, bottom: 34, left: 0 },
+    stacked: true,
+    sheetsOut: ["Projects", "New task", "Details", "Edit", "Delete", "Filters"],
+  },
+  {
+    name: "a zoomed phone on its side",
+    width: 693,
+    height: 320,
+    safe: { top: 0, right: 47, bottom: 21, left: 47 },
+    stacked: true,
+    sheetsOut: ["Edit"],
+  },
+];
+const SIDEBAR_SCREENS: Screen[] = [
+  {
+    name: "a phone on its side",
+    width: 844,
+    height: 390,
+    safe: { top: 0, right: 59, bottom: 21, left: 59 },
+    stacked: true,
+    sheetsOut: ["Edit"],
+  },
+  {
+    name: "a tablet",
+    width: 1024,
+    height: 768,
+    safe: { top: 32, right: 0, bottom: 20, left: 0 },
+    stacked: false,
+    sheetsOut: ["Edit"],
+  },
+];
+const SCREENS = [...BAR_SCREENS, ...SIDEBAR_SCREENS];
+
+/** Runs a test's steps on a touch screen with safe areas, without animations, so places are final. */
+async function onScreen(screen: Screen, steps: (page: Page) => Promise<void>): Promise<void> {
+  await using(
+    screen.width,
+    async ({ page }) => {
+      await page.setViewportSize({ width: screen.width, height: screen.height });
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      const devtools = await page.context().newCDPSession(page);
+      await devtools.send("Emulation.setSafeAreaInsetsOverride", { insets: screen.safe });
+      await expect.poll(async () => page.locator(".tl-stat").count()).toBe(4);
+      await steps(page);
+    },
+    true,
+  );
+}
+
+/** How far a box goes outside the safe areas, or 0. */
+async function outside(part: Locator, { safe }: Screen): Promise<number> {
+  return part.evaluate((element, { top, right, bottom, left }) => {
+    const box = element.getBoundingClientRect();
+    return Math.max(
+      0,
+      top - box.top,
+      left - box.left,
+      box.right - (window.innerWidth - right),
+      box.bottom - (window.innerHeight - bottom),
+    );
+  }, safe);
+}
+
+/**
+ * The controls and text in a part that are outside the safe areas, each scrolled as near the part's middle
+ * as it goes if asked, so what only needs a scroll doesn't count.
+ */
+async function partsOutside(part: Locator, { safe }: Screen, scroll = false): Promise<string[]> {
+  return part.evaluate(
+    (root, { areas: { top, right, bottom, left }, scrolls }) => {
+      const shown = [...root.querySelectorAll<HTMLElement>("*")].filter((element) => {
+        const { width, height } = element.getBoundingClientRect();
+        const says = [...element.childNodes].some(
+          (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim() !== "",
+        );
+        // Visually hidden text is 1px.
+        return (
+          width > 2 && height > 2 && (says || element.matches("a, button, input, select, textarea"))
+        );
+      });
+      if (shown.length === 0) {
+        throw new Error("nothing to check");
+      }
+      return shown
+        .filter((element) => {
+          if (scrolls) {
+            element.scrollIntoView({ block: "center", behavior: "instant" });
+          }
+          const box = element.getBoundingClientRect();
+          // Half a pixel for rounding.
+          return (
+            box.top < top - 0.5 ||
+            box.left < left - 0.5 ||
+            box.right > window.innerWidth - right + 0.5 ||
+            box.bottom > window.innerHeight - bottom + 0.5
+          );
+        })
+        .map((element) => `${element.tagName} ${element.textContent?.trim() ?? ""}`);
+    },
+    { areas: safe, scrolls: scroll },
+  );
+}
+
+/** Scrolls the page to its end. */
+async function toEnd(page: Page): Promise<void> {
+  const end = await page.evaluate(() => {
+    const bottom = document.documentElement.scrollHeight - window.innerHeight;
+    window.scrollTo(0, bottom);
+    return bottom;
+  });
+  await expect.poll(async () => page.evaluate(() => window.scrollY)).toBeCloseTo(end, 0);
+}
+
+/** Opens every sheet the example has, and names those with something outside the safe areas. */
+async function sheetsOutside(page: Page, screen: Screen): Promise<string[]> {
+  const found: string[] = [];
+  const sheet = page.locator("dialog[open]");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const check = async (name: string, title: string | RegExp): Promise<void> => {
+    await sheet.getByRole("heading", { name: title }).waitFor();
+    expect(await sheet.count()).toBe(1);
+    if ((await partsOutside(sheet, screen, true)).length > 0) {
+      found.push(name);
+    }
+  };
+  const close = async (): Promise<void> => {
+    await page.keyboard.press("Escape");
+    await expect.poll(async () => sheet.count()).toBe(0);
+  };
+
+  await button("All projects").click();
+  await check("Projects", "Show a project");
+  await close();
+  await go(page, "Tasks");
+  await rowsLoaded(page);
+  await button("New task").click();
+  await check("New task", "New task");
+  await close();
+
+  const row = page.locator(".tl-data-table__stacked-row").first();
+  expect((await row.count()) > 0).toBe(screen.stacked);
+  if (screen.stacked) {
+    const title = await row.locator(".tl-data-table__primary").innerText();
+    await row.click();
+    await check("Details", title);
+    await sheet.getByRole("button", { name: "Edit" }).click();
+    await check("Edit", "Edit");
+    await close();
+    await row.click();
+    await sheet.getByRole("button", { name: "Delete" }).click();
+    await check("Delete", "Delete this task?");
+    await close();
+    await page
+      .getByRole("button", { name: /^Filter/ })
+      .first()
+      .click();
+    await check("Filters", /filter/i);
+    await close();
+  } else {
+    await page.locator(".tl-data-table tbody input[type=checkbox]").first().check();
+    const bar = page.getByRole("toolbar");
+    await bar.getByRole("button", { name: "Edit" }).click();
+    await check("Edit", "Edit");
+    await close();
+    await bar.getByRole("button", { name: "Delete" }).click();
+    await check("Delete", "Delete this task?");
+    await close();
+  }
+  return found;
+}
+
+// Only Chromium can pretend to have safe areas.
+describe.runIf(chosenEngine() === "chromium")("safe areas", () => {
+  it.each(SCREENS)("keep every section's content clear on $name", (screen) =>
+    onScreen(screen, async (page) => {
+      const main = page.locator(".example-main");
+      for (const name of ["Tasks", "Settings", "Overview"] as const) {
+        // oxlint-disable no-await-in-loop -- one section after another
+        await go(page, name);
+        await expect.poll(async () => page.locator('[aria-busy="true"]').count()).toBe(0);
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await expect.poll(async () => page.evaluate(() => window.scrollY)).toBe(0);
+        const start = await main.boundingBox();
+        expect(start?.y).toBeGreaterThanOrEqual(screen.safe.top);
+        expect(start?.x).toBeGreaterThanOrEqual(screen.safe.left);
+        expect((start?.x ?? 0) + (start?.width ?? 0)).toBeLessThanOrEqual(
+          screen.width - screen.safe.right,
+        );
+        expect(await overflows(page)).toBe(false);
+        await toEnd(page);
+        expect((await edges(main)).bottom).toBeLessThanOrEqual(screen.height - screen.safe.bottom);
+        // oxlint-enable no-await-in-loop
+      }
+    }),
+  );
+
+  it.each(SIDEBAR_SCREENS)("keep the sidebar clear on $name", (screen) =>
+    onScreen(screen, async (page) => {
+      const sidebar = page.locator(".tl-sidebar");
+      expect(await outside(sidebar, screen)).toBe(0);
+      // Its empty top edge goes under a tablet's status bar once the page scrolls (D-481), not its text.
+      await toEnd(page);
+      expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(20 + screen.safe.top);
+      expect(await partsOutside(sidebar, screen)).toEqual([]);
+      await page.getByRole("button", { name: "Remind me about tasks due soon" }).click();
+      await toastSays(page, "reminder");
+      expect(await outside(page.locator(".tl-toast__bar"), screen)).toBe(0);
+    }),
+  );
+
+  it.each(BAR_SCREENS)("keep the bar's labels, the capsule and a toast clear on $name", (screen) =>
+    onScreen(screen, async (page) => {
+      await go(page, "Tasks");
+      await rowsLoaded(page);
+      const nav = page.locator(".tl-bottom-nav");
+      const capsule = page.getByRole("group", { name: "Pages" });
+      const toast = page.locator(".tl-toast__bar");
+      expect(await nav.locator(".tl-nav-label").allInnerTexts()).toEqual([...SECTIONS]);
+      expect(await partsOutside(nav, screen)).toEqual([]);
+
+      const end = await page.evaluate(
+        () => document.documentElement.scrollHeight - window.innerHeight,
+      );
+      expect(end).toBeGreaterThan(50);
+      for (const place of [0, end / 2, end]) {
+        // oxlint-disable no-await-in-loop -- one place after another
+        await page.evaluate((top) => window.scrollTo(0, top), place);
+        await expect
+          .poll(async () => (await edges(nav)).top - (await edges(capsule)).bottom)
+          .toBeCloseTo(12, 0);
+        // oxlint-enable no-await-in-loop
+      }
+      expect(await outside(capsule, screen)).toBe(0);
+
+      await page.locator(".tl-data-table__stacked-row").first().click();
+      await page.locator("dialog[open]").getByRole("button", { name: "Mark done" }).click();
+      await toastSays(page, "Marked 1 task done.");
+      await expect
+        .poll(async () => (await edges(toast)).bottom <= (await edges(capsule)).top)
+        .toBe(true);
+      expect(await outside(toast, screen)).toBe(0);
+    }),
+  );
+
+  // A new name here is a new fault. A missing one is fixed: take it off the screen's list and TASKS.md.
+  it.each(SCREENS)("are kept by every sheet but the ones known to be wrong on $name", (screen) =>
+    onScreen(screen, async (page) => {
+      expect(await sheetsOutside(page, screen)).toEqual(screen.sheetsOut);
+    }),
+  );
 });

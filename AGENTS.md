@@ -205,6 +205,8 @@ React components and usage guidelines that apps install and build on.
   padding's negative.
 - In high-contrast mode, an element without a fill reads as `rgba(255, 255, 255, 0)`, not
   `rgba(0, 0, 0, 0)`: paint it over what's behind it instead of comparing the text.
+- Chromium's pretend safe areas apply even without `viewport-fit=cover`, but an iPhone's are 0 without it: a test
+  of a page's safe areas must also read its viewport tag.
 - A story in its own frame (`inline: false`) sends its default palette and mode back to the docs
   page, so previews are inline.
 - Storybook reloads a page whose toolbar changes while a story is still rendering, which loses the

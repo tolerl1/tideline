@@ -22,14 +22,17 @@ function Layout(): React.ReactNode {
   return (
     <>
       <style>{`
-        .story-app { padding: 20px 14px calc(120px + env(safe-area-inset-bottom)); }
+        .story-app {
+          padding: calc(20px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+            calc(120px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+        }
         @media (min-width: 761px) {
           .story-app {
             display: grid;
             grid-template-columns: 200px minmax(0, 1fr);
             align-items: start;
             gap: 20px;
-            padding-bottom: 20px;
+            padding-bottom: calc(20px + env(safe-area-inset-bottom));
           }
         }
       `}</style>

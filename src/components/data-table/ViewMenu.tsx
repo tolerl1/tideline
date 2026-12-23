@@ -76,7 +76,7 @@ export function ViewMenu({
         },
       ]}
       renderTrigger={(props) => (
-        <Button {...props} variant="outline" size="lg" iconStart={<Icon name="settings" />}>
+        <Button {...props} variant="ghost" size="lg" iconStart={<Icon name="settings" />}>
           {text.view}
         </Button>
       )}

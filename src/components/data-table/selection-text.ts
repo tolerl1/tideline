@@ -14,10 +14,12 @@ export interface DataTableSelectionText {
   bar: string;
   /** The bar's count, and what's announced after a change, such as "3 selected" (D-233). */
   selected: (count: number) => string;
-  /** What's announced when the selection empties. */
+  /** What's announced when the selection empties, and the strip's words with no search (D-518). */
   noneSelected: string;
-  /** The bar's button that empties the selection. */
+  /** The name and tooltip of the bar's ✕, which empties the selection. */
   clear: string;
+  /** The bar's ⋯ button and its menu: the actions that don't fit on the line (D-517). */
+  more: string;
   /** On phones: the button that starts select mode (D-240). */
   start: string;
   /** On phones: the bar's ✕, which ends select mode and empties the selection (D-406). */
@@ -37,7 +39,8 @@ export const SELECTION_TEXT: DataTableSelectionText = {
   bar: "Selected rows",
   selected: (count) => `${count} selected`,
   noneSelected: "No rows selected",
-  clear: "Clear",
+  clear: "Clear selection",
+  more: "More actions",
   start: "Select",
   stop: "Stop selecting",
   actions: "Actions",

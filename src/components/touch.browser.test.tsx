@@ -419,7 +419,7 @@ const SCENES: Record<string, Scene> = {
         ]}
       />
     ),
-    controls: ["Edit", "Delete", "Clear"],
+    controls: ["Edit", "Delete", "Clear selection"],
     surfaces: BOTH,
   },
   "data table View button and compact rows": {
@@ -588,7 +588,7 @@ const SCENES: Record<string, Scene> = {
   "whole data table": {
     width: 1280,
     draw: () => <WholeTable />,
-    controls: ["Trail", "Cedar Hollow", "View", "Edit", "Clear", "Next"],
+    controls: ["Trail", "Cedar Hollow", "View", "Edit", "Clear selection", "Next"],
     surfaces: BOTH,
   },
   // A confirmation on a phone, with its buttons stacked (D-424).

@@ -480,6 +480,8 @@ const edgesOf = (element: Element): number[] => {
 /** The table's list or its wide box, and the row above it. */
 const boxEdges = (): number[] => edgesOf(query(".tl-data-table__scroll"));
 const toolsEdges = (): number[] => edgesOf(query(".tl-data-table__tools"));
+/** A wide table's strip, inside the frame's 1px edge and its 8px padding (D-515). */
+const stripEdges = (): number[] => [boxEdges()[0]! + 9, boxEdges()[1]! - 9];
 
 /** Where the row's visible parts start and end, from the first one's edge to the last one's. */
 const partEdges = (): number[] => {
@@ -527,7 +529,7 @@ describe.each(["ltr", "rtl"] as const)("the toolbar row, %s", (dir) => {
       </div>,
     );
     expect(isTable()).toBe(true);
-    expect(toolsEdges()).toEqual(boxEdges());
+    expect(toolsEdges()).toEqual(stripEdges());
     await screen.rerender(
       <div dir={dir}>
         <Boxed {...wide} />
@@ -539,7 +541,7 @@ describe.each(["ltr", "rtl"] as const)("the toolbar row, %s", (dir) => {
       dir === "ltr"
         ? [tools[0], view[0]! - tools[1]!, view[1]]
         : [view[0], tools[0]! - view[1]!, tools[1]],
-    ).toEqual([boxEdges()[0], 8, boxEdges()[1]]);
+    ).toEqual([stripEdges()[0], 8, stripEdges()[1]]);
   });
 });
 

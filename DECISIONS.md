@@ -1062,8 +1062,8 @@ the agent for the owner to review.
   placeholder say what it is, the focus ring is `--ring`, and high-contrast mode gets a real edge. A
   deliberate exception for this one field. (user: the look; agent's call: the reasoning and the
   high-contrast edge)
-- D-520 A danger action's press uses a `--danger` tint, not `--pressed`, which would take its text to
-  3.7:1 in dark mode. (agent's call)
+- D-520 A danger action's press shows as a `--danger` edge on the hover fill, as Button's danger variant
+  does: `--pressed` would take its text to 3.7:1 in dark mode. (agent's call)
 - D-521 The reload's progress bar runs under the strip, above the headings. Amends D-244. (user)
 - D-522 `selectionText.clear` now defaults to "Clear selection", and `selectionText.more` is new. Apps
   that pass their own `clear` keep it. A `feat`, not a breaking change. (agent's call)

@@ -1010,9 +1010,6 @@ the agent for the owner to review.
 - D-494 The chart pairs join the tested contrast pairs. (agent's call)
 - D-495 A card that holds one form with groups has no title: the legends are its headings, and `aria-label` names
   it. (user: fix the doubled heading and add a rule; agent's call: which heading goes)
-
-## Chart colors
-
 - D-496 Charts have their own teal, purple and wine, the same in both palettes. Replaces D-492. (user)
 - D-497 The five are ordinary series, in order. Status series use the status colors, and background data uses
   `--muted-foreground` with a second difference. (user)

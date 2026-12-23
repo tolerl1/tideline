@@ -17,6 +17,9 @@
   --danger: #b42318;
   --info: #1f4f7a;
   --info-text: #1f4f7a;
+  --chart-3: #128d8f;
+  --chart-4: #905ac7;
+  --chart-5: #7b253b;
   --shadow-color: #0f1c2b;
 }
 
@@ -38,5 +41,8 @@
   --danger: #f97066;
   --info: #3b78b4;
   --info-text: #6897c5;
+  --chart-3: #6ccdd4;
+  --chart-4: #b992e2;
+  --chart-5: #a75a6c;
   --shadow-color: #000000;
 }

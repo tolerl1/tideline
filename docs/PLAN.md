@@ -45,8 +45,8 @@ Tool versions are pinned to the newest release that has been public for at least
   line-heights), shadow (sm, md, lg) and breakpoint values (for JS and docs only).
 - `src/tokens/palettes/<name>.css`: one file per palette, scoped by `[data-palette]` and
   `[data-theme]`. It sets only the core colors: background, foreground, card, secondary,
-  muted-foreground, border, input, accent, accent-soft, positive, warning, danger and info.
-- `src/tokens/semantic.css`: derived roles (surface, text, ring, chart-1 to chart-5 and so on), all
+  muted-foreground, border, input, accent, accent-soft, positive, warning, danger, info and chart-3 to chart-5.
+- `src/tokens/semantic.css`: derived roles (surface, text, ring, chart-1, chart-2 and so on), all
   `var()` of the core colors. Components read only these.
 - `src/components/<name>/`: a `.tsx` and a `.css` per component. Class names start with `tl-`. The
   CSS uses semantic tokens only.

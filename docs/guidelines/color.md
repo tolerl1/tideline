@@ -33,13 +33,13 @@ or mode by setting both attributes on its own element.
 ## Accent
 
 The accent marks what you can act on and where focus is. It doesn't mean good or bad, and it
-doesn't mean selected, except in checkboxes, radios, switches and tabs (see Selection below).
+doesn't mean selected, apart from the exceptions under Selection below.
 
 | Token           | Use it for                                                                                                         |
 | --------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `--accent`      | Fills and outlines: the submit button of a form or sheet, checked controls, the focus ring (`--ring`). Never text. |
 | `--on-accent`   | Text, icons and marks on an `--accent` fill.                                                                       |
-| `--accent-soft` | A tinted background for a highlighted item, such as the current list row or a search match.                        |
+| `--accent-soft` | A tinted background for a highlighted item, such as a search match.                                                |
 | `--accent-text` | Accent-colored text: links, an accent number.                                                                      |
 
 `--accent` is never used for text. In dark mode it is too dark to read as text, so
@@ -51,20 +51,23 @@ Selected means the ink inversion: a `--foreground` fill with `--card` text (the 
 `--primary` and `--primary-foreground`). Pressed choice chips, the chosen option of a segmented
 control, and any other "this one is chosen" state use it, in every palette and mode.
 
-Checkboxes, radios and switches are the exception: checked or on is an `--accent` fill with an
-`--on-accent` mark or knob, as people know them from most apps. Their tick, dash, dot or knob
-position shows the state too. See [Selection controls](selection.md).
+These are the only exceptions:
 
-Tabs are the other exception: the chosen tab has `--foreground` text over a 2px `--accent-text` line,
-and the rest are `--muted-foreground`. The thin `--border` line under the row is decorative. See the
-[tabs guideline](tabs.md).
+- **Checkboxes, radios and switches:** checked or on is an `--accent` fill with an `--on-accent` mark or
+  knob, as people know them from most apps. Their tick, dash, dot or knob position shows the state too.
+  See [Selection controls](selection.md).
+- **A menu's items:** a checkbox item looks like a checkbox, and the chosen radio item has an
+  `--accent-text` check mark. See the [menu guideline](menu.md).
+- **Tabs:** the chosen tab has `--foreground` text over a 2px `--accent-text` line, and the rest are
+  `--muted-foreground`. The thin `--border` line under the row is decorative. See the
+  [tabs guideline](tabs.md).
+- **The bottom bar's current tab:** see Navigation below.
+- **A selected row in a [data table](data-table.md):** it has the `--accent-soft` tint beside its ticked
+  checkbox, so selected rows stand out across a wide table. Its focus rings are `--foreground`, since
+  `--ring` is too faint on the tint in some palettes.
 
-Don't show any other selection with `--accent`, and none with `--accent-soft`: those mark what's
-actionable and what's highlighted, which can differ from what's chosen.
-
-The one exception is a selected row in a [data table](data-table.md): it has the `--accent-soft` tint
-beside its ticked checkbox, so selected rows stand out across a wide table. Its focus rings are
-`--foreground`, since `--ring` is too faint on the tint in some palettes.
+Don't show any other selection with `--accent` or `--accent-soft`: those mark what's actionable and
+what's highlighted, which can differ from what's chosen.
 
 ## Navigation
 
@@ -122,7 +125,7 @@ Status colors describe the state of something. They never decorate.
 | ------------------------ | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `--positive`             | A good outcome, or a value moving the way you want. | Success messages, completed steps, values that are on track.                                               |
 | `--warning`              | Needs attention soon. Not broken yet.               | Approaching or past a soft limit, something due soon, a recoverable problem.                               |
-| `--danger`               | Something is wrong, or an action can't be undone.   | Errors, failed actions, a hard limit exceeded, delete and other destructive buttons.                       |
+| `--danger`               | Something is wrong, or an action deletes something. | Errors, failed actions, a hard limit exceeded, delete and other destructive buttons.                       |
 | `--info` / `--info-text` | Neutral information, neither good nor bad.          | Tips, notices, "for your information" messages. `--info` is the fill or marker; `--info-text` is the text. |
 
 Each status also has a soft background derived from the card color: `--positive-soft`,

@@ -4,11 +4,11 @@ A card is a raised panel that groups related content: a list, a summary, a short
 on the page `--background`; everything inside them sits on `--card`.
 
 ```tsx
-import { Button, Card } from "@tolerl1/tideline";
+import { Card } from "@tolerl1/tideline";
 import "@tolerl1/tideline/tokens.css";
 import "@tolerl1/tideline/components.css";
 
-<Card title="Recent files" actions={<Button variant="ghost">See all</Button>}>
+<Card title="Recent files" actions={<a href="/files">See all</a>}>
   …
 </Card>;
 ```
@@ -20,7 +20,8 @@ import "@tolerl1/tideline/components.css";
   outline, such as `3` for cards under a section heading.
 - **No title:** the card is a plain `<section>` with no name. If it still needs one, pass
   `aria-label`.
-- **`actions`** go at the heading's end, such as a "See all" link or a ghost button. They wrap
+- **`actions`** go at the heading's end, such as a "See all" link to another page, or a ghost
+  button for an action. A link there is your own: color it `--accent-text`. They wrap
   below the heading on narrow cards. Actions show only with a title. A `Button` reaches a little
   past the title's row, so it keeps its 44px tap area on phones without moving the title.
 
@@ -39,4 +40,6 @@ show importance; order cards by importance instead.
    or a divider instead.
 3. **Key figures have their own tile.** Use a [`StatRow`](stat.md) on the page, not a card per
    number.
-4. **One topic per card.** If a card needs two headings, make it two cards.
+4. **One topic per card.** If a card needs two headings, make it two cards. A card that
+   holds one form with groups has no title, and its groups' legends are the headings: see "Laying out a
+   form" in [Form fields](inputs.md).

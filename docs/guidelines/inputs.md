@@ -22,6 +22,9 @@ This page has the advice they share. Checkboxes, radio groups and switches have
   needs no `FieldSet`. If a `FieldSet` around it already says what it's for, set `legendHidden` on the
   `RadioGroup`. In a section with several groups, let each keep its small legend. Give the hidden legend
   its own words ("How often" in "Reminders"), since screen readers say both.
+- **A card that holds one form with groups has no title.** A `FieldSet`'s legend looks just like a card's
+  title, so a title right above the first legend reads as a doubled heading. Leave the title out and name
+  the card with `aria-label`, such as "Account". A form without groups does get a card title.
 - **A `ChoiceChipGroup` has no visible legend.** Put it in a `FieldSet` if it needs one.
 - **Mark what must be filled in.** In a section of fields, set `required` on each field. Set it on the
   `FieldSet` for a list where at least one box must be ticked, or around a group with a hidden legend.

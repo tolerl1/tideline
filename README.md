@@ -46,6 +46,18 @@ element:
 <html data-palette="olympic-coast" data-theme="light">
 ```
 
+Give the page its basic styles too. tideline sets none on `body`, and its components take their font from
+the page:
+
+```css
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+```
+
 The palettes are `olympic-coast` (the default) and `puget-sound`. The modes are `light` (the default)
 and `dark`.
 
@@ -153,21 +165,23 @@ before the page first appears, so the wrong mode never flashes.
 3. To read and change the choice in React, use the `useTheme` hook:
 
    ```tsx
-   import { useTheme } from "@tolerl1/tideline";
+   import { Field, Select, useTheme } from "@tolerl1/tideline";
 
    function AppearancePicker() {
      const [choice, setChoice] = useTheme();
      return (
-       <select
-         value={choice.mode}
-         onChange={(event) =>
-           setChoice({ ...choice, mode: event.target.value as "system" | "light" | "dark" })
-         }
-       >
-         <option value="system">Match device</option>
-         <option value="light">Light</option>
-         <option value="dark">Dark</option>
-       </select>
+       <Field label="Mode">
+         <Select
+           value={choice.mode}
+           onChange={(event) =>
+             setChoice({ ...choice, mode: event.target.value as "system" | "light" | "dark" })
+           }
+         >
+           <option value="system">Match device</option>
+           <option value="light">Light</option>
+           <option value="dark">Dark</option>
+         </Select>
+       </Field>
      );
    }
    ```

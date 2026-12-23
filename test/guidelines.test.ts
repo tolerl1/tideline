@@ -158,14 +158,17 @@ describe("the navigation guideline", () => {
   });
 
   it("has a layout that keeps the page clear of the safe areas, as the Sidebar story does (D-477)", () => {
-    const story = join(import.meta.dirname, "..", "stories", "components", "sidebar.stories.tsx");
-    for (const text of [nav, readFileSync(story, "utf8")]) {
+    const root = join(import.meta.dirname, "..");
+    // The example has the same padding (D-489).
+    const files = ["stories/components/sidebar.stories.tsx", "examples/basic/src/styles.css"];
+    for (const text of [nav, ...files.map((file) => readFileSync(join(root, file), "utf8"))]) {
       const css = text.replaceAll(/\s+/g, " ");
       expect(css).toContain(
-        "padding: calc(20px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) " +
-          "calc(120px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));",
+        "padding: calc(var(--space-5) + env(safe-area-inset-top)) " +
+          "max(var(--space-4), env(safe-area-inset-right)) " +
+          "calc(120px + env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));",
       );
-      expect(css).toContain("padding-bottom: calc(20px + env(safe-area-inset-bottom));");
+      expect(css).toContain("padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom));");
     }
     // They're all 0 without it.
     expect(nav.slice(nav.indexOf("## Page layout"))).toContain("`viewport-fit=cover`");
@@ -311,7 +314,7 @@ describe("the checkbox, radio group and switch guideline", () => {
 
   it("matches the color guideline on the accent", () => {
     expect(read("selection")).toContain("an `--accent` fill with an `--on-accent` tick");
-    expect(guide).toContain("Checkboxes, radios and switches are the exception:");
+    expect(guide).toContain("**Checkboxes, radios and switches:**");
   });
 });
 
@@ -746,5 +749,53 @@ describe("the table patterns guideline (F16b)", () => {
     ]) {
       expect(patterns).toContain(words);
     }
+  });
+});
+
+describe("the guidelines agree with each other (D-487)", () => {
+  const flat = (name: string): string => read(name).replaceAll(/\s+/g, " ");
+
+  it("put a failed save in an Alert, never a toast", () => {
+    expect(flat("switch")).toMatch(/If saving fails, set it back and say so in an \[`Alert`\]/);
+    expect(flat("toast")).toContain("**No errors in toasts.**");
+    expect(flat("table-patterns")).toContain("say so in an [`Alert`](alert.md), not a toast");
+  });
+
+  it("keep danger for what deletes or removes something, with or without Undo (D-493)", () => {
+    expect(flat("button")).toContain(
+      "Actions that delete or remove something, even with Undo after.",
+    );
+    expect(flat("menu")).toContain("is for actions that delete or remove something.");
+    for (const name of ["button", "menu", "color"]) {
+      expect(flat(name)).not.toMatch(/can't be undone/);
+    }
+  });
+
+  it("use lg for a sheet's buttons", () => {
+    expect(flat("button")).toContain("`lg` for a [sheet's](sheet.md) buttons");
+    expect(flat("sheet")).toContain('both `size="lg"`');
+  });
+
+  it("link to another page from a card, rather than using a button", () => {
+    expect(flat("card")).toContain('actions={<a href="/files">See all</a>}');
+    expect(flat("card")).not.toMatch(/<Button[^>]*>See all/);
+  });
+
+  it("list every exception to the ink selection in one place", () => {
+    const [, selection = ""] = read("color").split("\n## Selection\n");
+    const [list = ""] = selection.split("\n## ");
+    for (const part of ["Checkboxes", "menu's items", "Tabs", "bottom bar", "selected row"]) {
+      expect(list).toMatch(new RegExp(`^- \\*\\*[^*]*${part}`, "m"));
+    }
+    expect(flat("color")).not.toMatch(/The one exception|the current list row/);
+  });
+
+  it("let a drawer hold one edit form for several records", () => {
+    expect(flat("sheet")).toContain("A drawer holds one record, or one edit form");
+  });
+
+  it("leave a card's title out over a form with groups (D-495)", () => {
+    expect(flat("inputs")).toContain("**A card that holds one form with groups has no title.**");
+    expect(flat("card")).toContain("A card that holds one form with groups has no title");
   });
 });

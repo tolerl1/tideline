@@ -168,7 +168,8 @@ without motion when the device asks for reduced motion.
 
 ## Rules
 
-1. **One task per sheet.** If it needs tabs or a second sheet, it's a page. A drawer holds one record.
+1. **One task per sheet.** If it needs tabs or a second sheet, it's a page. A drawer holds one record,
+   or one edit form, which may be for [several records](table-patterns.md).
 2. **Don't stack sheets.** Close one before opening another.
 3. **Keep it short.** A sheet that scrolls on a desktop screen is too long.
 4. **Toasts wait for the sheet.** A toast raised while a sheet is open sits behind it; show it

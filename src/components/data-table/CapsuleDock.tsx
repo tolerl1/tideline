@@ -75,6 +75,13 @@ export function CapsuleDock({ children }: { children: ReactNode }): ReactNode {
     }
     let lift = "";
     const watched = new Set<HTMLElement>();
+    const watch = (element: HTMLElement): void => {
+      if (!watched.has(element)) {
+        watched.add(element);
+        // Its padding too: a phone's safe area is in the bar's.
+        sizes.observe(element, { box: "border-box" });
+      }
+    };
     const measure = (): void => {
       const bars = floatingOf("bar");
       const box = scrollBoxOf(dock);
@@ -87,10 +94,10 @@ export function CapsuleDock({ children }: { children: ReactNode }): ReactNode {
         floatingChanged();
       }
       // The bar's size can change by itself, with its labels or the screen's width.
-      for (const bar of bars.filter((each) => !watched.has(each))) {
-        watched.add(bar);
-        // Its padding too: a phone's safe area is in it.
-        sizes.observe(bar, { box: "border-box" });
+      bars.forEach(watch);
+      // A page that grows or shrinks moves a box on it.
+      if (box !== null) {
+        watch(document.body);
       }
     };
     const sizes = new ResizeObserver(measure);

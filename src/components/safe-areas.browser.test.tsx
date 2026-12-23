@@ -355,13 +355,13 @@ describe.skipIf(!isChromium).each([
     },
   );
 
-  it.each([UPRIGHT, SIDE, UNEVEN])(
-    "is clear of them along the screen's foot where it can't be attached, on $name",
-    async (screen) => {
+  it.each(bothWays(UPRIGHT, SIDE, UNEVEN))(
+    "is clear of them along the screen's foot where it can't be attached, on $name, in $dir text",
+    async ({ dir, ...screen }) => {
       const restore = withoutAnchors(anchor);
       try {
         await show(screen);
-        await render(part(60));
+        await render(<div dir={dir}>{part(60)}</div>);
         findIn("button").click();
         const open = findIn(list);
         expect(outside(open, screen)).toBe(0);

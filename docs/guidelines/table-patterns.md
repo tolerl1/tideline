@@ -6,7 +6,8 @@ delete with a confirmation and Undo, and one edit form for any number of rows. C
 
 ## Delete, with a confirmation and Undo
 
-Offer Delete as a row action and a selection action, with `tone: "danger"`. Pressing it asks first:
+Offer Delete as a row action, with `tone: "danger"`, and as a selection action too if people may delete several at
+once. Pressing it asks first:
 
 ```tsx
 // `deleting` holds the rows to delete, or null while the sheet is closed.
@@ -31,7 +32,7 @@ const count = deleting?.length ?? 1;
 />;
 ```
 
-- **Ask with the count:** "Delete 2 trails?", or "Delete this trail?" for one, whether it came from a
+- **Ask with the count:** "Delete 2 trails?", or "Delete this trail?" for one, or its name, whether it came from a
   row's ⋯ or the selection bar. Say that Undo follows.
 - **Cancel is focused** when it opens, so a stray Enter deletes nothing. Side by side on wide screens,
   Delete stacks above Cancel on phones (the `alertdialog` role does that, see

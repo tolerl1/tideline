@@ -28,9 +28,12 @@ To switch between panels on one page, use [`Tabs`](tabs.md) instead.
 
 ## Pages and groups
 
-- **Give both parts the same `groups`,** so every page is reachable on every screen.
+- **Give both parts the same `groups`,** so every page is reachable on every screen, unless they all fit in the bar.
 - **Headings are optional.** Leave a page that stands alone, such as Home or Settings, in a group
   without one. A group with no items isn't drawn.
+- **With four pages or fewer, all of them fit in the bar:** leave `groups` out of `BottomNav`, and it has no More.
+- **Phones don't show the `header`.** Put the app's name in the page's `<title>`, after the page's own: "Files ·
+  Workspace".
 
 ## The current page
 
@@ -57,7 +60,7 @@ const renderLink = ({ href, ...props }: NavLinkProps) => <Link to={href} {...pro
 
 - **Pass everything on:** `className`, `aria-current` and `children`. Some router links also mark
   the current page themselves; make sure both agree.
-- **Move focus to the new page.** After your router changes the page, move focus to its main heading
+- **Move focus to the new page.** After your router changes the page, scroll to the top and move focus to its main heading
   so keyboard and screen reader users start there. Give the heading `tabindex="-1"` (`tabIndex={-1}`
   in React): your code can focus it, and Tab still skips it. Hide its focus ring, after a tap or a key: it
   isn't a control, so a ring there says there's something to press. A [`Sheet`](sheet.md)'s title does the

@@ -75,6 +75,7 @@ main {
 - **The page's actions** share the title's row, at its end, and wrap below it on phones. Put one `primary`
   [`Button`](button.md) last, `ghost` icon buttons before it, and the rest in a [`Menu`](menu.md).
 - **A filter for the whole page,** such as a [`PickerChip`](picker-chip.md), goes there too.
+- **Where it sits:** beside the sidebar, at its start. On a very wide screen the rest stays empty.
 - **Space:** 16px (`--space-4`) at a phone's sides, or its safe area where that's larger. 24px
   (`--space-6`) between sections. See [Spacing and type](spacing.md).
 - **Loading, failed and empty** take the content's place, and the title stays. See
@@ -100,7 +101,10 @@ What matters now, most important first. Code:
 4. Cards: a [`Meter`](meter.md), or a short [`List`](list.md) with a link to the full page.
 
 - **On phones,** the cards stack in one column, in order of importance, and the tiles wrap two to a row.
-- **From 1001px,** the cards sit side by side, a narrow one and a wide one.
+- **From 1001px,** the cards sit side by side, a narrow one and a wide one. A chart needs the wide one: if it
+  comes first, swap the two column widths.
+- **The `Alert` is for one thing people should act on,** even if a figure counts it too. Leave it out when a list on
+  the page already shows it.
 
 ## List
 

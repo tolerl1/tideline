@@ -5,17 +5,17 @@ tideline has no charts. Use your app's own chart library, and give it tideline's
 
 ## Which color for which series
 
-| Series                                        | Color                                         |
-| --------------------------------------------- | --------------------------------------------- |
-| The first, or the only one                    | `--chart-1`, ink                              |
-| The second                                    | `--chart-2`, the accent                       |
-| The third                                     | `--chart-3`, teal                             |
-| The fourth                                    | `--chart-4`, purple                           |
-| The fifth                                     | `--chart-5`, wine                             |
-| One that means good, such as Done             | `--positive`                                  |
-| One that means needs attention, such as Late  | `--warning`                                   |
-| One that means bad, such as Failed            | `--danger`                                    |
-| Background data: last year, a target or Other | `--muted-foreground`, and a second difference |
+| Series                                           | Color                                         |
+| ------------------------------------------------ | --------------------------------------------- |
+| The first, or the only one                       | `--chart-1`, ink                              |
+| The second                                       | `--chart-2`, the accent                       |
+| The third                                        | `--chart-3`, teal                             |
+| The fourth                                       | `--chart-4`, purple                           |
+| The fifth                                        | `--chart-5`, wine                             |
+| One that means good, such as Done                | `--positive`                                  |
+| One that means needs attention, such as Due soon | `--warning`                                   |
+| One that means bad, such as Failed or Overdue    | `--danger`                                    |
+| Background data: last year, a target or Other    | `--muted-foreground`, and a second difference |
 
 - **Use the five in order,** starting from 1. None of them means anything by itself.
 - **Never show background data by its gray alone.** The gray is close to some of the five, so also make its
@@ -23,6 +23,19 @@ tideline has no charts. Use your app's own chart library, and give it tideline's
 - **Need more series?** Draw several small charts, or join the smallest into Other. Don't add colors of your
   own.
 - **Keep each series' color** when a filter hides others.
+
+## Drawing it
+
+Your library's defaults rarely fit. Start from these:
+
+- **Lines** for change over time, 2px and straight, with dots only to tell lines apart. **Bars** to compare a few amounts.
+- **Height:** 16rem, at every width.
+- **Axes:** amounts start at 0, with only the grid lines across. On a phone, label every second or third month,
+  evenly: many libraries drop labels wherever they don't fit.
+- **A panel for the point under the mouse** has a `--popover` fill, a `--border` line, `--radius-lg` and
+  `--shadow-md`, with text in `--text-sm`. Touch screens may never show it, so nothing is only there.
+- **A period that isn't over,** such as this month, looks like a drop. Leave it out, or say so in the summary.
+- **No animation,** or none under `prefers-reduced-motion: reduce`.
 
 ## Passing the colors on
 
@@ -57,8 +70,8 @@ Some of these colors look alike to people with red-green color blindness: 3 and 
 mode, 1 and 5. The status colors can look like one of the five too, such as `--positive` and 5. So the color
 can't be the only way to tell series apart.
 
-1. **Write each series' name beside its line or bar.** Where there's no room, add a legend in the same order
-   as the series.
+1. **Write each series' name beside its line or bar.** Where there's no room, such as when lines end
+   close together, put a legend above the drawing, in the same order as the series.
 2. **Add a second difference.** Give each line its own dashes or markers, and leave a gap of `--card` between
    bars and slices that touch.
 3. **Keep text in text colors:** `--foreground` for names and values, `--muted-foreground` for axes. Never the

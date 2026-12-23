@@ -272,6 +272,17 @@ DataTable's page (`stories/components/data-table.stories.tsx`), a link from
       warning and muted colors (D-496) — `src/tokens/palettes/`, `src/tokens/semantic.css`,
       `docs/guidelines/charts.md`, `stories/support/chart-sample.tsx`
 
+### Found by the agent guide's tests (D-503)
+
+Two fresh coding agents each built an app from the packed package alone. These are tideline's, not the guides'.
+
+- [ ] DataTable: the View button is 36px tall beside a 44px search field, and lines up with its top, so it sits 4px
+      too high — `src/components/data-table/data-table.css`
+- [ ] DataTable: a date column's filter only looks back (Last 7 days, Last 14 days, This month), so a column of due
+      dates can't be filtered by what's ahead or overdue — `src/components/data-table/Filter.tsx`, `filter-text.ts`
+- [ ] ListRow: `meta` follows the title on the same line, so in a narrow card it breaks in the middle, such as
+      "Tue, Dec" and "22". Let it take its own line when the two don't fit — `src/components/list/list.css`
+
 ### Safe areas components get wrong (D-476)
 
 Measured with an iPhone's safe areas set in Chromium. All six are fixed (D-482); the last two were found since.

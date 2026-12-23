@@ -53,8 +53,13 @@ const columns: DataTableColumn<Report>[] = [
   end edge, so their digits line up.
 - **`unit`** is a number column's unit, such as "mi". Show it in the cells too, through `cell`.
 - **`width`** is a column's width in px. Columns without one share the rest, and are never narrower
-  than 120px. Give the first column, which names the row, room for its usual text.
-- **`cell`** draws a cell, such as a formatted date or a `Badge`. Keep each cell to one line.
+  than 120px. Give the first column, which names the row, room for its usual text. A heading is cut off
+  too, and its sort and filter buttons take about 80px: "Times borrowed" needs 190.
+- **`cell`** draws a cell, such as a formatted date or an amount with its unit. Keep each cell to one line. For an
+  icon beside its text, use a `<span>` with `display: inline-flex; align-items: center; gap: var(--space-1);
+  vertical-align: bottom`: without the last, the text sits higher than its neighbors'.
+- **An empty value** can stay empty. If you show a dash, hide it from screen readers and give them words, such as "No
+  due date".
 
 The table's box has the card fill on any surface, so it reads the same on a card and on the page
 background, and stuck headings hide the rows under them. When the columns don't fit, the table scrolls
@@ -169,7 +174,8 @@ rows that match: set `loading` while they load, so the rows fade and the bar run
   Escape does; it's the same in every browser, in place of the browser's own. Its name is
   `clearSearch` in `filterText`.
 - **`onFiltersChange`** gives each column a filter button beside its heading, and gets every filter
-  that's on whenever one changes. Set **`filter: false`** on a column your server can't filter. Pass
+  that's on whenever one changes. Set **`filter: false`** on a column your server can't filter, and on dates ahead,
+  such as when something is due: a date's choices only look back. Pass
   **`filters`** to keep them yourself, or **`defaultFilters`** to start from some.
 - **`filters`** maps a column's `key` to its filter. A `text` column's is `{ contains: "gorge" }`: a
   field that applies once typing pauses, at once on Enter, and when its panel closes. An `options`
@@ -212,7 +218,8 @@ sheet: `filterAndSort`, `filtersOn` (a function of the count), `sortOnly`, `chip
 **`rowActions`** gives each row a ⋯ button that opens a [`Menu`](menu.md) of its actions, such as
 Rename or Delete. Its name is "Actions for" and the row's first column, or **`rowActionsLabel`**. Where
 people use a mouse, the button shows on the row under the pointer or with focus; on touch screens it
-always shows. There's no right-click menu: the ⋯ button is the one place for a row's actions.
+always shows. There's no right-click menu: the ⋯ button is the one place for a row's actions,
+even when there's only one.
 
 For Delete with a confirmation and Undo, and one Edit form for many rows, see
 [Table patterns](table-patterns.md).
@@ -314,7 +321,8 @@ so the two layouts could take turns.
 
 - **`stacked`** chooses what each row shows, by column key: `primary` (the first column unless set),
   `secondary` (a list, joined by " · "; the next two columns unless set), `trailing` (the first number
-  column unless set) and `icon(row)`, a decorative icon. Every column counts here, even one hidden in
+  column unless set) and `icon(row)`, a decorative icon. Set `trailing` to what people look for first, such as
+  the status or an amount with its unit: a bare number doesn't say what it counts. Every column counts here, even one hidden in
   the View menu, and values use each column's `cell`. A key that isn't a column is skipped.
 - **`groupBy`** puts rows under headings by a column's key, such as a date or a status. A date column
   groups by day: Today, Yesterday, then the day, from a `Date`, a time in ms or an ISO date. Other
@@ -401,8 +409,9 @@ so the two layouts could take turns.
   }
   ```
 
-- **Endless scroll suits phones best**: people scroll anyway, and there are no small buttons to
-  aim for. Pair it with a pager on wide screens, as in the example below.
+- **Endless scroll suits skimming on a phone best**: people scroll anyway, and there are no small buttons to
+  aim for. Pair it with a pager on wide screens, as in the example below. Where people look for one row or come
+  back to a page, use the capsule or the pager row.
   Without `footer`, every row you pass shows in both layouts.
 - **`onFooterChange`** is called when the layout switches and that changes how rows load, from
   pages to scroll or back, with `"pager"` or `"scroll"`. The table goes back to page 1 and to its

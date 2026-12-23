@@ -30,6 +30,8 @@ import "@tolerl1/tideline/components.css";
 | `Select`                            | Choosing a value in a form.                                                    |
 | `Button`                            | One or two actions, or the main one. Keep those in view, not in a menu.        |
 
+A [`DataTable`](data-table.md)'s rows are the exception: their actions go in the ⋯ menu, even a single one.
+
 To choose between a menu, a [`Popover`](popover.md) and a sheet, see
 [Choosing feedback and overlays](feedback.md).
 

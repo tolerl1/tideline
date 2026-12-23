@@ -125,7 +125,7 @@ Status colors describe the state of something. They never decorate.
 | ------------------------ | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `--positive`             | A good outcome, or a value moving the way you want. | Success messages, completed steps, values that are on track.                                               |
 | `--warning`              | Needs attention soon. Not broken yet.               | Approaching or past a soft limit, something due soon, a recoverable problem.                               |
-| `--danger`               | Something is wrong, or an action deletes something. | Errors, failed actions, a hard limit exceeded, delete and other destructive buttons.                       |
+| `--danger`               | Something is wrong, or an action deletes something. | Errors, failed actions, something overdue, a hard limit exceeded, delete and other destructive buttons.    |
 | `--info` / `--info-text` | Neutral information, neither good nor bad.          | Tips, notices, "for your information" messages. `--info` is the fill or marker; `--info-text` is the text. |
 
 Each status also has a soft background derived from the card color: `--positive-soft`,

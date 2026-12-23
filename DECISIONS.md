@@ -1036,3 +1036,10 @@ the agent for the owner to review.
 - D-510 In a table, a good or bad status colors only its icon: `--warning` text falls to 4.1:1 on a selected row in light
   mode. In a list on a card, its text has the color too. The example app follows this now, since it ships as a model.
   (agent's call)
+- D-511 The table's toolbar is 44px tall throughout: View and the selection bar match the search field, with or without
+  one, unless the bar's own buttons wrap. (user; agent's call: 44px, not 36px, because of D-051)
+- D-512 On touch screens, and in windows 760px wide or narrower, the selection bar's buttons look 36px tall and keep a 44px tap area, so the bar is 44px too. This
+  also changes phones turned sideways, where the table is wider than 600px. Amends D-042 for these buttons. (user; narrow windows with a mouse: agent's call)
+- D-513 A ListRow's `meta` takes its own line, whole, when it doesn't fit beside the title, also after a title that wraps.
+  Text that runs the other way from the page now shows the title first in every row with a `meta`, whether or not it
+  fits. (user for English on a right-to-left page; the mirrored case: agent's call, approved with the plan)

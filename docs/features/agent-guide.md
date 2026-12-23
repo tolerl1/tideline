@@ -1,6 +1,6 @@
 # A guide for coding agents in the npm package
 
-Status: in review
+Status: done
 
 ## Goal
 

@@ -21,13 +21,8 @@ import "@tolerl1/tideline/components.css";
 </Alert>;
 ```
 
-## Alert, toast or field error
-
-| Use               | For                                                                              |
-| ----------------- | -------------------------------------------------------------------------------- |
-| `Alert`           | Something that stays true until it's dealt with, or that people should act on.   |
-| `Toast`           | Something that just happened and needs no answer, such as "Photo moved".         |
-| A field's `error` | A problem with one field. Add a `danger` alert above a long form to sum them up. |
+To choose between an alert, a toast, a field's error and an empty state, see
+[Choosing feedback and overlays](feedback.md).
 
 ## Tones
 

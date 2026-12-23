@@ -30,8 +30,8 @@ import "@tolerl1/tideline/components.css";
 | `Select`                            | Choosing a value in a form.                                                    |
 | `Button`                            | One or two actions, or the main one. Keep those in view, not in a menu.        |
 
-For a few controls under a button, such as a filter's text box or checklist, use a
-[`Popover`](popover.md): a menu holds only items.
+To choose between a menu, a [`Popover`](popover.md) and a sheet, see
+[Choosing feedback and overlays](feedback.md).
 
 ## Items
 

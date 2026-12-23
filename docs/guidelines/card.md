@@ -32,6 +32,8 @@ semibold, with 8px below it, with or without actions (14px on phones, between ac
 A `List` that ends the card has no padding under its last row. Don't add shadows or colored fills to
 show importance; order cards by importance instead.
 
+For what goes in a card and what stays on the page, see [Page layouts](layouts.md).
+
 ## Rules
 
 1. **Status text belongs on cards.** Positive, warning, danger and info text are tested against

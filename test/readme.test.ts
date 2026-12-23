@@ -48,6 +48,12 @@ describe("README.md", () => {
     expect(rows.filter(({ link }) => !link.startsWith("docs/guidelines/"))).toEqual([]);
   });
 
+  it("links to the guidelines for whole pages", () => {
+    for (const name of ["layouts", "spacing", "choosing", "feedback", "charts", "not-included"]) {
+      expect(readme).toContain(`](docs/guidelines/${name}.md)`);
+    }
+  });
+
   it("has one row per component page, linking to its own guideline", () => {
     expect(new Set(rows.map(({ link }) => link)).size).toBe(rows.length);
     expect(rows.filter(({ names }) => names.length > 1).map(({ names }) => names)).toEqual([

@@ -137,6 +137,11 @@ An alert has its own tint: the same as the soft background in light mode, but we
 below 3:1, so use an `Alert`, not a soft background, around buttons and fields. See the
 [alert guideline](alert.md).
 
+## Charts
+
+`--chart-1` to `--chart-5` are for an app's own charts. Two of them are the positive and warning colors, so
+their order matters: see [Charts](charts.md).
+
 ## High-contrast mode
 
 Some people set their system to replace every page's colors with a few high-contrast ones (CSS
@@ -214,3 +219,13 @@ UI parts such as the focus ring and input borders need 3:1. A new palette must p
 | `--foreground`         | `--border`        | 3:1     |
 | `--accent`             | `--background`    | 3:1     |
 | `--accent`             | `--card`          | 3:1     |
+| `--chart-1`            | `--background`    | 3:1     |
+| `--chart-1`            | `--card`          | 3:1     |
+| `--chart-2`            | `--background`    | 3:1     |
+| `--chart-2`            | `--card`          | 3:1     |
+| `--chart-3`            | `--background`    | 3:1     |
+| `--chart-3`            | `--card`          | 3:1     |
+| `--chart-4`            | `--background`    | 3:1     |
+| `--chart-4`            | `--card`          | 3:1     |
+| `--chart-5`            | `--background`    | 3:1     |
+| `--chart-5`            | `--card`          | 3:1     |

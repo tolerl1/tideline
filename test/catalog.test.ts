@@ -363,6 +363,11 @@ describe("the shared guideline pages", () => {
     ["selection", "Selection controls"],
     ["chips", "Chips"],
     ["nav", "Page navigation"],
+    ["layouts", "Page layouts"],
+    ["spacing", "Spacing and type"],
+    ["feedback", "Choosing feedback and overlays"],
+    ["charts", "Charts"],
+    ["not-included", "What tideline doesn't include"],
   ])("%s.md is on the %s page", (name, title) => {
     const page = readFileSync(join(root, "stories", "guidelines", `${name}.mdx`), "utf8");
     expect(page).toContain(`import guide from "../../docs/guidelines/${name}.md?raw";`);

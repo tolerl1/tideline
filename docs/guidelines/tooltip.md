@@ -15,15 +15,8 @@ import "@tolerl1/tideline/components.css";
 </Tooltip>;
 ```
 
-## A tooltip, a label, a hint or a toast
-
-| Use                            | When                                                                                        |
-| ------------------------------ | ------------------------------------------------------------------------------------------- |
-| `Tooltip`                      | Repeating an icon-only button's label, or adding a detail people can do without.            |
-| A visible label                | The icon isn't one people know on sight, or there's room for the words. Best when in doubt. |
-| A field's `hint`               | Help with filling in a field, such as the format. It has to stay in view while typing.      |
-| `Toast`                        | Saying what just happened, such as "Photo moved".                                           |
-| A `Popover`, `Menu` or `Sheet` | Anything with a link, a button or more than a sentence or two.                              |
+To choose between a tooltip, a visible label, a field's hint and something that opens, see
+[Choosing feedback and overlays](feedback.md).
 
 ## Not on touch screens
 

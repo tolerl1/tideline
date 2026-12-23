@@ -109,6 +109,8 @@ The safe areas keep the page clear of a phone's status bar, camera and home indi
 when the page asks for the full screen, with `viewport-fit=cover` in its viewport tag; see
 [Safe areas and toasts](bottom-nav.md).
 
+For what goes inside `<main>`, see [Page layouts](layouts.md).
+
 ## Look
 
 Both parts are a `--card` fill with a `--border` line. A pressed link or tab gets a `--pressed` fill.

@@ -41,5 +41,9 @@ page shows how to use it.
   select, a simple [`List`](list.md) is enough.
 - **Information, not a control:** [`Badge`](badge.md). If people can press it, it isn't a badge.
 
+To tell people something, or open something over the page, see
+[Choosing feedback and overlays](feedback.md). For a date or anything else that isn't here, see
+[What tideline doesn't include](not-included.md).
+
 For the advice that several controls share, such as labels, errors and states, see
 [Form fields](inputs.md), [Selection controls](selection.md) and [Chips](chips.md).

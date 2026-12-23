@@ -153,8 +153,21 @@ describe("the navigation guideline", () => {
   });
 
   it("has a layout that keeps the page clear of the bar", () => {
-    expect(nav).toContain("padding: 20px 14px calc(120px + env(safe-area-inset-bottom));");
     expect(nav).toContain("align-items: start;");
+  });
+
+  it("has a layout that keeps the page clear of the safe areas, as the Sidebar story does (D-477)", () => {
+    const story = join(import.meta.dirname, "..", "stories", "components", "sidebar.stories.tsx");
+    for (const text of [nav, readFileSync(story, "utf8")]) {
+      const css = text.replaceAll(/\s+/g, " ");
+      expect(css).toContain(
+        "padding: calc(20px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) " +
+          "calc(120px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));",
+      );
+      expect(css).toContain("padding-bottom: calc(20px + env(safe-area-inset-bottom));");
+    }
+    // They're all 0 without it.
+    expect(nav.slice(nav.indexOf("## Page layout"))).toContain("`viewport-fit=cover`");
   });
 
   it("is covered by the color and toast guidelines", () => {

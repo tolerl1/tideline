@@ -10,9 +10,14 @@ body {
   font-family: var(--font-sans);
 }
 
-/* The navigation guideline's layout: room under the content for the bar on phones. */
+/*
+ * The navigation guideline's layout: room under the content for the bar on phones, and clear of the status
+ * bar, the camera area and the home indicator, which the page runs under with `viewport-fit=cover`.
+ */
 .example-app {
-  padding: var(--space-5) var(--space-4) calc(120px + env(safe-area-inset-bottom));
+  padding: calc(var(--space-5) + env(safe-area-inset-top))
+    max(var(--space-4), env(safe-area-inset-right)) calc(120px + env(safe-area-inset-bottom))
+    max(var(--space-4), env(safe-area-inset-left));
 }
 
 /*
@@ -31,7 +36,7 @@ body {
     grid-template-columns: 200px minmax(0, 1fr);
     align-items: start;
     gap: var(--space-5);
-    padding-bottom: var(--space-5);
+    padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
   }
 }
 

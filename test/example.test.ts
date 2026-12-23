@@ -89,6 +89,16 @@ const components = [
   .map((name) => name.trim())
   .filter(Boolean);
 
+describe("the example's page", () => {
+  // Without it every safe area is 0 on an iPhone, and BottomNav's labels sit in the home indicator's space.
+  // Chromium's pretend safe areas work either way, so only the tag itself shows it's there.
+  it("asks for the full screen, so the phone reports its safe areas", () => {
+    expect(read("examples/basic/index.html")).toMatch(
+      /<meta name="viewport" content="[^"]*\bviewport-fit=cover\b[^"]*"/,
+    );
+  });
+});
+
 describe("the example's components", () => {
   it("uses every exported component, so a new one fails this until the example shows it", () => {
     const code = globSync("src/**/*.tsx", { cwd: example })

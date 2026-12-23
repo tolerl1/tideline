@@ -1,4 +1,5 @@
 import {
+  Alert,
   Button,
   ChoiceChipGroup,
   Field,
@@ -37,12 +38,14 @@ function NewTaskSheet({
   const [priority, setPriority] = useState<Priority>("Normal");
   const [due, setDue] = useState(dayFrom(7));
   const [error, setError] = useState<string | undefined>(undefined);
+  const [failed, setFailed] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const close = (): void => {
     setTitle("");
     setNotes("");
     setError(undefined);
+    setFailed(false);
     onClose();
   };
 
@@ -53,12 +56,13 @@ function NewTaskSheet({
       event.currentTarget.querySelector<HTMLInputElement>('input[name="title"]')?.focus();
       return;
     }
+    setFailed(false);
     setSaving(true);
     try {
       await addTask({ title: title.trim(), notes, project, priority, due });
     } catch {
       setSaving(false);
-      setError("The task wasn't saved. Try again in a moment.");
+      setFailed(true);
       return;
     }
     setSaving(false);
@@ -79,13 +83,19 @@ function NewTaskSheet({
             Cancel
           </Button>
           <Button variant="accent" size="lg" type="submit" form="new-task" disabled={saving}>
-            Add task
+            {saving ? "Saving…" : "Add task"}
           </Button>
         </>
       }
     >
       <form id="new-task" noValidate onSubmit={(event) => void save(event)}>
         <FieldGroup>
+          {failed ? (
+            <Alert tone="danger" title="The task wasn't saved">
+              Your answers are still here. Try again in a moment.
+            </Alert>
+          ) : null}
+          <p className="example-required">* Required</p>
           <Field label="Title" required error={error}>
             <Input
               ref={startHere}
@@ -138,6 +148,37 @@ function NewTaskSheet({
   );
 }
 
+/** Asks before putting the sample tasks back, since that drops every change. */
+function ResetTasks({
+  open,
+  onCancel,
+  onReset,
+}: {
+  open: boolean;
+  onCancel: () => void;
+  onReset: () => void;
+}) {
+  return (
+    <Sheet
+      open={open}
+      onClose={onCancel}
+      role="alertdialog"
+      title="Reset the sample tasks?"
+      description="Tasks you added go, and your changes to the others are lost."
+      actions={
+        <>
+          <Button variant="outline" size="lg" onClick={onCancel}>
+            Cancel
+          </Button>
+          <Button variant="danger" size="lg" onClick={onReset}>
+            Reset
+          </Button>
+        </>
+      }
+    />
+  );
+}
+
 /** The task list, with a way to add tasks and a few page actions. */
 export function Tasks({
   shell,
@@ -147,6 +188,7 @@ export function Tasks({
   heading: RefObject<HTMLHeadingElement | null>;
 }) {
   const [adding, setAdding] = useState(false);
+  const [resetting, setResetting] = useState(false);
   return (
     <section className="example-section" aria-labelledby="tasks-heading">
       <header className="example-header">
@@ -194,21 +236,26 @@ export function Tasks({
                 label: "Reset sample tasks",
                 icon: <Icon name="trash" />,
                 tone: "danger",
-                onSelect: () => {
-                  resetTasks();
-                  shell.changed();
-                  shell.notify({ text: "The sample tasks are back as they were." });
-                },
+                onSelect: () => setResetting(true),
               },
             ]}
           />
-          <Button variant="accent" onClick={() => setAdding(true)}>
-            <Icon name="add" />
+          <Button variant="primary" iconStart={<Icon name="add" />} onClick={() => setAdding(true)}>
             New task
           </Button>
         </div>
       </header>
-      <TaskTable shell={shell} />
+      <TaskTable shell={shell} heading={heading} />
+      <ResetTasks
+        open={resetting}
+        onCancel={() => setResetting(false)}
+        onReset={() => {
+          setResetting(false);
+          resetTasks();
+          shell.changed();
+          shell.notify({ text: "The sample tasks are back as they were." });
+        }}
+      />
       <NewTaskSheet open={adding} onClose={() => setAdding(false)} shell={shell} />
     </section>
   );

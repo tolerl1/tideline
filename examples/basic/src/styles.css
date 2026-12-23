@@ -62,6 +62,21 @@ body {
 
 .example-header h1 {
   margin: 0;
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+/* A page of forms: fields and settings stay near their labels on a wide screen (D-490). */
+.example-narrow {
+  max-width: 40rem;
+}
+
+/* What the asterisks mean, once near the top of a form. */
+.example-required {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
 }
 
 /* The title takes focus from the navigation only, never from Tab: no ring. */

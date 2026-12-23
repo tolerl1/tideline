@@ -192,11 +192,13 @@ async function overflows(page: Page): Promise<boolean> {
   return page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
 }
 
-/** Where something's top and bottom edges are on the screen. */
-async function edges(part: Locator): Promise<{ top: number; bottom: number }> {
+/** Where something's edges are on the screen. */
+async function edges(
+  part: Locator,
+): Promise<{ top: number; bottom: number; left: number; right: number }> {
   return part.evaluate((element) => {
-    const { top, bottom } = element.getBoundingClientRect();
-    return { top, bottom };
+    const { top, bottom, left, right } = element.getBoundingClientRect();
+    return { top, bottom, left, right };
   });
 }
 
@@ -370,6 +372,8 @@ describe("Overview", () => {
       await page.getByRole("button", { name: "Team offsite", exact: true }).click();
       await page.getByRole("button", { name: "Apply" }).click();
       await expect.poll(async () => page.getByText("Nothing due this week").count()).toBe(1);
+      // The card's title is its heading, so the empty state adds none, and no icon.
+      expect(await page.locator(".tl-empty-state :is(svg, h2, h3)").count()).toBe(0);
       await page.getByRole("tab", { name: "Next week" }).click();
       await expect
         .poll(async () => page.getByRole("tabpanel").getByRole("listitem").count())
@@ -644,6 +648,13 @@ describe("Tasks", () => {
       await page.keyboard.press("Escape");
       await page.getByRole("button", { name: "More task actions" }).click();
       await page.getByRole("menuitem", { name: "Reset sample tasks" }).click();
+      const ask = page.getByRole("alertdialog", { name: "Reset the sample tasks?" });
+      await ask.waitFor();
+      await expect
+        .poll(async () => page.evaluate(() => document.activeElement?.textContent))
+        .toBe("Cancel");
+      expect(await page.locator(".tl-toast__bar").count()).toBe(0);
+      await ask.getByRole("button", { name: "Reset" }).click();
       await toastSays(page, "The sample tasks are back as they were.");
     }));
 
@@ -667,6 +678,221 @@ describe("Tasks", () => {
     }));
 });
 
+/** Makes the next request fail, from the Tasks page's ⋯ menu. */
+async function failNext(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "More task actions" }).click();
+  await page.getByRole("menuitemcheckbox", { name: "Make the next request fail" }).click();
+  await page.keyboard.press("Escape");
+}
+
+/** Waits for an alert with this title, and checks that no toast says it too. */
+async function alertSays(page: Page, title: string): Promise<Locator> {
+  const alert = page.getByRole("alert").filter({ hasText: title });
+  await expect.poll(async () => alert.count()).toBe(1);
+  expect(await page.locator(".tl-toast__bar").count()).toBe(0);
+  return alert;
+}
+
+/** How many of the table's rows are ticked. */
+async function ticked(page: Page): Promise<number> {
+  return page.locator(".tl-data-table tbody input:checked").count();
+}
+
+describe("a change that fails (D-487)", () => {
+  it("says so above the table and keeps the selection, until it's dismissed or works", () =>
+    using(1280, async ({ page }) => {
+      await go(page, "Tasks");
+      await rowsLoaded(page);
+      const boxes = page.locator(".tl-data-table tbody input[type=checkbox]");
+      const bar = page.getByRole("toolbar");
+      await boxes.nth(0).check();
+      await boxes.nth(1).check();
+
+      await failNext(page);
+      await bar.getByRole("button", { name: "Mark done" }).click();
+      let alert = await alertSays(page, "The tasks weren't marked done");
+      expect((await edges(alert)).bottom).toBeLessThan(
+        (await edges(page.locator(".tl-data-table"))).top,
+      );
+      expect(await ticked(page)).toBe(2);
+      await alert.getByRole("button", { name: "Dismiss" }).click();
+      await expect.poll(async () => alert.count()).toBe(0);
+      expect(await focusedTag(page)).toBe("H1 Tasks");
+
+      await failNext(page);
+      await bar.getByRole("button", { name: "Edit" }).click();
+      const form = page.getByRole("dialog", { name: "Edit" });
+      await form.getByLabel("Priority").selectOption("High");
+      await form.getByRole("button", { name: "Save" }).click();
+      await alertSays(page, "The tasks weren't updated");
+      expect(await ticked(page)).toBe(2);
+
+      await failNext(page);
+      await bar.getByRole("button", { name: "Delete" }).click();
+      const ask = page.getByRole("alertdialog");
+      await ask.getByRole("button", { name: "Delete" }).click();
+      await alertSays(page, "The tasks weren't deleted");
+      expect(await ticked(page)).toBe(2);
+
+      // The next change that works takes the alert away.
+      await bar.getByRole("button", { name: "Delete" }).click();
+      await ask.getByRole("button", { name: "Delete" }).click();
+      await toastSays(page, "2 tasks deleted");
+      await expect.poll(async () => page.locator(".tl-alert").count()).toBe(0);
+      await expect.poll(async () => page.getByText("1–10 of 118").count()).toBe(1);
+
+      // Undo goes with its toast, so its alert has the way to try again.
+      await rowsLoaded(page);
+      await failNext(page);
+      await page.getByRole("button", { name: "Undo" }).click();
+      alert = await alertSays(page, "The deleted tasks weren't restored");
+      await alert.getByRole("button", { name: "Try again" }).click();
+      await expect.poll(async () => page.getByText("1–10 of 120").count()).toBe(1);
+      expect(await page.locator(".tl-alert").count()).toBe(0);
+    }));
+
+  it("comes into view when the change started from a row far down a phone", () =>
+    using(390, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 500 });
+      await go(page, "Tasks");
+      await rowsLoaded(page);
+      await failNext(page);
+      const row = page.locator(".tl-data-table__stacked-row").last();
+      await row.click();
+      expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+      await page.locator("dialog[open]").getByRole("button", { name: "Mark done" }).click();
+      const alert = await alertSays(page, "The tasks weren't marked done");
+      await expect.poll(async () => (await edges(alert)).top).toBeGreaterThanOrEqual(0);
+      expect(await overflows(page)).toBe(false);
+    }));
+
+  it("says so in the new task's sheet, and keeps what was typed", () =>
+    using(1280, async ({ page }) => {
+      await go(page, "Tasks");
+      await rowsLoaded(page);
+      await failNext(page);
+      await page.getByRole("button", { name: "New task" }).click();
+      const sheet = page.getByRole("dialog", { name: "New task" });
+      await sheet.getByText("* Required", { exact: true }).waitFor();
+      const title = sheet.getByRole("textbox", { name: "Title" });
+      await title.fill("Water the plants");
+      await sheet.getByRole("button", { name: "Add task" }).click();
+      await expect
+        .poll(async () => sheet.getByRole("button", { name: "Saving…" }).isDisabled())
+        .toBe(true);
+      const alert = sheet.getByRole("alert");
+      await expect.poll(async () => alert.count()).toBe(1);
+      expect(await alert.innerText()).toContain("The task wasn't saved");
+      expect(await title.getAttribute("aria-invalid")).not.toBe("true");
+      expect(await title.inputValue()).toBe("Water the plants");
+      await sheet.getByRole("button", { name: "Add task" }).click();
+      await toastSays(page, 'Added "Water the plants".');
+    }));
+});
+
+describe("the look the guidelines describe (D-488, D-490)", () => {
+  it.each([390, 1280])("has 30px semibold titles and narrow forms at %i px", (width) =>
+    using(width, async ({ page }) => {
+      for (const name of ["Tasks", "Settings", "Overview"] as const) {
+        // oxlint-disable no-await-in-loop -- one section after another
+        await go(page, name);
+        expect(
+          await page.locator("h1").evaluate((title) => {
+            const { fontSize, fontWeight } = getComputedStyle(title);
+            return `${fontSize} ${fontWeight}`;
+          }),
+        ).toBe("30px 600");
+        expect(await overflows(page)).toBe(false);
+        // oxlint-enable no-await-in-loop
+      }
+      await go(page, "Settings");
+      const main = await edges(page.locator(".example-main"));
+      const section = await edges(page.locator(".example-section"));
+      expect(section.left).toBe(main.left);
+      expect(section.right - section.left).toBe(Math.min(640, main.right - main.left));
+    }),
+  );
+
+  it("fills only the page's main action with ink, and shows each estimate's unit", () =>
+    using(1280, async ({ page }) => {
+      await go(page, "Tasks");
+      await rowsLoaded(page);
+      const add = page.getByRole("button", { name: "New task" });
+      expect(await add.getAttribute("data-variant")).toBe("primary");
+      const estimates = page.locator(".tl-data-table tbody td:nth-child(6)");
+      for (const text of await estimates.allInnerTexts()) {
+        expect(text).toMatch(/^[\d.]+ h$/);
+      }
+      await page.setViewportSize({ width: 390, height: 900 });
+      const trailing = page.locator(".tl-data-table__stacked-row").first();
+      await expect.poll(async () => trailing.innerText()).toMatch(/[\d.]+ h$/);
+    }));
+
+  it("has no title over the profile form's first legend, only a name (D-495)", () =>
+    using(1280, async ({ page }) => {
+      await go(page, "Settings");
+      const card = page.getByRole("region", { name: "Account" });
+      expect(await card.count()).toBe(1);
+      expect(await card.getByRole("heading").count()).toBe(0);
+      expect(await card.getByRole("group", { name: "Profile" }).count()).toBe(1);
+      expect(await page.getByText("Account", { exact: true }).count()).toBe(0);
+      // It's saved with a button, so nothing in it is a switch.
+      expect(await card.getByRole("switch").count()).toBe(0);
+      expect(await card.getByText("* Required", { exact: true }).count()).toBe(1);
+    }));
+
+  it("keeps the overview's figures while another project loads, and says what hides tasks", () =>
+    using(1280, async ({ page }) => {
+      const pick = async (from: string, to: string): Promise<void> => {
+        await page.getByRole("button", { name: from, exact: true }).click();
+        await page.getByRole("button", { name: to, exact: true }).click();
+        await page.getByRole("button", { name: "Apply" }).click();
+      };
+      const figure = page.locator(".tl-stat__value").first();
+      await expect.poll(async () => figure.count()).toBe(1);
+      const before = await figure.innerText();
+      await page.evaluate(() => {
+        // Counts every placeholder drawn from now on, however briefly.
+        Reflect.set(window, "placeholders", 0);
+        new MutationObserver(() => {
+          if (document.querySelector(".tl-skeleton") !== null) {
+            Reflect.set(window, "placeholders", 1);
+          }
+        }).observe(document.body, { childList: true, subtree: true });
+      });
+      await pick("All projects", "Team offsite");
+      await expect.poll(async () => figure.innerText()).not.toBe(before);
+      expect(await page.evaluate(() => Reflect.get(window, "placeholders"))).toBe(0);
+
+      // This project's only task next week is blocked.
+      await page.getByRole("tab", { name: "Next week" }).click();
+      const panel = page.getByRole("tabpanel");
+      const count = await panel.getByRole("listitem").count();
+      expect(count).toBeGreaterThan(0);
+      await page.getByRole("button", { name: "Hide blocked" }).click();
+      await expect.poll(async () => panel.getByText("Only blocked tasks are due").count()).toBe(1);
+      expect(await panel.getByRole("heading").count()).toBe(0);
+      expect(await panel.locator("svg").count()).toBe(0);
+      await page.getByRole("button", { name: "Show blocked tasks" }).click();
+      await expect.poll(async () => panel.getByRole("listitem").count()).toBe(count);
+      expect(await page.evaluate(() => document.activeElement?.textContent)).toBe("Hide blocked");
+    }));
+
+  it("shows the alert in place of the figures when they don't load, and Try again brings them", () =>
+    using(1280, async ({ page }) => {
+      await go(page, "Tasks");
+      await rowsLoaded(page);
+      await failNext(page);
+      await go(page, "Overview");
+      await expect
+        .poll(async () => page.getByRole("alert").filter({ hasText: "didn't load" }).count())
+        .toBe(1);
+      expect(await page.locator(".tl-stat").count()).toBe(0);
+      await page.getByRole("button", { name: "Try again" }).click();
+      await expect.poll(async () => page.locator(".tl-stat").count()).toBe(4);
+    }));
+});
+
 describe("Settings", () => {
   it("checks the form when it's saved, focuses the first problem, then saves", () =>
     using(1280, async ({ page }) => {
@@ -686,7 +912,7 @@ describe("Settings", () => {
       await email.fill("alex@example.com");
       await page.getByRole("checkbox", { name: "Email me a weekly summary" }).uncheck();
       await page.getByRole("radio", { name: "Sunday" }).check();
-      await page.getByRole("switch", { name: "Daily reminders" }).check();
+      await page.getByRole("checkbox", { name: /^Daily reminders/ }).check();
       await page.getByRole("button", { name: "Save settings" }).click();
       await toastSays(page, "Settings saved.");
       expect(await page.getByText("Enter a name.").count()).toBe(0);

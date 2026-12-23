@@ -83,9 +83,10 @@ function ProfileForm({ shell }: { shell: Shell }) {
   };
 
   return (
-    <form noValidate onSubmit={save} aria-labelledby="profile-heading">
+    <form noValidate onSubmit={save}>
       <FieldGroup>
         <FieldSet legend="Profile">
+          <p className="example-required">* Required</p>
           <FieldGroup columns={[1, 1]}>
             <Field label="Display name" required error={errors.name}>
               <Input
@@ -127,6 +128,12 @@ function ProfileForm({ shell }: { shell: Shell }) {
             checked={profile.weekly}
             onChange={(event) => change({ weekly: event.target.checked })}
           />
+          <Checkbox
+            label="Daily reminders"
+            hint="A note each morning with what's due that day."
+            checked={profile.reminders}
+            onChange={(event) => change({ reminders: event.target.checked })}
+          />
           <RadioGroup
             legend="Weeks start on"
             options={[
@@ -135,12 +142,6 @@ function ProfileForm({ shell }: { shell: Shell }) {
             ]}
             value={profile.weekStart}
             onChange={(weekStart) => change({ weekStart })}
-          />
-          <Switch
-            label="Daily reminders"
-            hint="A note each morning with what's due that day."
-            checked={profile.reminders}
-            onChange={(event) => change({ reminders: event.target.checked })}
           />
         </FieldSet>
         <div>
@@ -200,13 +201,14 @@ export function Settings({
   heading: RefObject<HTMLHeadingElement | null>;
 }) {
   return (
-    <section className="example-section" aria-labelledby="settings-heading">
+    <section className="example-section example-narrow" aria-labelledby="settings-heading">
       <header className="example-header">
         <h1 id="settings-heading" ref={heading} tabIndex={-1}>
           Settings
         </h1>
       </header>
-      <Card title={<span id="profile-heading">Account</span>} headingLevel={2}>
+      {/* No title: the form's own legends are the headings, and the name is for screen readers. */}
+      <Card aria-label="Account">
         <ProfileForm shell={shell} />
       </Card>
       <Card title="Appearance" headingLevel={2}>

@@ -18,7 +18,7 @@ import {
   Tabs,
   Tooltip,
 } from "@tolerl1/tideline";
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import type { Shell } from "../App";
 import { fetchSummary, type Summary } from "../server";
 import { PROJECTS, type Task } from "../tasks";
@@ -39,18 +39,41 @@ function shortDate(date: string): string {
   });
 }
 
-/** The tasks due in one week, or an empty state when there are none. */
-function DueList({ tasks, when }: { tasks: Task[]; when: string }) {
+/** The tasks due in one week, or an empty state that says why there are none. */
+function DueList({
+  tasks,
+  when,
+  hideBlocked,
+  onShowBlocked,
+}: {
+  tasks: Task[];
+  when: string;
+  hideBlocked: boolean;
+  onShowBlocked: () => void;
+}) {
+  const shown = hideBlocked ? tasks.filter((task) => task.status !== "Blocked") : tasks;
   if (tasks.length === 0) {
     return (
-      <EmptyState title={`Nothing due ${when}`} icon={<Icon name="calendar" />} headingLevel={3}>
-        Tasks with a due date {when} show here.
+      <EmptyState title={`Nothing due ${when}`}>Tasks with a due date {when} show here.</EmptyState>
+    );
+  }
+  if (shown.length === 0) {
+    return (
+      <EmptyState
+        title={`Only blocked tasks are due ${when}`}
+        actions={
+          <Button variant="secondary" onClick={onShowBlocked}>
+            Show blocked tasks
+          </Button>
+        }
+      >
+        Hide blocked is on, so they don't show.
       </EmptyState>
     );
   }
   return (
     <List>
-      {tasks.map((task) => (
+      {shown.map((task) => (
         <ListRow
           key={task.id}
           title={task.title}
@@ -85,10 +108,11 @@ export function Overview({
   const [summary, setSummary] = useState<Summary | null>(null);
   const [failed, setFailed] = useState(false);
   const [retries, setRetries] = useState(0);
+  const hideChip = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let current = true;
-    setSummary(null);
+    // The figures on screen stay until the new ones arrive: placeholders are for a first load.
     setFailed(false);
     fetchSummary(project === ALL ? null : project).then(
       (next) => {
@@ -98,6 +122,7 @@ export function Overview({
       },
       () => {
         if (current) {
+          setSummary(null);
           setFailed(true);
         }
       },
@@ -107,8 +132,11 @@ export function Overview({
     };
   }, [project, shell.version, retries]);
 
-  const shown = (tasks: Task[]) =>
-    hideBlocked ? tasks.filter((task) => task.status !== "Blocked") : tasks;
+  // The button goes with the empty state, so focus goes to the chip it turned off.
+  const showBlocked = (): void => {
+    setHideBlocked(false);
+    hideChip.current?.focus();
+  };
   const projectName = PROJECT_OPTIONS.find((option) => option.value === project)?.label;
 
   return (
@@ -199,7 +227,11 @@ export function Overview({
                   title="Due soon"
                   headingLevel={2}
                   actions={
-                    <ChoiceChip pressed={hideBlocked} onPressedChange={setHideBlocked}>
+                    <ChoiceChip
+                      ref={hideChip}
+                      pressed={hideBlocked}
+                      onPressedChange={setHideBlocked}
+                    >
                       Hide blocked
                     </ChoiceChip>
                   }
@@ -212,12 +244,26 @@ export function Overview({
                       {
                         value: "this",
                         label: "This week",
-                        panel: <DueList tasks={shown(summary.thisWeek)} when="this week" />,
+                        panel: (
+                          <DueList
+                            tasks={summary.thisWeek}
+                            when="this week"
+                            hideBlocked={hideBlocked}
+                            onShowBlocked={showBlocked}
+                          />
+                        ),
                       },
                       {
                         value: "next",
                         label: "Next week",
-                        panel: <DueList tasks={shown(summary.nextWeek)} when="next week" />,
+                        panel: (
+                          <DueList
+                            tasks={summary.nextWeek}
+                            when="next week"
+                            hideBlocked={hideBlocked}
+                            onShowBlocked={showBlocked}
+                          />
+                        ),
                       },
                     ]}
                   />

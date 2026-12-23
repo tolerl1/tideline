@@ -1,4 +1,6 @@
 import {
+  Alert,
+  Button,
   DataTable,
   Icon,
   SegmentedControl,
@@ -6,7 +8,7 @@ import {
   type DataTableFilters,
   type DataTableSort,
 } from "@tolerl1/tideline";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import type { Shell } from "../App";
 import { latestOnly } from "../latest";
 import {
@@ -17,6 +19,7 @@ import {
   taskCounts,
   updateTasks,
   type Counts,
+  type Removed,
   type TaskChanges,
 } from "../server";
 import type { Task } from "../tasks";
@@ -43,16 +46,30 @@ function columnsFor(counts: Counts): DataTableColumn<Task>[] {
     { key: "project", label: "Project", type: "options", options: counts.project },
     { key: "status", label: "Status", type: "options", options: counts.status },
     { key: "due", label: "Due", type: "date" },
-    { key: "estimate", label: "Estimate", type: "number", unit: "h" },
+    {
+      key: "estimate",
+      label: "Estimate",
+      type: "number",
+      unit: "h",
+      cell: (task) => `${task.estimate} h`,
+    },
   ];
 }
 
 interface TaskTableProps {
   shell: Shell;
+  /** The page's title, which takes focus when the failure's Alert goes with the button pressed. */
+  heading: RefObject<HTMLHeadingElement | null>;
+}
+
+/** A change that didn't reach the server, and a way to try it again if its button is gone. */
+interface Failure {
+  title: string;
+  retry?: () => void;
 }
 
 /** The task table, loading its rows from the in-page server as an app would from its own. */
-export function TaskTable({ shell }: TaskTableProps) {
+export function TaskTable({ shell, heading }: TaskTableProps) {
   const { version } = shell;
   const [query, setQuery] = useState<Query>({
     search: "",
@@ -70,6 +87,8 @@ export function TaskTable({ shell }: TaskTableProps) {
   const [selected, setSelected] = useState<string[]>([]);
   const [deleting, setDeleting] = useState<readonly Task[] | null>(null);
   const [editing, setEditing] = useState<readonly Task[] | null>(null);
+  const [failure, setFailure] = useState<Failure | null>(null);
+  const alert = useRef<HTMLDivElement>(null);
   // Which query endless scroll's later rows belong to, so a late answer for an old one is dropped.
   const asked = useRef(0);
 
@@ -92,6 +111,24 @@ export function TaskTable({ shell }: TaskTableProps) {
     );
   }, [query, footer, page, pageSize, version, retries]);
 
+  // A change can start far down the page: bring what went wrong into view.
+  useEffect(() => {
+    if (failure !== null) {
+      alert.current?.scrollIntoView({ block: "nearest" });
+    }
+  }, [failure]);
+
+  const dismiss = (): void => {
+    setFailure(null);
+    heading.current?.focus();
+  };
+
+  /** Every change that worked: the last failure no longer applies, and the rows load again. */
+  const changed = (): void => {
+    setFailure(null);
+    shell.changed();
+  };
+
   const ask = (next: Partial<Query>): void => {
     setQuery({ ...query, ...next });
     setPage(1);
@@ -101,14 +138,31 @@ export function TaskTable({ shell }: TaskTableProps) {
     try {
       await markDone(keys);
     } catch {
-      shell.notify({ text: "The tasks weren't saved. Try again in a moment." });
+      setFailure({ title: "The tasks weren't marked done" });
       return;
     }
     setSelected([]);
-    shell.changed();
+    changed();
     shell.notify({
       text: keys.length === 1 ? "Marked 1 task done." : `Marked ${keys.length} tasks done.`,
     });
+  };
+
+  const restore = async (removed: readonly Removed[]): Promise<void> => {
+    try {
+      await restoreTasks(removed);
+    } catch {
+      // Undo went with its toast, so the Alert has the way to try again.
+      setFailure({
+        title: "The deleted tasks weren't restored",
+        retry: () => {
+          dismiss();
+          void restore(removed);
+        },
+      });
+      return;
+    }
+    changed();
   };
 
   // Close the confirmation first, then delete: the table keeps focus when the rows go.
@@ -119,20 +173,16 @@ export function TaskTable({ shell }: TaskTableProps) {
     try {
       removed = await deleteTasks(keys);
     } catch {
-      shell.notify({ text: "The tasks weren't deleted. Try again in a moment." });
+      setFailure({ title: "The tasks weren't deleted" });
       return;
     }
     setSelected((now) => now.filter((key) => !keys.includes(key)));
-    shell.changed();
+    changed();
     shell.notify({
       text: keys.length === 1 ? "Task deleted" : `${keys.length} tasks deleted`,
       action: {
         label: "Undo",
-        onAction: () => {
-          void restoreTasks(removed).then(shell.changed, () =>
-            shell.notify({ text: "The tasks weren't restored. Try again in a moment." }),
-          );
-        },
+        onAction: () => void restore(removed),
       },
     });
   };
@@ -147,16 +197,37 @@ export function TaskTable({ shell }: TaskTableProps) {
     try {
       await updateTasks(keys, changes);
     } catch {
-      shell.notify({ text: "The tasks weren't saved. Try again in a moment." });
+      setFailure({ title: "The tasks weren't updated" });
       return;
     }
     setSelected([]);
-    shell.changed();
+    changed();
     shell.notify({ text: keys.length === 1 ? "1 task updated" : `${keys.length} tasks updated` });
   };
 
   return (
     <div className="example-table">
+      {failure === null ? null : (
+        <Alert
+          ref={alert}
+          tone="danger"
+          title={failure.title}
+          actions={
+            <>
+              {failure.retry === undefined ? null : (
+                <Button variant="outline" onClick={failure.retry}>
+                  Try again
+                </Button>
+              )}
+              <Button variant="ghost" onClick={dismiss}>
+                Dismiss
+              </Button>
+            </>
+          }
+        >
+          The server didn't answer. Try again in a moment.
+        </Alert>
+      )}
       <SegmentedControl
         legend="Rows load"
         options={[

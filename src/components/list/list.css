@@ -98,6 +98,16 @@
     position: relative;
   }
 
+  /* So its focus ring goes around the title's text: around the whole area, it would cross that detail. */
+  .tl-list-row__title:not(:only-child):has(a:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .tl-list-row__title:not(:only-child) a:focus-visible {
+    outline: none;
+  }
+
   /* While it's pressed, the detail shows over its fill, and the finger still lets go of the link. */
   .tl-list-row__title:has(a:active) + .tl-list-row__meta {
     position: relative;

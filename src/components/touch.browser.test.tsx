@@ -870,7 +870,7 @@ function tableTapAreas(): { name: string; width: number; height: number; iconOnl
       const { width, height: box } = area.getBoundingClientRect();
       // The selection bar's buttons look shorter: an unseen part of each is its tap area (D-512).
       const height = element.matches(".tl-data-table__bar-button")
-        ? Math.max(box, Number.parseFloat(getComputedStyle(element, "::after").height))
+        ? Math.max(box, Number.parseFloat(getComputedStyle(element, "::after").height) || 0)
         : box;
       const text = element.matches("input") ? "" : element.textContent.trim();
       return {

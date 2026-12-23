@@ -40,6 +40,15 @@ const TONES: Array<[ListRowTone, string]> = [
   ["info", "info-text"],
 ];
 
+/**
+ * What draws a title link's focus ring: on phones and touch screens the title does when a detail comes
+ * after it, so the ring stays clear of a detail on the next line (D-513).
+ */
+function ringed(link: Element): CSSStyleDeclaration {
+  const own = getComputedStyle(link);
+  return own.outlineStyle === "none" ? getComputedStyle(link.parentElement ?? link) : own;
+}
+
 /** A list of rows that uses every part: a link title, meta, trailing values and every tone. */
 function Rows(): React.ReactNode {
   return (
@@ -187,7 +196,7 @@ describe("List and ListRow", () => {
     // A touch screen never shows hover (D-140).
     expect(hover).toBe(isIphone ? "1px" : "2px");
     const ring = await whileForced(link, ["focus", "focus-visible"], () => {
-      const style = getComputedStyle(link);
+      const style = ringed(link);
       return [style.outlineStyle, style.outlineWidth, style.outlineOffset].join(" ");
     });
     expect(ring).toBe("solid 2px 2px");
@@ -408,6 +417,31 @@ describe.each(["ltr", "rtl"] as const)("a row's detail, %s (D-513)", (dir) => {
       }
     },
   );
+
+  it.each(tapScreens(320, 700))(
+    "keeps a linked title's focus ring clear of the detail below it %s",
+    async (_label, setUp) => {
+      await setUp();
+      await render(<Row dir={dir} words={WORDS[dir].tight} width={290} link />);
+      const link = findIn(`${TITLE} a`);
+      const ring = await whileForced(link, ["focus", "focus-visible"], () => {
+        const drawn = [link, findIn(TITLE)].filter(
+          (part) => getComputedStyle(part).outlineStyle !== "none",
+        );
+        return drawn.map((part) => {
+          const { outlineWidth, outlineOffset } = getComputedStyle(part);
+          return (
+            part.getBoundingClientRect().bottom +
+            Number.parseFloat(outlineWidth) +
+            Number.parseFloat(outlineOffset)
+          );
+        });
+      });
+      expect(ring).toHaveLength(1);
+      // Capitals and digits start about 4px below the top of the detail's line.
+      expect(ring[0]!).toBeLessThanOrEqual(findIn(META).getBoundingClientRect().top + 5);
+    },
+  );
 });
 
 const combinations = PALETTES.flatMap((palette) =>
@@ -447,7 +481,7 @@ describe.each(combinations)("%s in %s mode", (palette, theme) => {
       async (states) =>
         whileForced(link, states, () => ({
           text: textContrast(link),
-          ring: contrast(paint(getComputedStyle(link).outlineColor), resolveToken("card")),
+          ring: contrast(paint(ringed(link).outlineColor), resolveToken("card")),
         })),
     );
     if ((hovered?.text ?? 0) < 4.5) {
@@ -459,13 +493,18 @@ describe.each(combinations)("%s in %s mode", (palette, theme) => {
     expect(failures).toEqual([]);
   });
 
-  it.each(["card", "background"])(
-    "keeps the detail below a pressed link at 4.5:1 on --%s, and lets the finger through",
-    async (surface) => {
+  it.each([
+    ["card", "ltr"],
+    ["card", "rtl"],
+    ["background", "ltr"],
+    ["background", "rtl"],
+  ] as const)(
+    "keeps the detail below a pressed link at 4.5:1 on --%s, and lets the finger through, %s",
+    async (surface, dir) => {
       await page.viewport(320, 700);
       await render(
         <div style={{ background: `var(--${surface})`, padding: "16px" }}>
-          <Row dir="ltr" words={WORDS.ltr.tight} width={270} link />
+          <Row dir={dir} words={WORDS[dir].tight} width={270} link />
         </div>,
       );
       const link = findIn(`${TITLE} a`);
@@ -504,10 +543,10 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
   // The next test file starts in the page this one leaves: its colors would all be the system's.
   afterEach(async () => setForcedColors(false));
 
-  it("shows the detail below a pressed link", async () => {
+  it.each(["ltr", "rtl"] as const)("shows the detail below a pressed link, %s", async (dir) => {
     await page.viewport(320, 700);
     await setForcedColors(true);
-    await render(<Row dir="ltr" words={WORDS.ltr.tight} width={290} link />);
+    await render(<Row dir={dir} words={WORDS[dir].tight} width={290} link />);
     const meta = findIn(META);
     const pressed = await whileForced(findIn(`${TITLE} a`), ["active"], () => {
       const style = getComputedStyle(meta);

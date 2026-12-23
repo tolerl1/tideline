@@ -5,7 +5,7 @@ import "../../components.css";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { describe, expect, it } from "vitest";
-import { hasTouch, isIphone, setTouch, tapScreens } from "../../../test/emulate.js";
+import { hasTouch, isIphone, setTouch } from "../../../test/emulate.js";
 import { findIn } from "../../../test/find.js";
 import { DataTable, type DataTableProps, type DataTableSelectionAction } from "./DataTable.js";
 
@@ -109,6 +109,9 @@ const SCREENS: Array<[name: string, setUp: () => Promise<void>]> = [
     : []),
 ];
 
+/** Where tap areas are 44px: a narrow window, and a touch screen at any width. */
+const TAP_SCREENS = SCREENS.filter(([name]) => name !== "with a mouse");
+
 describe.each(["ltr", "rtl"] as const)("the row above a wide table, %s", (dir) => {
   describe.each(SCREENS)("%s", (_name, setUp) => {
     it.each(["comfortable", "compact"] as const)(
@@ -169,7 +172,7 @@ describe.each(["ltr", "rtl"] as const)("the row above a wide table, %s", (dir) =
     });
   });
 
-  it.each(tapScreens(760, 800))(
+  it.each(TAP_SCREENS)(
     "gives each button in the bar a 44px tap area %s, also when they wrap",
     async (_name, setUp) => {
       await setUp();

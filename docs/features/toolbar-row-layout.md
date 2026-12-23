@@ -63,6 +63,8 @@ A trial of this passed the measurements in all three engines before the plan was
 - D-513 A ListRow's `meta` takes its own line, whole, when it doesn't fit beside the title, also after a title that wraps.
   Text that runs the other way from the page now shows the title first in every row with a `meta`, whether or not it
   fits. (user for English on a right-to-left page; the mirrored case: agent's call, approved with the plan)
+- D-514 On phones and touch screens, a linked title with a `meta` after it draws its focus ring around the title's text, not
+  around the whole tap area, which would cross a `meta` on the next line. (agent's call)
 
 ## Tasks
 

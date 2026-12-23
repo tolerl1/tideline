@@ -1,6 +1,6 @@
 # Guidelines for building whole pages
 
-Status: in review
+Status: done
 
 ## Goal
 

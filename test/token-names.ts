@@ -18,6 +18,9 @@ export const CORE_COLOR_TOKENS = [
   "danger",
   "info",
   "info-text",
+  "chart-3",
+  "chart-4",
+  "chart-5",
   "shadow-color",
 ] as const;
 
@@ -38,9 +41,6 @@ export const DERIVED_COLOR_TOKENS = [
   "info-soft",
   "chart-1",
   "chart-2",
-  "chart-3",
-  "chart-4",
-  "chart-5",
   "overlay",
 ] as const;
 

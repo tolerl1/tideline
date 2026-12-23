@@ -2,7 +2,13 @@
 import "../tokens.css";
 import { afterEach, describe, expect, it } from "vitest";
 import { CONTRAST_PAIRS, CORE_COLOR_TOKENS, DERIVED_COLOR_TOKENS } from "../../test/token-names.js";
-import { contrast, resolveToken as resolve, toHex as hex } from "../../test/color.js";
+import {
+  contrast,
+  distance,
+  resolveToken as resolve,
+  toHex as hex,
+  VISIONS,
+} from "../../test/color.js";
 import { PALETTES, THEMES, type Palette, type Theme } from "./palettes.js";
 
 const root = document.documentElement;
@@ -30,6 +36,8 @@ const combinations = PALETTES.flatMap((palette) =>
   THEMES.map((theme) => [palette, theme] as const),
 );
 
+const CHART_COLORS = ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5"];
+
 afterEach(() => {
   select(undefined, undefined);
 });
@@ -51,6 +59,54 @@ describe.each(combinations)("%s in %s mode", (palette, theme) => {
       minimum,
     })).filter(({ ratio, minimum }) => ratio < minimum);
     expect(failures).toEqual([]);
+  });
+
+  it("gives charts their colors, on the page and in a section of its own", () => {
+    const own = {
+      light: ["#128d8f", "#905ac7", "#7b253b"],
+      dark: ["#6ccdd4", "#b992e2", "#a75a6c"],
+    }[theme];
+    const section = document.createElement("div");
+    section.dataset["palette"] = palette;
+    section.dataset["theme"] = theme;
+    document.body.append(section);
+    try {
+      select(palette, theme);
+      const shown = (within: Element): string[] =>
+        CHART_COLORS.map((token) => hex(resolve(token, within)));
+      expect(shown(root)).toEqual([hex(resolve("foreground")), hex(resolve("accent")), ...own]);
+      const expected = shown(root);
+      select("olympic-coast", theme === "light" ? "dark" : "light");
+      expect(shown(section)).toEqual(expected);
+    } finally {
+      section.remove();
+    }
+  });
+
+  it("keeps the chart colors apart, with red-green color blindness too", () => {
+    select(palette, theme);
+    const close = VISIONS.flatMap((vision) =>
+      CHART_COLORS.flatMap((a, index) =>
+        CHART_COLORS.slice(index + 1).map((b) => ({
+          pair: `${a} and ${b}, ${vision}`,
+          apart: distance(resolve(a), resolve(b), vision),
+          minimum: vision === "full color" ? 15 : 8,
+        })),
+      ),
+    ).filter(({ apart, minimum }) => apart < minimum);
+    expect(close).toEqual([]);
+  });
+
+  // In full color only: with color blindness, wine and positive are 6.7 apart in light mode (D-498).
+  it("keeps the chart colors apart from the status colors", () => {
+    select(palette, theme);
+    const close = CHART_COLORS.flatMap((chart) =>
+      ["positive", "warning", "danger"].map((status) => ({
+        pair: `${chart} and ${status}`,
+        apart: distance(resolve(chart), resolve(status), "full color"),
+      })),
+    ).filter(({ apart }) => apart < 10);
+    expect(close).toEqual([]);
   });
 });
 

@@ -22,11 +22,9 @@
   --danger-soft: color-mix(in oklab, var(--danger) 14%, var(--card));
   --info-soft: color-mix(in oklab, var(--info) 14%, var(--card));
 
+  /* A chart's first two series. Each palette sets --chart-3 to --chart-5 itself. */
   --chart-1: var(--foreground);
   --chart-2: var(--accent);
-  --chart-3: var(--positive);
-  --chart-4: var(--warning);
-  --chart-5: var(--muted-foreground);
 
   /* The dimmed backdrop behind a modal sheet. */
   --overlay: color-mix(in srgb, var(--shadow-color) 30%, transparent);

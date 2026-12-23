@@ -379,6 +379,46 @@ describe("guideline tables", () => {
   });
 });
 
+describe("the sample charts", () => {
+  it("have text of at least 12px, with nothing cut off, on phones and wide screens", async () => {
+    const drawings = [PHONE, 1280].map(async (width) =>
+      onPage("guidelines-charts--docs", width, LIGHT, async (page) =>
+        page.evaluate(() =>
+          [...document.querySelectorAll<SVGSVGElement>("svg[role=img][aria-label*=storage]")].map(
+            (svg) => {
+              const box = svg.getBoundingClientRect();
+              const texts = [...svg.querySelectorAll("text")];
+              const scale = box.width / svg.viewBox.baseVal.width;
+              return {
+                size:
+                  Math.min(
+                    ...texts.map((text) => Number.parseFloat(getComputedStyle(text).fontSize)),
+                  ) * scale,
+                cut: texts
+                  .filter((text) => {
+                    const { left, right, top, bottom } = text.getBoundingClientRect();
+                    return (
+                      left < box.left - 0.5 ||
+                      right > box.right + 0.5 ||
+                      top < box.top - 0.5 ||
+                      bottom > box.bottom + 0.5
+                    );
+                  })
+                  .map((text) => text.textContent),
+              };
+            },
+          ),
+        ),
+      ),
+    );
+    for (const charts of await Promise.all(drawings)) {
+      expect(charts).toHaveLength(3);
+      expect(charts.flatMap(({ cut }) => cut)).toEqual([]);
+      expect(Math.min(...charts.map(({ size }) => size))).toBeGreaterThanOrEqual(12);
+    }
+  });
+});
+
 describe("wide tables", () => {
   it.each(["navigation-sidebar--docs", "guidelines-using-color--docs"])(
     "scroll in a named box with the arrow keys on the %s page",

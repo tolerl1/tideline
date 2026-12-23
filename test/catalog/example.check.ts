@@ -699,6 +699,8 @@ interface Screen {
   width: number;
   height: number;
   safe: { top: number; right: number; bottom: number; left: number };
+  /** Whether the table stacks its rows there, which decides the sheets it has. */
+  stacked: boolean;
   /** The sheets that put something outside the safe areas: a component's fault, listed in TASKS.md (D-480). */
   sheetsOut: string[];
 }
@@ -709,6 +711,7 @@ const BAR_SCREENS: Screen[] = [
     width: 390,
     height: 844,
     safe: { top: 59, right: 0, bottom: 34, left: 0 },
+    stacked: true,
     sheetsOut: ["Projects", "New task", "Details", "Edit", "Delete", "Filters"],
   },
   {
@@ -716,6 +719,7 @@ const BAR_SCREENS: Screen[] = [
     width: 693,
     height: 320,
     safe: { top: 0, right: 47, bottom: 21, left: 47 },
+    stacked: true,
     sheetsOut: ["Edit"],
   },
 ];
@@ -725,6 +729,7 @@ const SIDEBAR_SCREENS: Screen[] = [
     width: 844,
     height: 390,
     safe: { top: 0, right: 59, bottom: 21, left: 59 },
+    stacked: true,
     sheetsOut: ["Edit"],
   },
   {
@@ -732,6 +737,7 @@ const SIDEBAR_SCREENS: Screen[] = [
     width: 1024,
     height: 768,
     safe: { top: 32, right: 0, bottom: 20, left: 0 },
+    stacked: false,
     sheetsOut: ["Edit"],
   },
 ];
@@ -780,7 +786,9 @@ async function partsOutside(part: Locator, { safe }: Screen, scroll = false): Pr
           (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim() !== "",
         );
         // Visually hidden text is 1px.
-        return width > 2 && height > 2 && (says || element.matches("a, button, input, select"));
+        return (
+          width > 2 && height > 2 && (says || element.matches("a, button, input, select, textarea"))
+        );
       });
       if (shown.length === 0) {
         throw new Error("nothing to check");
@@ -842,7 +850,8 @@ async function sheetsOutside(page: Page, screen: Screen): Promise<string[]> {
   await close();
 
   const row = page.locator(".tl-data-table__stacked-row").first();
-  if ((await row.count()) > 0) {
+  expect((await row.count()) > 0).toBe(screen.stacked);
+  if (screen.stacked) {
     const title = await row.locator(".tl-data-table__primary").innerText();
     await row.click();
     await check("Details", title);
@@ -903,6 +912,7 @@ describe.runIf(chosenEngine() === "chromium")("safe areas", () => {
       expect(await outside(sidebar, screen)).toBe(0);
       // Its empty top edge goes under a tablet's status bar once the page scrolls (D-481), not its text.
       await toEnd(page);
+      expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(20 + screen.safe.top);
       expect(await partsOutside(sidebar, screen)).toEqual([]);
       await page.getByRole("button", { name: "Remind me about tasks due soon" }).click();
       await toastSays(page, "reminder");

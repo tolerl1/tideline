@@ -153,6 +153,7 @@ describe("the navigation guideline", () => {
   });
 
   it("has a layout that keeps the page clear of the bar", () => {
+    expect(nav).toContain("calc(120px + env(safe-area-inset-bottom))");
     expect(nav).toContain("align-items: start;");
   });
 

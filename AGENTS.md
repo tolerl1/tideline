@@ -194,6 +194,8 @@ React components and usage guidelines that apps install and build on.
 - Touch, media features and safe areas belong to the browser page, which test files share one after
   another, so `test/browser-setup.ts` sets them back before every test. Set them in a test or a
   `beforeEach`, never once for a whole file (D-430).
+- High-contrast mode needs its own `afterEach(() => setForcedColors(false))`: the reset before each test comes too late
+  for the next file, whose colors all read black.
 - Browsers send `pointerover` and `pointermove` for a still mouse when a scroll changes what's under it:
   compare places before taking one for a move.
 - A mock call is recorded before React draws what follows from it: wait for the text on the page, don't

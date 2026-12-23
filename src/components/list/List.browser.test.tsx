@@ -500,15 +500,20 @@ describe.each(combinations)("%s in %s mode", (palette, theme) => {
 });
 
 // Only Chromium can both force a press and pretend to be in high-contrast mode.
-it.skipIf(!isChromium)("shows the detail below a pressed link in high-contrast mode", async () => {
-  await page.viewport(320, 700);
-  await setForcedColors(true);
-  await render(<Row dir="ltr" words={WORDS.ltr.tight} width={290} link />);
-  const meta = findIn(META);
-  const pressed = await whileForced(findIn(`${TITLE} a`), ["active"], () => {
-    const style = getComputedStyle(meta);
-    return { ink: paint(style.color), fill: style.backgroundColor };
+describe.skipIf(!isChromium)("in high-contrast mode", () => {
+  // The next test file starts in the page this one leaves: its colors would all be the system's.
+  afterEach(async () => setForcedColors(false));
+
+  it("shows the detail below a pressed link", async () => {
+    await page.viewport(320, 700);
+    await setForcedColors(true);
+    await render(<Row dir="ltr" words={WORDS.ltr.tight} width={290} link />);
+    const meta = findIn(META);
+    const pressed = await whileForced(findIn(`${TITLE} a`), ["active"], () => {
+      const style = getComputedStyle(meta);
+      return { ink: paint(style.color), fill: style.backgroundColor };
+    });
+    expect(pressed.fill).not.toMatch(/, 0\)$/);
+    expect(contrast(pressed.ink, paint(pressed.fill))).toBeGreaterThanOrEqual(4.5);
   });
-  expect(pressed.fill).not.toMatch(/, 0\)$/);
-  expect(contrast(pressed.ink, paint(pressed.fill))).toBeGreaterThanOrEqual(4.5);
 });

@@ -30,7 +30,7 @@ search field beside it and sits 4px too high, and a ListRow's detail can break i
 - AC-7 (linked titles): Given a touch screen or a window 760px wide or narrower and a title that's a link, then its tap
   area is at least 44px tall, also with `meta` on the line below, and while the link is pressed, `meta` reads
   at 4.5:1 or more in both palettes and modes, on a card and on the page, and still shows in high-contrast mode.
-  Test: `List.browser.test.tsx`: "leaves a linked title above it a 44px tap area", "keeps the detail below a pressed link at 4.5:1" and "shows the detail below a pressed link in high-contrast mode" (Chromium only).
+  Test: `List.browser.test.tsx`: "leaves a linked title above it a 44px tap area", "keeps the detail below a pressed link at 4.5:1" and "shows the detail below a pressed link" (Chromium only).
 - AC-8 (everywhere): AC-1 to AC-7 are tested in Chromium, WebKit and the emulated iPhone, in left-to-right and
   right-to-left text. Desktop WebKit can't emulate touch, so the touch cases run in the other two.
 

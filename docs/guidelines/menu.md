@@ -30,15 +30,15 @@ import "@tolerl1/tideline/components.css";
 | `Select`                            | Choosing a value in a form.                                                    |
 | `Button`                            | One or two actions, or the main one. Keep those in view, not in a menu.        |
 
-For a few controls under a button, such as a filter's text box or checklist, use a
-[`Popover`](popover.md): a menu holds only items.
+To choose between a menu, a [`Popover`](popover.md) and a sheet, see
+[Choosing feedback and overlays](feedback.md).
 
 ## Items
 
 - **`label`** is plain text, so people can type its first letters to reach it. **`onSelect`** runs
   once, after the menu closes and focus is back on the button. It can open a `Sheet`.
 - **`icon`** is decorative. Give every item one, or none, so the labels line up.
-- **`tone: "danger"`** is for actions that can't be undone. Put them last, after a `"separator"`, and
+- **`tone: "danger"`** is for actions that delete or remove something. Put them last, after a `"separator"`, and
   confirm them in a sheet.
 - **`disabled`** items stay visible at 50% opacity. The arrow keys still reach them, so people using a
   screen reader know they exist.

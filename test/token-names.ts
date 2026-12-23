@@ -80,4 +80,8 @@ export const CONTRAST_PAIRS: ReadonlyArray<readonly [string, string, number]> = 
   ["foreground", "border", 3],
   // The data table's loading bar on the surfaces it can sit on (D-244).
   ...["background", "card"].map((bg) => ["accent", bg, 3] as const),
+  // An app's chart series on the surfaces a chart can sit on (D-494).
+  ...[1, 2, 3, 4, 5].flatMap((series) =>
+    ["background", "card"].map((bg) => [`chart-${series}`, bg, 3] as const),
+  ),
 ];

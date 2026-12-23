@@ -28,10 +28,13 @@ import "@tolerl1/tideline/components.css";
 
 It's aligned to the start, like the content it stands in for, and sits on a card or on the page.
 
+To choose between an empty state, an alert and a toast, see
+[Choosing feedback and overlays](feedback.md).
+
 ## Rules
 
-1. **Empty isn't an error.** If something failed to load, use a `danger` [`Alert`](alert.md) with a way
-   to try again. A `DataTable` shows its own error in place of its rows.
+1. **Empty isn't an error.** If something failed to load, use an [`Alert`](alert.md). A `DataTable`
+   shows its own error in place of its rows.
 2. **Empty isn't loading.** Show it only once you know there's nothing; until then, use
    [`Loading`](skeleton.md).
 3. **Say why when a filter hides everything:** "No unread messages", with a button that clears the

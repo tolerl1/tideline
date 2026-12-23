@@ -62,4 +62,4 @@ over 150ms, without motion when the device asks for reduced motion.
 1. **Say what happened, in a few words:** "Photo moved to Archive", not "Success!".
 2. **Name the action with a verb:** "Undo", "View". One action at most.
 3. **No errors in toasts.** An error needs to stay until it's fixed: show it next to what
-   failed, in an [`Alert`](alert.md).
+   failed, in an [`Alert`](alert.md). See [Choosing feedback and overlays](feedback.md).

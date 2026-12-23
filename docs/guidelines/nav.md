@@ -89,8 +89,9 @@ the page, so leave room under the content or it covers the end of the page. This
 
 ```css
 .app {
-  padding: calc(20px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
-    calc(120px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  padding: calc(var(--space-5) + env(safe-area-inset-top))
+    max(var(--space-4), env(safe-area-inset-right)) calc(120px + env(safe-area-inset-bottom))
+    max(var(--space-4), env(safe-area-inset-left));
 }
 
 @media (min-width: 761px) {
@@ -98,8 +99,8 @@ the page, so leave room under the content or it covers the end of the page. This
     display: grid;
     grid-template-columns: 200px minmax(0, 1fr);
     align-items: start; /* lets the sidebar stick */
-    gap: 20px;
-    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    gap: var(--space-5);
+    padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
   }
 }
 ```
@@ -107,6 +108,8 @@ the page, so leave room under the content or it covers the end of the page. This
 The safe areas keep the page clear of a phone's status bar, camera and home indicator. They count only
 when the page asks for the full screen, with `viewport-fit=cover` in its viewport tag; see
 [Safe areas and toasts](bottom-nav.md).
+
+For what goes inside `<main>`, see [Page layouts](layouts.md).
 
 ## Look
 

@@ -23,17 +23,9 @@ import "@tolerl1/tideline/components.css";
 </Popover>;
 ```
 
-## A popover, a menu or a sheet
-
-| Use                 | When                                                                                     |
-| ------------------- | ---------------------------------------------------------------------------------------- |
-| `Popover`           | A few controls that apply as people change them, tied to one button, such as a filter.   |
-| [`Menu`](menu.md)   | A list of actions, or settings that are each one choice, such as columns shown.          |
-| [`Sheet`](sheet.md) | A task with Save or Cancel, or anything that needs people's full attention.              |
-| A `Sheet` on phones | A phone's filters: a sheet gives them room and big targets, where a popover would crowd. |
-
-A popover has no Save button, so what's in it should apply as it changes. If people must confirm, use
-a sheet.
+To choose between a popover, a [`Menu`](menu.md), a [`Sheet`](sheet.md) and a tooltip, see
+[Choosing feedback and overlays](feedback.md). A popover has no Save button, so what's in it should apply as
+it changes.
 
 ## The panel
 

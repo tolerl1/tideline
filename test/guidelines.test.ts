@@ -1,7 +1,8 @@
 // The color guideline documents the same rules and contrast pairs the token tests enforce.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { readRules, rulesIn, type Rule } from "./css.js";
 import { CONTRAST_PAIRS } from "./token-names.js";
 
 const guide = readFileSync(
@@ -158,14 +159,17 @@ describe("the navigation guideline", () => {
   });
 
   it("has a layout that keeps the page clear of the safe areas, as the Sidebar story does (D-477)", () => {
-    const story = join(import.meta.dirname, "..", "stories", "components", "sidebar.stories.tsx");
-    for (const text of [nav, readFileSync(story, "utf8")]) {
+    const root = join(import.meta.dirname, "..");
+    // The example has the same padding (D-489).
+    const files = ["stories/components/sidebar.stories.tsx", "examples/basic/src/styles.css"];
+    for (const text of [nav, ...files.map((file) => readFileSync(join(root, file), "utf8"))]) {
       const css = text.replaceAll(/\s+/g, " ");
       expect(css).toContain(
-        "padding: calc(20px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) " +
-          "calc(120px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));",
+        "padding: calc(var(--space-5) + env(safe-area-inset-top)) " +
+          "max(var(--space-4), env(safe-area-inset-right)) " +
+          "calc(120px + env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));",
       );
-      expect(css).toContain("padding-bottom: calc(20px + env(safe-area-inset-bottom));");
+      expect(css).toContain("padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom));");
     }
     // They're all 0 without it.
     expect(nav.slice(nav.indexOf("## Page layout"))).toContain("`viewport-fit=cover`");
@@ -270,11 +274,11 @@ describe("the choosing guideline", () => {
   });
 
   it("sends many records to DataTable and a few to List (D-213, D-411)", () => {
-    const flat = text.replaceAll(/\s+/g, " ");
-    expect(flat).toContain(
+    const oneLine = text.replaceAll(/\s+/g, " ");
+    expect(oneLine).toContain(
       "**Many records to sort, compare and open,** such as reports or files: a [`DataTable`](data-table.md).",
     );
-    expect(flat).toContain(
+    expect(oneLine).toContain(
       "For a handful of items in a card, with nothing to sort, search or select, a simple [`List`](list.md) is enough.",
     );
   });
@@ -311,19 +315,11 @@ describe("the checkbox, radio group and switch guideline", () => {
 
   it("matches the color guideline on the accent", () => {
     expect(read("selection")).toContain("an `--accent` fill with an `--on-accent` tick");
-    expect(guide).toContain("Checkboxes, radios and switches are the exception:");
+    expect(guide).toContain("**Checkboxes, radios and switches:**");
   });
 });
 
 describe("the alert, empty state and skeleton guidelines", () => {
-  it("say when to use an alert, a toast or a field error", () => {
-    const alert = read("alert");
-    for (const phrase of ["| `Alert` ", "| `Toast` ", "| A field's `error` "]) {
-      expect(alert).toContain(phrase);
-    }
-    expect(read("toast")).toContain("in an [`Alert`](alert.md)");
-  });
-
   it("show loading, failed, empty and loaded as one example", () => {
     const skeleton = read("skeleton");
     for (const part of ["<Loading", "<Skeleton", "<Alert", "<EmptyState"]) {
@@ -383,16 +379,7 @@ describe("the tabs guideline", () => {
 });
 
 describe("the tooltip guideline", () => {
-  it("says when to use a tooltip, a label, a hint or a toast", () => {
-    const tooltip = read("tooltip");
-    for (const phrase of [
-      "| `Tooltip` ",
-      "| A visible label ",
-      "| A field's `hint` ",
-      "| `Toast` ",
-    ]) {
-      expect(tooltip).toContain(phrase);
-    }
+  it("is linked from the parts that need one", () => {
     for (const other of ["button", "menu", "icon", "color"]) {
       expect(read(other)).toContain("](tooltip.md)");
     }
@@ -536,10 +523,7 @@ describe("the data table guideline", () => {
 describe("the popover guideline", () => {
   const text = read("popover").replaceAll(/\s+/g, " ");
 
-  it("says when to use a popover, a menu or a sheet, and is linked from them", () => {
-    for (const phrase of ["| `Popover` ", "| [`Menu`](menu.md) ", "| [`Sheet`](sheet.md) "]) {
-      expect(text).toContain(phrase);
-    }
+  it("is linked from the parts people might use instead", () => {
     for (const other of ["menu", "sheet", "choosing"]) {
       expect(read(other)).toContain("](popover.md)");
     }
@@ -746,5 +730,315 @@ describe("the table patterns guideline (F16b)", () => {
     ]) {
       expect(patterns).toContain(words);
     }
+  });
+});
+
+/** A guideline's text, with line breaks as spaces. */
+function flat(name: string): string {
+  return read(name).replaceAll(/\s+/g, " ");
+}
+
+describe("the guidelines agree with each other (D-487)", () => {
+  it("put a failed save in an Alert, never a toast", () => {
+    expect(flat("switch")).toMatch(/If saving fails, set it back and say so in an \[`Alert`\]/);
+    expect(flat("toast")).toContain("**No errors in toasts.**");
+    expect(flat("table-patterns")).toContain("say so in an [`Alert`](alert.md), not a toast");
+  });
+
+  it("keep danger for what deletes or removes something, with or without Undo (D-493)", () => {
+    expect(flat("button")).toContain(
+      "Actions that delete or remove something, even with Undo after.",
+    );
+    expect(flat("menu")).toContain("is for actions that delete or remove something.");
+    for (const name of ["button", "menu", "color"]) {
+      expect(flat(name)).not.toMatch(/can't be undone/);
+    }
+  });
+
+  it("use lg for a sheet's buttons", () => {
+    expect(flat("button")).toContain("`lg` for a [sheet's](sheet.md) buttons");
+    expect(flat("sheet")).toContain('both `size="lg"`');
+  });
+
+  it("link to another page from a card, rather than using a button", () => {
+    expect(flat("card")).toContain('actions={<a href="/files">See all</a>}');
+    expect(flat("card")).not.toMatch(/<Button[^>]*>See all/);
+  });
+
+  it("list every exception to the ink selection in one place", () => {
+    const [, selection = ""] = read("color").split("\n## Selection\n");
+    const [list = ""] = selection.split("\n## ");
+    for (const part of ["Checkboxes", "menu's items", "Tabs", "bottom bar", "selected row"]) {
+      expect(list).toMatch(new RegExp(`^- \\*\\*[^*]*${part}`, "m"));
+    }
+    expect(flat("color")).not.toMatch(/The one exception|the current list row/);
+  });
+
+  it("let a drawer hold one edit form for several records", () => {
+    expect(flat("sheet")).toContain("A drawer holds one record, or one edit form");
+  });
+
+  it("leave a card's title out over a form with groups (D-495)", () => {
+    expect(flat("inputs")).toContain("**A card that holds one form with groups has no title.**");
+    expect(flat("card")).toContain("A card that holds one form with groups has no title");
+  });
+});
+
+/** A guideline's code samples. */
+function samples(name: string): string[] {
+  return [...read(name).matchAll(/^```\w+\n([\s\S]*?)^```$/gm)].map(([, code = ""]) => code);
+}
+
+/** Rules as `selector { property` to value. */
+function values(rules: readonly Rule[]): Map<string, string> {
+  return new Map(
+    rules.flatMap(({ selectors, declarations }) =>
+      selectors.flatMap((selector) =>
+        declarations.map(([property, value]) => [`${selector} { ${property}`, value] as const),
+      ),
+    ),
+  );
+}
+
+describe("the guidelines for whole pages", () => {
+  it.each(["layouts", "spacing", "feedback", "charts", "not-included"])(
+    "%s.md is short, with exactly one code sample",
+    (name) => {
+      expect(samples(name)).toHaveLength(1);
+      expect(read(name).split("\n").length).toBeLessThan(170);
+    },
+  );
+});
+
+describe("the page layouts guideline (D-488 to D-490)", () => {
+  const root = join(import.meta.dirname, "..");
+  const example = join(root, "examples", "basic", "src");
+  const text = flat("layouts");
+
+  it("has the example's own values in its sample", () => {
+    const names: Record<string, string> = {
+      main: ".example-main",
+      ".page": ".example-section",
+      ".page-narrow": ".example-narrow",
+      ".page-header": ".example-header",
+      ".page-header h1": ".example-header h1",
+      ".page-actions": ".example-actions",
+      ".page-cards": ".example-cards",
+    };
+    const css = readFileSync(join(example, "styles.css"), "utf8");
+    // The rules outside and inside the wide screens' block, apart: both have a rule for the cards.
+    const wide = /@media \(min-width: 1001px\) \{([\s\S]*?\})\s*\}/;
+    const [sample = ""] = samples("layouts");
+    for (const part of [
+      (all: string) => all.replaceAll(/@media[^{]*\{[\s\S]*?\}\s*\}/g, ""),
+      (all: string) => wide.exec(all)?.[1] ?? "",
+    ]) {
+      const used = values(rulesIn(part(css)));
+      const shown = values(rulesIn(part(sample)));
+      expect(shown.size).toBeGreaterThan(0);
+      for (const [key, value] of shown) {
+        const [selector = "", property = ""] = key.split(" { ");
+        expect([key, used.get(`${names[selector] ?? selector} { ${property}`)]).toEqual([
+          key,
+          value,
+        ]);
+      }
+    }
+  });
+
+  it("covers the title, its actions, cards and the four kinds of page", () => {
+    for (const heading of [
+      "Every page",
+      "When to use a Card",
+      "Overview",
+      "List",
+      "Form",
+      "Settings",
+    ]) {
+      expect(read("layouts")).toContain(`\n## ${heading}\n`);
+    }
+    for (const phrase of [
+      "It's 30px (`--text-3xl`) and semibold (`--weight-semibold`)",
+      "16px (`--space-4`) at a phone's sides, or its safe area where that's larger",
+      "**At most 40rem wide,** lined up at the start",
+      "**With groups, the card has no title:** their legends are the headings.",
+    ]) {
+      expect(text).toContain(phrase);
+    }
+    for (const page of ["Overview", "List", "Form", "Settings"]) {
+      const section = read("layouts").split(`\n## ${page}\n`)[1]?.split("\n## ")[0] ?? "";
+      expect(section).toMatch(/^1\. The title/m);
+      expect(section).toContain("- **On phones,**");
+      expect(section).toContain(
+        "https://github.com/tolerl1/tideline/blob/main/examples/basic/src/",
+      );
+    }
+  });
+
+  it("links only to example files that exist", () => {
+    const pages = ["layouts", "spacing", "feedback", "charts", "not-included"].map(read).join("\n");
+    const links = [...pages.matchAll(/tideline\/(?:blob|tree)\/main\/([^)]+)\)/g)];
+    expect(links.length).toBeGreaterThan(5);
+    expect(
+      links.map(([, path = ""]) => path).filter((path) => !existsSync(join(root, path))),
+    ).toEqual([]);
+  });
+});
+
+/** A component's CSS file. */
+function componentCss(path: string): string {
+  return readFileSync(join(import.meta.dirname, "..", "src", "components", path), "utf8");
+}
+
+describe("the spacing and type guideline", () => {
+  const base = values(readRules(join(import.meta.dirname, "..", "src", "tokens", "base.css")));
+  const token = (name: string): string => base.get(`:root { ${name}`) ?? "";
+
+  /** A token's size as the table writes it, worked out from base.css. */
+  function size(name: string): string {
+    const value = token(name);
+    if (name.startsWith("--weight")) return value;
+    if (value === "9999px") return "round";
+    const scale = /^calc\(var\(--radius\) \* ([\d.]+)\)$/.exec(value)?.[1];
+    const rem = value === "var(--radius)" || scale !== undefined ? token("--radius") : value;
+    return `${Math.round(Number.parseFloat(rem) * 16 * Number(scale ?? 1) * 100) / 100}px`;
+  }
+
+  it("gives each token the size it has in base.css", () => {
+    const rows = [...read("spacing").matchAll(/^\| `(--[\w-]+)`\s*\| (\S+)\s*\| (.+?)\s*\|$/gm)];
+    expect(rows.length).toBeGreaterThan(15);
+    for (const [, name = "", shown, use = ""] of rows) {
+      expect([name, shown]).toEqual([name, size(name)]);
+      expect(use.length).toBeGreaterThan(10);
+    }
+    for (const kind of ["space", "text", "weight", "radius"]) {
+      expect(rows.some(([, name = ""]) => name.startsWith(`--${kind}-`))).toBe(true);
+    }
+  });
+
+  it("names every other size token as one with no use on a page", () => {
+    const [, uses = ""] = read("spacing").split("\n| Token ");
+    const left = [...base.keys()]
+      .map((key) => key.replace(/^.* \{ /, ""))
+      .filter(
+        (name) => /^--(space|text|weight|radius)-/.test(name) && !uses.includes(`\`${name}\``),
+      );
+    expect(left).toEqual(["--space-0", "--space-12", "--space-16"]);
+    expect(flat("spacing")).toContain("the spaces from `--space-10` up have no set use on a page");
+  });
+
+  it("says which component sizes not to copy, as the components have them", () => {
+    const text = flat("spacing");
+    expect(text).toContain("**18px** of padding in a [`Card`](card.md) or [`StatTile`](stat.md)");
+    expect(text).toContain("**11px, 13px and 15px** text");
+    expect(componentCss("card/card.css")).toContain("1.125rem");
+    expect(componentCss("stat/stat.css")).toContain("1.125rem");
+    expect(componentCss("nav/nav.css")).toContain("font-size: 0.6875rem");
+    expect(componentCss("nav/nav.css")).toContain("font-size: 0.9375rem");
+    expect(componentCss("chips/chips.css")).toContain("font-size: 0.8125rem");
+    expect(componentCss("data-table/data-table.css")).toContain("font-size: 0.8125rem");
+  });
+});
+
+describe("the feedback and overlays guideline (D-491)", () => {
+  const text = flat("feedback");
+
+  it("has a row for every message and overlay", () => {
+    for (const part of [
+      "| [`Toast`](toast.md) ",
+      "| [`Alert`](alert.md) ",
+      "| A [`Field`](field.md)'s `error` ",
+      "| A [`Field`](field.md)'s `hint` ",
+      "| [`EmptyState`](empty-state.md) ",
+      "| [`Tooltip`](tooltip.md) ",
+      "| [`Menu`](menu.md) ",
+      "| [`Popover`](popover.md) ",
+      "| [`Sheet`](sheet.md) ",
+    ]) {
+      expect(text).toContain(part);
+    }
+  });
+
+  it("keeps the advice the three pages' own tables had", () => {
+    for (const phrase of [
+      "Something that stays true until it's dealt with, or that people should act on",
+      "Something that just happened and needs no answer",
+      "Add a `danger` alert above a long form to sum them up",
+      "It has to stay in view while typing",
+      "Repeating an icon-only button's label, or adding a detail people can do without",
+      "the icon isn't one people know on sight, or there's room for the words",
+      "a link, a button, or more than a sentence or two needs a `Popover`, `Menu` or `Sheet`",
+      "A list of actions, or settings that are each one choice, such as columns shown",
+      "a menu holds only items",
+      "if people must confirm, it's a `Sheet`",
+      "gives them room and big targets, where a popover would crowd",
+    ]) {
+      expect(text).toContain(phrase);
+    }
+    expect(read("toast")).toContain("in an [`Alert`](alert.md)");
+  });
+
+  it("is the one place for it, linked from each part's page", () => {
+    for (const name of ["alert", "popover", "tooltip", "toast", "empty-state", "sheet", "menu"]) {
+      expect(read(name)).toContain("](feedback.md)");
+    }
+    expect(read("choosing")).toContain("](feedback.md)");
+    for (const name of ["alert", "popover", "tooltip"]) {
+      expect(read(name)).not.toMatch(/^\| Use +\| (For|When) /m);
+    }
+  });
+});
+
+describe("the charts guideline (D-492)", () => {
+  const text = flat("charts");
+
+  it("says what each chart color is, as the tokens have it, and the order to use them", () => {
+    const semantic = readFileSync(
+      join(import.meta.dirname, "..", "src", "tokens", "semantic.css"),
+      "utf8",
+    );
+    const rows = [...read("charts").matchAll(/^\| `--(chart-\d)` +\| `--([\w-]+)` +\|/gm)];
+    expect(rows.map(([, series]) => series)).toEqual([
+      "chart-1",
+      "chart-2",
+      "chart-5",
+      "chart-3",
+      "chart-4",
+    ]);
+    for (const [, series = "", same = ""] of rows) {
+      expect(semantic).toContain(`--${series}: var(--${same});`);
+    }
+    expect(text).toContain("**Don't use 3 and 4 for ordinary series.**");
+  });
+
+  it("says how to pass the colors on, follow the mode and label without color", () => {
+    for (const phrase of [
+      '`stroke="var(--chart-1)"`',
+      "getComputedStyle(root)",
+      'attributeFilter: ["data-palette", "data-theme"]',
+      "the color can't be the only way to tell series apart",
+      "**Write each series' name beside its line or bar.**",
+      "**Give the numbers as text too,**",
+      "**Check it in both modes and palettes.**",
+    ]) {
+      expect(text).toContain(phrase);
+    }
+  });
+});
+
+describe("the guideline on what tideline doesn't include", () => {
+  const text = flat("not-included");
+
+  it("says what to use for each missing part", () => {
+    for (const part of ["A chart", "A date or time picker", "A bar for work in progress"]) {
+      expect(read("not-included")).toMatch(new RegExp(`^\\| ${part} +\\| \\S`, "m"));
+    }
+    expect(text).toContain('`type="date"`');
+    expect(text).toContain("Use the browser's own control");
+    expect(text).toContain("Build your own from tideline's tokens");
+  });
+
+  it("says never to copy or restyle a tideline component", () => {
+    expect(text).toContain("**Never copy a tideline component's code,** and never restyle one");
   });
 });

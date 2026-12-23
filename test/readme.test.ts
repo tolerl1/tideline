@@ -48,6 +48,12 @@ describe("README.md", () => {
     expect(rows.filter(({ link }) => !link.startsWith("docs/guidelines/"))).toEqual([]);
   });
 
+  it("links to the guidelines for whole pages", () => {
+    for (const name of ["layouts", "spacing", "choosing", "feedback", "charts", "not-included"]) {
+      expect(readme).toContain(`](docs/guidelines/${name}.md)`);
+    }
+  });
+
   it("has one row per component page, linking to its own guideline", () => {
     expect(new Set(rows.map(({ link }) => link)).size).toBe(rows.length);
     expect(rows.filter(({ names }) => names.length > 1).map(({ names }) => names)).toEqual([
@@ -86,6 +92,22 @@ describe("README.md", () => {
       expect(text).toContain(phrase);
     }
     expect(text).not.toMatch(/when a pull request merges, its title decides whether/i);
+  });
+
+  it("shows the page's basic styles, which tideline leaves to the app", () => {
+    for (const style of [
+      "margin: 0;",
+      "background: var(--background);",
+      "color: var(--foreground);",
+      "font-family: var(--font-sans);",
+    ]) {
+      expect(section("Use the tokens")).toContain(style);
+    }
+  });
+
+  it("uses tideline's own Select in its theme sample", () => {
+    expect(section("Theme: palette and mode per device")).toContain("<Select value={choice.mode}");
+    expect(readme).not.toContain("<select");
   });
 
   it("links to Storybook by name", () => {

@@ -998,3 +998,15 @@ the agent for the owner to review.
 - D-485 The capsule and Sidebar add the safe area to their gap, as asked for the capsule and as the example's page
   does at the top. Replaces D-481. (agent's call)
 - D-486 The example's `sheetsOut` list goes once it's empty: every sheet must be clear. Ends D-480. (agent's call)
+- D-487 This PR also fixes the contradictions between guidelines, and the example where it breaks them. (user)
+- D-488 A page title is `--text-3xl` with `--weight-semibold`. (user)
+- D-489 Pages have `--space-4` at the sides on phones, in `nav.md` and the Sidebar story too. Amends D-477. (user)
+- D-490 Forms and settings are at most 40rem wide, lined up at the start. (user)
+- D-491 `feedback.md` replaces the comparison tables in Alert's, Popover's and Tooltip's guidelines. Menu's and Tabs'
+  tables compare other things and stay. (user: one page, linked; agent's call: which tables)
+- D-492 Until there are chart colors of their own, use `--chart-1` and `-2` first, `-5` for background series, and
+  `-3` and `-4` only for good and warning. (agent's call)
+- D-493 Danger means deleting or removing something, whether or not it can be undone. (agent's call)
+- D-494 The chart pairs join the tested contrast pairs. (agent's call)
+- D-495 A card that holds one form with groups has no title: the legends are its headings, and `aria-label` names
+  it. (user: fix the doubled heading and add a rule; agent's call: which heading goes)

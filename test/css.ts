@@ -14,7 +14,12 @@ export function stripComments(css: string): string {
 
 /** The flat rules in a CSS file (no nesting or at-rule blocks are expected in token files). */
 export function readRules(path: string): Rule[] {
-  const css = stripComments(readFileSync(path, "utf8"));
+  return rulesIn(readFileSync(path, "utf8"));
+}
+
+/** The flat rules in CSS text. A rule inside an at-rule block comes out as if it were outside. */
+export function rulesIn(text: string): Rule[] {
+  const css = stripComments(text);
   return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector = "", body = ""]) => ({
     // Text before a block can include statements such as @import or @custom-variant; keep only
     // what follows the last one.

@@ -22,7 +22,7 @@ import "@tolerl1/tideline/components.css";
 | `outline`   | Secondary actions next to a primary one, and actions in page headers and toolbars. A border with no fill. |
 | `secondary` | Quiet actions that still need a visible shape, such as "Show more" under a list.                          |
 | `ghost`     | Low-emphasis actions in dense places: table rows, card corners, icon-only toolbar buttons.                |
-| `danger`    | Destructive actions that can't be undone: Delete, Remove. On cards only (see below).                      |
+| `danger`    | Actions that delete or remove something, even with Undo after. On cards only (see below).                 |
 | `link`      | An action that reads as part of a sentence, such as "Edit" after a value. Always underlined.              |
 
 Use one `primary` or `accent` button per area. If everything stands out, nothing does: the rest
@@ -34,7 +34,7 @@ When there are more actions than fit, put the less common ones in a `Menu`. See 
 ## Sizes
 
 `md` (the default) fits most places. `sm` and `xs` are for dense rows and inline actions, `lg`
-for a lone call to action. On phones and touch screens every size grows to at least 44px tall
+for a [sheet's](sheet.md) buttons and a lone call to action. On phones and touch screens every size grows to at least 44px tall
 (and icon-only buttons 44px wide), so you don't need a separate mobile size.
 
 ## Icons

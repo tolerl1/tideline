@@ -247,6 +247,8 @@ React components and usage guidelines that apps install and build on.
   the wide layout at a phone's width puts the table in a box wider than 600px (D-379).
 - A `Menu` closes on a press outside it, but that press still reaches what's under it: where it
   mustn't (a row that would tick), swallow the click, and only a pointer's (`detail > 0`).
+- `start` and `end` in `place-self` follow the page's text direction, not the element's: a popover in a
+  right-to-left part of a page needs `self-start` and `self-end`.
 - A closing popover gives focus back before it has finished closing, and Chromium refuses to open
   another popover until then: anything that opens one on focus (Tooltip) waits for the next task.
 - WebKit doesn't match a `:has()` rule again when a child arrives later (such as a second button in

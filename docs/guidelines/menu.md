@@ -122,7 +122,8 @@ The [`Tooltip`](tooltip.md) shows the name to people who see only the icon.
 
 The menu opens 4px below the button, lined up with its start. Where it doesn't fit, it opens above or
 lines up with the other edge. It's at most just under half the screen tall, then it scrolls. Nothing
-on the page cuts it off, and it works inside a sheet.
+on the page cuts it off, and it works inside a sheet. It never opens in a phone's safe areas (the status
+bar, the camera and the home indicator), even from a button that's partly in one.
 
 ### Older browsers
 

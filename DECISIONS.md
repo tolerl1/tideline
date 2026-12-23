@@ -989,3 +989,12 @@ the agent for the owner to review.
   passes without a component fix and says so once one is fixed. (agent's call)
 - D-481 The sidebar's sticking position stays Sidebar's own: once a tablet's page scrolls, up to 12px of its empty
   top edge is under a 32px status bar, and its text is clear. Listed in `TASKS.md`. (agent's call)
+- D-482 The six parts keep clear of the safe areas by themselves; an app only sets `viewport-fit=cover`. Without
+  safe areas nothing changes. (user)
+- D-483 A sheet at a phone's foot takes the larger of 12px and the safe area, not both, so it doesn't float too
+  high. (agent's call)
+- D-484 A drawer at the end edge gets wider by the safe area beside it, so its fields don't get narrower. (agent's
+  call)
+- D-485 The capsule and Sidebar add the safe area to their gap, as asked for the capsule and as the example's page
+  does at the top. Replaces D-481. (agent's call)
+- D-486 The example's `sheetsOut` list goes once it's empty: every sheet must be clear. Ends D-480. (agent's call)

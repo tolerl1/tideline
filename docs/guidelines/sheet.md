@@ -104,7 +104,8 @@ table, and that's too long for a centred sheet.
 
 - **Size:** from 601px wide it's the full height of the screen and 380px wide (at most 90% of the
   screen), flush with the edge, with square corners and a `--border` line on its inner side. Below
-  601px it fills the screen, and its content stays clear of the notch and home bar.
+  601px it fills the screen. Its content stays clear of a phone's safe areas (the status bar, the camera
+  and the home indicator), and the drawer gets wider by the one beside it, so its fields don't shrink.
 - **The ×** sits at the end of the title row, named "Close", or `closeLabel`, with a tooltip. It calls
   `onClose`. On phones, where the drawer covers the backdrop, it's the only way to close it by tap.
 - **Scrolling:** the title row and the actions stay put; only the content between them scrolls.
@@ -161,8 +162,8 @@ a question for the title ("Delete 2 trails?"), what happens next as the descript
 ## Look
 
 14px corners, a 1px `--border`, a `--card` fill, the large shadow and 16px padding. On
-phones the panel sits 12px from the sides and bottom and scrolls inside when its content is taller than
-the screen; from 601px it's 420px wide. The backdrop is `--overlay`. Sheets fade and rise in over 150ms,
+phones the panel sits 12px from the sides and bottom, or at the phone's safe areas where they're larger,
+and scrolls inside when its content is taller than the screen; from 601px it's 420px wide. The backdrop is `--overlay`. Sheets fade and rise in over 150ms,
 without motion when the device asks for reduced motion.
 
 ## Rules

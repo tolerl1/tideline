@@ -3,15 +3,22 @@
  * colors are tokens only.
  */
 
-/* Phones: a floating panel along the foot of the screen. */
+/*
+ * Phones: a floating panel along the foot of the screen, 12px from its edges, or at the safe areas where
+ * they're larger (D-483).
+ */
 .tl-sheet {
   box-sizing: border-box;
   position: fixed;
-  inset: auto 0.75rem 0.75rem;
+  inset: auto max(0.75rem, env(safe-area-inset-right, 0px))
+    max(0.75rem, env(safe-area-inset-bottom, 0px)) max(0.75rem, env(safe-area-inset-left, 0px));
   inline-size: auto;
   block-size: auto;
   max-inline-size: none;
-  max-block-size: calc(100dvh - 1.5rem);
+  max-block-size: calc(
+    100dvh - max(0.75rem, env(safe-area-inset-top, 0px)) -
+      max(0.75rem, env(safe-area-inset-bottom, 0px))
+  );
   margin: 0;
   padding: 1rem;
   overflow-y: auto;
@@ -25,10 +32,11 @@
   line-height: var(--leading-normal);
 }
 
-/* Wider screens: centred. */
+/* Wider screens: centred between the same edges. */
 @media (min-width: 601px) {
   .tl-sheet {
-    inset: 0;
+    inset: max(0.75rem, env(safe-area-inset-top, 0px)) max(0.75rem, env(safe-area-inset-right, 0px))
+      max(0.75rem, env(safe-area-inset-bottom, 0px)) max(0.75rem, env(safe-area-inset-left, 0px));
     inline-size: min(26.25rem, 100vw - 1.5rem);
     block-size: fit-content;
     margin: auto;
@@ -118,8 +126,9 @@
 
 /*
  * The end placement: a drawer at the end edge, the full height of the screen (D-271 to D-276). On
- * phones it fills the screen, clear of the notch and home bar; its title row and actions stay put
- * while only the content scrolls.
+ * phones it fills the screen. Its content stays clear of the safe areas, and at the end edge by 8px more,
+ * since the × reaches that far past the padding. Its title row and actions stay put while only the content
+ * scrolls.
  */
 .tl-sheet[data-placement="end"] {
   inset: 0;
@@ -128,11 +137,17 @@
   max-inline-size: none;
   max-block-size: none;
   margin: 0;
-  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
-    max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  padding: max(1rem, env(safe-area-inset-top, 0px))
+    max(1rem, env(safe-area-inset-right, 0px) + 0.5rem) max(1rem, env(safe-area-inset-bottom, 0px))
+    max(1rem, env(safe-area-inset-left, 0px));
   overflow: hidden;
   border: 0;
   border-radius: 0;
+}
+
+.tl-sheet[data-placement="end"]:dir(rtl) {
+  padding-inline: max(1rem, env(safe-area-inset-right, 0px))
+    max(1rem, env(safe-area-inset-left, 0px) + 0.5rem);
 }
 
 .tl-sheet[data-placement="end"][open] {
@@ -143,9 +158,15 @@
 @media (min-width: 601px) {
   .tl-sheet[data-placement="end"] {
     inset-inline: auto 0;
-    inline-size: min(23.75rem, 90vw);
-    padding: 1rem;
+    /* Wider by the safe area beside it, so its fields aren't narrower (D-484). */
+    inline-size: min(22.75rem + max(1rem, env(safe-area-inset-right, 0px) + 0.5rem), 90vw);
+    padding-inline-start: 1rem;
     border-inline-start: 1px solid var(--border);
+  }
+
+  .tl-sheet[data-placement="end"]:dir(rtl) {
+    inline-size: min(22.75rem + max(1rem, env(safe-area-inset-left, 0px) + 0.5rem), 90vw);
+    padding-inline-start: 1rem;
   }
 }
 

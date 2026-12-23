@@ -91,12 +91,14 @@
   overflow-wrap: anywhere;
 }
 
-/* Sidebar. */
+/* Sidebar. It sticks 20px below the status bar, and a long one ends 20px above a home indicator (D-485). */
 .tl-sidebar {
   box-sizing: border-box;
   position: sticky;
-  inset-block-start: 1.25rem;
-  max-block-size: calc(100dvh - 2.5rem);
+  inset-block-start: calc(1.25rem + env(safe-area-inset-top, 0px));
+  max-block-size: calc(
+    100dvh - 2.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
+  );
   padding: 1rem 0.625rem;
   overflow-y: auto;
   border: 1px solid var(--border);
@@ -229,7 +231,8 @@
   block-size: auto;
   max-block-size: 82dvh;
   margin: 0;
-  padding: 0.75rem 0.75rem calc(1.75rem + env(safe-area-inset-bottom, 0px));
+  padding: 0.75rem max(0.75rem, env(safe-area-inset-right, 0px))
+    calc(1.75rem + env(safe-area-inset-bottom, 0px)) max(0.75rem, env(safe-area-inset-left, 0px));
   border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
 }
 

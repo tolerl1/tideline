@@ -377,9 +377,10 @@ so the two layouts could take turns.
   `"scroll"`, and `phone` is `"pager"`, `"capsule"` or `"scroll"`. The capsule is a floating pill,
   ‹ 2 of 6 ›: it stays 12px above the foot of the page, or of the box that scrolls around the
   table, while the rows run past it, and rests below the last row at the end. Where a
-  [`BottomNav`](bottom-nav.md) covers that foot, it stays 12px above the bar instead, and a
-  [`Toast`](toast.md) keeps clear of it. It doesn't know about a bar of your own. Every footer hides
-  with placeholder rows, No data, No results and an error.
+  [`BottomNav`](bottom-nav.md) covers that foot, it stays 12px above the bar instead, and
+  where a phone's home indicator does, 12px above its space. A [`Toast`](toast.md) keeps clear of the
+  capsule. It doesn't know about a bar of your own. Every footer hides with placeholder rows, No data,
+  No results and an error.
 - **Which phone footer.**
   - **Capsule:** when the table is the page's main content and the last thing on it. The capsule
     floats over the page, so it looks like the page's own.
@@ -387,8 +388,9 @@ so the two layouts could take turns.
     table, so it's clear what it pages.
 - **Leave the right space under a table with a capsule,** so it stays in one place to the end of the
   list: 12px (`0.75rem`) and the height of whatever it floats above. With a `BottomNav` whose labels fit
-  on one line, that's 77px and the phone's safe area. With more space the capsule moves up at the end by
-  the difference. Use `rem`, as below, so it holds with larger text too:
+  on one line, that's 77px and the phone's safe area; with no bar, 12px and the safe area. With more space
+  the capsule moves up at the end by the difference. Use `rem`, as below, so it holds with larger text
+  too:
 
   ```css
   @media (max-width: 760px) {

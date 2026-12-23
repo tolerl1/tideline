@@ -1010,3 +1010,16 @@ the agent for the owner to review.
 - D-494 The chart pairs join the tested contrast pairs. (agent's call)
 - D-495 A card that holds one form with groups has no title: the legends are its headings, and `aria-label` names
   it. (user: fix the doubled heading and add a rule; agent's call: which heading goes)
+
+## Chart colors
+
+- D-496 Charts have their own teal, purple and wine, the same in both palettes. Replaces D-492. (user)
+- D-497 The five are ordinary series, in order. Status series use the status colors, and background data uses
+  `--muted-foreground` with a second difference. (user)
+- D-498 The limits are 3:1, 15, 8 and 10. (user) The 10 is for full color only. (agent's call)
+- D-499 Every palette file sets the three new colors. An app with its own palette must add them, or it gets Olympic
+  Coast's light ones, even in dark mode. (agent's call)
+- D-500 `feat(tokens)` without `!`, so 0.13.0. An exception to D-158. (agent's call, confirmed by the user)
+- D-501 The sample chart is the one place where stories draw their own SVG. (user)
+- D-502 In high-contrast mode, charts keep tideline's colors on their own `--card` fill: the system has too few
+  colors for five series. (agent's call)

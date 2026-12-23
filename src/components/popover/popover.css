@@ -85,7 +85,7 @@
     inset-block: max(anchor(bottom) + 0.25rem, var(--tl-popover-top-limit))
       calc(0.25rem + env(safe-area-inset-bottom, 0px));
     inset-inline: max(anchor(self-start), var(--tl-popover-start-limit)) var(--tl-popover-end);
-    place-self: start;
+    place-self: self-start;
     inline-size: max-content;
     max-inline-size: min(
       20rem,
@@ -106,19 +106,19 @@
 @position-try --tl-popover-above {
   inset-block: calc(0.25rem + env(safe-area-inset-top, 0px))
     max(anchor(top) + 0.25rem, var(--tl-popover-bottom-limit));
-  align-self: end;
+  align-self: self-end;
 }
 
 @position-try --tl-popover-end {
   inset-inline: var(--tl-popover-start) max(anchor(self-end), var(--tl-popover-end-limit));
-  justify-self: end;
+  justify-self: self-end;
 }
 
 @position-try --tl-popover-above-end {
   inset-block: calc(0.25rem + env(safe-area-inset-top, 0px))
     max(anchor(top) + 0.25rem, var(--tl-popover-bottom-limit));
   inset-inline: var(--tl-popover-start) max(anchor(self-end), var(--tl-popover-end-limit));
-  place-self: end;
+  place-self: self-end;
 }
 
 @position-try --tl-popover-across {
@@ -131,7 +131,7 @@
   inset-block: calc(0.25rem + env(safe-area-inset-top, 0px))
     max(anchor(top) + 0.25rem, var(--tl-popover-bottom-limit));
   inset-inline: var(--tl-popover-start) var(--tl-popover-end);
-  place-self: end anchor-center;
+  place-self: self-end anchor-center;
   margin-inline: 0.75rem;
 }
 

@@ -82,7 +82,7 @@
     inset-block: max(anchor(bottom) + 0.25rem, var(--tl-menu-top-limit))
       calc(0.25rem + env(safe-area-inset-bottom, 0px));
     inset-inline: max(anchor(self-start), var(--tl-menu-start-limit)) var(--tl-menu-end);
-    place-self: start;
+    place-self: self-start;
     inline-size: max-content;
     max-inline-size: min(
       20rem,
@@ -103,19 +103,19 @@
 @position-try --tl-menu-above {
   inset-block: calc(0.25rem + env(safe-area-inset-top, 0px))
     max(anchor(top) + 0.25rem, var(--tl-menu-bottom-limit));
-  align-self: end;
+  align-self: self-end;
 }
 
 @position-try --tl-menu-end {
   inset-inline: var(--tl-menu-start) max(anchor(self-end), var(--tl-menu-end-limit));
-  justify-self: end;
+  justify-self: self-end;
 }
 
 @position-try --tl-menu-above-end {
   inset-block: calc(0.25rem + env(safe-area-inset-top, 0px))
     max(anchor(top) + 0.25rem, var(--tl-menu-bottom-limit));
   inset-inline: var(--tl-menu-start) max(anchor(self-end), var(--tl-menu-end-limit));
-  place-self: end;
+  place-self: self-end;
 }
 
 @position-try --tl-menu-across {
@@ -128,7 +128,7 @@
   inset-block: calc(0.25rem + env(safe-area-inset-top, 0px))
     max(anchor(top) + 0.25rem, var(--tl-menu-bottom-limit));
   inset-inline: var(--tl-menu-start) var(--tl-menu-end);
-  place-self: end anchor-center;
+  place-self: self-end anchor-center;
   margin-inline: 0.75rem;
 }
 

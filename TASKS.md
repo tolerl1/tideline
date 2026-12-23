@@ -270,7 +270,7 @@ DataTable's page (`stories/components/data-table.stories.tsx`), a link from
 
 ### Safe areas components get wrong (D-476)
 
-Measured with an iPhone's safe areas set in Chromium. All fixed but the last (D-482).
+Measured with an iPhone's safe areas set in Chromium. All six are fixed (D-482); the last two were found since.
 
 - [x] A Sheet and a PickerSheet sit 12px above the screen's foot whatever the safe area, so upright on a phone
       (34px) their last buttons go 1 to 5px into the home indicator's space. A very tall sheet would also start
@@ -290,3 +290,7 @@ Measured with an iPhone's safe areas set in Chromium. All fixed but the last (D-
 - [ ] Tooltip and the table's full-text tooltip keep 8px from the screen's edge, not from the safe areas. Tooltip
       never shows on touch; the full text also shows on a tap in a wide table whose rows don't open —
       `src/components/tooltip/tooltip.css`, `Tooltip.tsx`, `src/components/data-table/DataTable.tsx`
+- [ ] A capsule pager in a table's own scrolling box: with a page of a fixed height, it follows content that loads
+      above the box only at the next scroll or resize. And where the box ends just below the screen, the capsule can
+      sit partly in the home indicator's space, as it sits partly off the screen without one —
+      `src/components/data-table/CapsuleDock.tsx`

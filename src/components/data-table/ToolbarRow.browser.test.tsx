@@ -578,6 +578,27 @@ describe.each(["ltr", "rtl"] as const)("the strip above a wide table, %s", (dir)
     expect(document.activeElement).toBe(document.body);
   });
 
+  // AC-8b
+  it("leaves focus on the page when a selection ended with focus in the bar", async () => {
+    await page.viewport(1600, 800);
+    const table = { dir, searchLabel: "Search tools", selectionActions: MANY } as const;
+    const screen = await render(<Tools {...table} selected={["t1"]} width={640} />);
+    await expect.poll(names).toContain("More actions");
+    button("Clear selection").focus();
+    // The selection ends, and its buttons go with focus on one of them.
+    await screen.rerender(<Tools {...table} selected={[]} width={640} />);
+    await expect.poll(names).toEqual([]);
+    // The table puts focus on one of its own controls, and then it leaves for the page.
+    await expect.poll(() => document.activeElement?.matches("input")).toBe(true);
+    document.querySelector<HTMLElement>("input:focus")?.blur();
+    expect(document.activeElement).toBe(document.body);
+    // A new selection in a wider table, where every action fits.
+    await screen.rerender(<Tools {...table} selected={[]} width={1560} />);
+    await screen.rerender(<Tools {...table} selected={["t1"]} width={1560} />);
+    await expect.poll(names).toEqual([...MANY.map((action) => action.label), "Clear selection"]);
+    expect(document.activeElement).toBe(document.body);
+  });
+
   // AC-9
   it.each([
     ["its actions", { selectionActions: FEW }],

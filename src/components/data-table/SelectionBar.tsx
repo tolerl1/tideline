@@ -220,6 +220,13 @@ export function SelectionBar({
   const buttonOf = (key: number | string): HTMLElement | null =>
     barRef.current?.querySelector<HTMLElement>(`[data-bar-key="${key}"]:is(button)`) ?? null;
 
+  // A selection that ends takes its buttons away without a blur: none of them has focus after it.
+  useLayoutEffect(() => {
+    if (!selected) {
+      focused.current = null;
+    }
+  }, [selected]);
+
   // A change in what fits: an open menu closes, and focus follows its button (D-517).
   const lastShown = useRef(shown);
   useLayoutEffect(() => {

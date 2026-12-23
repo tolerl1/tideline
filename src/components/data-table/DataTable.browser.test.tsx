@@ -4392,7 +4392,7 @@ describe("selection", () => {
     ).toBeNull();
   });
 
-  // The bar's buttons look shorter, with a 44px tap area: see `ToolbarRow.browser.test.tsx` (D-512).
+  // The bar's own buttons: see `ToolbarRow.browser.test.tsx`.
   it("has 44px checkboxes at 760px and narrower", async () => {
     await page.viewport(760, 800);
     await render(<Selecting />);

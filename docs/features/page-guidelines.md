@@ -72,8 +72,9 @@ Fixes:
   table says so, no toast shows and the selection stays, whether it started from a row, the selection or a
   phone's details sheet. The Alert scrolls into view if it's off screen, and goes when it's dismissed or the
   next change works. After a failed Undo it has a Try again button. Test: "says so above the table and keeps the
-  selection, until it's dismissed or works" and "comes into view when the change started from a row far down a
-  phone" in `example.check.ts`.
+  selection, until it's dismissed or works", "goes when a reset works, with an old Undo's way to try again", "is
+  drawn again when the same change fails twice, and goes when a new task is added" and "comes into view when the
+  change started from a row far down a phone" in `example.check.ts`.
 - AC-13 (example's other rules): Estimates show "h" in the wide and stacked tables; "Reset sample tasks" asks
   first, with Cancel focused; "Nothing due" has no icon or heading of its own; choosing another project keeps
   the figures on screen until the new ones arrive, or the Alert if they fail to load. When "Hide blocked" hides

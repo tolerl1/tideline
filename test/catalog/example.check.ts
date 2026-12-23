@@ -751,6 +751,53 @@ describe("a change that fails (D-487)", () => {
       expect(await page.locator(".tl-alert").count()).toBe(0);
     }));
 
+  it("goes when a reset works, with an old Undo's way to try again", () =>
+    using(1280, async ({ page }) => {
+      await go(page, "Tasks");
+      await rowsLoaded(page);
+      const alerts = page.locator(".tl-alert");
+      const boxes = page.locator(".tl-data-table tbody input[type=checkbox]");
+      await boxes.nth(0).check();
+      await page.getByRole("toolbar").getByRole("button", { name: "Delete" }).click();
+      await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+      await toastSays(page, "Task deleted");
+      // Wait for the rows to load again, or that request takes the failure instead of Undo's.
+      await expect.poll(async () => page.getByText("1–10 of 119").count()).toBe(1);
+      await failNext(page);
+      await page.getByRole("button", { name: "Undo" }).click();
+      await alertSays(page, "The deleted tasks weren't restored");
+      await page.getByRole("button", { name: "More task actions" }).click();
+      await page.getByRole("menuitem", { name: "Reset sample tasks" }).click();
+      await page.getByRole("alertdialog").getByRole("button", { name: "Reset" }).click();
+      await toastSays(page, "The sample tasks are back as they were.");
+      await expect.poll(async () => alerts.count()).toBe(0);
+      await expect.poll(async () => page.getByText("1–10 of 120").count()).toBe(1);
+    }));
+
+  it("is drawn again when the same change fails twice, and goes when a new task is added", () =>
+    using(1280, async ({ page }) => {
+      await go(page, "Tasks");
+      await rowsLoaded(page);
+      const alerts = page.locator(".tl-alert");
+      const boxes = page.locator(".tl-data-table tbody input[type=checkbox]");
+      await boxes.nth(0).check();
+      const markDone = page.getByRole("toolbar").getByRole("button", { name: "Mark done" });
+      await failNext(page);
+      await markDone.click();
+      await alertSays(page, "The tasks weren't marked done");
+      await failNext(page);
+      await markDone.click();
+      await expect.poll(async () => alerts.count()).toBe(0);
+      await alertSays(page, "The tasks weren't marked done");
+
+      await page.getByRole("button", { name: "New task" }).click();
+      const sheet = page.getByRole("dialog", { name: "New task" });
+      await sheet.getByRole("textbox", { name: "Title" }).fill("Water the plants");
+      await sheet.getByRole("button", { name: "Add task" }).click();
+      await toastSays(page, 'Added "Water the plants".');
+      await expect.poll(async () => alerts.count()).toBe(0);
+    }));
+
   it("comes into view when the change started from a row far down a phone", () =>
     using(390, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 500 });

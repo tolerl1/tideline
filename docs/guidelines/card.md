@@ -21,7 +21,8 @@ import "@tolerl1/tideline/components.css";
 - **No title:** the card is a plain `<section>` with no name. If it still needs one, pass
   `aria-label`.
 - **`actions`** go at the heading's end, such as a "See all" link to another page, or a ghost
-  button for an action. A link there is your own: color it `--accent-text`. They wrap
+  button for an action. A link there is your own: color it `--accent-text`, and make it at least
+  44px tall on phones and touch screens. They wrap
   below the heading on narrow cards. Actions show only with a title. A `Button` reaches a little
   past the title's row, so it keeps its 44px tap area on phones without moving the title.
 

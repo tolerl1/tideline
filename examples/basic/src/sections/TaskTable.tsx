@@ -111,6 +111,10 @@ export function TaskTable({ shell, heading }: TaskTableProps) {
     );
   }, [query, footer, page, pageSize, version, retries]);
 
+  // Any change that worked, a new task or a reset included: the last failure no longer applies, nor does
+  // its way to try again.
+  useEffect(() => setFailure(null), [version]);
+
   // A change can start far down the page: bring what went wrong into view.
   useEffect(() => {
     if (failure !== null) {
@@ -123,11 +127,8 @@ export function TaskTable({ shell, heading }: TaskTableProps) {
     heading.current?.focus();
   };
 
-  /** Every change that worked: the last failure no longer applies, and the rows load again. */
-  const changed = (): void => {
-    setFailure(null);
-    shell.changed();
-  };
+  /** Before a new try, so the same failure is announced again. A failed Undo keeps its way back. */
+  const starting = (): void => setFailure((now) => (now?.retry === undefined ? null : now));
 
   const ask = (next: Partial<Query>): void => {
     setQuery({ ...query, ...next });
@@ -135,6 +136,7 @@ export function TaskTable({ shell, heading }: TaskTableProps) {
   };
 
   const finish = async (keys: readonly string[]): Promise<void> => {
+    starting();
     try {
       await markDone(keys);
     } catch {
@@ -142,7 +144,7 @@ export function TaskTable({ shell, heading }: TaskTableProps) {
       return;
     }
     setSelected([]);
-    changed();
+    shell.changed();
     shell.notify({
       text: keys.length === 1 ? "Marked 1 task done." : `Marked ${keys.length} tasks done.`,
     });
@@ -162,7 +164,7 @@ export function TaskTable({ shell, heading }: TaskTableProps) {
       });
       return;
     }
-    changed();
+    shell.changed();
   };
 
   // Close the confirmation first, then delete: the table keeps focus when the rows go.
@@ -170,6 +172,7 @@ export function TaskTable({ shell, heading }: TaskTableProps) {
     const keys = (deleting ?? []).map((task) => task.id);
     setDeleting(null);
     let removed;
+    starting();
     try {
       removed = await deleteTasks(keys);
     } catch {
@@ -177,7 +180,7 @@ export function TaskTable({ shell, heading }: TaskTableProps) {
       return;
     }
     setSelected((now) => now.filter((key) => !keys.includes(key)));
-    changed();
+    shell.changed();
     shell.notify({
       text: keys.length === 1 ? "Task deleted" : `${keys.length} tasks deleted`,
       action: {
@@ -194,6 +197,7 @@ export function TaskTable({ shell, heading }: TaskTableProps) {
       shell.notify({ text: "Nothing changed" });
       return;
     }
+    starting();
     try {
       await updateTasks(keys, changes);
     } catch {
@@ -201,7 +205,7 @@ export function TaskTable({ shell, heading }: TaskTableProps) {
       return;
     }
     setSelected([]);
-    changed();
+    shell.changed();
     shell.notify({ text: keys.length === 1 ? "1 task updated" : `${keys.length} tasks updated` });
   };
 

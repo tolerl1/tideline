@@ -26,17 +26,27 @@ shows how to use it.
 The same save, when it works and when it doesn't:
 
 ```tsx
-function SaveSettings() {
+import { useState } from "react";
+import { Alert, Button, type ToastMessage } from "@tolerl1/tideline";
+
+interface SaveSettingsProps {
+  saveSettings: () => Promise<void>;
+  /** Shows a message in the app's one Toast. */
+  notify: (message: ToastMessage) => void;
+}
+
+function SaveSettings({ saveSettings, notify }: SaveSettingsProps) {
   const [failed, setFailed] = useState(false);
 
   async function save() {
     try {
       await saveSettings();
-      setFailed(false);
-      setMessage({ text: "Settings saved" }); // shown by the app's one Toast
     } catch {
       setFailed(true);
+      return;
     }
+    setFailed(false);
+    notify({ text: "Settings saved" });
   }
 
   return (

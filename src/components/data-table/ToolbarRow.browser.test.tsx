@@ -157,6 +157,8 @@ const SCREENS: Array<[name: string, size: number, setUp: () => Promise<void>]> =
 ];
 
 const root = document.documentElement;
+/** Whether the device can hover: an iPhone can't, so nothing there has a hover look. */
+const canHover = window.matchMedia("(hover: hover)").matches;
 
 // Looks are read at once, not part of the way through a fade.
 const noTransitions = document.createElement("style");
@@ -728,7 +730,8 @@ describe.each(["ltr", "rtl"] as const)("the strip above a wide table, %s", (dir)
       expect(getComputedStyle(findIn(SCROLL)).borderTopWidth).toBe("0px");
       expect(getComputedStyle(findIn(STRIP)).borderBottomWidth).toBe("1px");
       expect(edges(boxOf(SCROLL))).toEqual(edges(boxOf(STRIP)));
-      expect(stripHeight()).toBe(53);
+      // An iPhone is always a touch screen, with 44px controls.
+      expect(stripHeight()).toBe(isIphone ? 61 : 53);
     },
   );
 
@@ -876,9 +879,9 @@ describe.each(combinations)("the strip's colors in %s, %s", (palette, theme) => 
     expect(contrast(icon, pill())).toBeGreaterThanOrEqual(3);
     const hovered = await whileForced(clear, ["hover"], pill);
     const pressed = await whileForced(clear, ["hover", "active"], pill);
-    expect(contrast(hovered, fill)).toBeGreaterThanOrEqual(1.1);
+    expect(contrast(hovered, fill) >= 1.1).toBe(canHover);
     expect(contrast(pressed, fill)).toBeGreaterThanOrEqual(1.25);
-    expect(contrast(pressed, hovered)).toBeGreaterThan(1.05);
+    expect(contrast(pressed, hovered) > 1.05).toBe(true);
     expect(contrast(icon, hovered)).toBeGreaterThanOrEqual(3);
     expect(contrast(icon, pressed)).toBeGreaterThanOrEqual(3);
     // The count, and every button at rest, hovered and pressed, with its ring.
@@ -907,7 +910,7 @@ describe.each(combinations)("the strip's colors in %s, %s", (palette, theme) => 
       };
     });
     expect(looks).toEqual(
-      looks.map(({ name }) => ({ name, text: true, hover: true, press: true, focus: true })),
+      looks.map(({ name }) => ({ name, text: true, hover: canHover, press: true, focus: true })),
     );
     // The quiet words.
     await screen.rerender(

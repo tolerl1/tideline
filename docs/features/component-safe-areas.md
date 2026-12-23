@@ -1,6 +1,6 @@
 # Safe areas in the components
 
-Status: in review
+Status: done
 
 ## Goal
 

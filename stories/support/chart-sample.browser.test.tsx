@@ -56,7 +56,7 @@ describe("the sample charts", () => {
     }
     const lines = drawing("Line chart");
     const markers = KINDS.map((kind) =>
-      findIn(`[data-series="${kind}"] [data-marker]`, lines).getAttribute("data-marker"),
+      findIn(`[data-series="${kind}"] [data-marker]`, lines).getAttribute("d"),
     );
     expect(new Set(markers).size).toBe(KINDS.length);
     const background = getComputedStyle(findIn('[data-series="Last year"] path', lines));

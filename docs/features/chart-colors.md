@@ -63,8 +63,8 @@ so that icons come from `Icon`, and it gets an exception for this one file.
 - D-497 The five are ordinary series, in order. Status series use the status colors, and background data uses
   `--muted-foreground` with a second difference. (user)
 - D-498 The limits are 3:1, 15, 8 and 10. (user) The 10 is for full color only. (agent's call)
-- D-499 Every palette file sets the three new colors. An app with its own palette must add them, or it gets Olympic
-  Coast's light ones, even in dark mode. (agent's call)
+- D-499 Every palette file sets the three new colors. An app with its own palette
+  should add them, or it gets Olympic Coast's for the page's mode. (agent's call)
 - D-500 `feat(tokens)` without `!`, so 0.13.0. An exception to D-158. (agent's call, confirmed by the user)
 - D-501 The sample chart is the one place where stories draw their own SVG. (user)
 - D-502 In high-contrast mode, charts keep tideline's colors on their own `--card` fill: the system has too few

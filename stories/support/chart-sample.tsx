@@ -75,7 +75,7 @@ const TOTAL = sum(KINDS.map(june));
 const muted = "var(--muted-foreground)";
 const WIDTH = 240;
 
-/** One drawing, never smaller than its own units on a phone, so its 12px text stays 12px. */
+/** One drawing. At 390px it's no smaller than its own units, so its 12px text stays at least 12px. */
 function Drawing({
   name,
   height,
@@ -184,7 +184,7 @@ const path = (values: readonly number[]): string =>
 /** Five lines in order, each with its own marker, over a dashed gray one for last year. */
 function Lines(): ReactNode {
   return (
-    <Card title="Storage by month">
+    <Card title="Storage by month (GB)">
       <Drawing name="Line chart of storage by month, in gigabytes" height={196}>
         {[0, 25, 50].map((tick) => (
           <g key={tick}>
@@ -246,7 +246,7 @@ function Bars(): ReactNode {
   const scale = 2.9;
   const foot = 172;
   return (
-    <Card title="Storage by device">
+    <Card title="Storage by device (GB)">
       <Drawing name="Stacked bar chart of storage by device, in gigabytes" height={196}>
         {DEVICES.map((device, index) => (
           <text key={device} x={30 + index * 52} y={190} textAnchor="middle" fill={muted}>

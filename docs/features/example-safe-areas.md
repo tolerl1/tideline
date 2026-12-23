@@ -1,6 +1,6 @@
 # Safe areas in the example app
 
-Status: building
+Status: in review
 
 ## Goal
 

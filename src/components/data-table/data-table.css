@@ -12,8 +12,8 @@
 }
 
 /*
- * Above the table: the search field (D-344) and the selection bar (D-227), which wrap in their own
- * part, then View at the end of the first line, where it stays when the bar wraps (D-229).
+ * Above the rows: the search field (D-344), the selection's part (D-227) and View at the end (D-229).
+ * In the wide layout they're one strip inside the table's frame: see "The strip" below (D-515).
  */
 .tl-data-table__toolbar {
   display: grid;
@@ -25,11 +25,6 @@
 /* The room before View is View's own: without it, as on phones, the tools reach the list's end edge. */
 .tl-data-table__toolbar > .tl-data-table__view {
   margin-inline-start: var(--space-2);
-}
-
-/* As tall as the search field beside it, and as the selection bar (D-511). */
-.tl-data-table__view > .tl-button {
-  --tl-button-height: 2.75rem;
 }
 
 .tl-data-table__tools {
@@ -52,75 +47,141 @@
 }
 
 /*
- * The bar's place takes the rest of its line, so where it wraps is decided by the bar's own width
- * alone; the bar fills it only once it has its own line (D-227).
+ * The strip (D-515): the wide layout's toolbar is the top of the table's own frame, over a light line.
+ * It's outside the box that scrolls, so it never scrolls sideways. Its controls are 44px tall on
+ * phones and touch screens, and 36px with a mouse (D-516): see the media query below.
  */
-.tl-data-table__bar-slot {
-  flex: 1 0 auto;
-  max-inline-size: 100%;
+.tl-data-table {
+  --tl-data-table-strip: 2.75rem;
 }
 
-/*
- * While rows are selected: "N selected", the app's actions, then Clear, on the accent's soft tint. One
- * line of buttons makes it 44px tall, like the search field (D-511).
- */
-.tl-data-table__bar {
-  box-sizing: border-box;
-  display: inline-flex;
-  flex-wrap: wrap;
+.tl-data-table[data-strip] > .tl-data-table__toolbar {
   align-items: center;
-  gap: var(--space-1);
-  max-inline-size: 100%;
-  padding-block: 0.4375rem;
-  padding-inline: 0.75rem 0.25rem;
+  margin-block-end: 0;
+  padding: var(--space-2);
   border: 1px solid var(--input);
-  border-radius: var(--radius-lg);
-  background-color: var(--accent-soft);
+  border-block-end-color: var(--border);
+  border-start-start-radius: var(--radius-lg);
+  border-start-end-radius: var(--radius-lg);
+  background-color: var(--card);
 }
 
-.tl-data-table__bar[data-wrapped] {
+/* The strip carries the frame's top and its corners. */
+.tl-data-table[data-strip] > .tl-data-table__scroll {
+  border-block-start-width: 0;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+
+/* One line, as tall as its controls whatever it holds, so no row moves with a selection (D-518). */
+.tl-data-table[data-strip] .tl-data-table__tools {
+  flex-wrap: nowrap;
+  min-block-size: var(--tl-data-table-strip);
+}
+
+/* Search has no edge of its own: a fill, and the focus ring (D-519). It narrows only as a last resort (D-524). */
+.tl-data-table[data-strip] .tl-data-table__tools > .tl-input-group {
+  --tl-input-button-hover: color-mix(in oklab, var(--foreground) 8%, transparent);
+  flex: 0 1 15rem;
+  inline-size: auto;
+  min-inline-size: 10rem;
+}
+
+.tl-data-table[data-strip] .tl-data-table__search {
+  min-block-size: var(--tl-data-table-strip);
+  /* Clear here; high-contrast mode, which removes the fill, draws it. */
+  border-color: transparent;
+  background-color: var(--secondary);
+}
+
+/* The selection's place takes the rest of the line. */
+.tl-data-table__bar-slot {
+  position: relative;
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+/* While rows are selected: a thin line after search, "N selected", the app's actions, ⋯ and ✕. */
+.tl-data-table__bar,
+.tl-data-table__bar-sizer {
   display: flex;
-  inline-size: 100%;
+  align-items: center;
+  gap: 0.125rem;
+  min-inline-size: 0;
 }
 
-.tl-data-table__bar-count {
-  margin-inline-end: var(--space-1);
-  font-weight: var(--weight-medium);
-  font-variant-numeric: tabular-nums;
+.tl-data-table__bar[data-divided]::before,
+.tl-data-table__bar-sizer[data-divided]::before {
+  flex: none;
+  inline-size: 1px;
+  block-size: 1.25rem;
+  margin-inline: var(--space-1) 0.125rem;
+  background-color: var(--border);
+  content: "";
+}
+
+/* On a line that's too full even with every action in the menu, the words end in "…" (D-524). */
+.tl-data-table__bar-count,
+.tl-data-table__bar-sizer-count,
+.tl-data-table__bar-hint {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  padding-inline: var(--space-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* Clear ends the bar. */
-.tl-data-table__bar-clear.tl-button {
-  margin-inline-start: auto;
+.tl-data-table__bar-count,
+.tl-data-table__bar-sizer-count {
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
 }
 
-/*
- * Phones and touch screens: the buttons look 36px tall, so the bar stays 44px, and an unseen part of
- * each makes its tap area 44px tall (D-512). Lines that wrap are far enough apart for two such areas.
- */
-@media (max-width: 760px), (pointer: coarse) {
-  .tl-data-table__bar {
-    row-gap: var(--space-2);
-    padding-block: 0.1875rem;
-  }
-
-  .tl-data-table__bar-button.tl-button {
-    position: relative;
-    min-block-size: 2.25rem;
-  }
-
-  .tl-data-table__bar-button.tl-button::after {
-    content: "";
-    position: absolute;
-    inset-block: -0.3125rem;
-    inset-inline: -1px;
-  }
+/* With no search and no row selected: quiet words where the count will be (D-518). */
+.tl-data-table__bar-hint {
+  color: var(--muted-foreground);
 }
 
-/* The actions sit on --card, so their text is read against it, not the tint. */
-.tl-data-table__bar-button.tl-button[data-variant="outline"] {
-  background-color: var(--card);
+.tl-data-table__bar-more,
+.tl-data-table__bar-tip {
+  flex: none;
+}
+
+/* Every action, ⋯ and ✕ at their full widths, unseen: what the line would need (D-517). */
+.tl-data-table__bar-sizing {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 0;
+  block-size: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.tl-data-table__bar-sizer {
+  inline-size: max-content;
+}
+
+.tl-data-table__bar-sizer-count {
+  flex: none;
+  overflow: visible;
+}
+
+/* A mouse in a window wider than 760px: 36px controls, and 14px text in search (D-515). */
+@media (min-width: 761px) and (not (pointer: coarse)) {
+  .tl-data-table {
+    --tl-data-table-strip: 2.25rem;
+  }
+
+  .tl-data-table[data-strip] .tl-data-table__search {
+    font-size: var(--text-sm);
+  }
+
+  .tl-data-table[data-strip] .tl-input-group > .tl-input__end > .tl-input-button {
+    block-size: 2rem;
+  }
 }
 
 .tl-data-table__bar-button.tl-button[data-tone="danger"],
@@ -129,25 +190,32 @@
 }
 
 /*
- * Hover and press show as a --danger edge on the same --card fill, as Menu's danger items do: a
- * stronger fill would take the label below 4.5:1.
+ * In the details sheet, hover and press show as a --danger edge on the same --card fill, as Menu's
+ * danger items do: a stronger fill would take the label below 4.5:1.
  */
 @media (hover: hover) {
-  .tl-data-table__bar-button.tl-button[data-tone="danger"]:hover:not([aria-disabled="true"]),
   .tl-data-table__details-button.tl-button[data-tone="danger"]:hover:not([aria-disabled="true"]) {
     border-color: var(--danger);
     background-color: var(--card);
   }
 }
 
-.tl-data-table__bar-button.tl-button.tl-button[data-tone="danger"]:active:not(
-    [aria-disabled="true"]
-  ),
 .tl-data-table__details-button.tl-button.tl-button[data-tone="danger"]:active:not(
     [aria-disabled="true"]
   ) {
   border-color: var(--danger);
   background-color: var(--card);
+}
+
+/*
+ * In the strip, a danger action's press is a --danger edge on the hover fill: --pressed would take its
+ * text below 4.5:1 in dark mode (D-520).
+ */
+.tl-data-table__bar-button.tl-button.tl-button[data-tone="danger"]:active:not(
+    [aria-disabled="true"]
+  ) {
+  border-color: var(--danger);
+  background-color: var(--tl-button-ghost-hover);
 }
 
 /* In No results and during a reload the actions do nothing (D-357, D-359): faded, with no hover or press. */
@@ -158,19 +226,13 @@
 }
 
 @media (hover: hover) {
-  .tl-data-table__bar .tl-button.tl-button[aria-disabled="true"]:hover {
-    background-color: var(--card);
-  }
-
+  .tl-data-table__bar-button.tl-button.tl-button[aria-disabled="true"]:hover,
   .tl-data-table__details-button.tl-button.tl-button[aria-disabled="true"]:hover {
     background-color: transparent;
   }
 }
 
-.tl-data-table__bar .tl-button.tl-button[aria-disabled="true"]:active {
-  background-color: var(--card);
-}
-
+.tl-data-table__bar-button.tl-button.tl-button[aria-disabled="true"]:active,
 .tl-data-table__details-button.tl-button.tl-button[aria-disabled="true"]:active {
   background-color: transparent;
   transform: none;
@@ -188,10 +250,37 @@
   }
 
   /* Off, they show no press. */
-  .tl-data-table__bar .tl-button.tl-button[aria-disabled="true"]:active,
+  .tl-data-table__bar-button.tl-button.tl-button[aria-disabled="true"]:active,
   .tl-data-table__details-button.tl-button.tl-button[aria-disabled="true"]:active {
     background-color: ButtonFace;
     color: ButtonText;
+  }
+
+  /* Search's fill goes: an edge instead (D-519). The thin line keeps a color too. */
+  .tl-data-table[data-strip] .tl-data-table__search {
+    border-color: FieldText;
+  }
+
+  .tl-data-table__bar[data-divided]::before {
+    background-color: CanvasText;
+  }
+}
+
+/* A plain button's hover fill goes too: an edge in the system's selection color (D-515). */
+@media (forced-colors: active) and (hover: hover) {
+  .tl-data-table[data-strip]
+    > .tl-data-table__toolbar
+    .tl-button[data-variant="ghost"]:hover:not([aria-disabled="true"]) {
+    border-color: Highlight;
+  }
+}
+
+/* Pressed, the edge is the fill's color, with or without a mouse. */
+@media (forced-colors: active) {
+  .tl-data-table[data-strip]
+    > .tl-data-table__toolbar
+    .tl-button[data-variant="ghost"]:active:not([aria-disabled="true"]) {
+    border-color: Highlight;
   }
 }
 
@@ -228,8 +317,7 @@
 /* --ring is too faint on the tint in some palettes: focus rings on it are --foreground instead. */
 .tl-data-table__row[aria-selected="true"]:focus-visible,
 .tl-data-table__row[aria-selected="true"]
-  :is(.tl-checkbox, .tl-button, .tl-data-table__link):focus-visible,
-.tl-data-table__bar .tl-button:focus-visible {
+  :is(.tl-checkbox, .tl-button, .tl-data-table__link):focus-visible {
   --tl-data-table-ring: var(--foreground);
   outline-color: var(--foreground);
 }
@@ -943,6 +1031,12 @@ thead .tl-data-table__filler {
   pointer-events: none;
   /* Over stuck headings. */
   z-index: 2;
+}
+
+/* With the strip, it runs under it: over the strip's line, above the headings (D-521). */
+.tl-data-table[data-strip] > .tl-data-table__progress {
+  inset-block-start: calc(var(--tl-data-table-strip) + 2 * var(--space-2) + 1px);
+  border-radius: 0;
 }
 
 .tl-data-table__progress::after {

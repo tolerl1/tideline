@@ -437,9 +437,24 @@ describe("Tasks", () => {
       expect(colors.text).toBe(colors.cell);
       expect(colors.icon).not.toBe(colors.cell);
 
+      // The strip is the top of the table's frame, and no row moves when a selection starts (D-515, D-518).
+      expect(
+        await page.locator(".tl-data-table[data-strip] > .tl-data-table__toolbar").count(),
+      ).toBe(1);
+      const firstRow = page.locator(".tl-data-table tbody tr").first();
+      const rowTop = (await firstRow.boundingBox())?.y;
+      const searchBox = await page.getByRole("searchbox", { name: "Search tasks" }).boundingBox();
+      expect(searchBox?.height).toBe(36);
+
       // Selection, with the app's action.
       await page.locator(".tl-data-table tbody input[type=checkbox]").first().check();
       expect(await page.locator(".tl-data-table__bar-count").innerText()).toBe("1 selected");
+      expect((await firstRow.boundingBox())?.y).toBe(rowTop);
+      const strip = page.getByRole("toolbar");
+      expect(await strip.getByRole("button", { name: "Clear selection" }).count()).toBe(1);
+      expect((await strip.getByRole("button", { name: "Mark done" }).boundingBox())?.height).toBe(
+        36,
+      );
       await page.getByRole("button", { name: "Mark done" }).click();
       await toastSays(page, "Marked 1 task done.");
 

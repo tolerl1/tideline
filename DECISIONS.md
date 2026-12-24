@@ -1045,3 +1045,29 @@ the agent for the owner to review.
   fits. (user for English on a right-to-left page; the mirrored case: agent's call, approved with the plan)
 - D-514 On phones and touch screens, a linked title with a `meta` after it draws its focus ring around the title's text, not
   around the whole tap area, which would cross a `meta` on the next line. (agent's call)
+- D-515 The wide table's toolbar is a strip inside the table's frame, above the headings, over a
+  `--border` line: search on a `--secondary` fill with no edge, then a divider, "N selected", the
+  actions as plain buttons, an ✕ named "Clear selection" with a tooltip, and View as a plain button at
+  the end. 36px tall with a mouse, which amends D-051 for this one search field. Replaces D-511 and
+  D-512. (user)
+- D-516 On touch screens and in windows 760px or narrower, the strip's search, buttons and View are 44px
+  tall. (user)
+- D-517 Actions that don't fit go in a ⋯ "More actions" menu, last first; the strip is always one line.
+  Amends D-227, whose bar wrapped. (user)
+- D-518 A table with selectable rows, with or without `selectionActions`, always has its strip, the same
+  height before and after a row is ticked. Without search, the existing `noneSelected` words ("No rows
+  selected") show where the count will be, also beside View. No search, no View and no selectable rows:
+  no strip. (user)
+- D-519 Search's edge is its fill, 1.1:1 against the card, below D-308's 3:1 for edges: its icon and
+  placeholder say what it is, the focus ring is `--ring`, and high-contrast mode gets a real edge. A
+  deliberate exception for this one field. (user: the look; agent's call: the reasoning and the
+  high-contrast edge)
+- D-520 A danger action's press shows as a `--danger` edge on the hover fill, as Button's danger variant
+  does: `--pressed` would take its text to 3.7:1 in dark mode. (agent's call)
+- D-521 The reload's progress bar runs under the strip, above the headings. Amends D-244. (user)
+- D-522 `selectionText.clear` now defaults to "Clear selection", and `selectionText.more` is new. Apps
+  that pass their own `clear` keep it. A `feat`, not a breaking change. (agent's call)
+- D-523 While the actions are off, ⋯ is off too and opens nothing, as the phone's Actions button does;
+  an open ⋯ menu closes when a reload starts. (agent's call)
+- D-524 When the line is too full even with every action in the menu, search narrows to 160px, then the
+  count ends in "…"; the buttons are never cut off. (agent's call)

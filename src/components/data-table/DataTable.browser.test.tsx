@@ -1964,8 +1964,17 @@ describe("endless scroll", () => {
     await scrollBox(600);
     expect(box.scrollTop).toBe(600);
     expect(window.scrollY).toBe(0);
+    // The strip carries the frame's top edge, so the headings stick at the very top of the box.
     const heading = query("th").getBoundingClientRect();
-    expect(heading.top).toBe(box.getBoundingClientRect().top + 1);
+    expect(heading.top).toBe(box.getBoundingClientRect().top);
+    expect(heading.top).toBe(query(".tl-data-table__toolbar").getBoundingClientRect().bottom);
+  });
+
+  it("keeps its own top edge above stuck headings with no strip", async () => {
+    await render(<Trails footer="scroll" rows={MANY.slice(0, 50)} total={240} viewMenu={false} />);
+    expect(document.querySelector(".tl-data-table__toolbar")).toBeNull();
+    await scrollBox(600);
+    expect(query("th").getBoundingClientRect().top).toBe(boxOf().getBoundingClientRect().top + 1);
   });
 
   it("takes the app's height", async () => {
@@ -2008,7 +2017,7 @@ describe("endless scroll", () => {
     expect(paint(style.borderBottomColor)).toEqual(resolveToken("input"));
     expect(paint(style.backgroundColor)).toEqual(resolveToken("card"));
     // The line is the heading's own border, so it is on screen with it, at the box's top.
-    expect(query("th").getBoundingClientRect().top).toBe(boxOf().getBoundingClientRect().top + 1);
+    expect(query("th").getBoundingClientRect().top).toBe(boxOf().getBoundingClientRect().top);
   });
 
   it("asks for the next rows near the end", async () => {
@@ -3799,10 +3808,13 @@ const bar = (): HTMLElement | null => document.querySelector('[role="toolbar"]')
 const barCount = (): string | undefined =>
   bar()?.querySelector(".tl-data-table__bar-count")?.textContent;
 const barButtons = (): HTMLButtonElement[] => [
-  ...(bar()?.querySelectorAll<HTMLButtonElement>("button") ?? []),
+  ...(bar()?.querySelectorAll<HTMLButtonElement>(".tl-data-table__bar-button") ?? []),
 ];
+/** A bar button's words, or its name when it shows only an icon. */
+const barName = (each: HTMLElement): string =>
+  each.textContent === "" ? (each.getAttribute("aria-label") ?? "") : each.textContent;
 const barButton = (label: string): HTMLButtonElement => {
-  const found = barButtons().find((each) => each.textContent === label);
+  const found = barButtons().find((each) => barName(each) === label);
   if (found === undefined) {
     throw new Error(`no ${label} in the bar`);
   }
@@ -4012,8 +4024,9 @@ describe("selection", () => {
         ),
       );
       expect(hoveredRing).toBeGreaterThanOrEqual(3);
-      // The bar: its count on the tint, its buttons' text, and their rings on the tint.
-      const barTint = paint(getComputedStyle(bar()!).backgroundColor);
+      // The bar, in the strip: its count, its buttons' text and their rings, on the card (D-515).
+      const barTint = paint(getComputedStyle(query(".tl-data-table__toolbar")).backgroundColor);
+      expect(barTint).toEqual(resolveToken("card"));
       expect(
         contrast(paint(getComputedStyle(query(".tl-data-table__bar-count")).color), barTint),
       ).toBeGreaterThanOrEqual(4.5);
@@ -4028,14 +4041,14 @@ describe("selection", () => {
     },
   );
 
-  it("shows the bar with its count, actions and Clear", async () => {
+  it("shows the bar with its count, actions and ✕", async () => {
     const screen = await render(<Selecting searchLabel="Search trails" />);
     expect(bar()).toBeNull();
     await userEvent.click(checkbox("Select Cedar Hollow"));
     await userEvent.click(checkbox("Select Otter Bend"));
     expect(bar()!.getAttribute("aria-label")).toBe("Selected rows");
     expect(barCount()).toBe("2 selected");
-    expect(barButtons().map((each) => each.textContent)).toEqual(["Edit", "Delete", "Clear"]);
+    expect(barButtons().map(barName)).toEqual(["Edit", "Delete", "Clear selection"]);
     expect(barButton("Delete").dataset["tone"]).toBe("danger");
     expect(paint(getComputedStyle(barButton("Delete")).color)).toEqual(resolveToken("danger"));
     // After search, in the toolbar.
@@ -4048,11 +4061,11 @@ describe("selection", () => {
     await userEvent.keyboard("{ArrowRight}");
     expect(focused()).toBe("Delete");
     await userEvent.keyboard("{End}");
-    expect(focused()).toBe("Clear");
+    expect(focused()).toBe("Clear selection");
     await userEvent.keyboard("{ArrowRight}");
     expect(focused()).toBe("Edit");
     await userEvent.keyboard("{ArrowLeft}");
-    expect(focused()).toBe("Clear");
+    expect(focused()).toBe("Clear selection");
     expect(barButtons().map((each) => each.tabIndex)).toEqual([-1, -1, 0]);
     // Its words are the app's to change.
     await screen.rerender(
@@ -4061,11 +4074,11 @@ describe("selection", () => {
         selectionText={{ selected: (count) => `${count} picked`, clear: "Deselect", bar: "Picked" }}
       />,
     );
-    expect([
-      bar()!.getAttribute("aria-label"),
-      barCount(),
-      barButtons().at(-1)?.textContent,
-    ]).toEqual(["Picked", "2 picked", "Deselect"]);
+    expect([bar()!.getAttribute("aria-label"), barCount(), barName(barButtons().at(-1)!)]).toEqual([
+      "Picked",
+      "2 picked",
+      "Deselect",
+    ]);
     // Without search, it shows alone above the table.
     await screen.rerender(<Selecting />);
     expect(searchField()).toBeNull();
@@ -4089,7 +4102,7 @@ describe("selection", () => {
   it("Clear empties the selection and moves focus", async () => {
     await render(<Searching />);
     await userEvent.click(checkbox("Select Cedar Hollow"));
-    await userEvent.click(barButton("Clear"));
+    await userEvent.click(barButton("Clear selection"));
     expect(selectedKeys()).toEqual([]);
     expect(bar()).toBeNull();
     expect(focused()).toBe("Select all rows");
@@ -4098,7 +4111,7 @@ describe("selection", () => {
     await searchFor("zzz");
     await vi.waitFor(() => expect(document.querySelector(".tl-data-table__state")).not.toBeNull());
     expect(barCount()).toBe("1 selected");
-    await userEvent.click(barButton("Clear"));
+    await userEvent.click(barButton("Clear selection"));
     expect(bar()).toBeNull();
     expect(focused()).toBe("Search trails");
   });
@@ -4110,42 +4123,40 @@ describe("selection", () => {
     expect(focused()).toBe("Select all rows");
   });
 
-  it("the bar spans the full width when it wraps", async () => {
+  it("keeps the bar on search's line, with what doesn't fit behind ⋯", async () => {
     const screen = await render(
       <div style={{ inlineSize: "900px" }}>
         <Selecting searchLabel="Search trails" />
       </div>,
     );
     await userEvent.click(checkbox("Select Cedar Hollow"));
-    // The search field and the bar share the toolbar's width beside View, which ends its first line.
-    const toolbar = query(".tl-data-table__tools").getBoundingClientRect();
-    const search = query(".tl-data-table__tools > .tl-input-group").getBoundingClientRect();
-    // Beside search, as wide as its content.
-    expect(bar()!.getBoundingClientRect().top).toBeLessThan(search.bottom);
-    expect(bar()!.getBoundingClientRect().width).toBeLessThan(toolbar.width / 2);
-    expect(bar()!.hasAttribute("data-wrapped")).toBe(false);
+    const search = (): DOMRect =>
+      query(".tl-data-table__tools > .tl-input-group").getBoundingClientRect();
+    const strip = query(".tl-data-table__toolbar").getBoundingClientRect().height;
+    // Beside search, with every action.
+    expect(bar()!.getBoundingClientRect().left).toBeGreaterThan(search().right);
+    expect(barButtons().map(barName)).toEqual(["Edit", "Delete", "Clear selection"]);
     await screen.rerender(
       <div style={{ inlineSize: "640px" }}>
         <Selecting searchLabel="Search trails" selectionActions={WORDY} />
       </div>,
     );
-    await vi.waitFor(() => expect(bar()!.hasAttribute("data-wrapped")).toBe(true));
-    const narrow = query(".tl-data-table__tools").getBoundingClientRect();
-    const box = bar()!.getBoundingClientRect();
-    expect(box.top).toBeGreaterThan(
-      query(".tl-data-table__tools > .tl-input-group").getBoundingClientRect().bottom - 1,
-    );
-    expect([box.left, box.width]).toEqual([narrow.left, narrow.width]);
-    // Back beside search when there's room again.
+    await expect.poll(() => barButtons().map(barName)).toContain("More actions");
+    expect(barButtons().map(barName).at(-1)).toBe("Clear selection");
+    expect(bar()!.getBoundingClientRect().left).toBeGreaterThan(search().right);
+    expect(query(".tl-data-table__toolbar").getBoundingClientRect().height).toBe(strip);
+    // Every action again when there's room.
     await screen.rerender(
       <div style={{ inlineSize: "900px" }}>
         <Selecting searchLabel="Search trails" />
       </div>,
     );
-    await vi.waitFor(() => expect(bar()!.hasAttribute("data-wrapped")).toBe(false));
+    await expect
+      .poll(() => barButtons().map(barName))
+      .toEqual(["Edit", "Delete", "Clear selection"]);
   });
 
-  it("puts the checkbox column at the start in right-to-left text, and wraps the bar the same way", async () => {
+  it("puts the checkbox column at the start in right-to-left text, and the bar after search", async () => {
     await render(
       <div dir="rtl" style={{ inlineSize: "640px" }}>
         <Selecting searchLabel="Search trails" selectionActions={WORDY} />
@@ -4156,11 +4167,12 @@ describe("selection", () => {
       row.cells[1]!.getBoundingClientRect().left,
     );
     await userEvent.click(checkbox("Select Cedar Hollow"));
-    await vi.waitFor(() => expect(bar()!.hasAttribute("data-wrapped")).toBe(true));
-    const toolbar = query(".tl-data-table__tools").getBoundingClientRect();
-    expect(bar()!.getBoundingClientRect().width).toBe(toolbar.width);
-    // Clear still ends the bar: at its left.
-    expect(barButton("Clear").getBoundingClientRect().left).toBeLessThan(
+    await expect.poll(() => barButtons().map(barName)).toContain("More actions");
+    // After search: at its left. ✕ still ends the bar: at its left.
+    expect(bar()!.getBoundingClientRect().right).toBeLessThan(
+      query(".tl-data-table__tools > .tl-input-group").getBoundingClientRect().left,
+    );
+    expect(barButton("Clear selection").getBoundingClientRect().left).toBeLessThan(
       query(".tl-data-table__bar-count").getBoundingClientRect().left,
     );
   });
@@ -4240,7 +4252,7 @@ describe("selection", () => {
     expect(barCount()).toBe("2 selected");
     expect(barButton("Edit").getAttribute("aria-disabled")).toBe("true");
     expect(barButton("Delete").getAttribute("aria-disabled")).toBe("true");
-    expect(barButton("Clear").hasAttribute("aria-disabled")).toBe(false);
+    expect(barButton("Clear selection").hasAttribute("aria-disabled")).toBe(false);
     // Playwright waits for a control with aria-disabled to be enabled: press it anyway.
     await userEvent.click(barButton("Edit"), { force: true });
     expect(onEdit).not.toHaveBeenCalled();
@@ -4330,7 +4342,7 @@ describe("selection", () => {
     await userEvent.keyboard("{Enter}");
     expect(onEdit).not.toHaveBeenCalled();
     // Clear still works.
-    await userEvent.click(barButton("Clear"));
+    await userEvent.click(barButton("Clear selection"));
     expect(onSelectionChange.mock.calls.at(-1)).toEqual([[]]);
     expect(bar()).toBeNull();
   });
@@ -4372,7 +4384,7 @@ describe("selection", () => {
     await vi.waitFor(() => expect(selectionSaid()).toBe("2 selected"));
     await searchFor("o");
     await vi.waitFor(() => expect(selectionSaid()).toBe("1 selected"));
-    await userEvent.click(barButton("Clear"));
+    await userEvent.click(barButton("Clear selection"));
     await vi.waitFor(() => expect(selectionSaid()).toBe("No rows selected"));
     // Outside the table, which is busy while it loads.
     expect(
@@ -4380,7 +4392,7 @@ describe("selection", () => {
     ).toBeNull();
   });
 
-  // The bar's buttons look shorter, with a 44px tap area: see `ToolbarRow.browser.test.tsx` (D-512).
+  // The bar's own buttons: see `ToolbarRow.browser.test.tsx`.
   it("has 44px checkboxes at 760px and narrower", async () => {
     await page.viewport(760, 800);
     await render(<Selecting />);
@@ -4455,32 +4467,31 @@ describe("view", () => {
     ]);
   });
 
-  it("puts View at the end of the first line", async () => {
+  it("puts View at the end of the strip, level with search", async () => {
     const screen = await render(
       <div style={{ inlineSize: "640px" }}>
         <Selecting searchLabel="Search trails" selectionActions={WORDY} selected={["t1"]} />
       </div>,
     );
-    await vi.waitFor(() => expect(bar()!.hasAttribute("data-wrapped")).toBe(true));
-    const toolbar = query(".tl-data-table__toolbar").getBoundingClientRect();
+    /** The strip's edges inside its 1px edge and 8px padding. */
+    const inside = (): { left: number; right: number } => {
+      const box = query(".tl-data-table__toolbar").getBoundingClientRect();
+      return { left: box.left + 9, right: box.right - 9 };
+    };
     const view = viewButton().getBoundingClientRect();
     const search = query(".tl-data-table__tools > .tl-input-group").getBoundingClientRect();
-    expect([view.right, view.top]).toEqual([toolbar.right, search.top]);
-    expect(bar()!.getBoundingClientRect().top).toBeGreaterThanOrEqual(view.bottom);
+    expect([view.right, view.top]).toEqual([inside().right, search.top]);
+    expect(bar()!.getBoundingClientRect().right).toBeLessThanOrEqual(view.left - 8);
     // At the left in right-to-left text.
     await screen.rerender(
       <div dir="rtl" style={{ inlineSize: "640px" }}>
         <Selecting searchLabel="Search trails" selectionActions={WORDY} selected={["t1"]} />
       </div>,
     );
-    expect(viewButton().getBoundingClientRect().left).toBe(
-      query(".tl-data-table__toolbar").getBoundingClientRect().left,
-    );
-    // With nothing else in the toolbar, it still shows at the end.
+    expect(viewButton().getBoundingClientRect().left).toBe(inside().left);
+    // With nothing else in the strip, it still shows at the end.
     await screen.rerender(<Trails />);
-    expect(viewButton().getBoundingClientRect().right).toBe(
-      query(".tl-data-table__toolbar").getBoundingClientRect().right,
-    );
+    expect(viewButton().getBoundingClientRect().right).toBe(inside().right);
   });
 
   it("leaves View out with viewMenu false", async () => {

@@ -169,9 +169,11 @@ function WideSelection({
   width = 900,
   loading = false,
   rows = [{ id: "cedar", trail: "Cedar Hollow" }],
+  searchLabel,
 }: {
   width?: number;
   loading?: boolean;
+  searchLabel?: string;
   rows?: { id: string; trail: string }[];
 }): React.ReactNode {
   return (
@@ -190,6 +192,7 @@ function WideSelection({
           { label: "Delete", tone: "danger", onSelect: () => {} },
         ]}
         loading={loading}
+        {...(searchLabel === undefined ? {} : { searchLabel })}
       />
     </div>
   );
@@ -1001,7 +1004,7 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
     const screen = await render(<WideSelection />);
     const pressed = { fill: systemColor("Highlight"), text: systemColor("HighlightText") };
     const buttons = [...document.querySelectorAll<HTMLElement>(".tl-data-table__bar .tl-button")];
-    expect(buttons.map((button) => button.textContent)).toEqual(["Edit", "Delete", "Clear"]);
+    expect(buttons.map((button) => button.textContent)).toEqual(["Edit", "Delete", ""]);
     const actions = buttons.slice(0, 2);
     const looks = async (): Promise<{ fill: string; text: string }[]> =>
       sequentially(actions, async (action) =>
@@ -1015,6 +1018,86 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
     await expect.poll(() => actions[1]?.getAttribute("aria-disabled")).toBe("true");
     const off = { fill: systemColor("ButtonFace"), text: systemColor("ButtonText") };
     expect(await looks()).toEqual([off, off]);
+  });
+
+  it("the wide table's strip keeps its edge, its line, search's edge and the thin line (D-515, D-519)", async () => {
+    await render(<WideSelection searchLabel="Search trails" />);
+    const canvas = systemColor("Canvas");
+    const shown = (color: string): string => (paint(color).join() === canvas ? "hidden" : "shown");
+    const strip = getComputedStyle(findIn(".tl-data-table__toolbar"));
+    expect([
+      strip.borderTopStyle,
+      shown(strip.borderTopColor),
+      strip.borderBottomStyle,
+      strip.borderBottomWidth,
+      shown(strip.borderBottomColor),
+    ]).toEqual(["solid", "shown", "solid", "1px", "shown"]);
+    // Search's fill is gone: its edge shows instead.
+    const search = getComputedStyle(findIn(".tl-data-table__search"));
+    expect([
+      paint(search.backgroundColor).join() === systemColor("Field") ||
+        paint(search.backgroundColor).join() === canvas,
+      search.borderTopStyle,
+      search.borderTopWidth,
+      paint(search.borderTopColor).join(),
+    ]).toEqual([true, "solid", "1px", systemColor("FieldText")]);
+    const line = getComputedStyle(findIn(".tl-data-table__bar"), "::before");
+    expect([line.width, paint(line.backgroundColor).join()]).toEqual([
+      "1px",
+      systemColor("CanvasText"),
+    ]);
+  });
+
+  it("the strip's ⋯, ✕ and View show a hover, a press and a focus ring (D-515)", async () => {
+    await render(
+      <div style={{ inlineSize: 640 }}>
+        <DataTable
+          label="Trails"
+          columns={[{ key: "trail", label: "Trail" }]}
+          rows={[{ id: "cedar", trail: "Cedar Hollow" }]}
+          rowKey={(row) => row.id}
+          loadingLabel="Loading trails"
+          empty={{ title: "No trails yet" }}
+          searchLabel="Search trails"
+          selected={["cedar"]}
+          selectionActions={["Edit", "Rename the trail", "Move to another region", "Archive"].map(
+            (label) => ({ label, onSelect: () => {} }),
+          )}
+        />
+      </div>,
+    );
+    await expect
+      .poll(() => document.querySelector(".tl-data-table__bar [aria-label='More actions']"))
+      .not.toBeNull();
+    const controls = [
+      ...document.querySelectorAll<HTMLElement>(".tl-data-table__bar-button"),
+      findIn(".tl-data-table__view > .tl-button"),
+    ];
+    const canvas = systemColor("Canvas");
+    const looks = await sequentially(controls, async (each) => {
+      const edge = (): string => paint(getComputedStyle(each).borderTopColor).join();
+      const rest = { fill: colorsOf(each).fill, edge: edge() };
+      const hovered = await whileForced(each, ["hover"], edge);
+      const pressed = await whileForced(each, ["hover", "active"], () => colorsOf(each));
+      const ring = await whileForced(each, ["focus-visible"], () => {
+        const style = getComputedStyle(each);
+        return [
+          style.outlineStyle,
+          style.outlineWidth,
+          paint(style.outlineColor).join() !== canvas,
+        ];
+      });
+      return { rest: rest.edge !== hovered && rest.fill !== pressed.fill, hovered, pressed, ring };
+    });
+    const highlight = systemColor("Highlight");
+    expect(looks).toEqual(
+      controls.map(() => ({
+        rest: true,
+        hovered: highlight,
+        pressed: { fill: highlight, text: systemColor("HighlightText") },
+        ring: ["solid", "2px", true],
+      })),
+    );
   });
 
   it("a phone table's Select shows no press while it's off (D-453)", async () => {

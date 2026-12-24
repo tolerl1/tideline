@@ -273,6 +273,11 @@ React components and usage guidelines that apps install and build on.
   an Input's end): mark the count with an attribute instead.
 - An Input's end button (`InputButton`) paints its hover and press on its `::before` pill, not its own
   fill: a test of its look reads the pseudo-element.
+- A wide table's strip carries the frame's top edge (`data-strip`): the scrolling box then has no top border, so a
+  stuck heading's top is the box's top, and anything placed from the frame's top counts the strip's height (D-515).
+- The strip's selection part measures an unseen copy of its buttons to know what fits: a new control in the bar
+  goes in the copy too, or the ⋯ menu takes actions too late (D-517).
+- `expect.poll(() => a).toBeGreaterThan(b)` reads `b` once, before the wait: poll the difference when both change.
 
 ## Owner-only steps
 

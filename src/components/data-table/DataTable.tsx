@@ -1630,37 +1630,15 @@ export function DataTable<Row>({
     setSelectionSaid(keptCount > 0 ? selectedWords(keptCount) : noneWords);
   }, [keptCount, selectedWords, noneWords]);
 
-  // The bar: beside search, or on its own line when it wraps (D-227).
+  // The bar: after search, on the strip's one line (D-227, D-517).
   const barShown = selectable && keptCount > 0;
   /** The actions do nothing in No results and during a reload; Clear always works (D-359). */
   const actionsOff = !showsRows || paused;
   useLastInput();
-  const toolbarRef = useRef<HTMLDivElement>(null);
-  const slotRef = useRef<HTMLDivElement>(null);
   const selectAllRef = useRef<HTMLInputElement>(null);
-  const [wrapped, setWrapped] = useState(false);
   const hasSearch = searchLabel !== undefined;
-  useLayoutEffect(() => {
-    const slot = slotRef.current;
-    const toolbar = toolbarRef.current;
-    if (slot === null || toolbar === null || !hasSearch) {
-      setWrapped(false);
-      return undefined;
-    }
-    const measure = (): void => {
-      const first = toolbar.firstElementChild;
-      // Below search, not only lower: the toolbar centers its items on a line.
-      setWrapped(
-        first instanceof HTMLElement &&
-          slot.getBoundingClientRect().top >= first.getBoundingClientRect().bottom - 1,
-      );
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(toolbar);
-    observer.observe(slot);
-    return () => observer.disconnect();
-  }, [barShown, hasSearch]);
+  /** The wide layout's strip: there with search, View or rows to select, whatever is selected (D-518). */
+  const hasStrip = hasSearch || viewShown || selectable;
   /** Whether focus is in the bar, so it isn't lost to the page when the bar goes. */
   const focusInBar = useRef(false);
   useLayoutEffect(() => {
@@ -2075,15 +2053,16 @@ export function DataTable<Row>({
       ref={setRoot}
       className={withClass("tl-data-table", className)}
       data-layout={stacked ? "stacked" : undefined}
+      data-strip={hasStrip && !stacked ? "" : undefined}
       data-footer={paging && showsRows && shownFooter !== "capsule" ? "" : undefined}
       data-scrolls={scrolling ? "" : undefined}
       data-density={density === "compact" ? "compact" : undefined}
       data-pin-first={pinFirst ? "" : undefined}
       data-overflows={measured.over ? "" : undefined}
     >
-      {!hasSearch && !stacked && !barShown && !viewShown ? null : (
+      {!hasStrip && !stacked ? null : (
         <div className="tl-data-table__toolbar">
-          <div ref={toolbarRef} className="tl-data-table__tools">
+          <div className="tl-data-table__tools">
             {selecting ? (
               <div
                 className="tl-data-table__select-slot"
@@ -2203,9 +2182,8 @@ export function DataTable<Row>({
               </Button>
             ) : null}
             {/* The phone's own selection comes with select mode (D-381). */}
-            {barShown && !stacked ? (
+            {selectable && !stacked ? (
               <div
-                ref={slotRef}
                 className="tl-data-table__bar-slot"
                 onFocus={() => {
                   focusInBar.current = true;
@@ -2226,7 +2204,9 @@ export function DataTable<Row>({
               >
                 <SelectionBar
                   label={selectionWords.bar}
-                  count={selectionWords.selected(keptCount)}
+                  count={barShown ? selectionWords.selected(keptCount) : null}
+                  hint={hasSearch ? null : selectionWords.noneSelected}
+                  divided={hasSearch}
                   actions={(selectionActions ?? []).map((action) => ({
                     label: action.label,
                     icon: action.icon,
@@ -2234,7 +2214,7 @@ export function DataTable<Row>({
                     run: () => action.onSelect(rows.filter((row) => chosenSet.has(rowKey(row)))),
                   }))}
                   off={actionsOff}
-                  wrapped={wrapped}
+                  moreLabel={selectionWords.more}
                   clearLabel={selectionWords.clear}
                   onClear={() => select([])}
                 />

@@ -1126,3 +1126,17 @@ the agent for the owner to review.
   is a box, so layout set on the `<input>` beyond its width stays inside it (AC-5c); switching one
   Input's `type` to or from a picker type draws a new `<input>`. (agent's call, limits accepted by the
   user)
+- D-547 The picker's Reset is fixed in `Input`, for controlled `date`, `time`, `datetime-local` and
+  `month` fields, on iPhone and iPad only; no clear button of tideline's own. (user)
+- D-548 A field with `defaultValue` isn't changed: Reset may go back to that default. (user)
+- D-549 The attribute is kept at `""` by a `MutationObserver` on `value`, set up in an effect that first
+  asks `CSS.supports("-webkit-touch-callout", "none")`. Set to `""`, not removed: it's what React
+  writes for an empty controlled field. (agent's call, accepted by the user)
+- D-550 A form's reset behaves as elsewhere: the observer pauses and the attribute holds the current
+  value for the length of the reset, so a controlled field keeps the app's value. (agent's call,
+  accepted by the user)
+- D-551 Before the first emptying, and after a form's reset, the field's own value is written back to
+  it with the browser's setter, so a hydrated date stays. Never while a picker could be open: the
+  observer only empties the attribute. (agent's call, accepted by the user)
+- D-552 On an iPhone a controlled picker field's `value` attribute and `defaultValue` read empty; the
+  guideline says not to read them. (agent's call, accepted by the user)

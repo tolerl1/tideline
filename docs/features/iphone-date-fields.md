@@ -1,6 +1,6 @@
 # Date fields on iPhone
 
-Status: building
+Status: in review
 
 ## Goal
 
@@ -137,7 +137,7 @@ lost too: it touches `navigator`, and the server can't know.
       `DateFilter.browser.test.tsx`.
 - [x] T5: Story, guidelines and records (AC-12, AC-13) — `stories/components/input.stories.tsx`,
       `docs/guidelines/input.md`, `data-table.md`, `docs/agent-guide.md`, `AGENTS.md`, `TASKS.md`.
-- [ ] T6: The PR — title `fix(components): …`; what isn't proven, said plainly (nothing here draws the
+- [x] T6: The PR — title `fix(components): …`; what isn't proven, said plainly (nothing here draws the
       iPhone's field: `time`, `datetime-local` and `month` were never on a real iPhone, nor emptying a
       filled field); short iPhone steps for the example's table and its "New task" form, expecting
       today's date to fill in when the picker opens, and noting that Due starts filled, so it's emptied

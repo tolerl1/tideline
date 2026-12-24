@@ -4,6 +4,8 @@ import { existsSync, globSync, mkdtempSync, readFileSync, rmSync } from "node:fs
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { stripComments } from "./css.js";
+import { iphoneRulesIn } from "./iphone-rules.js";
 
 const root = join(import.meta.dirname, "..");
 const workdir = mkdtempSync(join(tmpdir(), "tideline-pack-"));
@@ -368,6 +370,30 @@ describe("the package entry", () => {
     expect(css).toContain('@import "./components/stat/stat.css";');
     expect(css).toContain('@import "./components/tooltip/tooltip.css";');
     expect(css).toContain('@import "./components/data-table/data-table.css";');
+  });
+
+  it("ships the iPhone's date field rules, which no test engine applies (D-538)", () => {
+    // The packed file, as an app gets it.
+    const packed = readFileSync(
+      join(workdir, "package", "dist", "components", "field", "field.css"),
+      "utf8",
+    );
+    const rules = stripComments(iphoneRulesIn(packed)).replaceAll(/\s+/g, " ");
+    expect(rules).toContain(
+      "[data-picker] > .tl-input { -webkit-appearance: none; appearance: none; }",
+    );
+    expect(rules).toContain(
+      "[data-picker] > .tl-input::-webkit-date-and-time-value { margin: 0; text-align: start; }",
+    );
+    expect(rules).toContain("[data-empty] > .tl-input__placeholder { visibility: visible; }");
+    expect(rules).toMatch(/\.tl-input__picker-icon \{[^}]*display: block;/);
+    // Outside the block, the words and the icon stay hidden.
+    const outside = stripComments(packed.replace(iphoneRulesIn(packed), "")).replaceAll(
+      /\s+/g,
+      " ",
+    );
+    expect(outside).toContain(".tl-input__placeholder, .tl-input__picker-icon { display: none; }");
+    expect(outside).toContain(".tl-input-picker { display: contents; }");
   });
 
   it("exports DataTable's types and none of its parts (D-409)", () => {

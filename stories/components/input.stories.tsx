@@ -39,6 +39,42 @@ export const States = meta.story({
   ),
 });
 
+/**
+ * The browser's own picker fields, empty and filled. On a computer each looks as the browser draws
+ * it. On an iPhone or iPad an empty one says "Choose a date" and so on, with an icon at its end.
+ */
+export const DateAndTime = meta.story({
+  name: "Date and time",
+  render: () => (
+    <BothSurfaces>
+      <Field label="Due">
+        <Input type="date" />
+      </Field>
+      <Field label="Due">
+        <Input type="date" defaultValue="2027-01-05" />
+      </Field>
+      <Field label="Starts at">
+        <Input type="time" />
+      </Field>
+      <Field label="Starts at">
+        <Input type="time" defaultValue="09:30" />
+      </Field>
+      <Field label="Pickup">
+        <Input type="datetime-local" />
+      </Field>
+      <Field label="Pickup">
+        <Input type="datetime-local" defaultValue="2027-01-05T09:30" />
+      </Field>
+      <Field label="Billing month">
+        <Input type="month" placeholder="Any month" />
+      </Field>
+      <Field label="Billing month">
+        <Input type="month" defaultValue="2027-01" />
+      </Field>
+    </BothSurfaces>
+  ),
+});
+
 /** One search field: no filters on, or two, which the badge counts and the label says in words. */
 function TrailSearch({ initial }: { initial: number }): React.ReactNode {
   const [filters, setFilters] = useState(initial);

@@ -53,5 +53,41 @@ import { Input, InputButton } from "@tolerl1/tideline";
 - **Each browser draws its own clear button**, or none. Some show a small one while you type, just
   before the end button; others, such as Firefox, show none.
 
+## Dates and times
+
+`type="date"`, `"time"`, `"datetime-local"` and `"month"` give the browser's own picker field. Its value
+is plain text: `2027-01-05`, `09:30`, `2027-01-05T09:30` or `2027-01`.
+
+```tsx
+<Field label="Due">
+  <Input type="date" name="due" value={due} onChange={(event) => setDue(event.target.value)} />
+</Field>
+```
+
+- **Each browser draws the field its own way**, and on a computer tideline leaves it alone: you see
+  the browser's "mm/dd/yyyy" and its calendar button.
+- **On an iPhone or iPad the browser's field is blank while empty**, and takes its own width. There
+  tideline draws the field as it draws the others: as wide as its `Field`, at least 44px tall, with
+  "Choose a date" in the muted color while it's empty and a calendar icon at its end, or a clock for a
+  time. A tap anywhere on it opens the picker.
+- **`placeholder` replaces those words** ("Choose a date", "Choose a time", "Choose a date and time"
+  or "Choose a month"), and `placeholder=""` shows none. Only iPhones and iPads show them. Screen
+  readers never hear them or the icon, so the field still needs its label.
+- **An iPhone fills in today's date** as soon as the picker opens on an empty field. tideline leaves
+  that alone: a page can't tell it from someone choosing today. Don't treat a date as checked by a
+  person only because the field has one.
+- **Pass the value through `value` or `defaultValue`.** The words follow the field's value when
+  someone picks or clears it, when your props change, and when its form resets. They can't see a
+  script that writes the value straight onto the element. Some form libraries do that when they load
+  or reset a form, and then "Choose a date" can lie over the date on an iPhone until the field is next
+  used: with such a library, give the field its value as a prop.
+- **Size and place it through its `Field` or a parent.** On an iPhone the field sits in a wrapper that
+  holds its words and icon. A width in `className` or `style` still works: a length anywhere, and
+  100% wherever the parent stretches the field, as a `Field` does. A margin, `flex` or grid placement
+  on the field itself stays inside the wrapper there.
+- **Keep the `type`.** Switching one Input between `text` and `date` to fake a placeholder draws a new
+  field, which loses focus: use `type="date"` with `placeholder`.
+- **With an `end` button** the field shows no icon of its own: the end is your button's.
+
 To pick a control, see [Choosing a control](choosing.md). For one without a Field, required fields,
 states and the rules all fields share, see [Form fields](inputs.md).

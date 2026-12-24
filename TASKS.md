@@ -263,6 +263,9 @@ DataTable's page (`stories/components/data-table.stories.tsx`), a link from
 - [ ] Input: a date field (`type="date"`) gets no focus ring in WebKit, which doesn't match `:focus-visible` on it
       even after Tab and marks only the part being typed. Check in Safari, and decide whether the field needs
       its own ring there — `src/components/field/field.css`
+- [ ] Input: check `type="time"`, `"datetime-local"` and `"month"` on a real iPhone (only `date` was tried
+      there, D-538), a date field with no `Field` around it (its natural width, empty and filled), and
+      whether the iPhone's picker can empty a filled field — `src/components/field/field.css`
 - [ ] DataTable: test a date filter's Enter inside an app's `<form>` (it must not send the form, D-537), and
       try Enter on a date field's calendar button in Safari and Firefox, which may lack `:open` there.
 - [ ] Decide on a server snapshot for `useTheme` if an app renders on the server —

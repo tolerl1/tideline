@@ -15,7 +15,6 @@ import { forceIphoneRules, iphoneRulesIn } from "../../../test/iphone-rules.js";
 import { composite, paint, paintedBackground, sequentially } from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import { Field } from "./Field.js";
-import { FieldGroup } from "./FieldGroup.js";
 import fieldCss from "./field.css?raw";
 import { Input } from "./Input.js";
 import { InputButton } from "./InputButton.js";
@@ -514,7 +513,7 @@ describe("a picker field off iPhone", () => {
   });
 });
 
-/** A form row like the example's: a dropdown beside a picker field. */
+/** A form row: a dropdown beside a picker field. */
 function Row({
   type = "date",
   placeholder,
@@ -526,7 +525,10 @@ function Row({
 }): React.ReactNode {
   return (
     <div data-row style={{ padding: 16, overflow: "hidden" }}>
-      <FieldGroup columns={[1, 1]}>
+      {/* Side by side even on a phone, where a FieldGroup would stack them: the narrowest a field gets. */}
+      <div
+        style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 16 }}
+      >
         <Field label="Project">
           <Select defaultValue="Garden">
             <option>Garden</option>
@@ -539,15 +541,19 @@ function Row({
             {...(value === undefined ? {} : { defaultValue: value })}
           />
         </Field>
-      </FieldGroup>
+      </div>
     </div>
   );
 }
 
 describe("the iPhone's rules, applied by hand", () => {
   it("are the ones the design needs", () => {
-    const rules = iphoneRulesIn(fieldCss).replaceAll(/\s+/g, " ");
-    expect(rules).toContain("[data-picker] > .tl-input { appearance: none; }");
+    const rules = iphoneRulesIn(fieldCss)
+      .replaceAll(/\/\*[\s\S]*?\*\//g, "")
+      .replaceAll(/\s+/g, " ");
+    expect(rules).toContain(
+      "[data-picker] > .tl-input { -webkit-appearance: none; appearance: none; }",
+    );
     expect(rules).toContain(
       "[data-picker] > .tl-input::-webkit-date-and-time-value { margin: 0; text-align: start; }",
     );

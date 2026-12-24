@@ -315,7 +315,9 @@
     inline-size: 100%;
   }
 
+  /* Both spellings: iPhones before iOS 15.4 know only the prefixed one. */
   [data-picker] > .tl-input {
+    -webkit-appearance: none;
     appearance: none;
   }
 

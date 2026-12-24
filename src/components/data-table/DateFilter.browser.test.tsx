@@ -1631,7 +1631,10 @@ describe("custom dates with the iPhone's rules applied by hand", () => {
       const body = findIn(".tl-data-table__dates", sheet);
       const empty = fits(sheet, body);
       // As wide as the room under the choices' text, not as wide as the browser likes.
-      expect(empty[0]?.[2]).toBe(body.clientWidth - parseFloat(getComputedStyle(body).paddingLeft));
+      expect(empty[0]?.[2]).toBeCloseTo(
+        body.getBoundingClientRect().width - parseFloat(getComputedStyle(body).paddingLeft),
+        1,
+      );
       expect(emptyWords(sheet)).toEqual(["Choose a date", "Choose a date"]);
       expect(sheet.scrollWidth).toBeLessThanOrEqual(sheet.clientWidth);
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
@@ -1655,7 +1658,10 @@ describe("custom dates with the iPhone's rules applied by hand", () => {
     await expect.poll(() => fieldsIn(panel).length).toBe(2);
     const body = findIn(".tl-data-table__dates", panel);
     const empty = fits(panel, body);
-    expect(empty[0]?.[2]).toBe(body.clientWidth - parseFloat(getComputedStyle(body).paddingLeft));
+    expect(empty[0]?.[2]).toBeCloseTo(
+      body.getBoundingClientRect().width - parseFloat(getComputedStyle(body).paddingLeft),
+      1,
+    );
     const [, to] = datesIn(panel);
     await pick(to, "2027-01-31");
     await expect.poll(() => to.parentElement?.hasAttribute("data-empty")).toBe(false);

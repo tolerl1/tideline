@@ -100,6 +100,27 @@ describe("the sheet and toast guidelines", () => {
     expect(input).toContain("the field stays as tall as any other");
   });
 
+  it("explain date and time fields: what an iPhone shows, its words, and how to pass the value", () => {
+    const input = read("input");
+    for (const phrase of [
+      "## Dates and times",
+      "**On an iPhone or iPad the browser's field is blank while empty**",
+      "**`placeholder` replaces those words**",
+      '"Choose a date", "Choose a time", "Choose a date and time"',
+      "Screen\n  readers never hear them or the icon",
+      "**An iPhone fills in today's date** as soon as the picker opens on an empty field",
+      "**Pass the value through `value` or `defaultValue`.**",
+      "Some form libraries do that when they load\n  or reset a form",
+      "**Size and place it through its `Field` or a parent.**",
+      "**Keep the `type`.**",
+      "**With an `end` button** the field shows no icon of its own",
+    ]) {
+      expect(input).toContain(phrase);
+    }
+    // The page for agents sends a date or time question there.
+    expect(read("../agent-guide")).toContain('"Dates and times" in [Input](guidelines/input.md)');
+  });
+
   it("explain who closes a sheet and how the picker applies a choice", () => {
     const sheet = read("sheet");
     expect(sheet).toContain("**The app owns `open`.**");
@@ -484,6 +505,10 @@ describe("the data table guideline", () => {
       "a From after To shows a short message and applies nothing until it's fixed",
       "ignore a day that isn't real, and keep no rows for a preset it doesn't know",
       "`datesBetween`, `datesFrom` and `datesUntil`",
+      // What iPhones do with a date field (D-538 to D-543).
+      "`datePlaceholder` (what an empty one says on an iPhone)",
+      'each field says "Choose a date"',
+      "An iPhone also fills in today's date as soon as its picker",
       "`fromAfterTo` and `dateIncomplete`",
       "its fourth argument is the column's `dates`",
       "`{ min: 2, max: 8 }`, with an end left out for no limit, and 0 counting as a value",

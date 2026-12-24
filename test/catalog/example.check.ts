@@ -1,11 +1,12 @@
 // Opens the built example app (`pnpm build-example` first) at the address Pages gives it, and uses
 // each section as a person would: the theme boot, the navigation, Overview, Tasks and Settings.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { chromium, webkit, type Browser, type Locator, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { chosenEngine } from "../engines.js";
+import { iphoneRulesIn } from "../iphone-rules.js";
 import { LATE, comeLate, isLateRun } from "../late.js";
 
 const DIST = join(import.meta.dirname, "..", "..", "examples", "basic", "dist");
@@ -241,6 +242,40 @@ describe("the built example", () => {
     expect(html.indexOf("theme-boot.js")).toBeGreaterThan(html.indexOf('rel="stylesheet"'));
     expect(html).toMatch(/<meta name="viewport" content="[^"]*\bviewport-fit=cover\b[^"]*"/);
   });
+
+  it("keeps the iPhone's date field rules through its build, which no engine here applies (D-538)", () => {
+    const css = readdirSync(join(DIST, "assets"))
+      .filter((file) => file.endsWith(".css"))
+      .map((file) => readFileSync(join(DIST, "assets", file), "utf8"))
+      .join("\n");
+    // The build packs the rules tight, and may add a prefixed twin beside a property.
+    const rules = iphoneRulesIn(css).replaceAll(/\s+/g, "");
+    expect(rules).toMatch(/\[data-picker\]>\.tl-input\{[^}]*\bappearance:none/);
+    const value = /\[data-picker\]>\.tl-input::-webkit-date-and-time-value\{([^}]*)\}/.exec(
+      rules,
+    )?.[1];
+    expect(value?.split(";").toSorted()).toEqual(["margin:0", "text-align:start"]);
+    expect(rules).toMatch(/\[data-empty\]>\.tl-input__placeholder\{visibility:visible/);
+    expect(rules).toMatch(/\.tl-input__picker-icon\{[^}]*display:block/);
+  });
+
+  it("draws Due in the New task sheet as a picker field, with its words and icon", () =>
+    using(390, async ({ page }) => {
+      await go(page, "Tasks");
+      await rowsLoaded(page);
+      await page.getByRole("button", { name: "New task" }).click();
+      const sheet = page.getByRole("dialog", { name: "New task" });
+      await sheet.waitFor();
+      const due = sheet.locator('input[name="due"]');
+      expect(
+        await due.evaluate((input) => [
+          input.parentElement?.getAttribute("data-picker"),
+          input.parentElement?.querySelector(".tl-input__placeholder")?.textContent,
+          input.parentElement?.querySelector(".tl-input__picker-icon")?.tagName,
+          input.hasAttribute("placeholder"),
+        ]),
+      ).toEqual(["date", "Choose a date", "svg", false]);
+    }));
 });
 
 // Or the late run would check nothing here (test/late.ts).

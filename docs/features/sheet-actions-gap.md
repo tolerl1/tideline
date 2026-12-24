@@ -71,8 +71,8 @@ AC-9 measures it.
 - Pinning the buttons of a plain sheet, a confirmation or a `PickerSheet` while their content
   scrolls: they scroll as one piece, as today (user). Noted in `TASKS.md`.
 - The gap between the buttons, the sheet's side and bottom padding, and safe areas (user).
-- A drawer's last field may lose part of its focus ring at the end of the scroll. Checked while
-  building; if real, it goes in `TASKS.md`, not in this PR.
+- A drawer clips the focus ring of a field as wide as its content, at the sides and, for a last field
+  at the scroll's end, at the bottom. Measured while building, and noted in `TASKS.md`.
 - The reference mockup, left as given.
 
 ## Decisions
@@ -95,13 +95,13 @@ AC-9 measures it.
 
 - [x] T1: This doc, D-553 to D-560 in `DECISIONS.md`, `docs/features/iphone-date-reset.md` set to
       `done` — `docs/features/sheet-actions-gap.md`, `DECISIONS.md`, `docs/features/iphone-date-reset.md`
-- [ ] T2: Tests first, failing at 12px: the gap in a form sheet, a confirmation, a drawer and a
+- [x] T2: Tests first, failing at 12px: the gap in a form sheet, a confirmation, a drawer and a
       `PickerSheet`, the buttons' own spacing, and the short window —
       `src/components/sheet/Sheet.browser.test.tsx`, `src/components/sheet/PickerSheet.browser.test.tsx`
-- [ ] T3: Tests first, failing at 12px: the gap, the ring and the short window in "Filter and sort"
+- [x] T3: Tests first, failing at 12px: the gap, the ring and the short window in "Filter and sort"
       and row details — the table's browser tests
-- [ ] T4: The CSS change — `src/components/sheet/sheet.css`, `src/components/data-table/data-table.css`
-- [ ] T5: Guidelines and their test, and the `TASKS.md` note — `docs/guidelines/sheet.md`,
+- [x] T4: The CSS change — `src/components/sheet/sheet.css`, `src/components/data-table/data-table.css`
+- [x] T5: Guidelines and their test, and the `TASKS.md` note — `docs/guidelines/sheet.md`,
       `docs/guidelines/spacing.md`, others that describe the foot, `test/guidelines.test.ts`, `TASKS.md`
 - [ ] T6: Before and after pictures at 390px and 1280px wide of each kind of sheet, sent in chat, not
       committed. Full `pnpm check`, then `pnpm test:webkit` and `pnpm test:iphone`, one at a time.

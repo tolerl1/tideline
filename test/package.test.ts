@@ -95,6 +95,28 @@ describe("the packed package", () => {
     expect(touched).toEqual([[], ["document"]]);
   });
 
+  it("marks a date field empty on a server only when it has no value (D-542)", () => {
+    const drawn = runNode(`
+      import { createElement as h } from "react";
+      import { renderToString } from "react-dom/server";
+      import { Input } from "@tolerl1/tideline";
+      const touched = [];
+      for (const name of ["document", "window"]) {
+        Object.defineProperty(globalThis, name, { get: () => void touched.push(name) });
+      }
+      const empty = (props) =>
+        renderToString(h(Input, { type: "date", "aria-label": "Due", ...props })).includes("data-empty");
+      console.log(JSON.stringify([touched, [
+        empty({}),
+        empty({ value: "", onChange: () => {} }),
+        empty({ defaultValue: "" }),
+        empty({ value: "2027-01-05", onChange: () => {} }),
+        empty({ defaultValue: "2027-01-05" }),
+      ]]));
+    `);
+    expect(drawn).toEqual([[], [true, true, true, false, false]]);
+  });
+
   it("draws a table's capsule, the bottom navigation and a toast on a server (D-454, D-455)", () => {
     const drawn = runNode(`
       import { createElement as h, Fragment } from "react";

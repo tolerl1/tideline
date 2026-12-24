@@ -81,9 +81,12 @@ export function Input({
   });
   const picker = PICKERS[type];
   const own = useRef<HTMLInputElement>(null);
+  // The field itself, so the listeners below move to a new one if React ever draws it afresh.
+  const [field, setField] = useState<HTMLInputElement | null>(null);
   const merged = useCallback(
     (node: HTMLInputElement | null) => {
       own.current = node;
+      setField(node);
       setRef(ref, node);
     },
     [ref],
@@ -100,7 +103,7 @@ export function Input({
     }
   });
   useEffect(() => {
-    const node = own.current;
+    const node = field;
     if (!isPicker || node === null) {
       return undefined;
     }
@@ -129,7 +132,7 @@ export function Input({
       }
       document.removeEventListener("reset", reset);
     };
-  }, [isPicker]);
+  }, [isPicker, field]);
   const input = (
     <input
       {...rest}
@@ -182,18 +185,13 @@ export function Input({
         {ends > 0 ? null : <Icon name={picker.icon} className="tl-input__picker-icon" />}
       </>
     );
-  if (icon === undefined && !hasEnd) {
-    // No box of its own off iPhone, so the field lies exactly where it did alone (D-546).
-    return (
-      <span className="tl-input-picker" data-picker={type} data-empty={empty ? "" : undefined}>
-        {input}
-        {extras}
-      </span>
-    );
-  }
+  // A picker field with nothing else has no box of its own off iPhone, so it lies exactly where it did
+  // alone (D-546). One element either way, with the field in the same place inside it, so React keeps
+  // the field, and its focus, when an icon or a button arrives.
+  const alone = icon === undefined && !hasEnd;
   return (
     <span
-      className="tl-input-group"
+      className={alone ? "tl-input-picker" : "tl-input-group"}
       data-picker={isPicker ? type : undefined}
       data-empty={isPicker && empty ? "" : undefined}
       data-icon={icon === undefined ? undefined : ""}

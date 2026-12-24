@@ -285,6 +285,27 @@ function FirstDraws({ round }: { round: number }): React.ReactNode {
   );
 }
 
+/** A field in a form that gains an icon and a button, then loses them. */
+function Growing(): React.ReactNode {
+  const [more, setMore] = useState(false);
+  return (
+    <form>
+      <Input
+        type="date"
+        aria-label="Due"
+        defaultValue="2027-01-05"
+        {...(more
+          ? { icon: "search" as const, end: <InputButton icon="close" label="Clear" /> }
+          : {})}
+      />
+      <button type="button" onClick={() => setMore((now) => !now)}>
+        More
+      </button>
+      <button type="reset">Reset</button>
+    </form>
+  );
+}
+
 describe("a picker field's empty state", () => {
   it("follows a value that's typed or picked, and cleared", async () => {
     const { container } = await render(<Input type="date" aria-label="Due" />);
@@ -372,6 +393,29 @@ describe("a picker field's empty state", () => {
     await userEvent.click(page.getByRole("button", { name: "Reset" }));
     await expect.poll(() => [starts.value, ends.value]).toEqual(["2027-01-05", ""]);
     await expect.poll(() => [isEmpty(starts), isEmpty(ends)]).toEqual([false, true]);
+  });
+
+  it("keeps the field, its focus and its form's reset when a button or an icon arrives", async () => {
+    const { container } = await render(<Growing />);
+    const input = inputIn(container);
+    const more = [...container.querySelectorAll("button")].find(
+      (button) => button.textContent === "More",
+    );
+    await sequentially([true, false], async (group) => {
+      input.focus();
+      // Not a real click, which would take focus to the button.
+      more?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      await expect
+        .poll(() => wrapperOf(inputIn(container)).className)
+        .toBe(group ? "tl-input-group" : "tl-input-picker");
+      // The same field, still focused: not one drawn afresh.
+      expect(inputIn(container)).toBe(input);
+      expect(document.activeElement).toBe(input);
+      await userEvent.fill(input, "");
+      await expect.poll(() => isEmpty(input)).toBe(true);
+      await userEvent.click(page.getByRole("button", { name: "Reset" }));
+      await expect.poll(() => [input.value, isEmpty(input)]).toEqual(["2027-01-05", false]);
+    });
   });
 
   it("looks again when the app refuses a value, so the words match what the field holds", async () => {
@@ -713,6 +757,44 @@ describe("the iPhone's rules, applied by hand", () => {
       ).toBeLessThanOrEqual(icon.left);
     },
   );
+
+  it("keeps a width set by the app's own class, whichever stylesheet comes first", async () => {
+    // Before tideline's rules and after them: a class must win either way.
+    const first = document.createElement("style");
+    first.textContent = ".narrow-field { inline-size: 9rem; }";
+    document.head.prepend(first);
+    asIphone();
+    const last = document.createElement("style");
+    last.textContent = ".wide-field { inline-size: 15rem; }";
+    document.head.append(last);
+    try {
+      const { container } = await render(
+        <>
+          <div>
+            <Input type="date" aria-label="Narrow" className="narrow-field" />
+          </div>
+          <div>
+            <Input type="date" aria-label="Wide" className="wide-field" />
+          </div>
+        </>,
+      );
+      const [narrow, wide] = [...container.querySelectorAll("input")];
+      if (narrow === undefined || wide === undefined) {
+        throw new Error("no fields");
+      }
+      expect(narrow.getBoundingClientRect().width).toBe(144);
+      expect(wide.getBoundingClientRect().width).toBe(240);
+      for (const input of [narrow, wide]) {
+        expect(box(wrapperOf(input))).toEqual(box(input));
+        expect(iconOf(input).getBoundingClientRect().right).toBeLessThanOrEqual(
+          input.getBoundingClientRect().right,
+        );
+      }
+    } finally {
+      first.remove();
+      last.remove();
+    }
+  });
 
   it("keeps a width set on the field itself, with the words and icon inside it", async () => {
     asIphone();

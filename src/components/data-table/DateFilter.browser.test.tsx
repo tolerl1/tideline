@@ -11,7 +11,9 @@ import { contrast, resolveToken } from "../../../test/color.js";
 import { isChromium, setTouch, hasTouch } from "../../../test/emulate.js";
 import { findIn, focusInside } from "../../../test/find.js";
 import { setForcedColors } from "../../../test/forced-colors.js";
+import { forceIphoneRules } from "../../../test/iphone-rules.js";
 import { paint, paintedBackground } from "../../../test/states.js";
+import fieldCss from "../field/field.css?raw";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import {
   DataTable,
@@ -152,6 +154,11 @@ const chosenIn = (within: ParentNode): string | null =>
 const fieldsIn = (within: ParentNode): HTMLInputElement[] => [
   ...within.querySelectorAll<HTMLInputElement>(".tl-data-table__date-field"),
 ];
+/** What From and To say while empty on an iPhone, which other browsers never show. */
+const emptyWords = (within: ParentNode): Array<string | null> =>
+  [...within.querySelectorAll(".tl-data-table__dates .tl-input__placeholder")].map(
+    (words) => words.textContent,
+  );
 /** Custom dates' From and To fields, which must be there. */
 function datesIn(within: ParentNode): [HTMLInputElement, HTMLInputElement] {
   const [from, to] = fieldsIn(within);
@@ -764,6 +771,7 @@ describe("custom dates' summaries and words", () => {
       },
       dateFrom: "Start",
       dateTo: "End",
+      datePlaceholder: "Any day",
       datesBetween: (from, to) => `${short(from)}/${short(to)}`,
       datesFrom: (from) => `${short(from)} on`,
       datesUntil: (to) => `to ${short(to)}`,
@@ -784,6 +792,7 @@ describe("custom dates' summaries and words", () => {
     expect(
       [...panel.querySelectorAll(".tl-field__label")].map((label) => label.textContent),
     ).toEqual(["Start", "End"]);
+    expect(emptyWords(panel)).toEqual(["Any day", "Any day"]);
     expect(findIn("[role='group']", panel).getAttribute("aria-label")).toBe("Own dates");
     expect(messageIn(panel).textContent).toBe("Start is after End");
     await userEvent.keyboard("{Escape}");
@@ -893,6 +902,8 @@ describe("custom dates' summaries and words", () => {
     );
     // The app's own words, and English for the ones it couldn't have known.
     expect(buttonName("Renews")).toBe("F Renews, From Dec 28");
+    expect(emptyWords(await openFilter("Renews"))).toEqual(["Choose a date", "Choose a date"]);
+    await userEvent.keyboard("{Escape}");
     await screen.unmount();
     await render(
       <Phone filterText={inline} defaultSort={{ key: "renews", direction: "ascending" }} />,
@@ -1573,5 +1584,81 @@ describe("the browser's own calendar", () => {
       .poll(() => onFiltersChange.mock.lastCall)
       .toEqual([{ renews: { preset: "custom", from: "2026-12-30" } }]);
     expect(isOpen("Renews")).toBe(true);
+  });
+});
+
+/** From and To fit inside a box, 44px tall, with their words and icon inside them. */
+function fits(within: HTMLElement, frame: HTMLElement): number[][] {
+  const edges = frame.getBoundingClientRect();
+  return datesIn(within).map((field) => {
+    const box = field.getBoundingClientRect();
+    expect(getComputedStyle(field).appearance).toBe("none");
+    expect(box.left).toBeGreaterThanOrEqual(edges.left);
+    expect(box.right).toBeLessThanOrEqual(edges.right);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    const wrapper = field.parentElement ?? field;
+    for (const part of [
+      findIn(".tl-input__placeholder", wrapper),
+      findIn(".tl-input__picker-icon", wrapper),
+    ]) {
+      const rect = part.getBoundingClientRect();
+      expect(getComputedStyle(part).display).toBe("block");
+      expect(rect.left).toBeGreaterThanOrEqual(box.left);
+      expect(rect.right).toBeLessThanOrEqual(box.right);
+    }
+    return [box.x, box.y, box.width, box.height];
+  });
+}
+
+// No engine here is an iPhone, so its rules are applied by hand (test/iphone-rules.ts): this proves
+// the layout they make, not what a real iPhone draws.
+describe("custom dates with the iPhone's rules applied by hand", () => {
+  let unforce: (() => void) | undefined;
+  afterEach(() => {
+    unforce?.();
+    unforce = undefined;
+  });
+
+  it.each([320, 390])(
+    "at %ipx From and To fit the phone's sheet, and stay put as a date comes and goes",
+    async (width) => {
+      await page.viewport(width, 760);
+      unforce = forceIphoneRules(fieldCss);
+      await render(<Passes />);
+      const sheet = await openPage("Renews");
+      await userEvent.click(choiceIn(sheet, "Custom dates"));
+      await expect.poll(() => fieldsIn(sheet).length).toBe(2);
+      const body = findIn(".tl-data-table__dates", sheet);
+      const empty = fits(sheet, body);
+      // As wide as the room under the choices' text, not as wide as the browser likes.
+      expect(empty[0]?.[2]).toBe(body.clientWidth - parseFloat(getComputedStyle(body).paddingLeft));
+      expect(emptyWords(sheet)).toEqual(["Choose a date", "Choose a date"]);
+      expect(sheet.scrollWidth).toBeLessThanOrEqual(sheet.clientWidth);
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
+      const [from] = datesIn(sheet);
+      const marked = (): boolean => from.parentElement?.hasAttribute("data-empty") ?? false;
+      expect(marked()).toBe(true);
+      await pick(from, "2026-12-28");
+      await expect.poll(marked).toBe(false);
+      expect(fits(sheet, body)).toEqual(empty);
+      await pick(from, "");
+      await expect.poll(marked).toBe(true);
+      expect(fits(sheet, body)).toEqual(empty);
+    },
+  );
+
+  it("From and To fit a column's panel at a desktop width, as on an iPad", async () => {
+    unforce = forceIphoneRules(fieldCss);
+    await render(<Passes />);
+    const panel = await openFilter("Renews");
+    await userEvent.click(choiceIn(panel, "Custom dates"));
+    await expect.poll(() => fieldsIn(panel).length).toBe(2);
+    const body = findIn(".tl-data-table__dates", panel);
+    const empty = fits(panel, body);
+    expect(empty[0]?.[2]).toBe(body.clientWidth - parseFloat(getComputedStyle(body).paddingLeft));
+    const [, to] = datesIn(panel);
+    await pick(to, "2027-01-31");
+    await expect.poll(() => to.parentElement?.hasAttribute("data-empty")).toBe(false);
+    expect(fits(panel, body)).toEqual(empty);
   });
 });

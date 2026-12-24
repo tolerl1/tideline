@@ -1,6 +1,6 @@
 # Toolbar and list row layout
 
-Status: in review
+Status: done
 
 ## Goal
 

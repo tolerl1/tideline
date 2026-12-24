@@ -42,11 +42,14 @@ field as it is.
   (the field keeps end padding for it, so a value stops before it too) and never change the field's
   width or height. Test:
 - AC-5c: Given the iPhone rules forced on and a `className` or `style` on the `<input>` that sets a
-  width (a length or 100%), then the field has that width, as today's markup would, with the words and
-  icon inside it. Known limit, also true today of an Input with an icon or button: a margin, `flex`,
-  grid placement, `min-` or `max-width`, or a percentage width other than 100% set on the `<input>`
-  itself stays on the `<input>`, inside the wrapper, on iPhone; the guideline says to size and place a
-  picker field through its `Field` or a parent. Test:
+  width, then a length gives the field that width anywhere, and 100% fills wherever the parent stretches
+  the field (a `Field`, a grid, a flex column, the table's Custom dates), with the words and icon inside
+  it. Known limits, the first also true today of an Input with an icon or button: a margin, `flex`,
+  grid placement, `min-` or `max-width`, or another percentage width set on the `<input>` itself stays
+  on the `<input>`, inside the wrapper, on iPhone; and a field with a 100% width that sits in a plain
+  block, with no `Field` around it, keeps its natural width there (changed with the user's leave during
+  the build: the wrapper can't learn the width its field asked for). The guideline says to size and
+  place a picker field through its `Field` or a parent. Test:
 - AC-6: Given the iPhone rules forced on, then the words show in `--muted-foreground` at the field's
   start only while it's empty, the icon shows at the field's end empty or filled, and a press on either
   lands on the `<input>` (they ignore the pointer). The rules include `appearance: none` on the field
@@ -115,8 +118,8 @@ lost too: it touches `navigator`, and the server can't know.
 - D-545 On iPhone a picker field shows its focus ring on any focus, not only `:focus-visible`. (agent's
   call, from the chosen design)
 - D-546 Off iPhone, the wrapper of a picker field with no icon or button is `display: contents`, and the
-  words and icon are `display: none`. On iPhone a filled field's words are hidden but keep their room,
-  so a field outside a `Field` keeps its width, and they clip on one line where the field is narrower.
+  words and icon are `display: none`. On iPhone the words lie over the field and never
+  size it, so a width set on the field holds; they clip on one line where the field is narrower.
   The horizontal `Field`'s placement rule names the `<input>` inside that wrapper. On iPhone the wrapper
   is a box, so layout set on the `<input>` beyond its width stays inside it (AC-5c); switching one
   Input's `type` to or from a picker type draws a new `<input>`. (agent's call, limits accepted by the

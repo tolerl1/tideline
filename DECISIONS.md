@@ -1120,8 +1120,8 @@ the agent for the owner to review.
 - D-545 On iPhone a picker field shows its focus ring on any focus, not only `:focus-visible`. (agent's
   call, from the chosen design)
 - D-546 Off iPhone, the wrapper of a picker field with no icon or button is `display: contents`, and the
-  words and icon are `display: none`. On iPhone a filled field's words are hidden but keep their room,
-  so a field outside a `Field` keeps its width, and they clip on one line where the field is narrower.
+  words and icon are `display: none`. On iPhone the words lie over the field and never
+  size it, so a width set on the field holds; they clip on one line where the field is narrower.
   The horizontal `Field`'s placement rule names the `<input>` inside that wrapper. On iPhone the wrapper
   is a box, so layout set on the `<input>` beyond its width stays inside it (AC-5c); switching one
   Input's `type` to or from a picker type draws a new `<input>`. (agent's call, limits accepted by the

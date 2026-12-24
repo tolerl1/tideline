@@ -270,6 +270,9 @@ DataTable's page (`stories/components/data-table.stories.tsx`), a link from
       `date` in a page drawn in the browser. Still to try there: the other three types, a page a server drew,
       a form's own reset, and Reset on a field with `defaultValue` (expected: back to the default, D-548) —
       `src/components/field/Input.tsx`
+- [ ] Input: from the Reset fix's review: `value={null}`, which only plain JavaScript or a cast can pass, counts as
+      controlled, so on an iPhone its `defaultValue`'s attribute is emptied too. Treat null as React does —
+      `src/components/field/Input.tsx`
 - [x] Input: the state that holds the field's element (for the picker listeners) is no longer needed now that
       the field keeps its place, and costs every Input one more draw after it mounts: read the ref in the effect
       instead — `src/components/field/Input.tsx`

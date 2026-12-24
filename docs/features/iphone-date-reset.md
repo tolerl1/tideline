@@ -1,6 +1,6 @@
 # The iPhone picker's Reset on a filled date field
 
-Status: building
+Status: in review
 
 ## Goal
 
@@ -116,5 +116,5 @@ depends on knowing every moment React writes.
 - [x] T2: Remove the element state (AC-8) — `src/components/field/Input.tsx`, its test.
 - [x] T3: Docs and records (AC-10) — `docs/guidelines/input.md`, `test/guidelines.test.ts`, `AGENTS.md`,
       `TASKS.md`, `docs/features/iphone-date-fields.md`.
-- [ ] T4: The PR — title `fix(components): …`; what isn't proven; iPhone steps for Due in "New task"
+- [x] T4: The PR — title `fix(components): …`; what isn't proven; iPhone steps for Due in "New task"
       and From in the table's Custom dates; the word check is the owner's to run.

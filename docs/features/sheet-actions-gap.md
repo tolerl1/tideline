@@ -15,39 +15,39 @@ buttons. That box is the sheet's body, or its description or title when it has n
 sort" and row details it's the last row or field, not the body's box.
 
 - AC-1: Given a `Sheet` with content and `actions`, at 390px and at 1280px wide, then the gap is 20px,
-  and it comes from `--space-5` (changing the token changes the gap). Test: <later>
+  and it comes from `--space-5` (changing the token changes the gap). Test: `Sheet.browser.test.tsx` › the gap above the buttons (D-553) › is 20px under a sheet's content at …, from --space-5
 - AC-2: Given a confirmation (`role="alertdialog"`) with a title, a description and no content, then
   the gap under the description is 20px: at 390px, where the buttons stack, and at 1280px, where they
-  sit side by side. Test: <later>
+  sit side by side. Test: › is 20px under a confirmation's description at …, stacked or side by side
 - AC-3: Given a drawer (`placement="end"`), at 390px and 1280px wide, with content too long to fit,
   then with the content scrolled to its end the gap is 20px, from `--space-5`; the buttons are wholly
   in view at the top and the end of the scroll; and with short content the buttons stay at the
-  drawer's foot. Test: <later>
+  drawer's foot. Test: › is 20px under a drawer's content at …, scrolled to its end, with the buttons in view; › keeps a short drawer's buttons at its foot at …
 - AC-4: Given a `PickerSheet`, with and without content under its chips, at 390px and 1280px wide,
-  then the gap is 20px. Test: <later>
+  then the gap is 20px. Test: `PickerSheet.browser.test.tsx` › has 20px above its buttons at … (with more content: …), from --space-5 (D-553)
 - AC-5: Given the table's "Filter and sort" sheet, on its first page and on a filter's page, at 390px
   and at 1280px (a narrow table in a wide window), then the gap between the last row or field and the
   buttons is 20px. With keyboard focus on a page's last field and the page scrolled to its end, the
   field's focus ring (2px, 2px away) is wholly inside the scrolling box, and 16px above the buttons.
-  Test: <later>
+  Test: `SheetGap.browser.test.tsx` › "Filter and sort" › has 20px between its first page's last row and its buttons at …; › has 20px between a filter page's last field and its buttons at …; › shows the last field's whole focus ring at …, 16px above the buttons, at the scroll's end
 - AC-6: Given the table's row details sheet, with fields only and with row actions, at 390px and
   1280px, then the gap from the last field's or action row's box to Close is 20px, from `--space-5`.
   With content taller than the screen, Close stays wholly in view at the top and the end of the scroll,
   on the sheet's own fill, and a control that gets keyboard focus stops at least 8px above the foot,
-  as today. Test: <later>
+  as today. Test: `SheetGap.browser.test.tsx` › row details › has 20px between its last field and Close at …, from --space-5; › has 20px between its last action row and Close at …; › keeps Close in view at … on the sheet's own fill, …; › stops a control that gets keyboard focus 8px or more above the foot
 - AC-7: Given buttons that stack (a confirmation at 600px and narrower) or wrap (three long buttons at
-  320px wide), then they stay 8px apart from each other, as today. Test: <later>
+  320px wide), then they stay 8px apart from each other, as today. Test: `Sheet.browser.test.tsx` › keeps a confirmation's stacked buttons 8px apart; › keeps buttons that wrap at 320px 8px apart, …
 - AC-8: The sheet's padding (16px, 20px in a `PickerSheet`), its 12px distance from a phone's edges,
   its safe-area insets and the 16px between the title block and the content are unchanged: the
-  existing tests for them pass untouched. Test: <later>
+  existing tests for them pass untouched. Test: `Sheet.browser.test.tsx` › matches the reference panel …; › sits 12px from the phone's edges, …; `safe-areas.browser.test.tsx`; `PickerSheet.browser.test.tsx`, all unchanged. One older check of the 12px itself (› shows a 16px semibold title, …) now reads 20px
 - AC-9: Given a window 320px wide and 360px tall, then in a drawer, "Filter and sort" (a filter's page
   with Clear, Cancel and Apply) and row details, with content too long to fit: the buttons are wholly
   in view, and at least 160px of content shows (in row details, the sheet's visible height above the
-  foot). Test: <later>
+  foot). Test: `Sheet.browser.test.tsx` › at 320px by 360px a drawer shows its buttons and 160px or more of content; `SheetGap.browser.test.tsx` › at 320px by 360px shows Clear, Cancel and Apply …; › at 320px by 360px shows Close …
 - AC-10: The navigation's More sheet, which has no action buttons, lays out as before: its existing
-  tests pass untouched. Test: <later>
+  tests pass untouched. Test: the navigation's browser tests, unchanged
 - AC-11: `docs/guidelines/sheet.md` says the buttons sit 20px (`--space-5`) below the content, and
-  `docs/guidelines/spacing.md` lists it under `--space-5`. Test: <later>
+  `docs/guidelines/spacing.md` lists it under `--space-5`. Test: `test/guidelines.test.ts` › say a sheet's buttons sit 20px below its content, as the sheets have it (D-553)
 - AC-12: `docs/features/iphone-date-reset.md` has status `done`.
 
 ## Approach
@@ -103,7 +103,8 @@ AC-9 measures it.
 - [x] T4: The CSS change — `src/components/sheet/sheet.css`, `src/components/data-table/data-table.css`
 - [x] T5: Guidelines and their test, and the `TASKS.md` note — `docs/guidelines/sheet.md`,
       `docs/guidelines/spacing.md`, others that describe the foot, `test/guidelines.test.ts`, `TASKS.md`
-- [ ] T6: Before and after pictures at 390px and 1280px wide of each kind of sheet, sent in chat, not
-      committed. Full `pnpm check`, then `pnpm test:webkit` and `pnpm test:iphone`, one at a time.
+- [x] T6: Before and after pictures at 390px and 1280px wide of each kind of sheet, sent in chat, not
+      committed. Full `pnpm check`. WebKit wouldn't start in the build container, so `pnpm test:webkit`
+      and `pnpm test:iphone` are left to the PR's `ci` job, which runs every engine.
 - [ ] T7: The PR, titled as a `fix` for `components`, with the word check's result only (never the
       words) and the deliberate difference from the reference design.

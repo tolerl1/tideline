@@ -7,6 +7,8 @@ import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
 import { isChromium, setMedia, setSafeArea, tapScreens } from "../../../test/emulate.js";
+import { findIn } from "../../../test/find.js";
+import { actionsGap, rowGaps } from "../../../test/sheet-gap.js";
 import {
   paint,
   paintedBackground,
@@ -160,7 +162,7 @@ describe("Sheet", () => {
       display: "flex",
       justify: "end",
       gap: "8px",
-      above: "12px",
+      above: "20px",
       actionsAfterBody: true,
     });
   });
@@ -541,6 +543,112 @@ describe("a confirmation (role alertdialog)", () => {
       await expect.poll(() => document.activeElement).toBe(opener);
     },
   );
+});
+
+/** The widths the gap is checked at: a phone and a computer. */
+const GAP_WIDTHS = [390, 1280];
+
+describe("the gap above the buttons (D-553)", () => {
+  it.each(GAP_WIDTHS)("is 20px under a sheet's content at %ipx, from --space-5", async (width) => {
+    await page.viewport(width, 800);
+    const screen = await render(<Page />);
+    const dialog = await openSheet(screen);
+    expect(findIn(".tl-sheet__actions", dialog).previousElementSibling?.className).toBe(
+      "tl-sheet__body",
+    );
+    expect(actionsGap(dialog)).toBe(20);
+    dialog.style.setProperty("--space-5", "31px");
+    expect(actionsGap(dialog)).toBe(31);
+  });
+
+  it.each(GAP_WIDTHS)(
+    "is 20px under a confirmation's description at %ipx, stacked or side by side",
+    async (width) => {
+      await page.viewport(width, 800);
+      const screen = await render(<Confirm />);
+      const { Cancel: cancel, Delete: remove } = await openConfirm(screen);
+      const dialog = findIn("dialog");
+      expect(findIn(".tl-sheet__actions", dialog).previousElementSibling?.className).toBe(
+        "tl-sheet__description",
+      );
+      expect({ stacked: cancel?.top !== remove?.top, gap: actionsGap(dialog) }).toEqual({
+        stacked: width <= 600,
+        gap: 20,
+      });
+    },
+  );
+
+  it.each(GAP_WIDTHS)(
+    "is 20px under a drawer's content at %ipx, scrolled to its end, with the buttons in view",
+    async (width) => {
+      await page.viewport(width, 800);
+      const screen = await render(<Drawer tall />);
+      const dialog = await openDrawer(screen);
+      const body = findIn(".tl-sheet__body", dialog);
+      const buttons = (): boolean[] =>
+        ["Edit", "Delete"].map((name) => inView(screen.getByRole("button", { name }).element()));
+      expect(buttons()).toEqual([true, true]);
+      body.scrollTop = body.scrollHeight;
+      expect({
+        atEnd: body.scrollTop === body.scrollHeight - body.clientHeight && body.scrollTop > 0,
+        buttons: buttons(),
+        gap: actionsGap(dialog),
+      }).toEqual({ atEnd: true, buttons: [true, true], gap: 20 });
+      dialog.style.setProperty("--space-5", "31px");
+      expect(actionsGap(dialog)).toBe(31);
+    },
+  );
+
+  it.each(GAP_WIDTHS)(
+    "keeps a short drawer's buttons at its foot at %ipx, below content that fills the drawer",
+    async (width) => {
+      await page.viewport(width, 800);
+      const screen = await render(<Drawer />);
+      const dialog = await openDrawer(screen);
+      const actions = findIn(".tl-sheet__actions", dialog).getBoundingClientRect();
+      expect(Math.round(window.innerHeight - actions.bottom)).toBe(16);
+      expect(actionsGap(dialog)).toBe(20);
+    },
+  );
+
+  it("keeps a confirmation's stacked buttons 8px apart", async () => {
+    await page.viewport(390, 800);
+    const screen = await render(<Confirm actions={["Cancel", "Keep a copy", "Delete"]} />);
+    await openConfirm(screen);
+    expect(rowGaps(findIn("dialog"))).toEqual([8, 8]);
+  });
+
+  it("keeps buttons that wrap at 320px 8px apart, the first row 20px below the content", async () => {
+    await page.viewport(320, 800);
+    const screen = await render(
+      <Confirm
+        role="dialog"
+        actions={["Cancel this change", "Keep a copy here", "Delete everything"]}
+      />,
+    );
+    await openConfirm(screen);
+    const dialog = findIn("dialog");
+    const gaps = rowGaps(dialog);
+    expect(gaps.length).toBeGreaterThan(0);
+    expect(new Set(gaps)).toEqual(new Set([8]));
+    expect(actionsGap(dialog)).toBe(20);
+  });
+
+  it("at 320px by 360px a drawer shows its buttons and 160px or more of content", async () => {
+    await page.viewport(320, 360);
+    const screen = await render(<Drawer tall />);
+    const dialog = await openDrawer(screen);
+    const body = findIn(".tl-sheet__body", dialog);
+    body.scrollTop = body.scrollHeight;
+    expect({
+      buttons: ["Edit", "Delete"].map((name) =>
+        inView(screen.getByRole("button", { name }).element()),
+      ),
+      scrolls: body.scrollHeight > body.clientHeight,
+      gap: actionsGap(dialog),
+    }).toEqual({ buttons: [true, true], scrolls: true, gap: 20 });
+    expect(body.clientHeight).toBeGreaterThanOrEqual(160);
+  });
 });
 
 describe("the end placement", () => {

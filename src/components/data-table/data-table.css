@@ -1566,12 +1566,14 @@ thead .tl-data-table__filler {
   /* Browsers measure this from inside the panel's padding, which the foot covers. */
   inset-block-end: -1rem;
   margin: 0 -1rem -1rem;
-  padding: 0.75rem 1rem 1rem;
+  /* The gap above Close is the foot's own, so it's filled too (D-553). */
+  padding: var(--space-5) 1rem 1rem;
   background-color: var(--card);
 }
 
+/* The foot's height, and 8px more (D-558). */
 .tl-sheet.tl-data-table__details {
-  scroll-padding-block-end: 5rem;
+  scroll-padding-block-end: 5.5rem;
 }
 
 .tl-data-table__details-close.tl-button {

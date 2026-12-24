@@ -81,7 +81,8 @@
   flex-wrap: wrap;
   justify-content: end;
   gap: 0.5rem;
-  margin-block-start: 0.75rem;
+  /* As far from the content as a form's fields are from each other (D-553). */
+  margin-block-start: var(--space-5);
 }
 
 /*
@@ -201,7 +202,7 @@
 .tl-sheet[data-placement="end"] > .tl-sheet__actions {
   flex: none;
   margin-block-start: auto;
-  padding-block-start: 0.75rem;
+  padding-block-start: var(--space-5);
 }
 
 @keyframes tl-sheet-slide {

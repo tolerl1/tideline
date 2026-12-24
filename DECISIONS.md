@@ -1140,3 +1140,16 @@ the agent for the owner to review.
   observer only empties the attribute. (agent's call, accepted by the user)
 - D-552 On an iPhone a controlled picker field's `value` attribute and `defaultValue` read empty; the
   guideline says not to read them. (agent's call, accepted by the user)
+- D-553 A sheet's action buttons sit 20px (`--space-5`) below its content, matching the gap between
+  fields in a form; 12, 16, 18, 20 and 24px were compared. (user)
+- D-554 It applies to every sheet with action buttons, at every width: forms, confirmations,
+  `PickerSheet`, the table's "Filter and sort" and row details, and drawers. (user)
+- D-555 In row details the 20px is measured from the last line's box, as everywhere else, so the last
+  field's text sits 28px above Close. (user)
+- D-556 A plain sheet, a confirmation and a `PickerSheet` still scroll as one piece; only the drawer,
+  "Filter and sort" and row details pin their buttons. (user)
+- D-557 No smaller gap in short or narrow windows: 20px costs 8px of content height. (agent's call)
+- D-558 Row details keep a focused control 8px clear of the taller foot: 88px of scroll padding, up
+  from 80px. (agent's call)
+- D-559 The three rules use `--space-5` directly, with no new custom property. (agent's call)
+- D-560 This is a deliberate difference from the reference design (D-082). (agent's call)

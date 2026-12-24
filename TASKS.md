@@ -260,6 +260,11 @@ DataTable's page (`stories/components/data-table.stories.tsx`), a link from
 
 ## Later
 
+- [ ] Input: a date field (`type="date"`) gets no focus ring in WebKit, which doesn't match `:focus-visible` on it
+      even after Tab and marks only the part being typed. Check in Safari, and decide whether the field needs
+      its own ring there — `src/components/field/field.css`
+- [ ] DataTable: test a date filter's Enter inside an app's `<form>` (it must not send the form, D-537), and
+      try Enter on a date field's calendar button in Safari and Firefox, which may lack `:open` there.
 - [ ] Decide on a server snapshot for `useTheme` if an app renders on the server —
       `src/theme/react.ts`
 - [ ] Before upgrading to Storybook 12: its react-docgen props tables (D-041) go away, so move
@@ -293,9 +298,9 @@ Two fresh coding agents each built an app from the packed package alone. These a
 
 - [x] DataTable: the View button is 36px tall beside a 44px search field, and lines up with its top, so it sits 4px
       too high — `src/components/data-table/data-table.css`
-- [ ] DataTable: a date column's filter only looks back (Last 7 days, Last 14 days, This month), so a column of due
+- [x] DataTable: a date column's filter only looks back (Last 7 days, Last 14 days, This month), so a column of due
       dates can't be filtered by what's ahead or overdue — `src/components/data-table/Filter.tsx`, `filter-text.ts`
-- [ ] DataTable: a date column always sorts newest first on the first press, and an app can't change that, though
+- [x] DataTable: a date column always sorts newest first on the first press, and an app can't change that, though
       soonest first suits due dates — `src/components/data-table/DataTable.tsx`
 - [x] ListRow: `meta` follows the title on the same line, so in a narrow card it breaks in the middle, such as
       "Tue, Dec" and "22". Let it take its own line when the two don't fit — `src/components/list/list.css`

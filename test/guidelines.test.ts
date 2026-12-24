@@ -470,8 +470,22 @@ describe("the data table guideline", () => {
   it("explains date and number filters: presets, ranges, the server's time zone and the words", () => {
     for (const phrase of [
       '`{ preset: "last7" }`, `"last14"` or `"month"`',
-      'your server works out what "the last 7 days" and "this month"',
+      'works out what "the last 7 days" and',
       "in its own time zone",
+      // Past and future columns, and custom dates (D-525 to D-534).
+      '- **`dates`** says which way a `date` column\'s dates mostly lie: `"past"`',
+      "A future column starts soonest first",
+      "Any time, Next 7 days, Next 30 days, Custom dates",
+      "Any time, Last 7 days, Last 30 days, Custom dates",
+      '`{ preset: "next7" }`, `"next30"`',
+      "Count today as one of the days",
+      '{ preset: "custom", from: "2026-12-28", to: "2027-01-31" }',
+      "Both days are in the range, and an empty field is left out",
+      "a From after To shows a short message and applies nothing until it's fixed",
+      "ignore a day that isn't real, and keep no rows for a preset it doesn't know",
+      "`datesBetween`, `datesFrom` and `datesUntil`",
+      "`fromAfterTo` and `dateIncomplete`",
+      "its fourth argument is the column's `dates`",
       "`{ min: 2, max: 8 }`, with an end left out for no limit, and 0 counting as a value",
       "shows a short message and applies nothing until it's fixed",
       "`datePresets`",
@@ -480,6 +494,9 @@ describe("the data table guideline", () => {
       expect(text).toContain(phrase);
     }
     expect(text).not.toContain("Date and number filters come later");
+    // A filter can look ahead now, so there's no reason to turn it off for dates that do (D-526).
+    expect(text).not.toContain("only look back");
+    expect(text).not.toContain("mostly ahead, such as when a loan is due");
   });
 
   it("explains endless scroll: asking for more, the total, the height, failures and the words", () => {

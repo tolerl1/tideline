@@ -14,6 +14,7 @@ import { tmpdir } from "node:os";
 import { isDeepStrictEqual } from "node:util";
 import { delimiter, join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { inDateFilter } from "../examples/basic/src/dates.js";
 import { latestOnly } from "../examples/basic/src/latest.js";
 
 const root = join(import.meta.dirname, "..");
@@ -298,5 +299,52 @@ describe("scripts/build-example.mjs", () => {
     const { status, calls } = runBuildScript(["install"]);
     expect(status).toBe(0);
     expect(calls.slice(3)).toEqual(["pnpm install @ basic"]);
+  });
+});
+
+describe("the example server's date filter (D-528, D-529, D-533)", () => {
+  const TODAY = "2026-12-20";
+  const keeps = (date: string, filter: { preset: string; from?: unknown; to?: unknown }): boolean =>
+    inDateFilter(date, filter, TODAY);
+
+  it.each([
+    ["last7", "2026-12-14", "2026-12-20"],
+    ["last14", "2026-12-07", "2026-12-20"],
+    ["last30", "2026-11-21", "2026-12-20"],
+    ["next7", "2026-12-20", "2026-12-26"],
+    ["next30", "2026-12-20", "2027-01-18"],
+    ["month", "2026-12-01", "2026-12-31"],
+  ])("%s keeps %s to %s, today included, and nothing outside", (preset, first, last) => {
+    const day = 24 * 60 * 60 * 1000;
+    const before = new Date(Date.parse(first) - day).toISOString().slice(0, 10);
+    const after = new Date(Date.parse(last) + day).toISOString().slice(0, 10);
+    expect([before, first, TODAY, last, after].map((date) => keeps(date, { preset }))).toEqual([
+      false,
+      true,
+      true,
+      true,
+      false,
+    ]);
+  });
+
+  it("keeps custom dates' two ends, and either end alone", () => {
+    const both = { preset: "custom", from: "2026-12-17", to: "2026-12-22" };
+    expect(
+      ["2026-12-16", "2026-12-17", "2026-12-22", "2026-12-23"].map((date) => keeps(date, both)),
+    ).toEqual([false, true, true, false]);
+    expect(keeps("2030-01-01", { preset: "custom", from: "2026-12-17" })).toBe(true);
+    expect(keeps("2026-12-16", { preset: "custom", from: "2026-12-17" })).toBe(false);
+    expect(keeps("2001-01-01", { preset: "custom", to: "2026-12-22" })).toBe(true);
+    expect(keeps("2026-12-23", { preset: "custom", to: "2026-12-22" })).toBe(false);
+  });
+
+  it("ignores an end that isn't a real day, and keeps no rows for a preset it doesn't know", () => {
+    for (const from of ["soon", "2026-02-31", "2026-12-25T00:00:00Z", 20261225, null, {}]) {
+      expect(keeps("2026-12-20", { preset: "custom", from })).toBe(true);
+      expect(keeps("2026-12-23", { preset: "custom", from, to: "2026-12-22" })).toBe(false);
+    }
+    expect(keeps("2026-12-20", { preset: "custom", to: "never" })).toBe(true);
+    expect(keeps("2026-12-20", { preset: "quarter" })).toBe(false);
+    expect(keeps("2026-12-20", { preset: "" })).toBe(false);
   });
 });

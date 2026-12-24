@@ -414,6 +414,22 @@ describe("Tasks", () => {
       await rowsLoaded(page);
       expect(await page.getByText("1–10 of 120").count()).toBe(1);
 
+      // Due looks ahead: Next 7 days counts today (Dec 20) to Dec 26, and custom dates keep both
+      // their ends (D-526, D-528, D-529). The counts are the example server's.
+      await page.getByRole("button", { name: "Filter Due" }).click();
+      const due = page.getByRole("dialog", { name: "Filter Due" });
+      expect(await due.getByRole("radio").count()).toBe(4);
+      await due.getByRole("radio", { name: "Next 7 days" }).check();
+      await expect.poll(async () => page.getByText("1–10 of 19").count()).toBe(1);
+      await due.getByRole("radio", { name: "Custom dates" }).check();
+      await due.getByLabel("From", { exact: true }).fill("2026-12-17");
+      await due.getByLabel("To", { exact: true }).fill("2026-12-22");
+      await expect.poll(async () => page.getByText("1–10 of 14").count()).toBe(1);
+      expect(await due.isVisible()).toBe(true);
+      await due.getByRole("button", { name: "Clear filter" }).click();
+      await rowsLoaded(page);
+      await expect.poll(async () => page.getByText("1–10 of 120").count()).toBe(1);
+
       // A column filter, from the keyboard: Status → Blocked.
       await page.getByRole("button", { name: "Filter Status" }).focus();
       await page.keyboard.press("Enter");

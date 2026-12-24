@@ -2651,7 +2651,7 @@ const messageIn = (panel: HTMLElement): HTMLElement =>
 /** Filters as an app might pass them from an address, with a preset the table doesn't know. */
 function oldAddress(): DataTableFilters {
   const filters: DataTableFilters = {};
-  Reflect.set(filters, "report", { preset: "last30" });
+  Reflect.set(filters, "report", { preset: "quarter" });
   return filters;
 }
 
@@ -3117,7 +3117,7 @@ describe("filters", () => {
       <Filtered filters={oldAddress()} onFiltersChange={onFiltersChange} />,
     );
     expect(filterButton("Last report").getAttribute("aria-label")).toBe(
-      "Filter Last report, last30",
+      "Filter Last report, quarter",
     );
     expect(filterButton("Last report").hasAttribute("data-on")).toBe(true);
     const panel = await openFilter("Last report");

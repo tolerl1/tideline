@@ -7,7 +7,7 @@ import { Icon } from "../icon/Icon.js";
 import { RadioGroup } from "../selection/RadioGroup.js";
 import { Sheet } from "../sheet/Sheet.js";
 import { Tooltip } from "../tooltip/Tooltip.js";
-import type { DataTableColumnType, DataTableSort } from "./DataTable.js";
+import type { DataTableColumnDates, DataTableColumnType, DataTableSort } from "./DataTable.js";
 import {
   FilterBody,
   isFilterOn,
@@ -17,13 +17,15 @@ import {
   type FilterColumn,
   type Flush,
 } from "./Filter.js";
-import type { DataTableFilterText } from "./filter-text.js";
+import type { FilterWords } from "./filter-text.js";
 
 /** A column as Sort needs it. */
 export interface SortColumn {
   key: string;
   label: string;
   type: DataTableColumnType;
+  /** A date column's setting (D-525). */
+  dates?: DataTableColumnDates | undefined;
 }
 
 /** What the sheet edits until Apply. */
@@ -42,18 +44,29 @@ interface FilterSheetProps {
   start: FilterDraft;
   /** Whether the table has filters at all: without, the sheet is Sort alone (D-393). */
   filters: boolean;
-  text: DataTableFilterText;
+  text: FilterWords;
   /** Called with what changed, once, when Apply closes the sheet (D-238, D-400). */
   onApply: (changed: Partial<FilterDraft>) => void;
   /** Closes the sheet, dropping the draft: Cancel, Escape or the backdrop (D-238). */
   onClose: () => void;
 }
 
-/** The sort a column starts in: newest first for dates, otherwise low to high (D-222). */
-const startSort = (column: SortColumn): DataTableSort => ({
-  key: column.key,
-  direction: column.type === "date" ? "descending" : "ascending",
-});
+/**
+ * The sort a column starts in: newest first for dates, unless they're mostly ahead, which start
+ * soonest first; otherwise low to high (D-222, D-527).
+ *
+ * @returns The column's first sort.
+ */
+export function startSort(column: {
+  key: string;
+  type?: DataTableColumnType | undefined;
+  dates?: DataTableColumnDates | undefined;
+}): DataTableSort {
+  return {
+    key: column.key,
+    direction: column.type === "date" && column.dates !== "future" ? "descending" : "ascending",
+  };
+}
 
 /** The filters that are on, in a stable form for comparing. */
 function keyOf(filters: DataTableFilters): string {
@@ -154,7 +167,12 @@ export function FilterSheet({
   const sortSummary =
     sorted === undefined || draft.current.sort === null
       ? text.noSort
-      : text.sortSummary(sorted.label, draft.current.sort.direction === "ascending", sorted.type);
+      : text.sortSummary(
+          sorted.label,
+          draft.current.sort.direction === "ascending",
+          sorted.type,
+          sorted.type === "date" ? sorted.dates : undefined,
+        );
   const shownColumn = filterColumns.find((column) => column.key === chosenPage);
   // A filter page whose column has gone shows the first page.
   const page = chosenPage === SORT_PAGE || shownColumn !== undefined ? chosenPage : null;

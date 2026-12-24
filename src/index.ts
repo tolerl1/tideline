@@ -29,6 +29,7 @@ export type { CardProps } from "./components/card/Card.js";
 export { DataTable } from "./components/data-table/DataTable.js";
 export type {
   DataTableColumn,
+  DataTableColumnDates,
   DataTableColumnType,
   DataTableDateFilter,
   DataTableDatePreset,

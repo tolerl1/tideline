@@ -3,13 +3,14 @@
 // (D-219).
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Button } from "../button/Button.js";
+import { Field } from "../field/Field.js";
 import { Input } from "../field/Input.js";
 import { Icon } from "../icon/Icon.js";
 import { Popover } from "../popover/Popover.js";
 import { Checkbox } from "../selection/Checkbox.js";
 import { RadioGroup } from "../selection/RadioGroup.js";
 import { Tooltip } from "../tooltip/Tooltip.js";
-import { plainNumber, type DataTableFilterText } from "./filter-text.js";
+import { plainNumber, type FilterWords } from "./filter-text.js";
 import { TEXT_RULES, useTyped } from "./typed.js";
 
 /** One choice in an `options` column's checklist. */
@@ -32,12 +33,28 @@ export interface DataTableOptionsFilter {
   values: string[];
 }
 
-/** A date filter's presets; the app's server works out their dates in its own time zone (D-351). */
-export type DataTableDatePreset = "last7" | "last14" | "month";
+/**
+ * A date filter's presets; the app's server works out their dates in its own time zone, counting
+ * today as one of the days (D-351, D-529). `custom` is a range the person chose (D-528).
+ */
+export type DataTableDatePreset =
+  | "last7"
+  | "last14"
+  | "month"
+  | "last30"
+  | "next7"
+  | "next30"
+  | "custom";
 
-/** A date column's filter: rows in a preset span of time (D-351). */
+/**
+ * A date column's filter: rows in a preset span of time (D-351). With `preset: "custom"`, rows from
+ * `from` to `to`, both days included: each is plain `YYYY-MM-DD` text with no time or time zone, and
+ * one left out is no limit (D-528).
+ */
 export interface DataTableDateFilter {
   preset: DataTableDatePreset;
+  from?: string;
+  to?: string;
 }
 
 /** A number column's filter: rows from `min` to `max`, either one left out for no limit (D-353). */
@@ -59,8 +76,39 @@ export type DataTableFilters = Record<string, DataTableFilter>;
 /** Over this many choices, a checklist gets a search field (D-223). */
 const SEARCH_OVER = 6;
 
-/** The date presets, in order (D-223, D-351). */
-const PRESETS: readonly DataTableDatePreset[] = ["last7", "last14", "month"];
+/** A preset that only has a name: every one but Custom dates. */
+type NamedPreset = Exclude<DataTableDatePreset, "custom">;
+
+/** The presets the table knows by name. */
+const NAMED: readonly NamedPreset[] = ["last7", "last14", "month", "last30", "next7", "next30"];
+
+/** A date column's presets, in order, by its `dates` (D-223, D-351, D-526). */
+const PRESETS: Record<"past" | "future" | "unset", readonly NamedPreset[]> = {
+  unset: ["last7", "last14", "month"],
+  past: ["last7", "last30"],
+  future: ["next7", "next30"],
+};
+
+/**
+ * Whether a text is a whole, real day: `YYYY-MM-DD`, with a year from 1000 to 9999 (D-531).
+ *
+ * @returns Whether it's a day a filter can hold.
+ */
+export function isDay(text: unknown): text is string {
+  if (typeof text !== "string" || !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(text)) {
+    return false;
+  }
+  const at = new Date(`${text}T00:00:00Z`);
+  return !Number.isNaN(at.getTime()) && at.toISOString().slice(0, 10) === text;
+}
+
+/** A custom date filter's real ends, `""` for one that's missing or isn't a day (D-533). */
+function endsOf(filter: DataTableFilter | undefined): { from: string; to: string } {
+  if (filter === undefined || !("preset" in filter) || filter.preset !== "custom") {
+    return { from: "", to: "" };
+  }
+  return { from: isDay(filter.from) ? filter.from : "", to: isDay(filter.to) ? filter.to : "" };
+}
 
 /** Whether a range end is set: a finite number, 0 included. */
 const isSet = (end: unknown): end is number => typeof end === "number" && Number.isFinite(end);
@@ -84,6 +132,10 @@ export function isFilterOn(filter: DataTableFilter | undefined): boolean {
   if ("preset" in filter) {
     // From the app, perhaps from an address: checked as given.
     const preset: unknown = filter.preset;
+    if (preset === "custom") {
+      const { from, to } = endsOf(filter);
+      return from !== "" || to !== "";
+    }
     return typeof preset === "string" && preset !== "";
   }
   return isSet(filter.min) || isSet(filter.max);
@@ -97,6 +149,8 @@ export interface FilterColumn {
   options: DataTableOption[];
   /** A number column's unit, such as "mi". */
   unit?: string | undefined;
+  /** A date column's setting (D-525). */
+  dates?: "past" | "future" | undefined;
 }
 
 /** Props for `ColumnFilter`. */
@@ -106,7 +160,7 @@ interface ColumnFilterProps {
   filter: DataTableFilter | undefined;
   /** Called with the column's new filter, or `undefined` to turn it off. */
   onChange: (filter: DataTableFilter | undefined) => void;
-  text: DataTableFilterText;
+  text: FilterWords;
   /** Takes a function that drops the panel's pending typing, for Clear filters. */
   register: (key: string, drop: (() => void) | null) => void;
 }
@@ -122,7 +176,7 @@ interface PanelProps {
   column: FilterColumn;
   filter: DataTableFilter | undefined;
   onChange: (filter: DataTableFilter | undefined) => void;
-  text: DataTableFilterText;
+  text: FilterWords;
   /** In the phone's sheet: gets the function that takes pending typing at once. */
   flush?: RefObject<Flush | null> | undefined;
 }
@@ -152,9 +206,9 @@ function rangeOf(filter: DataTableFilter | undefined): DataTableNumberFilter {
   return filter;
 }
 
-/** Whether a text is a preset the table knows. */
-const isPreset = (preset: string): preset is DataTableDatePreset =>
-  (PRESETS as readonly string[]).includes(preset);
+/** Whether a text is a preset the table knows by name. */
+const isPreset = (preset: string): preset is NamedPreset =>
+  (NAMED as readonly string[]).includes(preset);
 
 /**
  * A short summary of a column's filter, for its button's name: the text in quotes, the one choice,
@@ -165,7 +219,7 @@ const isPreset = (preset: string): preset is DataTableDatePreset =>
 export function summaryOf(
   column: FilterColumn,
   filter: DataTableFilter | undefined,
-  text: DataTableFilterText,
+  text: FilterWords,
 ): string {
   if (column.type === "text") {
     const contains = containsOf(filter);
@@ -173,6 +227,13 @@ export function summaryOf(
   }
   if (column.type === "date") {
     const preset = presetOf(filter);
+    if (preset === "custom") {
+      const { from, to } = endsOf(filter);
+      if (from !== "") {
+        return to === "" ? text.datesFrom(from) : text.datesBetween(from, to);
+      }
+      return to === "" ? "" : text.datesUntil(to);
+    }
     return isPreset(preset) ? text.datePresets[preset] : preset;
   }
   if (column.type === "number") {
@@ -262,23 +323,328 @@ function TextPanel({
   );
 }
 
-/** The date filter: a choice of presets, each reported at once; the panel stays open (D-352). */
-function DatePanel({ column, filter, onChange, text }: PanelProps): ReactNode {
+/** Custom dates' two fields: each a day as the browser gives it, or `""`. */
+interface DatesDraft {
+  from: string;
+  to: string;
+}
+
+/** What's wrong with custom dates, and which fields it marks. */
+interface DatesProblem {
+  message: "dateIncomplete" | "fromAfterTo";
+  from: boolean;
+  to: boolean;
+}
+
+const NO_DATES: DatesDraft = { from: "", to: "" };
+
+/** Custom dates' fields, as the filter says. */
+const datesOf = (filter: DataTableFilter | undefined): DatesDraft => endsOf(filter);
+
+const datesKey = (draft: DatesDraft): string => `${draft.from}\u0000${draft.to}`;
+
+/**
+ * Whether a date field has a part missing. Its value is empty then, as when it's emptied, and the
+ * browser sends no event while an empty field is being filled in: only its own check tells (D-531).
+ */
+const isPartial = (field: HTMLInputElement | null): boolean =>
+  field !== null && field.value === "" && field.validity.badInput;
+
+/** Whether a date field's own calendar is showing, where the browser can say (`:open`). */
+function hasOpenPicker(field: HTMLInputElement): boolean {
+  try {
+    return field.matches(":open");
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * What's wrong with custom dates, if anything: a field with a part missing or a year that isn't four
+ * digits, or a From after To (D-530, D-531).
+ *
+ * @param draft - The fields' values.
+ * @param partial - Which fields have a part missing.
+ * @returns The problem, or `null` when the dates can be reported.
+ */
+function datesProblem(
+  draft: DatesDraft,
+  partial: { from: boolean; to: boolean } = { from: false, to: false },
+): DatesProblem | null {
+  const badFrom = partial.from || (draft.from !== "" && !isDay(draft.from));
+  const badTo = partial.to || (draft.to !== "" && !isDay(draft.to));
+  if (badFrom || badTo) {
+    return { message: "dateIncomplete", from: badFrom, to: badTo };
+  }
+  return draft.from !== "" && draft.to !== "" && draft.from > draft.to
+    ? { message: "fromAfterTo", from: true, to: true }
+    : null;
+}
+
+/** The filter valid custom dates stand for, or `undefined` with both ends empty (D-528). */
+function datesFilter(draft: DatesDraft): DataTableDateFilter | undefined {
+  if (draft.from === "" && draft.to === "") {
+    return undefined;
+  }
+  return {
+    preset: "custom",
+    ...(draft.from === "" ? {} : { from: draft.from }),
+    ...(draft.to === "" ? {} : { to: draft.to }),
+  };
+}
+
+/**
+ * The date filter: a choice of presets, each reported at once; the panel stays open (D-352). A
+ * column that says whether its dates are past or future also has Custom dates, whose From and To
+ * fields are reported once typing pauses, at once on Enter (which also closes the panel) and when the
+ * panel closes. A date with a part missing, or a From after To, reports nothing (D-526 to D-531).
+ */
+function DatePanel({
+  column,
+  filter,
+  onChange,
+  text,
+  drop,
+  close,
+  flush,
+}: PanelProps & {
+  drop: RefObject<(() => void) | null>;
+  close: () => void;
+}): ReactNode {
+  const messageId = useId();
+  const wrap = useRef<HTMLDivElement>(null);
+  const fromField = useRef<HTMLInputElement>(null);
+  const toField = useRef<HTMLInputElement>(null);
+  /** What's wrong with a draft, with the fields as they stand now. */
+  const problemNow = (draft: DatesDraft): DatesProblem | null =>
+    datesProblem(draft, { from: isPartial(fromField.current), to: isPartial(toField.current) });
+  const presets = PRESETS[column.dates ?? "unset"];
+  const hasCustom = column.dates !== undefined;
   const preset = presetOf(filter);
-  // An unknown preset, such as from an old address, chooses nothing, so Any time can clear it.
-  const chosen = preset === "" ? "any" : isPreset(preset) ? preset : undefined;
+  const value = datesOf(filter);
+  const customOn = value.from !== "" || value.to !== "";
+  /** Whether Custom dates is chosen while it holds no date, which is no filter (D-530). */
+  const [chosen, setChosen] = useState(customOn);
+  /** Counts the times the fields start again, so half-typed parts go with what's dropped. */
+  const [fresh, setFresh] = useState(0);
+  const [settled, setSettled] = useState<DatesProblem | null>(null);
+  /** Set while Enter or Apply asks for the dates: only then does a missing part say so. */
+  const asked = useRef(false);
+  /** Set when this panel turned the filter off itself, so its fields stay. */
+  const emptied = useRef(false);
+  const startAgain = (): void => {
+    setSettled(null);
+    setFresh((count) => count + 1);
+  };
+  const typed = useTyped<DatesDraft>(
+    value,
+    (draft) => {
+      const next = datesFilter(draft);
+      emptied.current = next === undefined;
+      onChange(next);
+    },
+    {
+      key: datesKey,
+      valid: (draft) => problemNow(draft) === null,
+      settled: (draft) => {
+        const problem = problemNow(draft);
+        setSettled(problem?.message === "dateIncomplete" && !asked.current ? null : problem);
+      },
+      replaced: startAgain,
+    },
+  );
+  const typedRef = useRef(typed);
+  const filterRef = useRef(filter);
+  useEffect(() => {
+    typedRef.current = typed;
+    filterRef.current = filter;
+  });
+
+  // The filter decides, whoever set it: custom dates show their fields, another choice or a clear
+  // from outside hides them. Only this panel's own emptying keeps them (D-530).
+  const on = isFilterOn(filter);
+  useEffect(() => {
+    if (customOn) {
+      setChosen(true);
+    } else if (on || !emptied.current) {
+      setChosen(false);
+    }
+    emptied.current = false;
+  }, [customOn, on, preset]);
+
+  /** Takes what's typed at once, saying so if a part is missing. */
+  const ask = (): boolean => {
+    asked.current = true;
+    const taken = typedRef.current.commit();
+    asked.current = false;
+    return taken;
+  };
+  /** Puts back the filter that's on, dropping what's typed. */
+  const putBack = (): void => {
+    typedRef.current.reset(datesOf(filterRef.current));
+    startAgain();
+  };
+
+  // Closing the panel reports what's pending at once, or puts back the filter that's on. Custom
+  // dates left empty are no choice the next time it opens.
+  useEffect(() => {
+    const panel = wrap.current?.closest(".tl-popover__panel");
+    const onToggle = (event: Event): void => {
+      if (event.target === panel && event instanceof ToggleEvent && event.newState === "closed") {
+        const taken = typedRef.current.commit();
+        if (!taken) {
+          putBack();
+        }
+        const { from, to } = taken ? typedRef.current.draft : datesOf(filterRef.current);
+        if (from === "" && to === "") {
+          setChosen(false);
+        }
+      }
+    };
+    panel?.addEventListener("toggle", onToggle);
+    return () => panel?.removeEventListener("toggle", onToggle);
+  }, []);
+
+  useEffect(() => {
+    drop.current = () => {
+      typedRef.current.reset(NO_DATES);
+      setChosen(false);
+      startAgain();
+    };
+    if (flush !== undefined) {
+      // Applying dates that can't be taken stays put, with the message; leaving drops the edit (D-398).
+      flush.current = (leaving) => {
+        if (ask()) {
+          return true;
+        }
+        if (leaving) {
+          putBack();
+        }
+        return false;
+      };
+    }
+    return () => {
+      drop.current = null;
+      if (flush !== undefined) {
+        flush.current = null;
+      }
+    };
+  }, [drop, flush]);
+
+  // The app's own dates show their problem at once, such as a From after To.
+  const problem =
+    settled ?? (datesKey(typed.draft) === datesKey(value) ? datesProblem(value) : null);
+  // A preset the column doesn't list, such as from an old address, chooses nothing, so Any time can
+  // clear it (D-533).
+  const mode =
+    customOn && hasCustom
+      ? "custom"
+      : on
+        ? (presets as readonly string[]).includes(preset)
+          ? preset
+          : undefined
+        : chosen && hasCustom
+          ? "custom"
+          : "any";
+
+  const choose = (next: string): void => {
+    // Typing that's still pending never comes back over the new choice.
+    typed.reset(NO_DATES);
+    startAgain();
+    if (next === "custom") {
+      setChosen(true);
+      if (on) {
+        emptied.current = true;
+        onChange(undefined);
+      }
+      return;
+    }
+    setChosen(false);
+    if (isPreset(next)) {
+      onChange({ preset: next });
+    } else if (on) {
+      onChange(undefined);
+    }
+  };
+
+  const field = (end: "from" | "to"): ReactNode => (
+    <Field label={end === "from" ? text.dateFrom : text.dateTo}>
+      <Input
+        key={fresh}
+        ref={end === "from" ? fromField : toField}
+        type="date"
+        max="9999-12-31"
+        value={typed.draft[end]}
+        aria-invalid={problem?.[end] === true ? true : undefined}
+        aria-describedby={problem?.[end] === true ? messageId : undefined}
+        className="tl-data-table__date-field"
+        onChange={(event) => {
+          const draft = { ...typed.draft, [end]: event.currentTarget.value };
+          typed.change(draft);
+          if (problemNow(draft) === null) {
+            setSettled(null);
+          }
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== "Enter") {
+            return;
+          }
+          const input = event.currentTarget;
+          if (input.form !== null) {
+            // Inside an app's form, Enter would send it: there, Space opens the calendar.
+            event.preventDefault();
+            if (ask()) {
+              close();
+            }
+            return;
+          }
+          // Enter on the field's own calendar button opens the calendar, and the page can't tell
+          // that button from a part of the date: so let the browser act first, then look (D-537).
+          window.setTimeout(() => {
+            if (input.isConnected && !hasOpenPicker(input) && ask()) {
+              close();
+            }
+          });
+        }}
+        onKeyUp={(event) => {
+          if (event.key === "Enter" || event.key === "Tab") {
+            return;
+          }
+          // The browser sends no event when a part is typed into an empty field, or when the last
+          // part is cleared: look again once the typing pauses.
+          if (settled?.message === "dateIncomplete") {
+            setSettled(null);
+          }
+          typed.change({ ...typed.draft, [end]: event.currentTarget.value });
+        }}
+      />
+    </Field>
+  );
+
   return (
-    <RadioGroup
-      legend={column.label}
-      legendHidden
-      className="tl-data-table__presets"
-      options={(["any", ...PRESETS] as const).map((value) => ({
-        value,
-        label: text.datePresets[value],
-      }))}
-      {...(chosen === undefined ? {} : { value: chosen })}
-      onChange={(value) => onChange(isPreset(value) ? { preset: value } : undefined)}
-    />
+    <div ref={wrap} className="tl-data-table__date-filter">
+      <RadioGroup
+        legend={column.label}
+        legendHidden
+        className="tl-data-table__presets"
+        options={(["any", ...presets, ...(hasCustom ? (["custom"] as const) : [])] as const).map(
+          (each) => ({ value: each, label: text.datePresets[each] }),
+        )}
+        {...(mode === undefined ? {} : { value: mode })}
+        onChange={choose}
+      />
+      {mode === "custom" ? (
+        <div role="group" aria-label={text.datePresets.custom} className="tl-data-table__dates">
+          {field("from")}
+          {field("to")}
+        </div>
+      ) : null}
+      {hasCustom ? (
+        <p id={messageId} className="tl-data-table__number-message" aria-live="polite">
+          {mode !== "custom" || problem === null ? null : text[problem.message]}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -619,7 +985,7 @@ export function ColumnFilter(props: ColumnFilterProps): ReactNode {
           ) : column.type === "number" ? (
             <NumberPanel {...props} drop={drop} close={close} />
           ) : column.type === "date" ? (
-            <DatePanel {...props} />
+            <DatePanel {...props} drop={drop} close={close} />
           ) : (
             <ChecklistPanel {...props} />
           )}
@@ -657,13 +1023,17 @@ export function filterColumn(column: {
   unit?: string | undefined;
   filter?: boolean | undefined;
   options?: DataTableOption[] | undefined;
+  dates?: "past" | "future" | undefined;
 }): FilterColumn | null {
   if (column.filter === false) {
     return null;
   }
   const type = column.type ?? "text";
-  if (type === "text" || type === "date") {
+  if (type === "text") {
     return { key: column.key, label: column.label, type, options: [] };
+  }
+  if (type === "date") {
+    return { key: column.key, label: column.label, type, options: [], dates: column.dates };
   }
   if (type === "number") {
     return { key: column.key, label: column.label, type, options: [], unit: column.unit };

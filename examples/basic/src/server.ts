@@ -4,6 +4,7 @@
  * The table itself never does this work.
  */
 import type { DataTableFilter, DataTableFilters, DataTableSort } from "@tolerl1/tideline";
+import { inDateFilter } from "./dates";
 import { PROJECTS, STATUSES, TODAY, dayFrom, sampleTasks, type Priority, type Task } from "./tasks";
 
 /** What the task list asks the server for. */
@@ -49,7 +50,6 @@ export interface NewTask {
   due: string;
 }
 
-const DAY = 24 * 60 * 60 * 1000;
 let tasks = sampleTasks();
 let added = 0;
 /** Called when the next request has failed, so the page's switch can turn itself off. */
@@ -69,7 +69,7 @@ async function roundTrip(): Promise<void> {
   }
 }
 
-/** Whether a value passes one filter. Date presets count back from the made-up today. */
+/** Whether a value passes one filter. */
 function passes(value: unknown, filter: DataTableFilter): boolean {
   if ("contains" in filter) {
     return String(value).toLocaleLowerCase().includes(filter.contains.toLocaleLowerCase());
@@ -78,12 +78,7 @@ function passes(value: unknown, filter: DataTableFilter): boolean {
     return filter.values.includes(String(value));
   }
   if ("preset" in filter) {
-    const date = String(value);
-    if (filter.preset === "month") {
-      return date.slice(0, 7) === TODAY.slice(0, 7);
-    }
-    const days = (Date.parse(TODAY) - Date.parse(date)) / DAY;
-    return days >= 0 && days < (filter.preset === "last7" ? 7 : 14);
+    return inDateFilter(String(value), filter, TODAY);
   }
   const number = Number(value);
   return (filter.min ?? -Infinity) <= number && number <= (filter.max ?? Infinity);

@@ -51,6 +51,10 @@ const columns: DataTableColumn<Report>[] = [
 - **`type`** sets which way a column sorts first: `date` starts newest first, and `text`, `number` and
   `options` (a fixed set of values, such as a status) start low to high. Number columns line up at the
   end edge, so their digits line up.
+- **`dates`** says which way a `date` column's dates mostly lie: `"past"`, such as when something was
+  added, or `"future"`, such as when it's due. A future column starts soonest first, and its filter
+  looks ahead; see Search and filters below. Leave it out and the column keeps its first choices: Last
+  7 days, Last 14 days and This month.
 - **`unit`** is a number column's unit, such as "mi". Show it in the cells too, through `cell`.
 - **`width`** is a column's width in px. Columns without one share the rest, and are never narrower
   than 120px. Give the first column, which names the row, room for its usual text. A heading is cut off
@@ -188,18 +192,43 @@ on phones and touch screens.
   Escape does; it's the same in every browser, in place of the browser's own. Its name is
   `clearSearch` in `filterText`.
 - **`onFiltersChange`** gives each column a filter button beside its heading, and gets every filter
-  that's on whenever one changes. Set **`filter: false`** on a column your server can't filter, and on dates
-  that are mostly ahead, such as when a loan is due: a date's choices only look back. Pass
+  that's on whenever one changes. Set **`filter: false`** on a column your server can't filter. Pass
   **`filters`** to keep them yourself, or **`defaultFilters`** to start from some.
 - **`filters`** maps a column's `key` to its filter. A `text` column's is `{ contains: "gorge" }`: a
   field that applies once typing pauses, at once on Enter, and when its panel closes. An `options`
   column's is `{ values: ["open", "muddy"] }`: a checklist that applies each tick at once. A filter
   that's off has no key.
-- **A `date` column's** filter is a choice of Any time, Last 7 days, Last 14 days and This month, each
-  applied at once: `{ preset: "last7" }`, `"last14"` or `"month"`, and no key for Any time. The table
-  sends the preset's name, never dates: your server works out what "the last 7 days" and "this month"
-  are in its own time zone, and a saved address keeps meaning the same span. A preset the table
-  doesn't know, such as from an old address, stays on until someone clears it.
+- **A `date` column's** filter is a choice of spans of time, each applied at once, and no key for Any
+  time. Which spans depends on the column's `dates`:
+
+  - **`"future"`:** Any time, Next 7 days, Next 30 days, Custom dates. A preset is
+    `{ preset: "next7" }`, `"next30"`.
+  - **`"past"`:** Any time, Last 7 days, Last 30 days, Custom dates. A preset is `{ preset: "last7" }`,
+    `"last30"`.
+  - **Left out:** Any time, Last 7 days, Last 14 days and This month. A preset is
+    `{ preset: "last7" }`, `"last14"` or `"month"`.
+
+  The table sends the preset's name, never dates: your server works out what "the last 7 days" and
+  "this month" are in its own time zone, and a saved address keeps meaning the same span. Count today
+  as one of the days: Last 7 days is today and the 6 days before it, and Next 7 days is today and the 6
+  after it.
+
+- **Custom dates** shows a From and a To field, the browser's own date fields, under the choices. Its
+  filter holds the days as plain text, with no time or time zone:
+
+  ```ts
+  { preset: "custom", from: "2026-12-28", to: "2027-01-31" }
+  ```
+
+  Both days are in the range, and an empty field is left out, for no limit on that side. With both
+  empty there is no filter. A date applies once typing pauses, like text; one with a part missing
+  applies nothing, and a From after To shows a short message and applies nothing until it's fixed.
+
+- **Check what a saved address gives you.** A preset the column doesn't list, such as from an old
+  address, stays on until someone clears it, and the table ignores a custom day that isn't a real
+  `YYYY-MM-DD` date. Your server gets the filter as your app saved it, so it must do the same: ignore
+  a day that isn't real, and keep no rows for a preset it doesn't know. The example's
+  [`dates.ts`](../../examples/basic/src/dates.ts) does all of this in one small function.
 - **A `number` column's** filter is a range, Min to Max, followed by the column's `unit`:
   `{ min: 2, max: 8 }`, with an end left out for no limit, and 0 counting as a value. It applies once
   typing pauses, like text. Plain decimal numbers only ("2.5", "-3"); other text, or a Min above the
@@ -212,7 +241,9 @@ on phones and touch screens.
 
 A column's filter button turns to the accent color when its filter is on, with a count of ticked choices
 or a dot, so it doesn't rely on color alone, and its name says the filter: "Filter Region, 3 selected",
-"Filter Last report, Last 7 days" or "Filter Distance, 2–8 mi".
+"Filter Last report, Last 7 days", "Filter Renews, Dec 28 to Jan 31, 2027" or "Filter Distance, 2–8 mi".
+Custom dates read "From Dec 28" or "Until Jan 31, 2027" with one day, and show the year whenever it isn't
+this year.
 Its panel ends with Clear filter.
 
 When a search or filter matches nothing, the table says **No results**, with a Clear filters button that
@@ -220,11 +251,15 @@ clears the search and every filter. With no search or filter on, it says No data
 **`noResults`** replaces its `title`, `text` and `clearLabel`, and **`filterText`** replaces the panels'
 words: `filter`, `contains` and `selected` (functions that write "Filter Region", "Trail contains" and
 "3 selected"), `containsPlaceholder`, `searchOptions`, `noMatches` and `clearFilter`; for dates,
-`datePresets` (all four names); and for ranges, `min` and `max` (the fields' names), `minPlaceholder`,
+`datePresets` (`any`, `last7`, `last14`, `month`, `last30`, `next7`, `next30` and `custom`: name the ones
+you replace), `dateFrom` and `dateTo` (the fields' labels), the summaries `datesBetween`, `datesFrom` and
+`datesUntil` (functions that get each day as `YYYY-MM-DD` text, so you can write dates your own way),
+`fromAfterTo` and `dateIncomplete`; and for ranges, `min` and `max` (the fields' names), `minPlaceholder`,
 `maxPlaceholder`, `rangeTo`, the summaries `between`, `atLeast` and `upTo` ("2–8 mi", "at least 5 mi",
 "up to 8 mi"), `notANumber` and `minAboveMax`. On phones it also names the filter button and its
 sheet: `filterAndSort`, `filtersOn` (a function of the count), `sortOnly`, `chip`, `removeChip`,
-`chipsLabel`, `sortBy`, `noSort`, `sortSummary` (such as "Last report, newest first"), `ascending`,
+`chipsLabel`, `sortBy`, `noSort`, `sortSummary` (such as "Last report, newest first"; its fourth argument is the column's `dates`, for
+"Due, soonest first"), `ascending`,
 `descending`, `order`, `anyValue`, `back`, `clear`, `clearAll`, `cancel` and `apply`.
 
 ## Row actions

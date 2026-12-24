@@ -372,7 +372,7 @@ the agent for the owner to review.
   View → Reset column widths clears the widths. (user)
 - D-221 The table has no built-in actions: row actions, selection actions and what opening a row does
   all come from the app. (user)
-- D-222 Every column sorts. Clicking a heading sorts by it, and clicking it again reverses the order. A
+- D-222 (amended by D-527) Every column sorts. Clicking a heading sorts by it, and clicking it again reverses the order. A
   new column starts in its default direction: newest first for dates, A→Z otherwise. (user)
 - D-223 Every column has a filter button beside its heading. Types: text contains; date presets (Any
   time, Last 7 days, Last 14 days, This month); number range (min and max, with the column's unit); a
@@ -668,7 +668,7 @@ the agent for the owner to review.
   land. New rows move the end, so the table asks the browser again where it is before asking for
   more; it no longer asks again at once when rows land. StrictMode's second run asks nothing, since
   the end is never near on mount, so it needs no guard. (agent's call)
-- D-351 A date filter reports a preset name, `{ preset: "last7" | "last14" | "month" }`, never dates:
+- D-351 (amended by D-528) A date filter reports a preset name, `{ preset: "last7" | "last14" | "month" }`, never dates:
   the server works out the dates in its own time zone, and a saved address keeps its meaning. Any time
   is no filter; an unknown preset stays on until cleared. (user)
 - D-352 The date filter is a RadioGroup that applies each choice at once and stays open, as the
@@ -1071,3 +1071,36 @@ the agent for the owner to review.
   an open ⋯ menu closes when a reload starts. (agent's call)
 - D-524 When the line is too full even with every action in the menu, search narrows to 160px, then the
   count ends in "…"; the buttons are never cut off. (agent's call)
+- D-525 A date column takes `dates: "past" | "future"`. Without it, the column keeps its choices, words
+  and first sort. (user: the setting; agent's call: the name)
+- D-526 A future column's choices are Any time, Next 7 days, Next 30 days, Custom dates; a past
+  column's are Any time, Last 7 days, Last 30 days, Custom dates. (user)
+- D-527 A future column sorts soonest first on the first press, and the phone's Sort row says "soonest
+  first" and "latest first"; past and unset start newest first. Amends D-222. (user)
+- D-528 Custom dates are `{ preset: "custom", from?, to? }`: plain `YYYY-MM-DD` text with no time or time
+  zone, both days included, an empty end left out. Presets still send only their name. Amends D-351.
+  (user)
+- D-529 "Last 7 days" and "Next 7 days" both count today as one of the days; 30 likewise. (user)
+- D-530 Custom dates with both ends empty is no filter. A From after To shows "From is after To" and
+  applies nothing until it's fixed. (user; agent's call: the words)
+- D-531 A typed date applies after the typing pause, on Enter and when the panel closes, as numbers do.
+  A missing part, or a year outside 1000 to 9999, never applies: closing drops it, and the sheet's Apply
+  says "Enter a full date". A pause on a date that is already whole applies it, as with text. (agent's
+  call, told to the user)
+- D-532 Every new word is optional in `filterText`, and `datePresets` may hold any of the names; the
+  summary functions get the plain `YYYY-MM-DD` text, so an app formats dates its own way. (agent's call)
+- D-533 A saved preset the column doesn't list stays on until cleared and ticks nothing; a custom end
+  that isn't a real date is ignored, and with no real end the filter is off. (agent's call)
+- D-534 A custom summary shows the year whenever the date isn't in the device's current year, with
+  English month names by default. (user: the rule; agent's call: the device's year)
+- D-535 The date field sets its own `color-scheme` per mode, so the browser's calendar icon is visible
+  in a dark section of a light page. (agent's call)
+- D-536 `DataTableDatePreset` gains `last30`, `next7`, `next30` and `custom`: a `feat`, not a breaking
+  change. An app that lists every preset by name adds the new ones. (agent's call, accepted by the user)
+- D-537 The table never listens for the browser's calendar: its presses and focus stay outside the
+  page, so they can't close the panel, and Escape with the calendar open is the browser's to handle
+  (Chromium closes the calendar alone, after first putting back a day changed with the arrow keys).
+  Enter in a date field is left to the browser too, since on the field's calendar button it opens the
+  calendar: the table looks a moment later, and applies and closes only if no calendar is showing
+  (`:open`, where the browser has it). Inside an app's form, where Enter would send the form, the table
+  takes Enter itself and Space opens the calendar. (agent's call, asked for by the user)

@@ -1,6 +1,6 @@
 # Sheet: more room above the action buttons
 
-Status: building
+Status: in review
 
 ## Goal
 
@@ -106,5 +106,5 @@ AC-9 measures it.
 - [x] T6: Before and after pictures at 390px and 1280px wide of each kind of sheet, sent in chat, not
       committed. Full `pnpm check`. WebKit wouldn't start in the build container, so `pnpm test:webkit`
       and `pnpm test:iphone` are left to the PR's `ci` job, which runs every engine.
-- [ ] T7: The PR, titled as a `fix` for `components`, with the word check's result only (never the
+- [x] T7: The PR, titled as a `fix` for `components`, with the word check's result only (never the
       words) and the deliberate difference from the reference design.

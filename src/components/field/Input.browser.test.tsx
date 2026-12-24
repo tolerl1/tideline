@@ -3,7 +3,9 @@
 // so those rules are applied by hand (test/iphone-rules.ts): what a real iPhone draws stays unproven.
 import "../../tokens.css";
 import "../../components.css";
-import { useRef, useState } from "react";
+import { Profiler, useRef, useState } from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { cdp, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -11,7 +13,12 @@ import { contrast } from "../../../test/color.js";
 import { isChromium } from "../../../test/emulate.js";
 import { findIn } from "../../../test/find.js";
 import { setForcedColors } from "../../../test/forced-colors.js";
-import { forceIphoneRules, iphoneRulesIn } from "../../../test/iphone-rules.js";
+import {
+  forceIphoneRules,
+  imitateReset,
+  iphoneRulesIn,
+  pretendIphone,
+} from "../../../test/iphone-rules.js";
 import { composite, paint, paintedBackground, sequentially } from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import { Field } from "./Field.js";
@@ -500,6 +507,432 @@ const PLACES: Array<
   ["with a width of its own", (field) => <div>{field}</div>, { inlineSize: "10rem" }],
   ["with a full width", (field) => <div>{field}</div>, { inlineSize: "100%" }],
 ];
+
+/** Another value of each picker type. */
+const OTHER = {
+  date: "2027-02-14",
+  time: "17:45",
+  "datetime-local": "2027-02-14T17:45",
+  month: "2027-02",
+} as const;
+
+type Heard = (value: string) => void;
+
+/** A picker field the app controls, which can refuse what's typed, beside a button that draws again. */
+function Kept({
+  type = "date",
+  start = "2027-01-05",
+  heard,
+  refuse = false,
+}: {
+  type?: string;
+  start?: string;
+  heard?: Heard;
+  refuse?: boolean;
+}): React.ReactNode {
+  const [value, setValue] = useState(start);
+  const [draws, setDraws] = useState(1);
+  return (
+    <>
+      <Input
+        type={type}
+        aria-label="Due"
+        value={value}
+        onChange={(event) => {
+          heard?.(event.target.value);
+          if (!refuse) {
+            setValue(event.target.value);
+          }
+        }}
+      />
+      <button type="button" onClick={() => setDraws(draws + 1)}>
+        Draw again
+      </button>
+      <button type="button" onClick={() => setValue(OTHER.date)}>
+        Another day
+      </button>
+      <output>{draws}</output>
+    </>
+  );
+}
+
+/** A form with a field the app controls and one it doesn't, whose reset the app may answer. */
+function Resettable({ heard, onResetTo }: { heard: Heard; onResetTo?: string }): React.ReactNode {
+  const [value, setValue] = useState("2027-01-05");
+  return (
+    <form onReset={onResetTo === undefined ? undefined : () => setValue(onResetTo)}>
+      <Input
+        type="date"
+        aria-label="Due"
+        value={value}
+        onChange={(event) => {
+          heard(event.target.value);
+          setValue(event.target.value);
+        }}
+      />
+      <Input type="date" aria-label="Starts" defaultValue="2027-03-01" />
+      <button type="reset">Reset</button>
+    </form>
+  );
+}
+
+/** Presses a button without a real click, which would take focus to it. */
+const pressIn = (within: ParentNode, name: string): void => {
+  const button = [...within.querySelectorAll("button")].find((each) => each.textContent === name);
+  if (button === undefined) {
+    throw new Error(`no ${name} button`);
+  }
+  button.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+};
+
+/**
+ * Counts the times a field's `value` attribute held something and lost it: each is one write, by
+ * React, that the field emptied again.
+ */
+function emptyings(input: HTMLInputElement): { count: () => number; stop: () => void } {
+  let count = 0;
+  const observer = new MutationObserver((records) => {
+    count += records.filter((record) => (record.oldValue ?? "") !== "").length;
+  });
+  observer.observe(input, {
+    attributes: true,
+    attributeFilter: ["value"],
+    attributeOldValue: true,
+  });
+  return { count: () => count + 0, stop: () => observer.disconnect() };
+}
+
+describe("the Reset button of an iPhone's picker (D-547 to D-552)", () => {
+  let real: (() => void) | undefined;
+  /** Answers as an iPhone does until the test ends. */
+  const iphoneOn = (): void => {
+    real = pretendIphone();
+  };
+  afterEach(() => {
+    real?.();
+    real = undefined;
+    vi.restoreAllMocks();
+  });
+
+  it("no engine here is an iPhone, so the tests say they are one", () => {
+    expect(CSS.supports("-webkit-touch-callout", "none")).toBe(false);
+    iphoneOn();
+    expect(CSS.supports("-webkit-touch-callout", "none")).toBe(true);
+    expect(CSS.supports("display", "grid")).toBe(true);
+    expect(CSS.supports("display", "no-such-value")).toBe(false);
+  });
+
+  it.for(PICKERS)(
+    "on an iPhone a controlled %s field's value attribute is empty, and nothing else changes",
+    async ([type, , , sample]) => {
+      iphoneOn();
+      const before = document.createElement("button");
+      document.body.append(before);
+      before.focus();
+      const heard = vi.fn<Heard>();
+      const { container } = await render(<Kept type={type} start={sample} heard={heard} />);
+      const input = inputIn(container);
+      await expect.poll(() => input.getAttribute("value")).toBe("");
+      expect(input.defaultValue).toBe("");
+      expect(input.value).toBe(sample);
+      expect(isEmpty(input)).toBe(false);
+      expect(heard).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(before);
+      before.remove();
+    },
+  );
+
+  it.for(PICKERS)(
+    "Reset empties a controlled %s field on an iPhone, and a new value still goes in",
+    async ([type, , , sample]) => {
+      iphoneOn();
+      const heard = vi.fn<Heard>();
+      const { container } = await render(<Kept type={type} start={sample} heard={heard} />);
+      const input = inputIn(container);
+      await expect.poll(() => input.getAttribute("value")).toBe("");
+      imitateReset(input);
+      await expect.poll(() => [input.value, isEmpty(input)]).toEqual(["", true]);
+      expect(heard.mock.calls).toEqual([[""]]);
+      await userEvent.fill(input, OTHER[type]);
+      await expect.poll(() => heard.mock.lastCall).toEqual([OTHER[type]]);
+      await expect
+        .poll(() => [input.value, isEmpty(input), input.getAttribute("value")])
+        .toEqual([OTHER[type], false, ""]);
+      // And Reset works again on the new value.
+      imitateReset(input);
+      await expect.poll(() => [input.value, isEmpty(input)]).toEqual(["", true]);
+    },
+  );
+
+  it("Reset does nothing to a controlled field in a browser that keeps the attribute: the bug", async () => {
+    const heard = vi.fn<Heard>();
+    const { container } = await render(<Kept heard={heard} />);
+    const input = inputIn(container);
+    expect(input.getAttribute("value")).toBe("2027-01-05");
+    imitateReset(input);
+    await new Promise((done) => setTimeout(done, 50));
+    expect([input.value, isEmpty(input)]).toEqual(["2027-01-05", false]);
+    expect(heard).not.toHaveBeenCalled();
+  });
+
+  it("empties the attribute again each time React writes it: a new value, a draw, a refused value", async () => {
+    iphoneOn();
+    const screen = await render(<Kept />);
+    const input = inputIn(screen.container);
+    await expect.poll(() => input.getAttribute("value")).toBe("");
+    const seen = emptyings(input);
+    // The app's own new value.
+    pressIn(screen.container, "Another day");
+    await expect.poll(() => input.value).toBe(OTHER.date);
+    await expect.poll(() => seen.count()).toBe(1);
+    expect(input.getAttribute("value")).toBe("");
+    // A draw with the same value.
+    pressIn(screen.container, "Draw again");
+    await expect.poll(() => findIn("output", screen.container).textContent).toBe("2");
+    await expect.poll(() => seen.count()).toBe(2);
+    expect([input.value, input.getAttribute("value")]).toEqual([OTHER.date, ""]);
+    seen.stop();
+    await screen.unmount();
+
+    // A value the app refuses: React puts the old one back, attribute and all, with no draw.
+    const heard = vi.fn<Heard>();
+    const refusing = await render(<Kept refuse heard={heard} />);
+    const kept = inputIn(refusing.container);
+    await expect.poll(() => kept.getAttribute("value")).toBe("");
+    const again = emptyings(kept);
+    await userEvent.fill(kept, OTHER.date);
+    await expect.poll(() => heard.mock.calls).toEqual([[OTHER.date]]);
+    await expect.poll(() => again.count()).toBeGreaterThan(0);
+    expect([kept.value, kept.getAttribute("value")]).toEqual(["2027-01-05", ""]);
+    expect(findIn("output", refusing.container).textContent).toBe("1");
+    // So Reset still empties it, as far as the app allows: the app hears the empty value.
+    imitateReset(kept);
+    await expect.poll(() => heard.mock.lastCall).toEqual([""]);
+    again.stop();
+  });
+
+  it("emptying the attribute keeps the field's focus and value, and tells the app nothing", async () => {
+    iphoneOn();
+    const heard = vi.fn<Heard>();
+    const { container } = await render(<Kept heard={heard} />);
+    const input = inputIn(container);
+    await expect.poll(() => input.getAttribute("value")).toBe("");
+    input.focus();
+    const seen = emptyings(input);
+    pressIn(container, "Draw again");
+    await expect.poll(() => seen.count()).toBe(1);
+    expect(document.activeElement).toBe(input);
+    expect(input.value).toBe("2027-01-05");
+    expect(heard).not.toHaveBeenCalled();
+    seen.stop();
+  });
+
+  // Only Chromium opens its calendar for a test and says so (`:open`).
+  it.runIf(isChromium)("emptying the attribute leaves the browser's calendar open", async () => {
+    iphoneOn();
+    const { container } = await render(<Kept />);
+    const input = inputIn(container);
+    await expect.poll(() => input.getAttribute("value")).toBe("");
+    const at = input.getBoundingClientRect();
+    await userEvent.click(input, { position: { x: at.width - 18, y: at.height / 2 } });
+    await expect.poll(() => input.matches(":open")).toBe(true);
+    const seen = emptyings(input);
+    pressIn(container, "Draw again");
+    await expect.poll(() => seen.count()).toBe(1);
+    await new Promise((done) => setTimeout(done, 100));
+    expect(input.matches(":open")).toBe(true);
+    expect(input.value).toBe("2027-01-05");
+    seen.stop();
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(() => input.matches(":open")).toBe(false);
+  });
+
+  it("off iPhone the attribute follows the value as before, for every picker type", async () => {
+    const { container } = await render(
+      <>
+        {PICKERS.map(([type, , , sample]) => (
+          <Kept key={type} type={type} start={sample} />
+        ))}
+      </>,
+    );
+    await new Promise((done) => setTimeout(done, 50));
+    expect(
+      [...container.querySelectorAll("input")].map((input) => input.getAttribute("value")),
+    ).toEqual(PICKERS.map(([, , , sample]) => sample));
+  });
+
+  it("on an iPhone a default value and other types keep their attribute, and Reset goes back to the default", async () => {
+    iphoneOn();
+    const { container } = await render(
+      <>
+        <Input type="date" aria-label="Starts" defaultValue="2027-03-01" />
+        <Input type="text" aria-label="Name" value="Cedar" onChange={() => {}} />
+        <Input type="number" aria-label="Count" value="12" onChange={() => {}} />
+      </>,
+    );
+    const [starts, name, count] = [...container.querySelectorAll("input")];
+    if (starts === undefined || name === undefined || count === undefined) {
+      throw new Error("no fields");
+    }
+    await new Promise((done) => setTimeout(done, 50));
+    expect([starts, name, count].map((input) => input.getAttribute("value"))).toEqual([
+      "2027-03-01",
+      "Cedar",
+      "12",
+    ]);
+    await userEvent.fill(starts, OTHER.date);
+    await expect.poll(() => starts.value).toBe(OTHER.date);
+    imitateReset(starts);
+    await expect.poll(() => [starts.value, isEmpty(starts)]).toEqual(["2027-03-01", false]);
+  });
+
+  describe.for([
+    ["on an iPhone", true],
+    ["off iPhone", false],
+  ] as const)("a form's reset %s", ([, iphone]) => {
+    /** The fields, and every value the controlled one shows from the reset on. */
+    async function inForm(onResetTo?: string): Promise<{
+      due: HTMLInputElement;
+      starts: HTMLInputElement;
+      heard: ReturnType<typeof vi.fn<Heard>>;
+      shown: string[];
+    }> {
+      if (iphone) {
+        iphoneOn();
+      }
+      const heard = vi.fn<Heard>();
+      const { container } = await render(
+        onResetTo === undefined ? (
+          <Resettable heard={heard} />
+        ) : (
+          <Resettable heard={heard} onResetTo={onResetTo} />
+        ),
+      );
+      const [due, starts] = [...container.querySelectorAll("input")];
+      if (due === undefined || starts === undefined) {
+        throw new Error("no fields");
+      }
+      await expect.poll(() => due.getAttribute("value")).toBe(iphone ? "" : "2027-01-05");
+      await userEvent.fill(starts, OTHER.date);
+      const shown: string[] = [];
+      // After the form's own listeners, the browser resets its fields: read them just after, in the
+      // first task and in each frame for a while.
+      findIn("form", container).addEventListener("reset", () => {
+        setTimeout(() => shown.push(due.value));
+        let frames = 0;
+        const frame = (): void => {
+          shown.push(due.value);
+          frames += 1;
+          if (frames < 10) {
+            requestAnimationFrame(frame);
+          }
+        };
+        requestAnimationFrame(frame);
+      });
+      return { due, starts, heard, shown };
+    }
+
+    it("by a press on a reset button, keeps the app's value in the controlled field", async () => {
+      const { due, starts, heard, shown } = await inForm();
+      await userEvent.click(page.getByRole("button", { name: "Reset" }));
+      await expect.poll(() => starts.value).toBe("2027-03-01");
+      await expect.poll(() => shown.length).toBe(11);
+      expect(new Set(shown)).toEqual(new Set(["2027-01-05"]));
+      expect([due.value, isEmpty(due), isEmpty(starts)]).toEqual(["2027-01-05", false, false]);
+      expect(due.getAttribute("value")).toBe(iphone ? "" : "2027-01-05");
+      expect(heard).not.toHaveBeenCalled();
+    });
+
+    it("from script, keeps the app's value in the controlled field", async () => {
+      const { due, starts, heard, shown } = await inForm();
+      due.form?.reset();
+      expect([due.value, starts.value]).toEqual(["2027-01-05", "2027-03-01"]);
+      await expect.poll(() => shown.length).toBe(11);
+      expect(new Set(shown)).toEqual(new Set(["2027-01-05"]));
+      expect(due.getAttribute("value")).toBe(iphone ? "" : "2027-01-05");
+      expect(heard).not.toHaveBeenCalled();
+    });
+
+    it.for([OTHER.date, ""])(
+      "shows the value the app's own reset handler sets: %o",
+      async (next) => {
+        const { due, starts, heard, shown } = await inForm(next);
+        await userEvent.click(page.getByRole("button", { name: "Reset" }));
+        await expect.poll(() => starts.value).toBe("2027-03-01");
+        await expect.poll(() => shown.length).toBe(11);
+        expect(new Set(shown)).toEqual(new Set([next]));
+        await expect.poll(() => [due.value, isEmpty(due)]).toEqual([next, next === ""]);
+        expect(due.getAttribute("value")).toBe(iphone ? "" : next);
+        expect(heard).not.toHaveBeenCalled();
+        // And where the attribute is emptied, the picker's Reset still empties the new value.
+        imitateReset(due);
+        await expect.poll(() => heard.mock.calls).toEqual(iphone && next !== "" ? [[""]] : []);
+      },
+    );
+
+    it("is heard even when the app stops the event on its way up", async () => {
+      const { due, heard } = await inForm();
+      due.form?.addEventListener("reset", (event) => event.stopPropagation());
+      await userEvent.click(page.getByRole("button", { name: "Reset" }));
+      await new Promise((done) => setTimeout(done, 100));
+      expect(due.value).toBe("2027-01-05");
+      expect(due.getAttribute("value")).toBe(iphone ? "" : "2027-01-05");
+      expect(heard).not.toHaveBeenCalled();
+    });
+  });
+
+  it("a date a server drew stays through hydration on an iPhone, with no complaint from React", async () => {
+    iphoneOn();
+    const complaints = [vi.spyOn(console, "error"), vi.spyOn(console, "warn")];
+    const heard = vi.fn<Heard>();
+    const host = document.createElement("div");
+    document.body.append(host);
+    host.innerHTML = renderToString(<Kept heard={heard} />);
+    // The server knows no iPhone: its page carries the date.
+    expect(inputIn(host).getAttribute("value")).toBe("2027-01-05");
+    const input = inputIn(host);
+    const app = hydrateRoot(host, <Kept heard={heard} />);
+    await expect.poll(() => input.getAttribute("value")).toBe("");
+    expect(inputIn(host)).toBe(input);
+    expect([input.value, isEmpty(input)]).toEqual(["2027-01-05", false]);
+    // Still React's field: a draw keeps the date, and Reset empties it.
+    pressIn(host, "Draw again");
+    await expect.poll(() => findIn("output", host).textContent).toBe("2");
+    expect(input.value).toBe("2027-01-05");
+    expect(heard).not.toHaveBeenCalled();
+    imitateReset(input);
+    await expect.poll(() => [input.value, isEmpty(input)]).toEqual(["", true]);
+    expect(heard.mock.calls).toEqual([[""]]);
+    expect(complaints.flatMap((spy) => spy.mock.calls)).toEqual([]);
+    app.unmount();
+    host.remove();
+  });
+});
+
+describe("how often an Input draws", () => {
+  it.for([
+    ["a text field", <Input key="a" aria-label="Name" />],
+    ["a text field with a value", <Input key="b" aria-label="Name" defaultValue="Cedar" />],
+    ["an empty date field", <Input key="c" type="date" aria-label="Due" />],
+    [
+      "a filled date field",
+      <Input key="d" type="date" aria-label="Due" defaultValue="2027-01-05" />,
+    ],
+    [
+      "a controlled date field",
+      <Input key="e" type="date" aria-label="Due" value="2027-01-05" onChange={() => {}} />,
+    ],
+  ] as const)("%s draws once when it mounts", async ([, field]) => {
+    const draws: string[] = [];
+    await render(
+      <Profiler id="input" onRender={(_, phase) => draws.push(phase)}>
+        {field}
+      </Profiler>,
+    );
+    await new Promise((done) => setTimeout(done, 50));
+    expect(draws).toEqual(["mount"]);
+  });
+});
 
 describe("a picker field off iPhone", () => {
   it.each(PICKERS)("%s: shows neither the words nor the icon", async (type) => {

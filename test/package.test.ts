@@ -112,9 +112,11 @@ describe("the packed package", () => {
         empty({ defaultValue: "" }),
         empty({ value: "2027-01-05", onChange: () => {} }),
         empty({ defaultValue: "2027-01-05" }),
-      ]]));
+      ], renderToString(h(Input, { type: "date", "aria-label": "Due", value: "2027-01-05", onChange: () => {} }))
+        .includes('value="2027-01-05"')]));
     `);
-    expect(drawn).toEqual([[], [true, true, true, false, false]]);
+    // A server knows no iPhone: a controlled field's date stays in its page (D-547).
+    expect(drawn).toEqual([[], [true, true, true, false, false], true]);
   });
 
   it("draws a table's capsule, the bottom navigation and a toast on a server (D-454, D-455)", () => {

@@ -45,3 +45,34 @@ export function forceIphoneRules(css: string): () => void {
   document.head.append(style);
   return () => style.remove();
 }
+
+/**
+ * Makes this browser answer as an iPhone or iPad does where a component asks, with
+ * `CSS.supports("-webkit-touch-callout", "none")`. Every other question gets the browser's own answer.
+ *
+ * @returns What gives the browser its own answer back.
+ */
+export function pretendIphone(): () => void {
+  const real = CSS.supports;
+  const supports = (...asked: [string, string?]): boolean =>
+    asked[0] === "-webkit-touch-callout" && asked[1] === "none"
+      ? true
+      : Reflect.apply(real, CSS, asked);
+  CSS.supports = supports;
+  return () => {
+    CSS.supports = real;
+  };
+}
+
+/**
+ * Does what the Reset button of an iPhone's picker does to a field: puts back its starting value (its
+ * `value` attribute), and says so. An imitation: nothing here draws that picker.
+ *
+ * @param field - The date or time field.
+ */
+export function imitateReset(field: HTMLInputElement): void {
+  // The browser's own setter, so React sees a change it didn't make itself.
+  Reflect.set(HTMLInputElement.prototype, "value", field.defaultValue, field);
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+  field.dispatchEvent(new Event("change", { bubbles: true }));
+}

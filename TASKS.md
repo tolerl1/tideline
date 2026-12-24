@@ -264,9 +264,16 @@ DataTable's page (`stories/components/data-table.stories.tsx`), a link from
       even after Tab and marks only the part being typed. Check in Safari, and decide whether the field needs
       its own ring there — `src/components/field/field.css`
 - [ ] Input: check `type="time"`, `"datetime-local"` and `"month"` on a real iPhone (only `date` was tried
-      there, D-538), a date field with no `Field` around it (its natural width, empty and filled), and
-      whether the iPhone's picker can empty a filled field — `src/components/field/field.css`
-- [ ] Input: the state that holds the field's element (for the picker listeners) is no longer needed now that
+      there, D-538), and a date field with no `Field` around it (its natural width, empty and filled) —
+      `src/components/field/field.css`
+- [ ] Input: the iPhone picker's Reset now empties a controlled field (D-547), tried on a real iPhone only for
+      `date` in a page drawn in the browser. Still to try there: the other three types, a page a server drew,
+      a form's own reset, and Reset on a field with `defaultValue` (expected: back to the default, D-548) —
+      `src/components/field/Input.tsx`
+- [ ] Input: from the Reset fix's review: `value={null}`, which only plain JavaScript or a cast can pass, counts as
+      controlled, so on an iPhone its `defaultValue`'s attribute is emptied too. Treat null as React does —
+      `src/components/field/Input.tsx`
+- [x] Input: the state that holds the field's element (for the picker listeners) is no longer needed now that
       the field keeps its place, and costs every Input one more draw after it mounts: read the ref in the effect
       instead — `src/components/field/Input.tsx`
 - [ ] DataTable: test a date filter's Enter inside an app's `<form>` (it must not send the form, D-537), and

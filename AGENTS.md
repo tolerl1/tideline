@@ -281,6 +281,11 @@ React components and usage guidelines that apps install and build on.
   about 30px tall, blank while empty), and every engine here, the emulated iPhone too, draws the desktop
   one. The fix lives in `@supports (-webkit-touch-callout: none)` in `field.css`, which no engine here
   matches: tests apply those rules by hand (`test/iphone-rules.ts`), which proves their layout only (D-538).
+- The Reset button of an iPhone's picker puts back the field's `value` attribute, which React keeps equal to
+  a controlled field's value: `Input` keeps it empty there, with a `MutationObserver`, since React also
+  writes it after a refused value with no draw. Emptying it empties a field whose value no script has set
+  (one a server drew, or any after its form's reset): set the field to its own value first. Tests say they're
+  an iPhone with `pretendIphone` and press Reset with `imitateReset` (`test/iphone-rules.ts`) (D-547 to D-551).
 - A listener put straight on a controlled `<input>` runs before React's own: a state change there draws
   the field with the app's old value, over what was just typed. Set state in React's `onChange`, or later.
 - A `display: contents` wrapper has no box, but still matches a parent's `> *` rule in place of its

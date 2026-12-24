@@ -11,7 +11,7 @@ import { contrast, resolveToken } from "../../../test/color.js";
 import { isChromium, setTouch, hasTouch } from "../../../test/emulate.js";
 import { findIn, focusInside } from "../../../test/find.js";
 import { setForcedColors } from "../../../test/forced-colors.js";
-import { forceIphoneRules } from "../../../test/iphone-rules.js";
+import { forceIphoneRules, imitateReset, pretendIphone } from "../../../test/iphone-rules.js";
 import { paint, paintedBackground } from "../../../test/states.js";
 import fieldCss from "../field/field.css?raw";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
@@ -1649,6 +1649,45 @@ describe("custom dates with the iPhone's rules applied by hand", () => {
       expect(fits(sheet, body)).toEqual(empty);
     },
   );
+
+  it("the picker's Reset empties From on an iPhone, the filter follows, and a new date applies (D-547)", async () => {
+    const real = pretendIphone();
+    try {
+      const onFiltersChange = vi.fn<OnFilters>();
+      await render(
+        <Passes
+          defaultFilters={{ renews: { preset: "custom", from: "2026-12-28", to: "2027-01-31" } }}
+          onFiltersChange={onFiltersChange}
+        />,
+      );
+      const panel = await openFilter("Renews");
+      const [from, to] = datesIn(panel);
+      await expect
+        .poll(() => [from, to].map((field) => [field.value, field.getAttribute("value")]))
+        .toEqual([
+          ["2026-12-28", ""],
+          ["2027-01-31", ""],
+        ]);
+      imitateReset(from);
+      await expect.poll(() => from.value).toBe("");
+      await expect.poll(() => from.parentElement?.matches("[data-empty]")).toBe(true);
+      expect(emptyWords(panel)).toEqual(["Choose a date", "Choose a date"]);
+      await expect
+        .poll(() => onFiltersChange.mock.lastCall)
+        .toEqual([{ renews: { preset: "custom", to: "2027-01-31" } }]);
+      const [again] = datesIn(panel);
+      await pick(again, "2027-01-02");
+      await expect
+        .poll(() => onFiltersChange.mock.lastCall)
+        .toEqual([{ renews: { preset: "custom", from: "2027-01-02", to: "2027-01-31" } }]);
+      await expect
+        .poll(() => [again.value, again.getAttribute("value")])
+        .toEqual(["2027-01-02", ""]);
+      expect(isOpen("Renews")).toBe(true);
+    } finally {
+      real();
+    }
+  });
 
   it("From and To fit a column's panel at a desktop width, as on an iPad", async () => {
     unforce = forceIphoneRules(fieldCss);

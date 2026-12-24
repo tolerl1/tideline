@@ -4,6 +4,8 @@ import { existsSync, globSync, mkdtempSync, readFileSync, rmSync } from "node:fs
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { stripComments } from "./css.js";
+import { iphoneRulesIn } from "./iphone-rules.js";
 
 const root = join(import.meta.dirname, "..");
 const workdir = mkdtempSync(join(tmpdir(), "tideline-pack-"));
@@ -91,6 +93,28 @@ describe("the packed package", () => {
       console.log(JSON.stringify([onImport, touched]));
     `);
     expect(touched).toEqual([[], ["document"]]);
+  });
+
+  it("marks a date field empty on a server only when it has no value (D-542)", () => {
+    const drawn = runNode(`
+      import { createElement as h } from "react";
+      import { renderToString } from "react-dom/server";
+      import { Input } from "@tolerl1/tideline";
+      const touched = [];
+      for (const name of ["document", "window"]) {
+        Object.defineProperty(globalThis, name, { get: () => void touched.push(name) });
+      }
+      const empty = (props) =>
+        renderToString(h(Input, { type: "date", "aria-label": "Due", ...props })).includes("data-empty");
+      console.log(JSON.stringify([touched, [
+        empty({}),
+        empty({ value: "", onChange: () => {} }),
+        empty({ defaultValue: "" }),
+        empty({ value: "2027-01-05", onChange: () => {} }),
+        empty({ defaultValue: "2027-01-05" }),
+      ]]));
+    `);
+    expect(drawn).toEqual([[], [true, true, true, false, false]]);
   });
 
   it("draws a table's capsule, the bottom navigation and a toast on a server (D-454, D-455)", () => {
@@ -368,6 +392,30 @@ describe("the package entry", () => {
     expect(css).toContain('@import "./components/stat/stat.css";');
     expect(css).toContain('@import "./components/tooltip/tooltip.css";');
     expect(css).toContain('@import "./components/data-table/data-table.css";');
+  });
+
+  it("ships the iPhone's date field rules, which no test engine applies (D-538)", () => {
+    // The packed file, as an app gets it.
+    const packed = readFileSync(
+      join(workdir, "package", "dist", "components", "field", "field.css"),
+      "utf8",
+    );
+    const rules = stripComments(iphoneRulesIn(packed)).replaceAll(/\s+/g, " ");
+    expect(rules).toContain(
+      "[data-picker] > .tl-input { -webkit-appearance: none; appearance: none; }",
+    );
+    expect(rules).toContain(
+      "[data-picker] > .tl-input::-webkit-date-and-time-value { margin: 0; text-align: start; }",
+    );
+    expect(rules).toContain("[data-empty] > .tl-input__placeholder { visibility: visible; }");
+    expect(rules).toMatch(/\.tl-input__picker-icon \{[^}]*display: block;/);
+    // Outside the block, the words and the icon stay hidden.
+    const outside = stripComments(packed.replace(iphoneRulesIn(packed), "")).replaceAll(
+      /\s+/g,
+      " ",
+    );
+    expect(outside).toContain(".tl-input__placeholder, .tl-input__picker-icon { display: none; }");
+    expect(outside).toContain(".tl-input-picker { display: contents; }");
   });
 
   it("exports DataTable's types and none of its parts (D-409)", () => {

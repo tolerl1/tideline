@@ -1104,3 +1104,25 @@ the agent for the owner to review.
   calendar: the table looks a moment later, and applies and closes only if no calendar is showing
   (`:open`, where the browser has it). Inside an app's form, where Enter would send the form, the table
   takes Enter itself and Space opens the calendar. (agent's call, asked for by the user)
+- D-538 Picker fields (`date`, `time`, `datetime-local`, `month`) are fixed in `Input`, on iPhone and
+  iPad only, by `@supports (-webkit-touch-callout: none)`; other browsers keep their own field. (user)
+- D-539 The empty words come from `placeholder`, drawn in an `aria-hidden` element and never set on the
+  `<input>`; defaults "Choose a date", "Choose a time", "Choose a date and time", "Choose a month".
+  (user: the prop and "Choose a date"; agent's call: the other words)
+- D-540 `clock` joins the icon set, for time fields; the others show `calendar`. (user)
+- D-541 The table's words are `filterText.datePlaceholder`, optional, English by default. (user; agent's
+  call: the name)
+- D-542 The empty state follows events, props, renders and form resets. A value written straight onto
+  the element isn't seen until the field is next used; the guideline says to pass it through props, and
+  names form libraries. (user)
+- D-543 An iPhone's filling in today's date on opening the picker is left alone. (user)
+- D-544 A picker field with an `end` button shows no picker icon. (agent's call)
+- D-545 On iPhone a picker field shows its focus ring on any focus, not only `:focus-visible`. (agent's
+  call, from the chosen design)
+- D-546 Off iPhone, the wrapper of a picker field with no icon or button is `display: contents`, and the
+  words and icon are `display: none`. On iPhone the words lie over the field and never
+  size it, so a width set on the field holds; they clip on one line where the field is narrower.
+  The horizontal `Field`'s placement rule names the `<input>` inside that wrapper. On iPhone the wrapper
+  is a box, so layout set on the `<input>` beyond its width stays inside it (AC-5c); switching one
+  Input's `type` to or from a picker type draws a new `<input>`. (agent's call, limits accepted by the
+  user)

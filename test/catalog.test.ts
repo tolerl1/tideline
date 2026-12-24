@@ -354,6 +354,17 @@ describe("parts that stay on their parent's page", () => {
     const page = readFileSync(join(root, "stories", "components", `${name}.mdx`), "utf8");
     expect(page).toContain(example);
   });
+
+  it("the input page shows every picker field, empty and filled (D-538)", () => {
+    const page = readFileSync(join(root, "stories", "components", "input.mdx"), "utf8");
+    expect(page).toContain("<Canvas of={InputStories.DateAndTime} />");
+    const stories = readFileSync(join(root, "stories", "components", "input.stories.tsx"), "utf8");
+    const story = stories.slice(stories.indexOf("export const DateAndTime = meta.story("));
+    for (const type of ["date", "time", "datetime-local", "month"]) {
+      expect(story).toMatch(new RegExp(`<Input type="${type}"( placeholder="[^"]*")? />`));
+      expect(story).toMatch(new RegExp(`<Input type="${type}" defaultValue="[^"]+" />`));
+    }
+  });
 });
 
 describe("the shared guideline pages", () => {

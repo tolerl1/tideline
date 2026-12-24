@@ -34,6 +34,11 @@ export interface DataTableFilterText {
   dateFrom?: string;
   /** The label of Custom dates' second field. */
   dateTo?: string;
+  /**
+   * What an empty From or To says on an iPhone or iPad, whose date field is blank while empty
+   * (D-541). Other browsers show their own field, and not these words.
+   */
+  datePlaceholder?: string;
   /** Custom dates' summary with both ends, such as "Dec 28 to Jan 31, 2027". Each is `YYYY-MM-DD`. */
   datesBetween?: (from: string, to: string) => string;
   /** Custom dates' summary with only a first day, such as "From Dec 28". */
@@ -161,6 +166,7 @@ export const FILTER_TEXT: FilterWords = {
   },
   dateFrom: "From",
   dateTo: "To",
+  datePlaceholder: "Choose a date",
   datesBetween: (from, to) => `${dayName(from)} to ${dayName(to)}`,
   datesFrom: (from) => `From ${dayName(from)}`,
   datesUntil: (to) => `Until ${dayName(to)}`,

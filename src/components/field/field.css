@@ -62,6 +62,13 @@
     align-self: start;
   }
 
+  /* A picker field's wrapper has no box off iPhone, so the field takes the control's place itself. */
+  .tl-field--horizontal > .tl-field > .tl-input-picker > .tl-input {
+    grid-column: 2;
+    grid-row: 1 / span 5;
+    align-self: start;
+  }
+
   .tl-field--horizontal > .tl-field > .tl-field__label {
     grid-column: 1;
     grid-row: 2;
@@ -272,6 +279,120 @@
   .tl-input-button__count {
     inset-block-start: 0.25rem;
     inset-inline-end: 0.25rem;
+  }
+}
+
+/*
+ * A date, time, date-and-time or month field ("picker field"). Its wrapper holds words for the empty
+ * field and an icon, which only an iPhone or iPad shows (below). Everywhere else they're hidden and a
+ * wrapper with nothing else in it has no box, so the browser's own field lies as it would alone (D-546).
+ */
+.tl-input-picker {
+  display: contents;
+}
+
+.tl-input__placeholder,
+.tl-input__picker-icon {
+  display: none;
+}
+
+/*
+ * iPhone and iPad only: no other browser knows `-webkit-touch-callout`. Theirs draws a picker field its
+ * own way, as wide as it likes, about 30px tall and blank while empty. Without that look the field
+ * takes tideline's box, and the wrapper lays the words and the icon over it (D-538). No test engine
+ * matches this block, emulated iPhones included: try a change to it on a real one.
+ */
+@supports (-webkit-touch-callout: none) {
+  .tl-input-picker {
+    position: relative;
+    display: inline-grid;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  /* As wide as the wrapper unless the app's own class says otherwise. */
+  :where(.tl-input-picker) > :where(.tl-input) {
+    inline-size: 100%;
+  }
+
+  /* Both spellings: iPhones before iOS 15.4 know only the prefixed one. */
+  [data-picker] > .tl-input {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  /* Inside a settings row the wrapper has the control's place, and the field fills the wrapper. */
+  .tl-field--horizontal > .tl-field > .tl-input-picker > .tl-input {
+    grid-area: auto;
+    align-self: auto;
+  }
+
+  /* Room for the icon, so a long value stops before it. */
+  [data-picker]:not([data-end]) > .tl-input {
+    padding-inline-end: 2.5rem;
+  }
+
+  /* The chosen value starts where other fields' text does: the browser centers it. */
+  [data-picker] > .tl-input::-webkit-date-and-time-value {
+    margin: 0;
+    text-align: start;
+  }
+
+  /* A tap gives no `:focus-visible` here, but the picker is open: show where it belongs (D-545). */
+  [data-picker] > .tl-input:focus {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /*
+   * The words lie over the field and never size it: a long one is cut short before the icon. The
+   * padding is the field's own, plus its border.
+   */
+  .tl-input__placeholder {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline: 0;
+    display: block;
+    translate: 0 -50%;
+    padding-inline: calc(0.75rem + 1px) calc(2.5rem + 1px);
+    overflow: hidden;
+    visibility: hidden;
+    color: var(--muted-foreground);
+    font-size: var(--text-base);
+    line-height: var(--leading-normal);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  [data-empty] > .tl-input__placeholder {
+    visibility: visible;
+  }
+
+  [data-icon] > .tl-input__placeholder {
+    padding-inline-start: calc(2.5rem + 1px);
+  }
+
+  [data-end] > .tl-input__placeholder {
+    padding-inline-end: calc(2.75rem + 1px);
+  }
+
+  [data-ends="2"] > .tl-input__placeholder {
+    padding-inline-end: calc(5.5rem + 1px);
+  }
+
+  .tl-input__picker-icon {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 0.75rem;
+    display: block;
+    translate: 0 -50%;
+    color: var(--muted-foreground);
+    pointer-events: none;
+  }
+
+  [data-picker]:has(> .tl-input:disabled) > :is(.tl-input__placeholder, .tl-input__picker-icon) {
+    opacity: 0.5;
   }
 }
 

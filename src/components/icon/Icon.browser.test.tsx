@@ -24,6 +24,7 @@ const NAMES = [
   "filter",
   "width",
   "calendar",
+  "clock",
   "folder",
   "user",
   "bell",

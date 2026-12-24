@@ -574,6 +574,7 @@ function DatePanel({
         ref={end === "from" ? fromField : toField}
         type="date"
         max="9999-12-31"
+        placeholder={text.datePlaceholder}
         value={typed.draft[end]}
         aria-invalid={problem?.[end] === true ? true : undefined}
         aria-describedby={problem?.[end] === true ? messageId : undefined}

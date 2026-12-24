@@ -277,6 +277,14 @@ React components and usage guidelines that apps install and build on.
   stuck heading's top is the box's top, and anything placed from the frame's top counts the strip's height (D-515).
 - The strip's selection part measures an unseen copy of its buttons to know what fits: a new control in the bar
   goes in the copy too, or the ⋯ menu takes actions too late (D-517).
+- A date or time field needs a check on a real iPhone: Safari there draws its own field (its own width,
+  about 30px tall, blank while empty), and every engine here, the emulated iPhone too, draws the desktop
+  one. The fix lives in `@supports (-webkit-touch-callout: none)` in `field.css`, which no engine here
+  matches: tests apply those rules by hand (`test/iphone-rules.ts`), which proves their layout only (D-538).
+- A listener put straight on a controlled `<input>` runs before React's own: a state change there draws
+  the field with the app's old value, over what was just typed. Set state in React's `onChange`, or later.
+- A `display: contents` wrapper has no box, but still matches a parent's `> *` rule in place of its
+  child: name the child in that rule too (the settings row's control, D-546).
 - A browser's date field (`<input type="date">`) has an empty value while a part is missing, and sends no
   event while an empty one is being filled in: read `validity.badInput` when the value is needed. Setting
   its value to `""` leaves the typed parts in WebKit: remount the field to empty it (D-531).

@@ -293,9 +293,9 @@ Two fresh coding agents each built an app from the packed package alone. These a
 
 - [x] DataTable: the View button is 36px tall beside a 44px search field, and lines up with its top, so it sits 4px
       too high — `src/components/data-table/data-table.css`
-- [ ] DataTable: a date column's filter only looks back (Last 7 days, Last 14 days, This month), so a column of due
+- [x] DataTable: a date column's filter only looks back (Last 7 days, Last 14 days, This month), so a column of due
       dates can't be filtered by what's ahead or overdue — `src/components/data-table/Filter.tsx`, `filter-text.ts`
-- [ ] DataTable: a date column always sorts newest first on the first press, and an app can't change that, though
+- [x] DataTable: a date column always sorts newest first on the first press, and an app can't change that, though
       soonest first suits due dates — `src/components/data-table/DataTable.tsx`
 - [x] ListRow: `meta` follows the title on the same line, so in a narrow card it breaks in the middle, such as
       "Tue, Dec" and "22". Let it take its own line when the two don't fit — `src/components/list/list.css`

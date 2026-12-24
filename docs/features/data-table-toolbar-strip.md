@@ -1,6 +1,6 @@
 # DataTable toolbar strip
 
-Status: in review
+Status: done
 
 ## Goal
 

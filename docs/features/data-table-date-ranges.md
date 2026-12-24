@@ -1,6 +1,6 @@
 # DataTable date ranges
 
-Status: building
+Status: in review
 
 ## Goal
 
@@ -36,8 +36,7 @@ Chromium, WebKit and the emulated iPhone, and pin today's date.
 - AC-6 Custom dates, values: the filter is `{ preset: "custom", from?, to? }`, each end plain
   `YYYY-MM-DD` text and an empty end left out; both days are in the range. Both ends empty is no filter
   (no key), and the fields stay shown. In the panel a full date applies once typing pauses (300ms, as
-  the number filter), at once when the panel closes, and on Enter, which also closes the panel (on the
-  field's calendar button, Enter opens the calendar instead, D-537). Test: "reports whole dates as plain days after a pause, …"; "reports at once on Enter, which closes the panel, and when the panel closes"; "forgets Custom dates left empty when the panel closes"
+  the number filter), at once when the panel closes, and on Enter, which also closes the panel. Test: "reports whole dates as plain days after a pause, …"; "reports at once on Enter, which closes the panel, and when the panel closes"; "forgets Custom dates left empty when the panel closes"
 - AC-7 Half-typed dates: while a field has a part missing, or a year outside 1000 to 9999, nothing is
   reported, the filter that's on stays on, the typed parts stay in the field, and focus stays in it.
   Tested by typing with the keyboard, and by a whole date arriving in one step, as from the calendar.
@@ -116,6 +115,9 @@ out (D-126).
   calendar's own tests run there. WebKit and the emulated iPhone can't open it, so there a whole date
   set in one step stands in for a pick, and focus leaving for no element of the page for its opening.
   Safari's calendar and the iPhone's wheel are checked by hand (steps in the PR).
+- Enter on the field's calendar button opens the calendar (D-537). The table tells by `:open`, which
+  only Chromium is known to have on a date field: elsewhere, Enter there may apply and close the panel
+  as well. Inside an app's form the table takes Enter itself, and Space opens the calendar.
 - No engine can raise an on-screen keyboard: a short window stands in for it.
 - The emulated iPhone draws WebKit's desktop date field, not the iOS wheel, which only ever gives
   whole dates.

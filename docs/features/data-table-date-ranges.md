@@ -1,6 +1,6 @@
 # DataTable date ranges
 
-Status: in review
+Status: done
 
 ## Goal
 

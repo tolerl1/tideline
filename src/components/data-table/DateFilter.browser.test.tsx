@@ -1,7 +1,7 @@
 // A DataTable's date columns that say whether their dates are past or future: their choices, Custom
-// dates' From and To fields, the first sort and the words (D-525 to D-537). The browser's own
-// calendar can't be opened by a test in any engine: a whole date set in one step stands in for a
-// pick, which sends the same events.
+// dates' From and To fields, the first sort and the words (D-525 to D-537). Only Chromium opens the
+// browser's own calendar for a test: elsewhere a whole date set in one step stands in for a pick,
+// which sends the same events.
 import "../../tokens.css";
 import "../../components.css";
 import { page, userEvent } from "vitest/browser";
@@ -183,6 +183,32 @@ async function typeParts(field: HTMLInputElement, parts: string): Promise<void> 
 /** Sets a whole date in one step, as a pick from the browser's calendar does. */
 async function pick(field: HTMLInputElement, day: string): Promise<void> {
   await userEvent.fill(field, day);
+}
+
+/** Sets a field's whole date at once, with the event React hears, without waiting on a timer. */
+function setDay(field: HTMLInputElement, day: string): void {
+  // The browser's own setter, so React sees a change it didn't make itself.
+  Reflect.set(HTMLInputElement.prototype, "value", day, field);
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+/** Waits whole frames, with no timer, until something is so; fails after 120 of them. */
+async function framesUntil(done: () => boolean): Promise<void> {
+  for (let frame = 0; frame < 120 && !done(); frame += 1) {
+    // oxlint-disable-next-line no-await-in-loop -- one frame at a time
+    await new Promise((next) => requestAnimationFrame(next));
+  }
+  expect(done()).toBe(true);
+}
+
+/** Whether a date field's own calendar is showing. Only Chromium says (`:open`). */
+const calendarOpen = (field: HTMLInputElement): boolean => field.matches(":open");
+
+/** Opens a date field's calendar with a press on its button, at the field's end edge. */
+async function openCalendar(field: HTMLInputElement): Promise<void> {
+  const at = field.getBoundingClientRect();
+  await userEvent.click(field, { position: { x: at.width - 18, y: at.height / 2 } });
+  await expect.poll(() => calendarOpen(field)).toBe(true);
 }
 
 /** Filters as an app might pass them from a saved address, unchecked. */
@@ -421,9 +447,9 @@ describe("custom dates in the panel", () => {
     await userEvent.click(choiceIn(panel, "Custom dates"));
     await typeParts(datesIn(panel)[0], "12-28-2026");
     await userEvent.keyboard("{Enter}");
-    expect(onFiltersChange.mock.calls).toEqual([
-      [{ renews: { preset: "custom", from: "2026-12-28" } }],
-    ]);
+    await expect
+      .poll(() => onFiltersChange.mock.calls)
+      .toEqual([[{ renews: { preset: "custom", from: "2026-12-28" } }]]);
     await expect.poll(() => isOpen("Renews")).toBe(false);
     expect(document.activeElement).toBe(filterButton("Renews"));
     // Reopened: Custom dates is chosen, with its date.
@@ -431,11 +457,24 @@ describe("custom dates in the panel", () => {
     expect(chosenIn(again)).toBe("Custom dates");
     expect(document.activeElement).toBe(choiceIn(again, "Custom dates"));
     expect(datesIn(again).map((field) => field.value)).toEqual(["2026-12-28", ""]);
-    await pick(datesIn(again)[1], "2026-12-30");
-    await userEvent.keyboard("{Escape}");
-    await expect
-      .poll(() => onFiltersChange.mock.lastCall)
-      .toEqual([{ renews: { preset: "custom", from: "2026-12-28", to: "2026-12-30" } }]);
+    // Closing reports at once: the typing pause's own timer is stopped, so only the close can.
+    vi.useFakeTimers({
+      toFake: ["setTimeout", "clearTimeout", "Date"],
+      now: new Date(2026, 11, 23, 12),
+    });
+    try {
+      datesIn(again)[1].value = "";
+      setDay(datesIn(again)[1], "2026-12-30");
+      expect(onFiltersChange).toHaveBeenCalledTimes(1);
+      panelOf("Renews").hidePopover();
+      // The browser says it closed a moment later; no timer of the page's runs meanwhile.
+      await framesUntil(() => onFiltersChange.mock.calls.length > 1);
+      expect(onFiltersChange.mock.lastCall).toEqual([
+        { renews: { preset: "custom", from: "2026-12-28", to: "2026-12-30" } },
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
     await pause();
     expect(onFiltersChange).toHaveBeenCalledTimes(2);
   });
@@ -578,7 +617,7 @@ describe("custom dates in the panel", () => {
     expect(document.activeElement).toBe(from);
     // Enter asks: it says what's missing, and stays.
     await userEvent.keyboard("{Enter}");
-    expect(messageIn(panel).textContent).toBe("Enter a full date");
+    await expect.poll(() => messageIn(panel).textContent).toBe("Enter a full date");
     expect([from, to].map((field) => field.getAttribute("aria-invalid"))).toEqual(["true", "true"]);
     expect(describes(from)).toEqual(["Enter a full date"]);
     expect(isOpen("Renews")).toBe(true);
@@ -625,7 +664,7 @@ describe("custom dates in the panel", () => {
     await pause();
     expect(onFiltersChange).not.toHaveBeenCalled();
     await userEvent.keyboard("{Enter}");
-    expect(messageIn(panel).textContent).toBe("Enter a full date");
+    await expect.poll(() => messageIn(panel).textContent).toBe("Enter a full date");
     expect(isOpen("Added")).toBe(true);
     await userEvent.keyboard("6");
     await expect
@@ -657,6 +696,8 @@ describe("custom dates in the panel", () => {
     expect([from, to].map((field) => field.getAttribute("aria-invalid"))).toEqual(["true", "true"]);
     expect([describes(from), describes(to)]).toEqual([["From is after To"], ["From is after To"]]);
     await userEvent.keyboard("{Enter}");
+    // Enter is looked at a moment later (D-537): wait before saying nothing happened.
+    await pause();
     expect(isOpen("Renews")).toBe(true);
     expect(onFiltersChange).toHaveBeenCalledTimes(1);
     expect(buttonName("Renews")).toBe("Filter Renews, Until Dec 28");
@@ -764,7 +805,7 @@ describe("custom dates' summaries and words", () => {
     const renews = await openFilter("Renews");
     await typeParts(datesIn(renews)[0], "12");
     await userEvent.keyboard("{Enter}");
-    expect(messageIn(renews).textContent).toBe("Finish the date");
+    await expect.poll(() => messageIn(renews).textContent).toBe("Finish the date");
     await screen.unmount();
     await render(
       <Phone filterText={words} defaultSort={{ key: "renews", direction: "ascending" }} />,
@@ -1010,9 +1051,9 @@ describe("custom dates in the phone's sheet", () => {
     await userEvent.click(choiceIn(sheet, "Custom dates"));
     await typeParts(datesIn(sheet)[0], "12-28-2026");
     await userEvent.keyboard("{Enter}");
-    expect(onFiltersChange.mock.calls).toEqual([
-      [{ renews: { preset: "custom", from: "2026-12-28" } }],
-    ]);
+    await expect
+      .poll(() => onFiltersChange.mock.calls)
+      .toEqual([[{ renews: { preset: "custom", from: "2026-12-28" } }]]);
     await expect.poll(() => document.querySelector("dialog[open]")).toBeNull();
   });
 
@@ -1274,6 +1315,115 @@ describe("custom dates in a small window", () => {
 });
 
 describe("the browser's own calendar", () => {
+  // Chromium shows its calendar in headless runs and says when it's open (`:open`). WebKit has no
+  // calendar a test can open, and no way to ask: the two tests after these stand in for it there.
+  describe.skipIf(!isChromium)("opened for real", () => {
+    it("opening it, moving through days and months and picking a day keep the panel open", async () => {
+      const onFiltersChange = vi.fn<OnFilters>();
+      await render(
+        <Passes
+          defaultFilters={{ renews: { preset: "custom", from: "2026-12-28" } }}
+          onFiltersChange={onFiltersChange}
+        />,
+      );
+      const panel = await openFilter("Renews");
+      const [from] = datesIn(panel);
+      const before = { box: panel.getBoundingClientRect(), scroll: panel.scrollTop };
+      await openCalendar(from);
+      expect(isOpen("Renews")).toBe(true);
+      // The keys go to the calendar: the next day, then the next month.
+      await userEvent.keyboard("{ArrowRight}");
+      await expect.poll(() => from.value).toBe("2026-12-29");
+      await userEvent.keyboard("{PageDown}");
+      await expect.poll(() => from.value).toBe("2027-01-29");
+      expect(calendarOpen(from)).toBe(true);
+      expect(isOpen("Renews")).toBe(true);
+      // Enter picks the day and closes the calendar alone.
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(() => calendarOpen(from)).toBe(false);
+      await expect
+        .poll(() => onFiltersChange.mock.lastCall)
+        .toEqual([{ renews: { preset: "custom", from: "2027-01-29" } }]);
+      await pause();
+      expect(isOpen("Renews")).toBe(true);
+      expect(document.activeElement).toBe(from);
+      const after = panel.getBoundingClientRect();
+      expect([after.top, after.left, after.width]).toEqual([
+        before.box.top,
+        before.box.left,
+        before.box.width,
+      ]);
+      expect(panel.scrollTop).toBe(before.scroll);
+    });
+
+    it("Escape closes the calendar alone, and a second Escape the panel", async () => {
+      await render(
+        <Passes defaultFilters={{ renews: { preset: "custom", from: "2026-12-28" } }} />,
+      );
+      const panel = await openFilter("Renews");
+      const [from] = datesIn(panel);
+      await openCalendar(from);
+      await userEvent.keyboard("{Escape}");
+      await expect.poll(() => calendarOpen(from)).toBe(false);
+      await pause();
+      expect(isOpen("Renews")).toBe(true);
+      expect(from.value).toBe("2026-12-28");
+      await userEvent.keyboard("{Escape}");
+      await expect.poll(() => isOpen("Renews")).toBe(false);
+      expect(document.activeElement).toBe(filterButton("Renews"));
+    });
+
+    it("Enter and Space on the calendar button open the calendar, not close the panel", async () => {
+      const onFiltersChange = vi.fn<OnFilters>();
+      await render(
+        <Passes
+          defaultFilters={{ renews: { preset: "custom", from: "2026-12-28" } }}
+          onFiltersChange={onFiltersChange}
+        />,
+      );
+      const panel = await openFilter("Renews");
+      const [from] = datesIn(panel);
+      for (const key of ["{Enter}", " "]) {
+        from.focus();
+        // Month, day and year, then the button: each is a Tab stop of the one field.
+        // oxlint-disable-next-line no-await-in-loop -- one key at a time
+        await userEvent.keyboard("{Tab}{Tab}{Tab}");
+        expect(document.activeElement).toBe(from);
+        // oxlint-disable-next-line no-await-in-loop -- one key at a time
+        await userEvent.keyboard(key);
+        // oxlint-disable-next-line no-await-in-loop -- one key at a time
+        await expect.poll(() => calendarOpen(from)).toBe(true);
+        // oxlint-disable-next-line no-await-in-loop -- one key at a time
+        await pause();
+        expect(isOpen("Renews")).toBe(true);
+        // oxlint-disable-next-line no-await-in-loop -- one key at a time
+        await userEvent.keyboard("{Escape}");
+        // oxlint-disable-next-line no-await-in-loop -- one key at a time
+        await expect.poll(() => calendarOpen(from)).toBe(false);
+      }
+      expect(isOpen("Renews")).toBe(true);
+      expect(onFiltersChange).not.toHaveBeenCalled();
+    });
+
+    it("the calendar opens from the sheet's page too, and the sheet stays", async () => {
+      await render(<Phone defaultFilters={{ renews: { preset: "custom", from: "2026-12-28" } }} />);
+      const sheet = await openPage("Renews");
+      const [from] = datesIn(sheet);
+      await openCalendar(from);
+      await userEvent.keyboard("{ArrowRight}");
+      await expect.poll(() => from.value).toBe("2026-12-29");
+      // Chromium's first Escape puts back the day the calendar opened with; the next closes it.
+      await userEvent.keyboard("{Escape}");
+      await expect.poll(() => from.value).toBe("2026-12-28");
+      expect(calendarOpen(from)).toBe(true);
+      await userEvent.keyboard("{Escape}");
+      await expect.poll(() => calendarOpen(from)).toBe(false);
+      await pause();
+      expect(document.querySelector("dialog[open]")).not.toBeNull();
+      expect(dialog().querySelector(".tl-data-table__sheet-heading")?.textContent).toBe("Renews");
+    });
+  });
+
   it("a press on a field's calendar button leaves the panel open, in place and unscrolled", async () => {
     await page.viewport(900, 360);
     await render(

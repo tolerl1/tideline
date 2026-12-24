@@ -1098,5 +1098,9 @@ the agent for the owner to review.
 - D-536 `DataTableDatePreset` gains `last30`, `next7`, `next30` and `custom`: a `feat`, not a breaking
   change. An app that lists every preset by name adds the new ones. (agent's call, accepted by the user)
 - D-537 The table never listens for the browser's calendar: its presses and focus stay outside the
-  page, so they can't close the panel, and Escape with the calendar open is the browser's to handle.
-  (agent's call, asked for by the user)
+  page, so they can't close the panel, and Escape with the calendar open is the browser's to handle
+  (Chromium closes the calendar alone, after first putting back a day changed with the arrow keys).
+  Enter in a date field is left to the browser too, since on the field's calendar button it opens the
+  calendar: the table looks a moment later, and applies and closes only if no calendar is showing
+  (`:open`, where the browser has it). Inside an app's form, where Enter would send the form, the table
+  takes Enter itself and Space opens the calendar. (agent's call, asked for by the user)

@@ -36,7 +36,8 @@ Chromium, WebKit and the emulated iPhone, and pin today's date.
 - AC-6 Custom dates, values: the filter is `{ preset: "custom", from?, to? }`, each end plain
   `YYYY-MM-DD` text and an empty end left out; both days are in the range. Both ends empty is no filter
   (no key), and the fields stay shown. In the panel a full date applies once typing pauses (300ms, as
-  the number filter), at once when the panel closes, and on Enter, which also closes the panel. Test: "reports whole dates as plain days after a pause, …"; "reports at once on Enter, which closes the panel, and when the panel closes"; "forgets Custom dates left empty when the panel closes"
+  the number filter), at once when the panel closes, and on Enter, which also closes the panel (on the
+  field's calendar button, Enter opens the calendar instead, D-537). Test: "reports whole dates as plain days after a pause, …"; "reports at once on Enter, which closes the panel, and when the panel closes"; "forgets Custom dates left empty when the panel closes"
 - AC-7 Half-typed dates: while a field has a part missing, or a year outside 1000 to 9999, nothing is
   reported, the filter that's on stays on, the typed parts stay in the field, and focus stays in it.
   Tested by typing with the keyboard, and by a whole date arriving in one step, as from the calendar.
@@ -83,7 +84,9 @@ Chromium, WebKit and the emulated iPhone, and pin today's date.
   preset matches no rows. A story shows a past and a future column. The example's Due column is
   `dates: "future"`. Test: `test/sample-server.test.ts` "counts Last 30 days back and the Next presets
   ahead, …", "keeps custom dates' ends, and either end alone", "ignores an end that isn't a real day, …";
-  `test/catalog/example.check.ts` "loads, searches, filters, selects and switches footers, wide".
+  `test/example.test.ts` "the example server's date filter" ("%s keeps %s to %s, today included, and
+  nothing outside", "keeps custom dates' two ends, and either end alone", "ignores an end that isn't a
+  real day, …"); `test/catalog/example.check.ts` "loads, searches, filters, selects and switches footers, wide".
 - AC-18 Docs: `docs/guidelines/data-table.md` covers the setting, the choices, custom dates, the new
   words and what a server must do, tells servers to check saved values, and no longer says to turn the
   filter off for dates that are mostly ahead; `docs/agent-guide.md` is updated if it mentions date
@@ -94,7 +97,7 @@ Chromium, WebKit and the emulated iPhone, and pin today's date.
   calendar, picking a day and moving between months can't count as a press or focus leaving the panel;
   the PR says what Escape does with the calendar open; a press on the field's calendar button leaves
   the panel open, in the same place and at the same scroll. The PR gives steps to try the calendar by
-  hand in Chrome and Safari on a Mac and on an iPhone. Test: "a press on a field's calendar button leaves the panel open, in place and unscrolled"; "focus that goes to no element of the page, as to the calendar, keeps the panel open"
+  hand in Chrome and Safari on a Mac and on an iPhone. Test (Chromium, with its real calendar): "opening it, moving through days and months and picking a day keep the panel open"; "Escape closes the calendar alone, and a second Escape the panel"; "Enter and Space on the calendar button open the calendar, not close the panel"; "the calendar opens from the sheet's page too, and the sheet stays". Test (every engine): "a press on a field's calendar button leaves the panel open, in place and unscrolled"; "focus that goes to no element of the page, as to the calendar, keeps the panel open"
 
 ## Approach
 
@@ -109,8 +112,10 @@ out (D-126).
 
 ## Engine limits
 
-- No engine lets a test open the browser's calendar popup: tests set a whole date in one step, which
-  sends the same events as a pick.
+- Only Chromium lets a test open the browser's calendar and says when it's showing (`:open`): the
+  calendar's own tests run there. WebKit and the emulated iPhone can't open it, so there a whole date
+  set in one step stands in for a pick, and focus leaving for no element of the page for its opening.
+  Safari's calendar and the iPhone's wheel are checked by hand (steps in the PR).
 - No engine can raise an on-screen keyboard: a short window stands in for it.
 - The emulated iPhone draws WebKit's desktop date field, not the iOS wheel, which only ever gives
   whole dates.

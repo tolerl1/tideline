@@ -283,7 +283,9 @@ React components and usage guidelines that apps install and build on.
 - Typing a year into a date field passes through whole dates (0002, 0020, 0202), and WebKit takes a fifth
   digit: only a year from 1000 to 9999 is a whole date.
 - In Chromium each part of a date field is its own Tab stop, and typing moves to the next part after two
-  digits; WebKit waits for an arrow key. No engine lets a test open the browser's calendar.
+  digits; WebKit waits for an arrow key. Its calendar button is the last stop, and Enter or Space on it opens the
+  calendar unless a `keydown` handler calls `preventDefault`. Only Chromium lets a test open the calendar (a click
+  at the field's end edge) and says so (`:open`); its first Escape puts back a day changed with the arrows.
 - `expect.poll(() => a).toBeGreaterThan(b)` reads `b` once, before the wait: poll the difference when both change.
 
 ## Owner-only steps

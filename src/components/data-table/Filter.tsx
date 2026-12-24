@@ -350,6 +350,15 @@ const datesKey = (draft: DatesDraft): string => `${draft.from}\u0000${draft.to}`
 const isPartial = (field: HTMLInputElement | null): boolean =>
   field !== null && field.value === "" && field.validity.badInput;
 
+/** Whether a date field's own calendar is showing, where the browser can say (`:open`). */
+function hasOpenPicker(field: HTMLInputElement): boolean {
+  try {
+    return field.matches(":open");
+  } catch {
+    return false;
+  }
+}
+
 /**
  * What's wrong with custom dates, if anything: a field with a part missing or a year that isn't four
  * digits, or a From after To (D-530, D-531).
@@ -577,12 +586,25 @@ function DatePanel({
           }
         }}
         onKeyDown={(event) => {
-          if (event.key === "Enter") {
+          if (event.key !== "Enter") {
+            return;
+          }
+          const input = event.currentTarget;
+          if (input.form !== null) {
+            // Inside an app's form, Enter would send it: there, Space opens the calendar.
             event.preventDefault();
             if (ask()) {
               close();
             }
+            return;
           }
+          // Enter on the field's own calendar button opens the calendar, and the page can't tell
+          // that button from a part of the date: so let the browser act first, then look (D-537).
+          window.setTimeout(() => {
+            if (input.isConnected && !hasOpenPicker(input) && ask()) {
+              close();
+            }
+          });
         }}
         onKeyUp={(event) => {
           if (event.key === "Enter" || event.key === "Tab") {

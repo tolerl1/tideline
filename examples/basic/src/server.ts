@@ -3,12 +3,8 @@
  * sums them up for the overview and saves new ones, after a short delay so loading states show.
  * The table itself never does this work.
  */
-import type {
-  DataTableDateFilter,
-  DataTableFilter,
-  DataTableFilters,
-  DataTableSort,
-} from "@tolerl1/tideline";
+import type { DataTableFilter, DataTableFilters, DataTableSort } from "@tolerl1/tideline";
+import { inDateFilter } from "./dates";
 import { PROJECTS, STATUSES, TODAY, dayFrom, sampleTasks, type Priority, type Task } from "./tasks";
 
 /** What the task list asks the server for. */
@@ -54,7 +50,6 @@ export interface NewTask {
   due: string;
 }
 
-const DAY = 24 * 60 * 60 * 1000;
 let tasks = sampleTasks();
 let added = 0;
 /** Called when the next request has failed, so the page's switch can turn itself off. */
@@ -74,45 +69,6 @@ async function roundTrip(): Promise<void> {
   }
 }
 
-/** Whether a text is a real day, `YYYY-MM-DD`: a saved address can hold anything. */
-function isDay(text: unknown): text is string {
-  if (typeof text !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(text)) {
-    return false;
-  }
-  const at = new Date(`${text}T00:00:00Z`);
-  return !Number.isNaN(at.getTime()) && at.toISOString().slice(0, 10) === text;
-}
-
-/** How many days back and ahead each preset reaches. Today is one of its days. */
-const SPANS: Record<string, [back: number, ahead: number] | undefined> = {
-  last7: [6, 0],
-  last14: [13, 0],
-  last30: [29, 0],
-  next7: [0, 6],
-  next30: [0, 29],
-};
-
-/**
- * Whether a date passes a date filter. The table sends a preset's name, and the server works out its
- * days from its own today. Custom dates come as plain days, both included; an end that's missing or
- * isn't a real day is no limit. A preset this server doesn't know keeps no rows.
- */
-function inDates(date: string, filter: DataTableDateFilter): boolean {
-  if (filter.preset === "custom") {
-    const { from, to }: { from?: unknown; to?: unknown } = filter;
-    return (!isDay(from) || date >= from) && (!isDay(to) || date <= to);
-  }
-  if (filter.preset === "month") {
-    return date.slice(0, 7) === TODAY.slice(0, 7);
-  }
-  const span = SPANS[filter.preset];
-  if (span === undefined) {
-    return false;
-  }
-  const days = Math.round((Date.parse(date) - Date.parse(TODAY)) / DAY);
-  return days >= -span[0] && days <= span[1];
-}
-
 /** Whether a value passes one filter. */
 function passes(value: unknown, filter: DataTableFilter): boolean {
   if ("contains" in filter) {
@@ -122,7 +78,7 @@ function passes(value: unknown, filter: DataTableFilter): boolean {
     return filter.values.includes(String(value));
   }
   if ("preset" in filter) {
-    return inDates(String(value), filter);
+    return inDateFilter(String(value), filter, TODAY);
   }
   const number = Number(value);
   return (filter.min ?? -Infinity) <= number && number <= (filter.max ?? Infinity);

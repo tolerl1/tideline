@@ -227,7 +227,8 @@ on phones and touch screens.
 - **Check what a saved address gives you.** A preset the column doesn't list, such as from an old
   address, stays on until someone clears it, and the table ignores a custom day that isn't a real
   `YYYY-MM-DD` date. Your server gets the filter as your app saved it, so it must do the same: ignore
-  a day that isn't real, and keep no rows for a preset it doesn't know.
+  a day that isn't real, and keep no rows for a preset it doesn't know. The example's
+  [`dates.ts`](../../examples/basic/src/dates.ts) does all of this in one small function.
 - **A `number` column's** filter is a range, Min to Max, followed by the column's `unit`:
   `{ min: 2, max: 8 }`, with an end left out for no limit, and 0 counting as a value. It applies once
   typing pauses, like text. Plain decimal numbers only ("2.5", "-3"); other text, or a Min above the

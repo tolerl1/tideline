@@ -81,12 +81,9 @@ export function Input({
   });
   const picker = PICKERS[type];
   const own = useRef<HTMLInputElement>(null);
-  // The field itself, so the listeners below move to a new one if React ever draws it afresh.
-  const [field, setField] = useState<HTMLInputElement | null>(null);
   const merged = useCallback(
     (node: HTMLInputElement | null) => {
       own.current = node;
-      setField(node);
       setRef(ref, node);
     },
     [ref],
@@ -103,7 +100,8 @@ export function Input({
     }
   });
   useEffect(() => {
-    const node = field;
+    // Read here, not kept in state: a new field only ever comes as `isPicker` changes (D-546).
+    const node = own.current;
     if (!isPicker || node === null) {
       return undefined;
     }
@@ -132,7 +130,65 @@ export function Input({
       }
       document.removeEventListener("reset", reset);
     };
-  }, [isPicker, field]);
+  }, [isPicker]);
+  // An iPhone's picker has a Reset button, which puts back the field's starting value: its `value`
+  // attribute. React keeps that attribute equal to a controlled field's value, so Reset would put
+  // back the same date. There, and only there, the attribute stays empty, so Reset empties the field
+  // (D-547). A field with `defaultValue` keeps its attribute: Reset goes back to that default (D-548).
+  const controlled = value !== undefined;
+  useEffect(() => {
+    const node = own.current;
+    // The condition the iPhone's CSS uses (D-538), asked here so that a server never does.
+    if (
+      !isPicker ||
+      !controlled ||
+      node === null ||
+      !CSS.supports("-webkit-touch-callout", "none")
+    ) {
+      return undefined;
+    }
+    const root = node.getRootNode();
+    let timer: number | undefined;
+    const emptyIt = (): void => {
+      // `""`, as React writes it for an empty field, and only when it isn't: a write wakes the observer.
+      if (node.defaultValue !== "") {
+        node.defaultValue = "";
+      }
+    };
+    // React writes the attribute back on every draw, and after an event whose value the app refuses,
+    // with no draw at all: watching the attribute sees every write (D-549).
+    const observer = new MutationObserver(emptyIt);
+    const settle = (): void => {
+      // The attribute is the value of a field no script has set, such as one a server drew, or any
+      // field after its form's reset: emptying it then would empty the field. Setting the field to
+      // its own value first makes the value its own. Only here, never while a picker could be open
+      // (D-551).
+      const now = node.value;
+      node.value = now;
+      emptyIt();
+      observer.observe(node, { attributes: true, attributeFilter: ["value"] });
+    };
+    // A form's reset reads the attribute too. For its length the attribute holds the field's value,
+    // unwatched, so the reset does what it does in other browsers: a controlled field keeps the
+    // app's value (D-550). Heard on the way down, where an app's handler can't stop it.
+    const reset = (event: Event): void => {
+      if (event.target !== node.form) {
+        return;
+      }
+      observer.disconnect();
+      node.defaultValue = node.value;
+      window.clearTimeout(timer);
+      // Once the form has reset, with whatever value the app's own handler has passed by then.
+      timer = window.setTimeout(settle);
+    };
+    settle();
+    root.addEventListener("reset", reset, true);
+    return () => {
+      window.clearTimeout(timer);
+      observer.disconnect();
+      root.removeEventListener("reset", reset, true);
+    };
+  }, [isPicker, controlled]);
   const input = (
     <input
       {...rest}

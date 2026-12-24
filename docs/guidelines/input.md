@@ -76,6 +76,14 @@ is plain text: `2027-01-05`, `09:30`, `2027-01-05T09:30` or `2027-01`.
 - **An iPhone fills in today's date** as soon as the picker opens on an empty field. tideline leaves
   that alone: a page can't tell it from someone choosing today. Don't treat a date as checked by a
   person only because the field has one.
+- **The iPhone's picker has a Reset button, which empties a field you control** with `value` and
+  `onChange`: you get `""`, and "Choose a date" comes back. So an optional date can be taken out
+  again there, with no clear button of your own. Reset puts back the field's starting value, which
+  is why a field with `defaultValue` goes back to that default instead: control the field if people
+  must be able to empty it.
+- **Don't read a controlled field's `value` attribute or `defaultValue`.** On an iPhone or iPad
+  tideline keeps them empty on a controlled date or time field, which is what lets Reset empty it.
+  Read `value`. A form's own reset is unchanged: the field keeps the value you pass.
 - **Pass the value through `value` or `defaultValue`.** The words follow the field's value when
   someone picks or clears it, when your props change, and when its form resets. They can't see a
   script that writes the value straight onto the element. Some form libraries do that when they load

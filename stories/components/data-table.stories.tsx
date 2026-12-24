@@ -719,6 +719,84 @@ export const SearchAndFilters = meta.story({
   },
 });
 
+/** One pass and its dates. Made up. */
+interface Pass {
+  id: string;
+  name: string;
+  added: string;
+  renews: string;
+}
+
+/** Passes added before the sample server's today, December 20, 2026, that renew after it. */
+const PASS_ROWS: Pass[] = [
+  { id: "p1", name: "Library card", added: "2026-12-19", renews: "2027-02-14" },
+  { id: "p2", name: "Park pass", added: "2026-12-16", renews: "2026-12-24" },
+  { id: "p3", name: "Museum pass", added: "2026-12-09", renews: "2026-12-21" },
+  { id: "p4", name: "Magazine", added: "2026-12-01", renews: "2027-01-15" },
+  { id: "p5", name: "Parking permit", added: "2026-11-22", renews: "2026-12-30" },
+  { id: "p6", name: "Club membership", added: "2026-10-02", renews: "2027-03-08" },
+];
+
+const PASS_DATE = new Intl.DateTimeFormat("en", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
+const passDate = (day: string): string => PASS_DATE.format(new Date(`${day}T12:00`));
+
+const PASS_COLUMNS: DataTableColumn<Pass>[] = [
+  { key: "name", label: "Name" },
+  { key: "added", label: "Added", type: "date", dates: "past", cell: (row) => passDate(row.added) },
+  {
+    key: "renews",
+    label: "Renews",
+    type: "date",
+    dates: "future",
+    cell: (row) => passDate(row.renews),
+  },
+];
+
+/**
+ * Date columns that say which way their dates lie. Added is `dates: "past"`: its filter looks back,
+ * and it sorts newest first. Renews is `dates: "future"`: its filter looks ahead, and it sorts
+ * soonest first. Both have Custom dates, with From and To. The presets count from a made-up today,
+ * December 20, 2026, which is one of their days.
+ */
+export const PastAndFutureDates = meta.story({
+  name: "Past and future dates",
+  render: () => {
+    const [filters, setFilters] = useState<DataTableFilters>({});
+    const [sort, setSort] = useState<DataTableSort | null>({
+      key: "renews",
+      direction: "ascending",
+    });
+    const found = serverMatching(PASS_ROWS, "name", "", filters);
+    const flip = sort?.direction === "descending" ? -1 : 1;
+    const rows =
+      sort === null
+        ? found
+        : found.toSorted(
+            (a, b) =>
+              flip *
+              String(Reflect.get(a, sort.key)).localeCompare(String(Reflect.get(b, sort.key))),
+          );
+    return (
+      <DataTable
+        label="Passes"
+        columns={PASS_COLUMNS}
+        rows={rows}
+        rowKey={(row) => row.id}
+        loadingLabel="Loading passes"
+        empty={{ title: "No passes yet" }}
+        filters={filters}
+        onFiltersChange={setFilters}
+        sort={sort}
+        onSortChange={setSort}
+      />
+    );
+  },
+});
+
 /** The trails' names, for the Selection story's note. */
 function named(rows: Report[]): string {
   return rows.map((row) => row.trail).join(", ");

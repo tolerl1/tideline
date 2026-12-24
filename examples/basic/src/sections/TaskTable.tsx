@@ -52,8 +52,8 @@ function columnsFor(counts: Counts): DataTableColumn<Task>[] {
       options: counts.status,
       cell: (task) => <TaskStatus status={task.status} />,
     },
-    // Most of these dates have passed, so a filter that only looks back still helps.
-    { key: "due", label: "Due", type: "date" },
+    // Due dates are mostly ahead: the filter looks ahead, and the column starts soonest first.
+    { key: "due", label: "Due", type: "date", dates: "future" },
     {
       key: "estimate",
       label: "Estimate",

@@ -1746,10 +1746,16 @@ thead .tl-data-table__filler {
   flex: none;
 }
 
+/*
+ * The body clips what it scrolls, so a field that ends the page needs room under it for its focus
+ * ring (2px, 2px away). The room is taken back from the gap above the foot, so nothing moves.
+ */
 .tl-data-table__filter-sheet > .tl-sheet__body {
   flex: 0 1 auto;
   min-block-size: 0;
+  margin-block-end: -0.25rem;
   margin-inline: -1rem;
+  padding-block-end: 0.25rem;
   padding-inline: 1rem;
   overflow-y: auto;
   overscroll-behavior: contain;

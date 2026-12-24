@@ -1314,6 +1314,105 @@ describe("custom dates in a small window", () => {
   });
 });
 
+/** How far a focused field's ring reaches past each side of the sheet's scrolling body. */
+function ringOutside(field: HTMLElement): { side: string; by: number }[] {
+  const style = getComputedStyle(field);
+  // A field's ring is 2px, 2px away. WebKit never draws it on a date field, not even after Tab
+  // (the field doesn't match `:focus-visible` there; the part being typed is marked instead), so
+  // the room is checked for the ring's size either way, and for the drawn ring if it's larger.
+  const drawn =
+    style.outlineStyle === "none"
+      ? 0
+      : Number.parseFloat(style.outlineWidth) + Number.parseFloat(style.outlineOffset);
+  const reach = Math.max(4, drawn);
+  const body = partIn(HTMLElement, ".tl-sheet__body", dialog());
+  const clip = body.getBoundingClientRect();
+  const at = field.getBoundingClientRect();
+  // The body clips at its padding box: inside its border, if it ever has one.
+  const edges = {
+    top: at.top - reach - (clip.top + body.clientTop),
+    bottom: clip.top + body.clientTop + body.clientHeight - (at.bottom + reach),
+    left: at.left - reach - (clip.left + body.clientLeft),
+    right: clip.left + body.clientLeft + body.clientWidth - (at.right + reach),
+  };
+  return Object.entries(edges)
+    .filter(([, room]) => room < -0.5)
+    .map(([side, room]) => ({ side, by: -room }));
+}
+
+describe("the last field's focus ring in the phone's sheet", () => {
+  interface Sized extends Pass {
+    size: number;
+  }
+  const SIZED_COLUMNS: DataTableColumn<Sized>[] = [
+    { key: "name", label: "Name" },
+    { key: "renews", label: "Renews", type: "date", dates: "future" },
+    { key: "size", label: "Size", type: "number", unit: "GB" },
+  ];
+
+  const SIZED: Sized[] = [];
+  for (const [index, pass] of PASSES.entries()) {
+    SIZED.push({ ...pass, size: index + 1 });
+  }
+
+  it.each([
+    ["Renews", 844],
+    ["Renews", 664],
+    ["Size", 844],
+    ["Size", 664],
+  ] as const)(
+    "is whole inside the scrolling body on %s's page, %spx tall",
+    async (column, tall) => {
+      await page.viewport(390, tall);
+      await render(
+        <div style={{ inlineSize: 380 }}>
+          <DataTable
+            label="Passes"
+            columns={SIZED_COLUMNS}
+            rows={SIZED}
+            rowKey={(row) => row.id}
+            loadingLabel="Loading passes"
+            empty={{ title: "No passes yet" }}
+            onFiltersChange={() => {}}
+            defaultFilters={{ renews: { preset: "custom", from: "2026-12-28" } }}
+          />
+        </div>,
+      );
+      const sheet = await openPage(column);
+      const fields = [
+        ...sheet.querySelectorAll<HTMLInputElement>(".tl-sheet__body input:not([type='radio'])"),
+      ];
+      expect(fields).toHaveLength(2);
+      const last = fields[1];
+      if (last === undefined) {
+        throw new Error("no last field");
+      }
+      // The fields are the last thing on the page: nothing below them gives the ring room.
+      const pageBox = partIn(HTMLElement, ".tl-data-table__sheet-page", sheet);
+      expect(
+        pageBox.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom,
+      ).toBeLessThan(4);
+      const first = fields[0];
+      if (first === undefined) {
+        throw new Error("no first field");
+      }
+      // A press at the first field's start, clear of a date field's calendar button, then Tab to
+      // the last. A date field can take several Tabs, one for each of its parts.
+      await userEvent.click(first, { position: { x: 12, y: 12 } });
+      await expect.poll(() => document.activeElement).toBe(first);
+      for (let presses = 0; presses < 6 && document.activeElement !== last; presses += 1) {
+        // oxlint-disable-next-line no-await-in-loop -- one key at a time
+        await userEvent.keyboard("{Tab}");
+      }
+      expect(document.activeElement).toBe(last);
+      await expect.poll(() => ringOutside(last)).toEqual([]);
+      // Where the browser draws the ring, it is drawn now: the check above was of a real ring.
+      const draws = isChromium || last.type !== "date";
+      expect(getComputedStyle(last).outlineStyle).toBe(draws ? "solid" : "none");
+    },
+  );
+});
+
 describe("the browser's own calendar", () => {
   // Chromium shows its calendar in headless runs and says when it's open (`:open`). WebKit has no
   // calendar a test can open, and no way to ask: the two tests after these stand in for it there.

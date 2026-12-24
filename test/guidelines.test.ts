@@ -134,10 +134,10 @@ describe("the sheet and toast guidelines", () => {
     );
     const row = /^\| `--space-5`\s*\| 20px\s*\| (.+?)\s*\|$/m.exec(read("spacing"))?.[1] ?? "";
     expect(row).toContain("a sheet's content and its buttons");
-    const css = (path: string): string =>
-      readFileSync(join(import.meta.dirname, "..", "src", "components", path), "utf8");
-    expect(css("sheet/sheet.css").match(/-start: var\(--space-5\);/g)).toHaveLength(2);
-    expect(css("data-table/data-table.css")).toContain("padding: var(--space-5) 1rem 1rem;");
+    expect(componentCss("sheet/sheet.css").match(/-start: var\(--space-5\);/g)).toHaveLength(2);
+    expect(componentCss("data-table/data-table.css")).toContain(
+      "padding: var(--space-5) 1rem 1rem;",
+    );
   });
 
   it("explain who closes a sheet and how the picker applies a choice", () => {

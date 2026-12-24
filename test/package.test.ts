@@ -391,6 +391,7 @@ describe("the package entry", () => {
     expect(fromTable[0]?.names).toEqual(["DataTable"]);
     expect(fromTable[1]?.names).toEqual([
       "DataTableColumn",
+      "DataTableColumnDates",
       "DataTableColumnType",
       "DataTableDateFilter",
       "DataTableDatePreset",

@@ -25,6 +25,8 @@ export interface TypedRules<Draft> {
   valid?: (draft: Draft) => boolean;
   /** Called each time typing settles: after the pause, on commit, with the draft as it stands. */
   settled?: (draft: Draft) => void;
+  /** Called when the app's value has replaced the typing. */
+  replaced?: () => void;
 }
 
 /** A plain text field's rules. */
@@ -45,16 +47,16 @@ export function useTyped<Draft>(
   report: (draft: Draft) => void,
   rules: TypedRules<Draft>,
 ): Typed<Draft> {
-  const { key, valid, settled } = rules;
+  const { key, valid, settled, replaced } = rules;
   const [draft, setDraft] = useState(value);
   const drafted = useRef(value);
   const sent = useRef(key(value));
   const timer = useRef(0);
   const reporter = useRef(report);
-  const checks = useRef({ valid, settled });
+  const checks = useRef({ valid, settled, replaced });
   useEffect(() => {
     reporter.current = report;
-    checks.current = { valid, settled };
+    checks.current = { valid, settled, replaced };
   });
 
   const cancel = (): void => {
@@ -84,6 +86,7 @@ export function useTyped<Draft>(
     if (valueKey !== sent.current) {
       cancel();
       show(value);
+      checks.current.replaced?.();
     }
     sent.current = valueKey;
     // `value` is new on every render for a draft that's an object: its key says when it changes.

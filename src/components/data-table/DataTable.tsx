@@ -35,9 +35,9 @@ import {
   type FilterColumn,
 } from "./Filter.js";
 import { FilterChips, type Chip } from "./FilterChips.js";
-import { FilterSheet, type FilterDraft } from "./FilterSheet.js";
+import { FilterSheet, startSort, type FilterDraft } from "./FilterSheet.js";
 import {
-  FILTER_TEXT,
+  filterWordsOf,
   NO_RESULTS,
   type DataTableFilterText,
   type DataTableNoResults,
@@ -82,6 +82,9 @@ export type {
 /** What a column holds. It sets the default sort direction, and the filter a column gets. */
 export type DataTableColumnType = "text" | "date" | "number" | "options";
 
+/** Whether a date column's dates are mostly behind or ahead (D-525). */
+export type DataTableColumnDates = "past" | "future";
+
 /** One column of a `DataTable`. */
 export interface DataTableColumn<Row> {
   /** The column's key, which `sort` names. Without `cell`, the row's value under this key is shown. */
@@ -93,6 +96,13 @@ export interface DataTableColumn<Row> {
    * as a status) and `text` sort low to high. Number columns line up at the end edge.
    */
   type?: DataTableColumnType;
+  /**
+   * For a `date` column: whether its dates are mostly `past`, such as when something was added, or
+   * `future`, such as when it's due. It sets the filter's choices (Last or Next 7 and 30 days, and
+   * Custom dates) and the first sort: `future` starts soonest first. Without it, the choices are Last
+   * 7 days, Last 14 days and This month, and the column starts newest first (D-525 to D-527).
+   */
+  dates?: DataTableColumnDates;
   /** The unit of a number column, such as "mi". */
   unit?: string;
   /** The column's width in px. Columns without one share what's left, each at least 120px. */
@@ -1241,7 +1251,7 @@ export function DataTable<Row>({
     startOver();
     moveFocus(searchRef.current ?? tableRef.current);
   };
-  const filterWords = { ...FILTER_TEXT, ...filterText };
+  const filterWords = filterWordsOf(filterText);
 
   // The phone's filter button, chips and sheet (D-237, D-238, D-392 to D-400). Only shown columns
   // filter, since a hidden one never keeps a filter (D-363, D-399).
@@ -1816,7 +1826,7 @@ export function DataTable<Row>({
             key: column.key,
             direction: sorted.direction === "ascending" ? "descending" : "ascending",
           }
-        : { key: column.key, direction: column.type === "date" ? "descending" : "ascending" };
+        : startSort(column);
     if (sort === undefined) {
       setOwnSort(next);
     }
@@ -2549,6 +2559,7 @@ export function DataTable<Row>({
             key: column.key,
             label: column.label,
             type: column.type ?? "text",
+            dates: column.dates,
           }))}
           filterColumns={sheetFilters}
           start={{ sort: sorted, filters: onesOn(filtered) }}

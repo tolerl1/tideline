@@ -1,7 +1,10 @@
 // The words of the DataTable's filters and its No results state (D-343).
 import type { ReactNode } from "react";
-import type { DataTableColumnType } from "./DataTable.js";
+import type { DataTableColumnDates, DataTableColumnType } from "./DataTable.js";
 import type { DataTableDatePreset } from "./Filter.js";
+
+/** The date choices an app has always named (D-351). */
+type FirstDateChoices = "any" | "last7" | "last14" | "month";
 
 /** The filter panels' and search's words, in English unless the app passes its own (D-343). */
 export interface DataTableFilterText {
@@ -21,8 +24,26 @@ export interface DataTableFilterText {
   noMatches: string;
   /** The button that turns a column's filter off. */
   clearFilter: string;
-  /** A date filter's choices, in order: `any` is no filter (D-351). */
-  datePresets: Record<"any" | DataTableDatePreset, string>;
+  /**
+   * A date filter's choices: `any` is no filter (D-351). The names added since (`last30`, `next7`,
+   * `next30` and `custom`, D-526) may be left out: each falls back to English (D-532).
+   */
+  datePresets: Record<FirstDateChoices, string> &
+    Partial<Record<Exclude<DataTableDatePreset, FirstDateChoices>, string>>;
+  /** The label of Custom dates' first field (D-530). */
+  dateFrom?: string;
+  /** The label of Custom dates' second field. */
+  dateTo?: string;
+  /** Custom dates' summary with both ends, such as "Dec 28 to Jan 31, 2027". Each is `YYYY-MM-DD`. */
+  datesBetween?: (from: string, to: string) => string;
+  /** Custom dates' summary with only a first day, such as "From Dec 28". */
+  datesFrom?: (from: string) => string;
+  /** Custom dates' summary with only a last day, such as "Until Jan 31, 2027". */
+  datesUntil?: (to: string) => string;
+  /** What Custom dates says when From is later than To. */
+  fromAfterTo?: string;
+  /** What Custom dates says on Apply when a date has a part missing (D-531). */
+  dateIncomplete?: string;
   /** A number range's first field name, such as "Minimum distance". */
   min: (label: string) => string;
   /** A number range's second field name, such as "Maximum distance". */
@@ -59,8 +80,16 @@ export interface DataTableFilterText {
   sortBy: string;
   /** What the Sort row says with no sort (D-399). */
   noSort: string;
-  /** A sort's summary, such as "Last report, newest first". */
-  sortSummary: (label: string, ascending: boolean, type: DataTableColumnType) => string;
+  /**
+   * A sort's summary, such as "Last report, newest first". `dates` is a date column's setting, for
+   * "soonest first" (D-527).
+   */
+  sortSummary: (
+    label: string,
+    ascending: boolean,
+    type: DataTableColumnType,
+    dates?: DataTableColumnDates,
+  ) => string;
   /** The Sort page's order choices. */
   ascending: string;
   descending: string;
@@ -91,8 +120,27 @@ export function plainNumber(value: number): string {
 const withUnit = (text: string, unit?: string): string =>
   unit === undefined || unit === "" ? text : `${text} ${unit}`;
 
+/** Every word, as the table reads them: the app's own, or English (D-532). */
+export type FilterWords = Required<Omit<DataTableFilterText, "datePresets">> & {
+  datePresets: Record<"any" | DataTableDatePreset, string>;
+};
+
+/**
+ * A day (`YYYY-MM-DD`) in English, such as "Dec 28", with its year unless it's this year (D-534).
+ *
+ * @returns The day's short name.
+ */
+function dayName(day: string): string {
+  const [year = 0, month = 1, date = 1] = day.split("-").map(Number);
+  return new Date(year, month - 1, date).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    ...(year === new Date().getFullYear() ? {} : { year: "numeric" }),
+  });
+}
+
 /** The filters' English words (D-343). */
-export const FILTER_TEXT: DataTableFilterText = {
+export const FILTER_TEXT: FilterWords = {
   clearSearch: "Clear search",
   filter: (label) => `Filter ${label}`,
   contains: (label) => `${label} contains`,
@@ -106,7 +154,18 @@ export const FILTER_TEXT: DataTableFilterText = {
     last7: "Last 7 days",
     last14: "Last 14 days",
     month: "This month",
+    last30: "Last 30 days",
+    next7: "Next 7 days",
+    next30: "Next 30 days",
+    custom: "Custom dates",
   },
+  dateFrom: "From",
+  dateTo: "To",
+  datesBetween: (from, to) => `${dayName(from)} to ${dayName(to)}`,
+  datesFrom: (from) => `From ${dayName(from)}`,
+  datesUntil: (to) => `Until ${dayName(to)}`,
+  fromAfterTo: "From is after To",
+  dateIncomplete: "Enter a full date",
   min: (label) => `Minimum ${label.toLowerCase()}`,
   max: (label) => `Maximum ${label.toLowerCase()}`,
   minPlaceholder: "Min",
@@ -125,12 +184,16 @@ export const FILTER_TEXT: DataTableFilterText = {
   chipsLabel: "Filters on",
   sortBy: "Sort by",
   noSort: "None",
-  sortSummary: (label, ascending, type) => {
+  sortSummary: (label, ascending, type, dates) => {
     const order =
       type === "date"
-        ? ascending
-          ? "oldest first"
-          : "newest first"
+        ? dates === "future"
+          ? ascending
+            ? "soonest first"
+            : "latest first"
+          : ascending
+            ? "oldest first"
+            : "newest first"
         : type === "number"
           ? ascending
             ? "low to high"
@@ -150,6 +213,20 @@ export const FILTER_TEXT: DataTableFilterText = {
   cancel: "Cancel",
   apply: "Apply",
 };
+
+/**
+ * The table's words: the app's own where it passed them, English for the rest. Date choices are
+ * merged name by name, so an app that names four keeps them and gets the newer ones (D-532).
+ *
+ * @returns Every word.
+ */
+export function filterWordsOf(own: Partial<DataTableFilterText> | undefined): FilterWords {
+  return {
+    ...FILTER_TEXT,
+    ...own,
+    datePresets: { ...FILTER_TEXT.datePresets, ...own?.datePresets },
+  };
+}
 
 /** What the No results state says (D-246, D-343). */
 export interface DataTableNoResults {

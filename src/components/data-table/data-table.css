@@ -869,6 +869,38 @@ thead .tl-data-table__filler {
   inline-size: 100%;
 }
 
+/* A date filter's parts: the choices, Custom dates' fields and their message (D-526). */
+.tl-data-table__date-filter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/*
+ * The browser draws the date field's calendar button to suit `color-scheme`, which the palettes set
+ * on the page alone: a dark section of a light page would get a dark button on a dark field (D-535).
+ */
+:where(:root, [data-theme="light"]) {
+  --tl-date-scheme: light;
+}
+
+:where([data-theme="dark"]) {
+  --tl-date-scheme: dark;
+}
+
+/* Custom dates' From and To, under the choices' text (D-530). */
+.tl-data-table__dates {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-inline-start: 1.875rem;
+}
+
+.tl-data-table__date-field {
+  inline-size: 100%;
+  color-scheme: var(--tl-date-scheme);
+}
+
 /* A number filter: Min to Max, then the unit, on one row (D-353). */
 .tl-data-table__number-range {
   display: flex;

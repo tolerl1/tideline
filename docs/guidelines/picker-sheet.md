@@ -37,4 +37,5 @@ from its size, its look are the same as any other [sheet's](sheet.md), so focus 
   does.
 - Open it from a [`PickerChip`](picker-chip.md), with `expanded` while it's open. From any other
   button, set `aria-haspopup="dialog"` too.
-- It has 20px padding and is 400px wide from 601px.
+- It has 20px padding and is 400px wide from 601px. Its buttons sit 20px below its content, as in
+  any [sheet](sheet.md).

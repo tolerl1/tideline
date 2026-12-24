@@ -125,6 +125,21 @@ describe("the sheet and toast guidelines", () => {
     expect(read("../agent-guide")).toContain('"Dates and times" in [Input](guidelines/input.md)');
   });
 
+  it("say a sheet's buttons sit 20px below its content, as the sheets have it (D-553)", () => {
+    const sheet = read("sheet").replaceAll(/\s+/g, " ");
+    expect(sheet).toContain("8px apart, and 20px (`--space-5`) below the content");
+    expect(sheet).toContain("buttons that wrap or stack stay 8px from each other");
+    expect(read("picker-sheet").replaceAll(/\s+/g, " ")).toContain(
+      "Its buttons sit 20px below its content",
+    );
+    const row = /^\| `--space-5`\s*\| 20px\s*\| (.+?)\s*\|$/m.exec(read("spacing"))?.[1] ?? "";
+    expect(row).toContain("a sheet's content and its buttons");
+    expect(componentCss("sheet/sheet.css").match(/-start: var\(--space-5\);/g)).toHaveLength(2);
+    expect(componentCss("data-table/data-table.css")).toContain(
+      "padding: var(--space-5) 1rem 1rem;",
+    );
+  });
+
   it("explain who closes a sheet and how the picker applies a choice", () => {
     const sheet = read("sheet");
     expect(sheet).toContain("**The app owns `open`.**");

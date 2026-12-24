@@ -5,6 +5,8 @@ import { useState } from "react";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { findIn } from "../../../test/find.js";
+import { actionsGap } from "../../../test/sheet-gap.js";
 import { PickerChip } from "../chips/PickerChip.js";
 import type { ChipOption } from "../chips/options.js";
 import { PickerSheet, type PickerSheetProps } from "./PickerSheet.js";
@@ -25,7 +27,10 @@ function FolderPicker({
   initial,
   onApply = () => {},
   onClose = () => {},
+  extra = true,
 }: {
+  /** Whether a checkbox follows the chips. */
+  extra?: boolean;
   initial?: string;
   onApply?: (value: string) => void;
   onClose?: () => void;
@@ -54,9 +59,11 @@ function FolderPicker({
           setOpen(false);
         }}
       >
-        <label>
-          <input type="checkbox" /> Keep a copy here
-        </label>
+        {extra ? (
+          <label>
+            <input type="checkbox" /> Keep a copy here
+          </label>
+        ) : null}
       </PickerSheet>
     </>
   );
@@ -68,6 +75,29 @@ async function settled(dialog: Element): Promise<void> {
 }
 
 describe("PickerSheet", () => {
+  it.each([
+    [390, true],
+    [390, false],
+    [1280, true],
+    [1280, false],
+  ])(
+    "has 20px above its buttons at %ipx (with more content: %s), from --space-5 (D-553)",
+    async (width, extra) => {
+      await page.viewport(width, 800);
+      const screen = await render(<FolderPicker initial="inbox" extra={extra} />);
+      await userEvent.click(screen.getByRole("button", { name: "Inbox" }));
+      await expect.element(screen.getByRole("dialog", { name: "Move to folder" })).toBeVisible();
+      const dialog = findIn("dialog");
+      await settled(dialog);
+      expect({
+        extra: dialog.querySelector(".tl-picker__extra") !== null,
+        gap: actionsGap(dialog),
+      }).toEqual({ extra, gap: 20 });
+      dialog.style.setProperty("--space-5", "31px");
+      expect(actionsGap(dialog)).toBe(31);
+    },
+  );
+
   it("takes no placement or close label: it stays at the foot or in the centre (D-278)", () => {
     const props: PickerSheetProps = {
       open: false,

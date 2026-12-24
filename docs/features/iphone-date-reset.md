@@ -1,6 +1,6 @@
 # The iPhone picker's Reset on a filled date field
 
-Status: in review
+Status: done
 
 ## Goal
 

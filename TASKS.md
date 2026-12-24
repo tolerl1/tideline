@@ -260,6 +260,13 @@ DataTable's page (`stories/components/data-table.stories.tsx`), a link from
 
 ## Later
 
+- [ ] Sheet: a drawer (`placement="end"`) clips the focus ring of a field as wide as its content, at both
+      sides, and at the bottom for a last field at the scroll's end: its content's scrolling box ends at the
+      field's own edge (measured in Chromium). Give the box 4px of room, as "Filter and sort" has —
+      `src/components/sheet/sheet.css`
+- [ ] Sheet: a plain sheet, a confirmation and a `PickerSheet` scroll as one piece, so their buttons scroll out
+      of view under content taller than the screen (D-556). Decide whether to pin them, as a drawer does —
+      `src/components/sheet/sheet.css`
 - [ ] Input: a date field (`type="date"`) gets no focus ring in WebKit, which doesn't match `:focus-visible` on it
       even after Tab and marks only the part being typed. Check in Safari, and decide whether the field needs
       its own ring there — `src/components/field/field.css`

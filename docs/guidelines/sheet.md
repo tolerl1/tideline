@@ -119,9 +119,13 @@ A [`PickerSheet`](picker-sheet.md) has no side placement.
 
 ## Buttons
 
-`actions` sit at the foot, at the end, 8px apart. Cancel comes first (`outline`), then the
-action that saves or applies (`accent`, per the [button guideline](button.md)), both `size="lg"`. Label
-the action with what it does ("Save", "Move"), not "OK".
+`actions` sit at the foot, at the end, 8px apart, and 20px (`--space-5`) below the content: as far
+as a form's fields are from each other, so the buttons don't look attached to the last field. That's
+the same in every sheet, a drawer and a confirmation included, at every width; buttons that wrap or
+stack stay 8px from each other. Don't add space of your own under the content. Cancel comes first
+(`outline`), then the action that saves or applies (`accent`, per the [button
+guideline](button.md)), both `size="lg"`. Label the action with what it does ("Save", "Move"), not
+"OK".
 
 ## Confirmation
 

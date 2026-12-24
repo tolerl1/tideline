@@ -3,29 +3,29 @@
 Which size tokens to use in your own layout. Components already have their own spacing and type, so you only
 set what's between and around them.
 
-| Token               | Size  | Use it for                                                                             |
-| ------------------- | ----- | -------------------------------------------------------------------------------------- |
-| `--space-1`         | 4px   | A label and its control, or a line and the hint below it.                              |
-| `--space-2`         | 8px   | Buttons side by side, or an icon and its text.                                         |
-| `--space-3`         | 12px  | Stat tiles, a name and its amount, a title and the actions that wrap below it.         |
-| `--space-4`         | 16px  | Between cards in a grid, above a table, fields side by side, and a phone page's sides. |
-| `--space-5`         | 20px  | Between fields, the page's top, and between the sidebar and the page.                  |
-| `--space-6`         | 24px  | Between a page's title and its sections, stacked cards included.                       |
-| `--space-8`         | 32px  | Around a group of fields in a form.                                                    |
-| `--text-xs`         | 12px  | Badges, tooltips, and small headings over a group.                                     |
-| `--text-sm`         | 14px  | Labels, hints, captions, buttons, tabs and menus.                                      |
-| `--text-base`       | 16px  | Body text, what people type, and card and sheet titles.                                |
-| `--text-lg`         | 18px  | The app's name in the sidebar.                                                         |
-| `--text-2xl`        | 24px  | A key figure.                                                                          |
-| `--text-3xl`        | 30px  | The page's title.                                                                      |
-| `--weight-regular`  | 400   | Body text, labels and hints.                                                           |
-| `--weight-medium`   | 500   | Buttons, tabs, navigation, and an alert's or empty state's title.                      |
-| `--weight-semibold` | 600   | Page, card and sheet titles, legends and key figures.                                  |
-| `--radius-sm`       | 6px   | Checkboxes and other very small parts.                                                 |
-| `--radius-md`       | 8px   | Parts inside another: menu items, tabs, small buttons. Tooltips too.                   |
-| `--radius-lg`       | 10px  | Buttons, fields, menus and popovers.                                                   |
-| `--radius-xl`       | 14px  | Cards, stat tiles, sheets, alerts, toasts and the sidebar.                             |
-| `--radius-full`     | round | Badges and pills.                                                                      |
+| Token               | Size  | Use it for                                                                                          |
+| ------------------- | ----- | --------------------------------------------------------------------------------------------------- |
+| `--space-1`         | 4px   | A label and its control, or a line and the hint below it.                                           |
+| `--space-2`         | 8px   | Buttons side by side, or an icon and its text.                                                      |
+| `--space-3`         | 12px  | Stat tiles, a name and its amount, a title and the actions that wrap below it.                      |
+| `--space-4`         | 16px  | Between cards in a grid, above a table, fields side by side, and a phone page's sides.              |
+| `--space-5`         | 20px  | Between fields, a sheet's content and its buttons, the sidebar and the page, and at the page's top. |
+| `--space-6`         | 24px  | Between a page's title and its sections, stacked cards included.                                    |
+| `--space-8`         | 32px  | Around a group of fields in a form.                                                                 |
+| `--text-xs`         | 12px  | Badges, tooltips, and small headings over a group.                                                  |
+| `--text-sm`         | 14px  | Labels, hints, captions, buttons, tabs and menus.                                                   |
+| `--text-base`       | 16px  | Body text, what people type, and card and sheet titles.                                             |
+| `--text-lg`         | 18px  | The app's name in the sidebar.                                                                      |
+| `--text-2xl`        | 24px  | A key figure.                                                                                       |
+| `--text-3xl`        | 30px  | The page's title.                                                                                   |
+| `--weight-regular`  | 400   | Body text, labels and hints.                                                                        |
+| `--weight-medium`   | 500   | Buttons, tabs, navigation, and an alert's or empty state's title.                                   |
+| `--weight-semibold` | 600   | Page, card and sheet titles, legends and key figures.                                               |
+| `--radius-sm`       | 6px   | Checkboxes and other very small parts.                                                              |
+| `--radius-md`       | 8px   | Parts inside another: menu items, tabs, small buttons. Tooltips too.                                |
+| `--radius-lg`       | 10px  | Buttons, fields, menus and popovers.                                                                |
+| `--radius-xl`       | 14px  | Cards, stat tiles, sheets, alerts, toasts and the sidebar.                                          |
+| `--radius-full`     | round | Badges and pills.                                                                                   |
 
 A figure with its label shows how they go together:
 

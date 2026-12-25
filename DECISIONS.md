@@ -1193,3 +1193,9 @@ the agent for the owner to review.
 - D-577 Typed text is reported on Enter and on leaving the field, never key by key. (agent's call)
 - D-578 `DateField`'s text box turns off the browser's autofill, autocorrect and spelling marks unless
   the app sets them: the browser's list of past entries can cover the calendar. (user)
+- D-579 Month and day names are the Gregorian calendar's in every locale, as the days and the value are.
+  (agent's call)
+- D-580 A weekday heading longer than four letters uses the locale's narrow name, to fit its column.
+  (agent's call)
+- D-581 A calendar whose value the app sets stays on its month when a neighboring month's day is
+  picked, until the app's new value shows that month: the app may refuse the pick. (agent's call)

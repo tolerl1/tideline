@@ -1,6 +1,6 @@
 # Calendar and DateField
 
-Status: building
+Status: in review
 
 ## Goal
 
@@ -190,7 +190,7 @@ tapped before the script runs.
 
 ## Decisions
 
-D-561 to D-578 in `DECISIONS.md`.
+D-561 to D-581 in `DECISIONS.md`.
 
 ## Tasks
 
@@ -207,7 +207,7 @@ PR 1, `Calendar` (AC-5 to AC-12, its share of AC-27 to AC-31):
 - [x] T5: Its story page, `docs/guidelines/calendar.md`, `choosing.md`, `docs/agent-guide.md`,
       `guideline-links.ts`, `.storybook/main.ts`, `README.md`, and the "Due on" card —
       `examples/basic/src/sections/Overview.tsx`
-- [ ] T6: `pnpm check`, review, pictures (computer and phone, light and dark) and the PR, titled
+- [x] T6: `pnpm check`, review, pictures (computer and phone, light and dark) and the PR, titled
       `feat(components): …`, with the word check's result only (the check isn't in the repo: the owner
       runs it)
 

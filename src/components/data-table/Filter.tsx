@@ -461,6 +461,8 @@ function DatePanel({
   const [fresh, setFresh] = useState(0);
   const [settled, setSettled] = useState<DatesProblem | null>(null);
   const { held, hold } = usePressHold();
+  /** Whether the message says something, as last drawn. */
+  const saying = useRef(false);
   /** Set while Enter or Apply asks for the dates: only then does a missing part say so. */
   const asked = useRef(false);
   /** Set when this panel turned the filter off itself, so its fields stay. */
@@ -483,7 +485,8 @@ function DatePanel({
         const problem = problemNow(draft);
         const quiet =
           problem?.message === null || (problem?.message === "dateIncomplete" && !asked.current);
-        if (settled === null) {
+        // One that shows already keeps its place, the app's own dates' too.
+        if (!saying.current) {
           hold();
         }
         setSettled(quiet ? null : problem);
@@ -577,6 +580,9 @@ function DatePanel({
   // The app's own dates show their problem at once, such as a From after To.
   const problem =
     settled ?? (datesKey(typed.draft) === datesKey(value) ? datesProblem(value) : null);
+  useEffect(() => {
+    saying.current = problem !== null && problem.message !== null;
+  });
   // A preset the column doesn't list, such as from an old address, chooses nothing, so Any time can
   // clear it (D-533).
   const mode =

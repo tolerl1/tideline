@@ -565,6 +565,18 @@ describe.skipIf(isIphone)("custom dates on a computer", () => {
       await expect.poll(panelOpen).toBe(false);
     });
 
+    it("a long press on Clear filter works while the app's From is after To shows", async () => {
+      const onFiltersChange = await start(custom("2026-12-31", "2026-12-28"));
+      expect(sharedMessage()).toBe("From is after To");
+      field("From").focus();
+      const clear = findIn(".tl-data-table__clear-filter", panel());
+      const { width, height } = clear.getBoundingClientRect();
+      // Near its foot, which would rise past the mouse if the message went.
+      const position = { x: width / 2, y: height - 3 };
+      await userEvent.click(clear, { delay: 600, position });
+      await expect.poll(() => onFiltersChange.mock.calls).toEqual([[{}]]);
+    });
+
     it("a press whose end is never heard doesn't hide the next message", async () => {
       await start(BOTH);
       await type("From", "abc");

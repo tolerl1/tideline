@@ -73,7 +73,8 @@ sets a new value.
   leaving the field. A save started any other way while the cursor is in the field should move focus
   out of it first.
 - **`onBlur`** is called when focus leaves the whole field: its text box, button and calendar count as
-  one. It comes after `onChange`, so a check on blur sees the new date.
+  one. It comes after `onChange`, so a check on blur sees the new date. `onFocus` is the text box's:
+  it's called again when focus comes back from the calendar.
 - **`required`, `disabled`, `readOnly` and the other `<input>` props** work as they do on an `Input`:
   a read-only field opens no calendar. Put the
   label, hint and your own error on its [`Field`](field.md).

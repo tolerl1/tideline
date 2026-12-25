@@ -1,6 +1,6 @@
 # Calendar and DateField
 
-Status: building
+Status: in review
 
 ## Goal
 
@@ -223,4 +223,4 @@ PR 2, `DateField` (AC-1 to AC-4, AC-13 to AC-26, AC-32, the rest of AC-27 to AC-
 - [x] T11: Its story page, `docs/guidelines/date-field.md`, `choosing.md`, `input.md`,
       `not-included.md`, `docs/agent-guide.md`, `README.md`, and the Due field —
       `examples/basic/src/sections/Tasks.tsx`
-- [ ] T12: `pnpm check`, review, pictures and the PR, as T6
+- [x] T12: `pnpm check`, review, pictures and the PR, as T6

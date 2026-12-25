@@ -213,21 +213,48 @@ on phones and touch screens.
   as one of the days: Last 7 days is today and the 6 days before it, and Next 7 days is today and the 6
   after it.
 
-- **Custom dates** shows a From and a To field, the browser's own date fields, under the choices. Its
-  filter holds the days as plain text, with no time or time zone:
+- **Custom dates** shows a From and a To field under the choices. On a computer each is a
+  [`DateField`](date-field.md): people type a date or pick it from tideline's calendar, which shades the
+  days between the two. On a phone or tablet each is the device's own date field. The filter holds the days as plain text, with no time or time zone:
 
   ```ts
   { preset: "custom", from: "2026-12-28", to: "2027-01-31" }
   ```
 
   Both days are in the range, and an empty field is left out, for no limit on that side. With both
-  empty there is no filter. A date applies once typing pauses, like text; one with a part missing
-  applies nothing, and a From after To shows a short message and applies nothing until it's fixed.
+  empty there is no filter. Until it has a date, each field says "Choose a date", except on an Android
+  device, which shows its own words.
 
-  On an iPhone or iPad, whose own date field is blank while empty, each field says "Choose a date"
-  until it has one: see [Input](input.md). An iPhone also fills in today's date as soon as its picker
+  **On a computer,** a picked date applies a moment later, and a typed one on Enter or on leaving the
+  field, never while it's being typed. Enter closes an open calendar first; the next one closes the panel.
+  Text that isn't a date gets a message under its field, and neither field applies anything until it's
+  put right.
+
+  **On a phone or tablet,** a date applies once it's whole and typing pauses, and one with a part missing
+  applies nothing. In the sheet of a narrow table, on any device, everything waits for Apply.
+
+  Everywhere, a From after To shows a short message and applies nothing until it's fixed. Closing the panel
+  on a wrong date puts back the filter that was on.
+
+  An iPhone also fills in today's date as soon as its picker
   opens on an empty field, so From or To can hold today before anyone chose it. The table leaves that
   alone, since a page can't tell it from someone choosing today.
+
+- **`dateOptions`** says how From and To read and show days, as on a [`DateField`](date-field.md):
+
+  ```tsx
+  <DataTable dateOptions={{ locale: "en-GB", weekStartsOn: 1, today: "2026-12-20" }} … />
+  ```
+
+  - **`locale`** is the language and order of dates: whether a typed 1/2 is 1 February or January 2, what
+    the fields and calendar show, and the days in the filter's summary ("28 Dec to 31 Jan 2027"). It's
+    `"en-US"` unless set, whatever the device's language, so **set it if your app isn't in US English**.
+    The words around the days come from `filterText`, and your cells and other words stay yours to write.
+  - **`today`** is the day the calendar marks and its Today button picks, and its year is the one the
+    summary leaves out. Leave it out for the device's own day; set it when "today" is your server's.
+  - **`weekStartsOn`** is the calendar's first column: `0` for Sunday, the default, to `6`.
+
+  A phone's or tablet's own date field follows the device instead.
 
 - **Check what a saved address gives you.** A preset the column doesn't list, such as from an old
   address, stays on until someone clears it, and the table ignores a custom day that isn't a real
@@ -257,9 +284,9 @@ clears the search and every filter. With no search or filter on, it says No data
 words: `filter`, `contains` and `selected` (functions that write "Filter Region", "Trail contains" and
 "3 selected"), `containsPlaceholder`, `searchOptions`, `noMatches` and `clearFilter`; for dates,
 `datePresets` (`any`, `last7`, `last14`, `month`, `last30`, `next7`, `next30` and `custom`: name the ones
-you replace), `dateFrom` and `dateTo` (the fields' labels), `datePlaceholder` (what an empty one says on an iPhone), the summaries `datesBetween`, `datesFrom` and
+you replace), `dateFrom` and `dateTo` (the fields' labels), `datePlaceholder` (what an empty one says), `dateField` (any of [`DateField`](date-field.md)'s own words on a computer, its calendar's included, as its `text` takes them), the summaries `datesBetween`, `datesFrom` and
 `datesUntil` (functions that get each day as `YYYY-MM-DD` text, so you can write dates your own way),
-`fromAfterTo` and `dateIncomplete`; and for ranges, `min` and `max` (the fields' names), `minPlaceholder`,
+`fromAfterTo` and `dateIncomplete` (for a device's own field with a part missing); and for ranges, `min` and `max` (the fields' names), `minPlaceholder`,
 `maxPlaceholder`, `rangeTo`, the summaries `between`, `atLeast` and `upTo` ("2–8 mi", "at least 5 mi",
 "up to 8 mi"), `notANumber` and `minAboveMax`. On phones it also names the filter button and its
 sheet: `filterAndSort`, `filtersOn` (a function of the count), `sortOnly`, `chip`, `removeChip`,

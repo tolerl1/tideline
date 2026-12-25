@@ -550,8 +550,19 @@ describe("Tasks", () => {
       await due.getByRole("radio", { name: "Next 7 days" }).check();
       await expect.poll(async () => page.getByText("1–10 of 19").count()).toBe(1);
       await due.getByRole("radio", { name: "Custom dates" }).check();
-      await due.getByLabel("From", { exact: true }).fill("2026-12-17");
-      await due.getByLabel("To", { exact: true }).fill("2026-12-22");
+      // Typed and picked, with the example's own today marked in the calendar (D-592, D-595).
+      const from = due.getByRole("textbox", { name: "From", exact: true });
+      const to = due.getByRole("textbox", { name: "To", exact: true });
+      await from.fill("12/17");
+      await to.click();
+      await expect.poll(async () => from.inputValue()).toBe("Dec 17, 2026");
+      const days = due.getByRole("dialog", { name: "Choose a date, To" });
+      await days.waitFor();
+      expect(await days.locator('[aria-current="date"]').getAttribute("data-day")).toBe(
+        "2026-12-20",
+      );
+      await days.locator('[data-day="2026-12-22"]').click();
+      expect(await to.inputValue()).toBe("Dec 22, 2026");
       await expect.poll(async () => page.getByText("1–10 of 14").count()).toBe(1);
       expect(await due.isVisible()).toBe(true);
       await due.getByRole("button", { name: "Clear filter" }).click();

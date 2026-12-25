@@ -1,6 +1,6 @@
 # Sheet: more room above the action buttons
 
-Status: in review
+Status: done
 
 ## Goal
 

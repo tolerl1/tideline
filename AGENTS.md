@@ -309,5 +309,5 @@ React components and usage guidelines that apps install and build on.
 
 ## Not doing
 
-- App-specific tokens, charts, date pickers, icons beyond the small common set (D-126), visual
-  regression testing.
+- App-specific tokens, charts, icons beyond the small common set (D-126), visual regression testing.
+  (Date pickers are in: `Calendar` and `DateField`, D-561.)

@@ -6,7 +6,7 @@ import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
-import { hasTouch, isChromium, setMedia, setTouch } from "../../../test/emulate.js";
+import { hasTouch, isChromium, isIphone, setMedia, setTouch } from "../../../test/emulate.js";
 import { findIn } from "../../../test/find.js";
 import { colorsOf, setForcedColors, systemColor } from "../../../test/forced-colors.js";
 import {
@@ -90,7 +90,8 @@ async function enterGrid(): Promise<void> {
 }
 
 describe("size and parts (AC-5)", () => {
-  it.each([1280, 700, 400])(
+  // An emulated iPhone's pointer is always a finger: its 44px days are the touch test's, below.
+  it.skipIf(isIphone).each([1280, 700, 400])(
     "is 222px wide with 28px days and buttons in a %ipx window with a mouse",
     async (width) => {
       await page.viewport(width, 800);

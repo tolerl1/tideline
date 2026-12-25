@@ -1,6 +1,6 @@
 # DataTable Custom dates with DateField
 
-Status: building
+Status: in review
 
 ## Goal
 
@@ -90,4 +90,4 @@ D-592 to D-598 in `DECISIONS.md`.
 - [x] T3: `dateOptions` and the words — `DataTable.tsx`, `filter-text.ts`, `days.ts`, `src/index.ts`
 - [x] T4: Tests for computers, and existing tests moved to the device's field
 - [x] T5: Story, example and guideline
-- [ ] T6: `pnpm check`, review, pictures and the PR
+- [x] T6: `pnpm check`, review, pictures and the PR

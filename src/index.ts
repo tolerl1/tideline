@@ -26,6 +26,8 @@ export { Button } from "./components/button/Button.js";
 export type { ButtonProps, ButtonSize, ButtonVariant } from "./components/button/Button.js";
 export { Calendar } from "./components/calendar/Calendar.js";
 export type { CalendarProps, CalendarText } from "./components/calendar/Calendar.js";
+export { DateField } from "./components/calendar/DateField.js";
+export type { DateFieldProps, DateFieldText } from "./components/calendar/DateField.js";
 export { Card } from "./components/card/Card.js";
 export type { CardProps } from "./components/card/Card.js";
 export { DataTable } from "./components/data-table/DataTable.js";

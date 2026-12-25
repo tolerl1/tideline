@@ -13,6 +13,7 @@
 @import "./components/selection/selection.css";
 @import "./components/chips/chips.css";
 @import "./components/calendar/calendar.css";
+@import "./components/calendar/date-field.css";
 @import "./components/card/card.css";
 @import "./components/list/list.css";
 @import "./components/meter/meter.css";

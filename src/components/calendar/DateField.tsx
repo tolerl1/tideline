@@ -1,0 +1,660 @@
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ComponentPropsWithRef,
+  type FocusEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
+import { Input, type InputProps } from "../field/Input.js";
+import { InputButton } from "../field/InputButton.js";
+import { onScreenMoves } from "../floating.js";
+import { moveFocus, useLastInput } from "../focus.js";
+import { setRef } from "../set-ref.js";
+import {
+  Calendar,
+  CALENDAR_TEXT,
+  CalendarMonthContext,
+  type CalendarProps,
+  type CalendarText,
+} from "./Calendar.js";
+import { exampleDate, isAllowed, isDay, parseTyped, shortDate } from "./days.js";
+
+/** The date field's words, in English unless the app passes its own. The calendar's are among them. */
+export interface DateFieldText extends CalendarText {
+  /** The name of the button that opens and closes the calendar. */
+  openCalendar: string;
+  /** The calendar's name for screen readers, before the field's label: "Choose a date, Due". */
+  dialog: string;
+  /** The message under text that isn't a date. It gets an example in the locale's order, "12/28/2026". */
+  invalid: (example: string) => string;
+  /** The message under a date before `min`. It gets `min` as the field shows it, "Dec 1, 2026". */
+  tooEarly: (min: string) => string;
+  /** The message under a date after `max`. It gets `max` as the field shows it. */
+  tooLate: (max: string) => string;
+}
+
+/** The date field's English words. */
+const DATE_FIELD_TEXT: DateFieldText = {
+  ...CALENDAR_TEXT,
+  openCalendar: "Open the calendar",
+  dialog: "Choose a date",
+  invalid: (example) => `Enter a date like ${example}`,
+  tooEarly: (min) => `Enter ${min} or later`,
+  tooLate: (max) => `Enter ${max} or earlier`,
+};
+
+/** Props for `DateField`. The native `<input>` props that `Input` takes reach the visible field. */
+export interface DateFieldProps extends Omit<
+  ComponentPropsWithRef<"input">,
+  "value" | "defaultValue" | "onChange" | "min" | "max" | "type" | "placeholder"
+> {
+  /** The chosen day as `YYYY-MM-DD`, or `""` for none, when the app keeps it. */
+  value?: string;
+  /** The day chosen at first, when the field keeps it. A form's reset puts it back. */
+  defaultValue?: string;
+  /**
+   * Called with the new day as `YYYY-MM-DD`, or `""` when the field is emptied: on a pick, and for typed
+   * text on Enter and on leaving the field, never key by key.
+   */
+  onChange?: (value: string) => void;
+  /** The earliest day that can be picked or typed, as `YYYY-MM-DD`. */
+  min?: string;
+  /** The latest day that can be picked or typed. */
+  max?: string;
+  /** The first day of a range to shade in the calendar, such as another field's day. */
+  rangeStart?: string;
+  /** The last day of the range. */
+  rangeEnd?: string;
+  /** A day in the month the calendar shows first when the field is empty. Today's month unless set. */
+  defaultMonth?: string;
+  /**
+   * The day marked as today, picked by Today, and nearest to which a date typed without a year is
+   * read. The device's own day unless set.
+   */
+  today?: string;
+  /** The calendar's first column: `0` for Sunday (the default) to `6` for Saturday. */
+  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  /**
+   * The language and order of dates, such as `"en-GB"`: the names, what a chosen day shows as, whether
+   * typed 1/2 is January 2 or 1 February, and the message's example. `"en-US"` unless set.
+   */
+  locale?: string;
+  /** Any of the field's and the calendar's words, in place of the English ones. */
+  text?: Partial<DateFieldText>;
+  /** The words an empty field shows. */
+  placeholder?: string;
+  /** What a chosen day shows as, from its `YYYY-MM-DD`. The locale's "Dec 28, 2026" unless set. */
+  formatDate?: (value: string) => string;
+  /**
+   * Reads edited text before tideline does: returns the day as `YYYY-MM-DD`, or `null` to leave the
+   * text to tideline. For a `formatDate` whose text tideline can't read.
+   */
+  parseDate?: (text: string) => string | null;
+}
+
+/** Which field a device gets, or `pending` where no device is known yet: on a server. */
+type Kind = "pending" | "device" | "own";
+
+/** A device never changes what it is while a field is there. */
+const never = (): (() => void) => () => undefined;
+const unknown = (): Kind => "pending";
+
+/**
+ * tideline's own field is for a computer: a main pointer that is precise and can hover, on a device
+ * that isn't an iPhone, iPad or Android, whose own pickers are better with a finger (D-564). Asked
+ * through `useSyncExternalStore`, so a server never asks.
+ */
+function deviceKind(): Kind {
+  const computer =
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+    !CSS.supports("-webkit-touch-callout", "none") &&
+    !/Android/i.test(navigator.userAgent);
+  return computer ? "own" : "device";
+}
+
+/** The space to the field and to the window's edge, in px. */
+const GAP = 4;
+const EDGE = 8;
+
+/** Where an open calendar sits, chosen once per opening so it doesn't jump between months. */
+type Side = "below" | "above" | "beside" | "over";
+
+/** A field's name as a screen reader says it: its `aria-label`, or its label's words. */
+function nameOf(field: HTMLInputElement): string {
+  const own = field.getAttribute("aria-label");
+  if (own !== null && own.trim() !== "") {
+    return own.trim();
+  }
+  const [label] = field.labels ?? [];
+  if (label === undefined) {
+    return "";
+  }
+  // Without what screen readers skip, such as a required field's asterisk.
+  const words = label.cloneNode(true);
+  if (words instanceof HTMLElement) {
+    for (const hidden of words.querySelectorAll('[aria-hidden="true"]')) {
+      hidden.remove();
+    }
+  }
+  return (words.textContent ?? "").trim();
+}
+
+/** The height the calendar has in a month of six weeks, so a place chosen for it holds for any month. */
+function tallest(popup: HTMLElement): number {
+  // The first row is the weekdays' names.
+  const weeks = popup.querySelectorAll(".tl-calendar__week").length - 1;
+  const day = popup.querySelector<HTMLElement>(".tl-calendar__day")?.offsetHeight ?? 0;
+  return popup.offsetHeight + Math.max(0, 6 - weeks) * day;
+}
+
+/**
+ * Places the open calendar: 4px below the field at its start edge, or its end edge where that keeps it
+ * inside the panel or dialog the field is in; above with no room below; beside with room for neither;
+ * and in a window too small for any of these, over the field, scrolling within itself.
+ *
+ * @param root - The field's own element.
+ * @param box - The box people see as the field.
+ * @param popup - The open calendar's popover.
+ * @param chosen - The side chosen when it opened, if it has been.
+ * @returns The side it's on.
+ */
+function place(root: HTMLElement, box: HTMLElement, popup: HTMLElement, chosen: Side | null): Side {
+  popup.style.maxBlockSize = "";
+  const field = box.getBoundingClientRect();
+  const { clientWidth, clientHeight } = document.documentElement;
+  const width = popup.offsetWidth;
+  const height = tallest(popup);
+  const within = (at: number, size: number, screen: number): number =>
+    Math.max(EDGE, Math.min(at, screen - EDGE - size));
+
+  // The panel or dialog around the field says which edge; the window says the rest, since the calendar
+  // lies over them both.
+  const around = root.parentElement?.closest("[popover], dialog")?.getBoundingClientRect();
+  const from = Math.max(EDGE, around?.left ?? 0);
+  const to = Math.min(clientWidth - EDGE, around?.right ?? clientWidth);
+  const fits = (left: number): boolean => left >= from && left + width <= to;
+  const rtl = getComputedStyle(box).direction === "rtl";
+  const [start, end] = rtl ? [field.right - width, field.left] : [field.left, field.right - width];
+  const left = within(fits(start) || !fits(end) ? start : end, width, clientWidth);
+
+  const below = field.bottom + GAP + height <= clientHeight - EDGE;
+  const above = field.top - GAP - height >= EDGE;
+  const after = field.right + GAP + width <= clientWidth - EDGE;
+  const before = field.left - GAP - width >= EDGE;
+  const beside = height <= clientHeight - 2 * EDGE && (after || before);
+  const side = chosen ?? (below ? "below" : above ? "above" : beside ? "beside" : "over");
+
+  popup.style.bottom = "auto";
+  if (side === "below") {
+    popup.style.left = `${left}px`;
+    popup.style.top = `${field.bottom + GAP}px`;
+  } else if (side === "above") {
+    // From its foot, so a shorter month still touches the field.
+    popup.style.left = `${left}px`;
+    popup.style.top = "auto";
+    popup.style.bottom = `${clientHeight - field.top + GAP}px`;
+  } else if (side === "beside") {
+    const farther = rtl ? before || !after : !after && before;
+    popup.style.left = `${farther ? field.left - GAP - width : field.right + GAP}px`;
+    popup.style.top = `${within(field.top, height, clientHeight)}px`;
+  } else {
+    const room = clientHeight - 2 * EDGE;
+    popup.style.maxBlockSize = `${room}px`;
+    popup.style.left = `${left}px`;
+    popup.style.top = `${within(field.bottom + GAP, Math.min(height, room), clientHeight)}px`;
+  }
+  return side;
+}
+
+/** What's wrong with the typed text. */
+type Problem = "invalid" | "early" | "late";
+
+/** tideline's own field: a text box, a calendar button and the calendar in a popover. */
+function OwnField({
+  value: given,
+  defaultValue,
+  onChange,
+  min,
+  max,
+  rangeStart,
+  rangeEnd,
+  defaultMonth,
+  today,
+  weekStartsOn,
+  locale,
+  text,
+  placeholder,
+  formatDate,
+  parseDate,
+  name,
+  form,
+  disabled,
+  ref,
+  "aria-describedby": describedBy,
+  "aria-invalid": invalid,
+  ...rest
+}: Omit<DateFieldProps, "text" | "locale" | "weekStartsOn" | "placeholder"> & {
+  text: DateFieldText;
+  locale: string;
+  weekStartsOn: NonNullable<CalendarProps["weekStartsOn"]>;
+  placeholder: string;
+}): ReactNode {
+  const root = useRef<HTMLSpanElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const popup = useRef<HTMLDivElement>(null);
+  /** The side the open calendar is on. */
+  const side = useRef<Side | null>(null);
+  /** Set when a key or the button opens the calendar: focus goes into it. */
+  const enter = useRef(false);
+  const popupId = useId();
+  const messageId = useId();
+  useLastInput();
+
+  const [own, setOwn] = useState(isDay(defaultValue) ? defaultValue : "");
+  const value = given === undefined ? own : isDay(given) ? given : "";
+  /** The text while it's being edited; `null` while the field shows its value. */
+  const [draft, setDraft] = useState<string | null>(null);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const [open, setOpen] = useState(false);
+  /** The field's name, read as the calendar opens. */
+  const [label, setLabel] = useState("");
+
+  const show = (day: string): string => (formatDate ?? ((each) => shortDate(locale, each)))(day);
+  const shown = value === "" ? "" : show(value);
+
+  // A new value, whoever set it, is what the field shows: what was typed and its message go.
+  const [seen, setSeen] = useState(value);
+  if (seen !== value) {
+    setSeen(value);
+    setDraft(null);
+    setProblem(null);
+  }
+
+  /** What text reads as: a day, `""` for none, or `null`. The app's own reading comes first (D-570). */
+  const read = (typed: string): string | null => {
+    if (typed.trim() === "") {
+      return "";
+    }
+    const theirs = parseDate?.(typed);
+    const day = theirs ?? undefined;
+    return isDay(day) ? day : parseTyped(typed, { locale, today: today ?? "" });
+  };
+  const wrongWith = (day: string | null): Problem | null => {
+    if (day === null) {
+      return "invalid";
+    }
+    if (day === "" || isAllowed(day, min, max)) {
+      return null;
+    }
+    return isDay(min) && day < min ? "early" : "late";
+  };
+
+  const report = (day: string): void => {
+    setDraft(null);
+    setProblem(null);
+    if (day !== value) {
+      if (given === undefined) {
+        setOwn(day);
+      }
+      onChange?.(day);
+    }
+  };
+
+  /** Takes the typed text as the value, or says what's wrong with it (AC-16, AC-18, AC-21). */
+  const commit = (): void => {
+    // Text that wasn't edited, or was put back, stands for the value it shows, whatever its format.
+    if (draft === null || draft === shown) {
+      setDraft(null);
+      setProblem(null);
+      return;
+    }
+    const day = read(draft);
+    const wrong = wrongWith(day);
+    if (day === null || wrong !== null) {
+      setProblem(wrong);
+    } else {
+      report(day);
+    }
+  };
+  const leave = useEffectEvent(commit);
+
+  const message =
+    problem === "invalid"
+      ? text.invalid(exampleDate(locale))
+      : problem === "early" && isDay(min)
+        ? text.tooEarly(show(min))
+        : problem === "late" && isDay(max)
+          ? text.tooLate(show(max))
+          : "";
+
+  // A form the browser checks won't send text that isn't a date; a `noValidate` form asks the field.
+  useLayoutEffect(() => {
+    field.current?.setCustomValidity(message);
+  }, [message]);
+
+  // A form's reset puts back the first day, and drops what was typed.
+  useEffect(() => {
+    const stop = new AbortController();
+    document.addEventListener(
+      "reset",
+      (event) => {
+        if (event.target === field.current?.form && !event.defaultPrevented) {
+          setDraft(null);
+          setProblem(null);
+          setOwn(isDay(defaultValue) ? defaultValue : "");
+        }
+      },
+      { signal: stop.signal },
+    );
+    return () => stop.abort();
+  }, [defaultValue]);
+
+  const shut = (): void => {
+    setOpen(false);
+  };
+  /** Opens the calendar, or with it open, only moves focus into it. */
+  const reveal = (into: boolean): void => {
+    if (disabled === true) {
+      return;
+    }
+    if (open) {
+      if (into) {
+        moveFocus(popup.current?.querySelector<HTMLElement>('.tl-calendar__grid [tabindex="0"]'), {
+          preventScroll: true,
+        });
+      }
+      return;
+    }
+    enter.current = into;
+    setLabel(field.current === null ? "" : nameOf(field.current));
+    setOpen(true);
+  };
+
+  // The popover follows `open`: nothing else opens or closes it, so `aria-expanded` is always right.
+  useLayoutEffect(() => {
+    const [calendar, box, around] = [popup.current, field.current, root.current];
+    if (!open || calendar === null || box === null || around === null) {
+      return undefined;
+    }
+    const stop = new AbortController();
+    const { signal } = stop;
+    let timer = 0;
+    const settle = (): void => {
+      side.current = place(around, box.parentElement ?? box, calendar, side.current);
+    };
+    const start = (): void => {
+      calendar.showPopover();
+      side.current = null;
+      settle();
+      if (enter.current) {
+        enter.current = false;
+        moveFocus(calendar.querySelector<HTMLElement>('.tl-calendar__grid [tabindex="0"]'), {
+          preventScroll: true,
+        });
+      }
+    };
+    try {
+      start();
+    } catch {
+      // A browser can refuse while another popover is still closing: once more, a moment later.
+      timer = window.setTimeout(() => {
+        try {
+          start();
+        } catch {
+          setOpen(false);
+        }
+      });
+    }
+
+    const stopMoves = onScreenMoves(settle);
+    // A month with more weeks is taller.
+    const sized = new ResizeObserver(settle);
+    sized.observe(calendar);
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        // A tooltip that's showing takes its own Escape first.
+        if (event.key !== "Escape" || event.isComposing || event.defaultPrevented) {
+          return;
+        }
+        // This press is for the calendar only, not the panel or sheet the field may be in.
+        event.preventDefault();
+        event.stopPropagation();
+        moveFocus(box, { preventScroll: true });
+        setOpen(false);
+      },
+      { capture: true, signal },
+    );
+    document.addEventListener(
+      "pointerdown",
+      (event) => {
+        if (!(event.target instanceof Node) || !around.contains(event.target)) {
+          leave();
+          setOpen(false);
+        }
+      },
+      { capture: true, signal },
+    );
+    // Nothing closes a popover inside a panel or sheet that closes: it would show again with them.
+    const panel = around.parentElement?.closest("[popover]");
+    panel?.addEventListener(
+      "toggle",
+      (event) => {
+        if (event.target === panel && !panel.matches(":popover-open")) {
+          setOpen(false);
+        }
+      },
+      { signal },
+    );
+    around.closest("dialog")?.addEventListener("close", () => setOpen(false), { signal });
+
+    return () => {
+      window.clearTimeout(timer);
+      stop.abort();
+      stopMoves();
+      sized.disconnect();
+      if (calendar.matches(":popover-open")) {
+        calendar.hidePopover();
+      }
+    };
+  }, [open]);
+
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing) {
+      return;
+    }
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      reveal(true);
+    } else if (event.key === "Enter") {
+      commit();
+      if (open) {
+        // With the calendar open, Enter is for it: the form waits for the next one.
+        event.preventDefault();
+        shut();
+      }
+    } else if (event.key === "Tab" && open) {
+      shut();
+    }
+  };
+
+  const onBlur = (event: FocusEvent<HTMLSpanElement>): void => {
+    const next = event.relatedTarget;
+    const inside = (part: HTMLElement | null): boolean =>
+      next instanceof Node && part !== null && part.contains(next);
+    if (event.target === field.current) {
+      // Into the calendar isn't leaving: a day picked there replaces what was typed.
+      if (!inside(popup.current)) {
+        commit();
+      }
+    } else if (!inside(root.current)) {
+      commit();
+    }
+    // Focus that goes nowhere (to the page's text, another window) closes nothing.
+    if (next instanceof Element && !inside(root.current)) {
+      shut();
+    }
+  };
+
+  const pick = (day: string): void => {
+    // Focus first: the day it's on is about to go.
+    moveFocus(field.current, { preventScroll: true });
+    shut();
+    report(day);
+  };
+
+  // Only the props the app set: an absent one isn't the same as an undefined one to the calendar.
+  const calendar: CalendarProps = { value, onChange: pick, weekStartsOn, locale, text };
+  const optional = { min, max, rangeStart, rangeEnd, defaultMonth, today };
+  for (const key of ["min", "max", "rangeStart", "rangeEnd", "defaultMonth", "today"] as const) {
+    const day = optional[key];
+    if (day !== undefined) {
+      calendar[key] = day;
+    }
+  }
+
+  const preview = draft === null ? "" : (read(draft) ?? "");
+  const described = [describedBy, problem === null ? undefined : messageId]
+    .filter((part) => part !== undefined)
+    .join(" ");
+
+  return (
+    <span ref={root} className="tl-date-field" data-open={open ? "" : undefined} onBlur={onBlur}>
+      <Input
+        autoComplete="off"
+        autoCorrect="off"
+        autoCapitalize="none"
+        spellCheck={false}
+        {...rest}
+        ref={(node) => {
+          field.current = node;
+          setRef(ref, node);
+        }}
+        type="text"
+        form={form}
+        disabled={disabled}
+        placeholder={placeholder}
+        value={draft ?? shown}
+        aria-describedby={described === "" ? undefined : described}
+        aria-invalid={problem === null ? invalid : true}
+        onChange={(event) => {
+          const typed = event.currentTarget.value;
+          setDraft(typed);
+          // Text that's been put right loses its message at once; a new mistake waits for Enter.
+          if (problem !== null && (typed === shown || wrongWith(read(typed)) === null)) {
+            setProblem(null);
+          }
+        }}
+        onClick={(event) => {
+          rest.onClick?.(event);
+          reveal(false);
+        }}
+        onKeyDown={(event) => {
+          rest.onKeyDown?.(event);
+          if (!event.defaultPrevented) {
+            onKeyDown(event);
+          }
+        }}
+        end={
+          <InputButton
+            icon="calendar"
+            label={text.openCalendar}
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            aria-controls={popupId}
+            onClick={() => {
+              if (open) {
+                shut();
+              } else {
+                reveal(true);
+              }
+            }}
+          />
+        }
+      />
+      {name === undefined ? null : (
+        <input type="hidden" name={name} form={form} disabled={disabled} value={value} />
+      )}
+      <div
+        ref={popup}
+        id={popupId}
+        popover="manual"
+        role="dialog"
+        aria-label={label === "" ? text.dialog : `${text.dialog}, ${label}`}
+        className="tl-date-field__popup"
+        // A click on a part that takes no focus (the month's name) leaves focus here, inside the field,
+        // and not on a panel or sheet around it, which would read as leaving.
+        tabIndex={-1}
+      >
+        {open ? (
+          <CalendarMonthContext value={preview}>
+            <Calendar {...calendar} />
+          </CalendarMonthContext>
+        ) : null}
+      </div>
+      <p id={messageId} className="tl-date-field__message" aria-live="polite">
+        {message}
+      </p>
+    </span>
+  );
+}
+
+/** The device's own field takes the days and the native props, and reports a value, not an event. */
+function deviceProps({
+  onChange,
+  rangeStart: _rangeStart,
+  rangeEnd: _rangeEnd,
+  defaultMonth: _defaultMonth,
+  today: _today,
+  formatDate: _formatDate,
+  parseDate: _parseDate,
+  ...native
+}: Omit<DateFieldProps, "text" | "locale" | "weekStartsOn" | "placeholder">): InputProps {
+  return {
+    ...native,
+    type: "date",
+    onChange: (event) => onChange?.(event.currentTarget.value),
+  };
+}
+
+/**
+ * A field for one date. On a computer it's a text box that reads typed dates and opens tideline's
+ * calendar; a phone or tablet gets its own date picker, as `Input type="date"` does.
+ *
+ * @param props - See `DateFieldProps`.
+ * @returns The field.
+ */
+export function DateField({
+  weekStartsOn = 0,
+  locale = "en-US",
+  text,
+  placeholder = "Choose a date",
+  ...rest
+}: DateFieldProps): ReactNode {
+  // A server knows no device, and draws the device's field (D-565). It's decided once, as the field
+  // mounts: a mouse plugged in later changes nothing.
+  const device = useSyncExternalStore(never, deviceKind, unknown);
+  const [kind, setKind] = useState<Kind>("pending");
+  if (kind === "pending" && device !== "pending") {
+    setKind(device);
+  }
+
+  if (kind === "own") {
+    return (
+      <OwnField
+        {...rest}
+        weekStartsOn={weekStartsOn}
+        locale={locale}
+        text={{ ...DATE_FIELD_TEXT, ...text }}
+        placeholder={placeholder}
+      />
+    );
+  }
+  return <Input {...deviceProps(rest)} data-date-field={kind} placeholder={placeholder} />;
+}

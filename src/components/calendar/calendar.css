@@ -133,10 +133,10 @@
 }
 
 /*
- * The ring of a day in a range would lie on its neighbors' shading, where it's too faint in dark mode:
+ * A day's ring lies on its neighbors, and a range's shading there is too close to the ring in dark mode:
  * the gap inside the ring takes the calendar's own fill, which the ring always reads against.
  */
-.tl-calendar .tl-calendar__day[data-between]:focus-visible {
+.tl-calendar .tl-calendar__day:focus-visible {
   box-shadow: 0 0 0 2px var(--popover);
 }
 
@@ -174,6 +174,8 @@
 
   .tl-calendar .tl-calendar__day[data-between]:hover:not(:disabled, [data-chosen]) {
     background-color: color-mix(in oklab, var(--accent-soft), var(--foreground) 8%);
+    /* A neighboring month's muted number is too faint on the darker shading. */
+    color: var(--foreground);
   }
 
   .tl-calendar .tl-calendar__day[data-chosen]:hover:not(:disabled) {

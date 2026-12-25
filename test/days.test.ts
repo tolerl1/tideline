@@ -170,6 +170,31 @@ describe("days", () => {
     expect(monthTitle("de-DE", "2026-12-24")).toBe("Dezember 2026");
   });
 
+  it("names this calendar's months and years, whichever calendar the locale would use", () => {
+    // Thai counts years from another start, and Persian has other months.
+    expect(monthTitle("th-TH-u-nu-latn", "2026-12-24")).toContain("2026");
+    expect(monthTitle("fa-IR-u-nu-latn", "2026-12-24")).toContain("2026");
+    expect(fullDate("th-TH-u-nu-latn", "2026-12-28")).toContain("28");
+  });
+
+  it("uses a weekday's narrow name where the short one is the whole word", () => {
+    for (const name of weekdayNames("ar-EG", 0)) {
+      expect(name.short.length).toBeLessThanOrEqual(4);
+      expect(name.long.length).toBeGreaterThan(name.short.length);
+    }
+    expect(weekdayNames("fr-FR", 1)[0]?.short).toBe("lun");
+  });
+
+  it("leaves the places before the first day there is, and after the last, empty", () => {
+    const last = weeksOf("9999-12-31", 0).flat();
+    expect(last.filter((day) => day === "9999-12-31")).toHaveLength(1);
+    expect(last.at(-1)).toBe("");
+    expect(last).toHaveLength(35);
+    const first = weeksOf("0001-01-01", 0).flat();
+    expect(first.filter((day) => day === "0001-01-01")).toHaveLength(1);
+    expect(first[0]).toBe("");
+  });
+
   it("names the columns from the week's first day", () => {
     expect(weekdayNames("en-US", 0).map((name) => name.short)).toEqual([
       "Su",

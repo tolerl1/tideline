@@ -150,15 +150,18 @@ export function Calendar({
     }
   });
 
+  const { first, last } = monthEnds(cursor);
+
   const pick = (day: string): void => {
     if (given === undefined) {
       setOwn(day);
     }
-    setMoved(day === "" ? cursor : day);
+    // An app that sets the value may refuse the pick: only its answer shows another month.
+    const stays = day === "" || (given !== undefined && (day < first || day > last));
+    setMoved(stays ? cursor : day);
     onChange?.(day);
   };
 
-  const { first, last } = monthEnds(cursor);
   const earlier = addMonths(cursor, -1);
   const later = addMonths(cursor, 1);
   // At the first and last months there are, a month's step goes nowhere.
@@ -199,8 +202,12 @@ export function Calendar({
     }
     // The page mustn't scroll, even when the day can't move any further.
     event.preventDefault();
-    follow.current = true;
-    setMoved(hold(next));
+    const target = hold(next);
+    // A day that can't move draws nothing, so nothing would take the note to follow it.
+    if (target !== cursor) {
+      follow.current = true;
+      setMoved(target);
+    }
   };
 
   const hasRange = isDay(rangeStart) && isDay(rangeEnd) && rangeStart <= rangeEnd;
@@ -255,9 +262,17 @@ export function Calendar({
             </div>
           ))}
         </div>
-        {weeksOf(cursor, weekStartsOn).map((week) => (
-          <div key={week[0]} role="row" className="tl-calendar__week">
-            {week.map((day) => {
+        {weeksOf(cursor, weekStartsOn).map((week, weekIndex) => (
+          <div
+            key={week.find((day) => day !== "") ?? weekIndex}
+            role="row"
+            className="tl-calendar__week"
+          >
+            {week.map((day, dayIndex) => {
+              if (day === "") {
+                // Before the first day there is, or after the last.
+                return <div key={dayIndex} role="gridcell" />;
+              }
               const isEnd = hasRange && (day === rangeStart || day === rangeEnd);
               const lone = !hasRange && (day === rangeStart || day === rangeEnd) && isDay(day);
               const chosen = day === value || isEnd || lone;
@@ -299,7 +314,13 @@ export function Calendar({
           type="button"
           className="tl-calendar__action"
           disabled={value === ""}
-          onClick={() => pick("")}
+          onClick={(event) => {
+            // It's about to be switched off, and can't keep focus: the day takes it.
+            if (document.activeElement === event.currentTarget) {
+              moveFocus(grid.current?.querySelector<HTMLElement>('[tabindex="0"]'));
+            }
+            pick("");
+          }}
         >
           {text.clear}
         </button>

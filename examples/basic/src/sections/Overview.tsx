@@ -180,13 +180,21 @@ export function Overview({
           setDueOn({ day: dueDay, tasks });
         }
       },
-      // The overview's own alert says when the server doesn't answer.
-      () => undefined,
+      // As the figures do: the alert, and its "Try again" asks for both.
+      () => {
+        if (current) {
+          setSummary(null);
+          setFailed(true);
+        }
+      },
     );
     return () => {
       current = false;
     };
   }, [dueDay, project, shell.version, retries]);
+
+  // The card first shows with its day's tasks; a day taken away before then has none to wait for.
+  const waitingForDue = dueOn === null && dueDay !== "";
 
   // The button goes with the empty state, so focus goes to the chip it turned off.
   const showBlocked = (): void => {
@@ -243,11 +251,11 @@ export function Overview({
         </Alert>
       ) : (
         <Loading
-          loading={summary === null || dueOn === null}
+          loading={summary === null || waitingForDue}
           label="Loading the overview"
           placeholder={PLACEHOLDER}
         >
-          {summary === null || dueOn === null ? null : (
+          {summary === null || waitingForDue ? null : (
             <div className="example-stack">
               <StatRow>
                 <StatTile label="Open tasks" value={summary.open} />
@@ -294,8 +302,11 @@ export function Overview({
                         onChange={setDueDay}
                       />
                       {/* The last day's tasks stay until the picked day's arrive, as the figures do. */}
-                      <div aria-live="polite" aria-busy={dueDay !== "" && dueOn.day !== dueDay}>
-                        <DueOn day={dueDay === "" ? "" : dueOn.day} tasks={dueOn.tasks} />
+                      <div aria-live="polite" aria-busy={dueDay !== "" && dueOn?.day !== dueDay}>
+                        <DueOn
+                          day={dueDay === "" ? "" : (dueOn?.day ?? "")}
+                          tasks={dueOn?.tasks ?? []}
+                        />
                       </div>
                     </div>
                   </Card>

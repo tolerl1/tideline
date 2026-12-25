@@ -125,7 +125,8 @@ export function monthEnds(text: string): { first: string; last: string } {
 
 /**
  * The weeks a month's days fall in, each seven days long, with the neighboring months' days that
- * fill the first and last: four, five or six weeks, as the month needs.
+ * fill the first and last: four, five or six weeks, as the month needs. A place before year 1 or after
+ * year 9999 is `""`.
  *
  * @param text - Any day of the month.
  * @param weekStartsOn - The first column's day: 0 for Sunday to 6.
@@ -134,10 +135,14 @@ export function monthEnds(text: string): { first: string; last: string } {
 export function weeksOf(text: string, weekStartsOn: number): string[][] {
   const { first, last } = monthEnds(text);
   const lead = (weekdayOf(first) - weekStartsOn + 7) % 7;
-  const start = addDays(first, -lead);
   const count = Math.ceil((lead + Number(last.slice(8))) / 7);
+  // Counted from the first, which is always a day there is: the days before year 1 and after 9999 aren't.
   return Array.from({ length: count }, (_week, week) =>
-    Array.from({ length: 7 }, (_day, day) => addDays(start, week * 7 + day)),
+    Array.from({ length: 7 }, (_day, day) => {
+      const date = new Date(moment(first).getTime() + (week * 7 + day - lead) * DAY);
+      const year = date.getUTCFullYear();
+      return year < 1 || year > 9999 ? "" : textOf(date);
+    }),
   );
 }
 
@@ -179,8 +184,9 @@ function format(locale: string, options: Intl.DateTimeFormatOptions): Intl.DateT
   const key = `${locale}\u0000${JSON.stringify(options)}`;
   let made = formats.get(key);
   if (made === undefined) {
-    // The moments are UTC days, so the names are asked for in UTC too.
-    made = new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" });
+    // The moments are UTC days, so the names are asked for in UTC too. And the days are this calendar's,
+    // whichever one the locale would use by itself (Thai's years, Persian's months).
+    made = new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC", calendar: "gregory" });
     formats.set(key, made);
   }
   return made;
@@ -222,8 +228,10 @@ export function weekdayNames(
   return Array.from({ length: 7 }, (_each, index) => {
     const day = moment(addDays(sunday, (weekStartsOn + index) % 7));
     const short = format(locale, { weekday: "short" }).format(day).replace(/\.$/, "");
+    // Where the short name is the whole word (Arabic), the narrow one fits the column.
+    const fits = short.length > 4 ? format(locale, { weekday: "narrow" }).format(day) : short;
     return {
-      short: english ? short.slice(0, 2) : short,
+      short: english ? short.slice(0, 2) : fits,
       long: format(locale, { weekday: "long" }).format(day),
     };
   });

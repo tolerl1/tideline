@@ -64,7 +64,7 @@ const below = (
   found.filter(([, value]) => value < least).map(([name, value]) => `${name}: ${value.toFixed(2)}`);
 /** A calendar with every kind of day: this month's, a neighbor's, today, chosen and in a range. */
 const everyKind = async (): Promise<void> => {
-  await show({ defaultValue: "2026-12-10", rangeStart: "2026-11-30", rangeEnd: "2026-12-03" });
+  await show({ defaultValue: "2026-12-10", rangeStart: "2026-11-29", rangeEnd: "2026-12-03" });
 };
 /** Tab from the page to the grid's day, so the browser shows focus rings. */
 async function tabToGrid(lands: string): Promise<void> {
@@ -330,6 +330,36 @@ describe("picking (AC-7)", () => {
     await userEvent.click(button("June"));
     await expect.poll(title).toBe("June 2027");
     expect(day("2027-06-15").dataset.chosen).toBe("");
+  });
+
+  it("stays on the chosen day's month when the app refuses a neighboring month's day", async () => {
+    const onChange = vi.fn<(value: string) => void>();
+    await render(<Calendar today={TODAY} value="2026-12-28" onChange={onChange} />);
+    await userEvent.click(day("2027-01-02"));
+    await expect.poll(() => onChange.mock.calls).toEqual([["2027-01-02"]]);
+    expect(title()).toBe("December 2026");
+    expect(day("2026-12-28").dataset.chosen).toBe("");
+  });
+
+  it("Clear, pressed from the keyboard, hands focus to the grid's day as it switches off", async () => {
+    await show({ defaultValue: "2026-12-16" });
+    button("Clear").focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.poll(() => button("Clear").disabled).toBe(true);
+    await expect.poll(focusedDay).toBe("2026-12-16");
+  });
+
+  it("a key that can't move the day doesn't pull focus back to the grid later", async () => {
+    await show({ defaultValue: "2026-12-16" });
+    await enterGrid();
+    await userEvent.keyboard("{Home}");
+    await expect.poll(focusedDay).toBe("2026-12-13");
+    await userEvent.keyboard("{Home}");
+    button("Today").focus();
+    // Today's pick draws the calendar again: focus stays on the button.
+    await userEvent.keyboard("{Enter}");
+    await expect.poll(() => day(TODAY).dataset.chosen).toBe("");
+    expect(document.activeElement).toBe(button("Today"));
   });
 
   it("stays on the month it shows when the app empties the value", async () => {
@@ -708,7 +738,8 @@ describe("contrast and states (AC-27, AC-28)", () => {
     ["a neighboring month's day", "2027-01-01"],
     ["today", TODAY],
     ["the chosen day", "2026-12-10"],
-    ["a range's end in a neighboring month", "2026-11-30"],
+    ["a range's end in a neighboring month", "2026-11-29"],
+    ["a neighboring month's day in the range", "2026-11-30"],
     ["a day in the range", "2026-12-02"],
   ];
   const STATES = [[], ["hover"], ["active"]] as const;
@@ -846,6 +877,22 @@ describe("contrast and states (AC-27, AC-28)", () => {
     const style = getComputedStyle(day("2026-12-17"));
     expect(style.outlineOffset).toBe("2px");
     // The gap: a 2px spread in the calendar's fill, which the ring reads against at 3:1.
+    const gap = /^(rgba?\([^)]*\)) 0px 0px 0px 2px$/.exec(style.boxShadow)?.[1] ?? "none";
+    expect(paint(gap)).toEqual(resolveToken("popover"));
+    expect(contrast(paint(style.outlineColor), paint(gap))).toBeGreaterThanOrEqual(3);
+  });
+
+  it("a range's end, whose ring lies on the shaded day beside it, has the same gap", async () => {
+    root.setAttribute("data-palette", "olympic-coast");
+    root.setAttribute("data-theme", "dark");
+    await show({ rangeStart: "2026-12-14", rangeEnd: "2026-12-20" });
+    await tabToGrid(TODAY);
+    await userEvent.keyboard("{PageUp}{PageDown}");
+    const end = day("2026-12-20");
+    end.focus();
+    await expect.poll(focusedDay).toBe("2026-12-20");
+    const style = getComputedStyle(end);
+    expect(style.outlineStyle).toBe("solid");
     const gap = /^(rgba?\([^)]*\)) 0px 0px 0px 2px$/.exec(style.boxShadow)?.[1] ?? "none";
     expect(paint(gap)).toEqual(resolveToken("popover"));
     expect(contrast(paint(style.outlineColor), paint(gap))).toBeGreaterThanOrEqual(3);

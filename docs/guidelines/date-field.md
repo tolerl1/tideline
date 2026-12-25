@@ -72,7 +72,8 @@ sets a new value.
 - **Saving from a shortcut?** Typed text is taken on Enter, with or without Ctrl or Cmd, and on
   leaving the field. A save started any other way while the cursor is in the field should move focus
   out of it first.
-- **`onBlur`** on the text box comes after `onChange`, so a check on blur sees the new date.
+- **`onBlur`** is the text box's. It comes after `onChange`, so a check on blur sees the new date, and
+  not when focus only moves into the calendar.
 - **`required`, `disabled`, `readOnly` and the other `<input>` props** work as they do on an `Input`:
   a read-only field opens no calendar. Put the
   label, hint and your own error on its [`Field`](field.md).
@@ -163,5 +164,5 @@ button at its end. The message under it is in `--danger`, and the field's edge w
 3. **Don't show a second error for text that isn't a date.** The field shows its own. Keep the `Field`'s
    `error` for what only your app knows, such as a date that's already taken.
 4. **Set `min` and `max`** instead of refusing a date after it's chosen.
-5. **Don't use two fields' worth of rules for a range.** Give both the same `rangeStart` and `rangeEnd`,
-   and each one the other's date as its `max` or `min`.
+5. **For a range, use two fields.** Give both the same `rangeStart` and `rangeEnd`, and each the
+   other's date as its `max` or `min`.

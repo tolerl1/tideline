@@ -277,6 +277,12 @@ describe.skipIf(isIphone)("where the calendar opens (AC-22)", () => {
     await expect
       .poll(() => findIn(".tl-calendar__foot button:last-child").getBoundingClientRect().bottom)
       .toBeLessThanOrEqual(240 - 8 + 1);
+    // And it stays there: its own scroll doesn't count as the page moving, which would place it anew.
+    await pause();
+    expect(popupOf().scrollTop).toBeGreaterThan(0);
+    expect(
+      findIn(".tl-calendar__foot button:last-child").getBoundingClientRect().bottom,
+    ).toBeLessThanOrEqual(240 - 8 + 1);
   });
 
   it("opening, changing month, picking and closing never scroll the page or the box it's in", async () => {
@@ -401,6 +407,26 @@ describe.skipIf(isIphone)("what closes the calendar (AC-23)", () => {
     await pause();
     expect(panel().matches(":popover-open")).toBe(true);
     expect(document.activeElement).toBe(field("From"));
+  });
+
+  it("in a panel, the button closes the open calendar where a press gives a button no focus (Safari)", async () => {
+    await render(<TwoInAPanel />);
+    await openPanel();
+    const button = findIn('button[aria-label="Open the calendar"]', panel());
+    // The press itself must leave focus alone, or it would go to the panel and close the calendar
+    // before the click, which would then open it again.
+    const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+    button.dispatchEvent(down);
+    expect(down.defaultPrevented).toBe(true);
+    await userEvent.click(button);
+    await expect.poll(() => isOpen("From")).toBe(true);
+    await expect.poll(() => focusedDay()).toBeDefined();
+    await userEvent.click(button);
+    await expect.poll(() => isOpen("From")).toBe(false);
+    await pause();
+    expect(isOpen("From")).toBe(false);
+    expect(document.activeElement).toBe(field("From"));
+    expect(panel().matches(":popover-open")).toBe(true);
   });
 
   it("in a sheet, Escape closes only the calendar; a second one closes the sheet", async () => {

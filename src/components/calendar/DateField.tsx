@@ -12,6 +12,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { flushSync } from "react-dom";
 import { Input, type InputProps } from "../field/Input.js";
 import { InputButton } from "../field/InputButton.js";
 import { onScreenMoves } from "../floating.js";
@@ -176,6 +177,8 @@ function tallest(popup: HTMLElement): number {
  * @returns The side it's on.
  */
 function place(root: HTMLElement, box: HTMLElement, popup: HTMLElement, chosen: Side | null): Side {
+  // Measuring it at full height would put its own scroll back at the top.
+  const scrolled = popup.scrollTop;
   popup.style.maxBlockSize = "";
   const field = box.getBoundingClientRect();
   const { clientWidth, clientHeight } = document.documentElement;
@@ -220,6 +223,7 @@ function place(root: HTMLElement, box: HTMLElement, popup: HTMLElement, chosen: 
     popup.style.left = `${left}px`;
     popup.style.top = `${within(field.bottom + GAP, Math.min(height, room), clientHeight)}px`;
   }
+  popup.scrollTop = scrolled;
   return side;
 }
 
@@ -340,12 +344,14 @@ function OwnField({
   };
   const leave = useEffectEvent(commit);
 
+  // What's wrong now: limits the app has moved since may allow the text, or refuse it the other way.
+  const wrong = problem !== null && draft !== null ? wrongWith(read(draft)) : null;
   const message =
-    problem === "invalid"
+    wrong === "invalid"
       ? text.invalid(exampleDate(locale))
-      : problem === "early" && isDay(min)
+      : wrong === "early" && isDay(min)
         ? text.tooEarly(show(min))
-        : problem === "late" && isDay(max)
+        : wrong === "late" && isDay(max)
           ? text.tooLate(show(max))
           : "";
 
@@ -356,8 +362,7 @@ function OwnField({
 
   // A day picked in the server's field before this one took its place is the app's to know about.
   const early = useEffectEvent(() => {
-    const first = given ?? (isDay(defaultValue) ? defaultValue : "");
-    if (isDay(seed) && seed !== first) {
+    if (isDay(seed)) {
       onChange?.(seed);
     }
   });
@@ -479,7 +484,17 @@ function OwnField({
       },
       { signal },
     );
-    around.closest("dialog")?.addEventListener("close", () => setOpen(false), { signal });
+    const sheet = around.closest("dialog");
+    sheet?.addEventListener(
+      "close",
+      () => {
+        // The event comes a moment after it closes, when it may be open again.
+        if (!sheet.open) {
+          setOpen(false);
+        }
+      },
+      { signal },
+    );
 
     return () => {
       window.clearTimeout(timer);
@@ -497,10 +512,6 @@ function OwnField({
       return;
     }
     if (event.ctrlKey || event.metaKey) {
-      // An app's own shortcut that saves (Ctrl+Enter) finds the typed date already taken.
-      if (event.key === "Enter") {
-        commit();
-      }
       return;
     }
     if (event.key === "ArrowDown") {
@@ -537,8 +548,8 @@ function OwnField({
     const next = event.relatedTarget;
     if (!(next instanceof Node) || popup.current?.contains(next) !== true) {
       commit();
+      onFieldBlur?.(event);
     }
-    onFieldBlur?.(event);
   };
 
   /** Set by a press in the box: only a click that began there opens the calendar, not a label's. */
@@ -570,7 +581,7 @@ function OwnField({
   }
 
   const preview = draft === null ? "" : (read(draft) ?? "");
-  const described = [describedBy, problem === null ? undefined : messageId]
+  const described = [describedBy, wrong === null ? undefined : messageId]
     .filter((part) => part !== undefined)
     .join(" ");
 
@@ -595,7 +606,7 @@ function OwnField({
         placeholder={placeholder}
         value={draft ?? shown}
         aria-describedby={described === "" ? undefined : described}
-        aria-invalid={problem === null ? invalid : true}
+        aria-invalid={wrong === null ? invalid : true}
         onChange={(event) => {
           const typed = event.currentTarget.value;
           setDraft(typed);
@@ -612,6 +623,14 @@ function OwnField({
           }
         }}
         onKeyDown={(event) => {
+          // An app's own shortcut that saves (Ctrl+Enter) finds the typed date already taken.
+          if (
+            event.key === "Enter" &&
+            (event.ctrlKey || event.metaKey) &&
+            !event.nativeEvent.isComposing
+          ) {
+            flushSync(commit);
+          }
           rest.onKeyDown?.(event);
           if (!event.defaultPrevented) {
             onKeyDown(event);
@@ -625,8 +644,12 @@ function OwnField({
             aria-haspopup="dialog"
             aria-expanded={open}
             aria-controls={popupId}
+            // The press takes no focus: where a browser gives a pressed button none (Safari), it would
+            // go to a panel around the field, which reads as leaving and closes the calendar first.
+            onMouseDown={(event) => event.preventDefault()}
             onClick={() => {
               if (open) {
+                moveFocus(field.current, { preventScroll: true });
                 shut();
               } else {
                 reveal(true);
@@ -702,9 +725,12 @@ export function DateField({
   // the script ran isn't lost.
   const [typed, setTyped] = useState("");
   const served = useRef<HTMLInputElement>(null);
+  // What the server drew it with: the app may have set another value since, which then stands.
+  const [first] = useState(rest.value ?? rest.defaultValue ?? "");
   if (kind === "pending" && device !== "pending") {
     setKind(device);
-    setTyped(served.current?.value ?? "");
+    const now = served.current?.value ?? "";
+    setTyped(now === first ? "" : now);
   }
   const { ref } = rest;
   const merged = useCallback(

@@ -2,7 +2,7 @@
 // Where its calendar opens, and how it closes inside a panel or sheet, is DateFieldPopup's file.
 import "../../tokens.css";
 import "../../components.css";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { page, userEvent } from "vitest/browser";
@@ -373,6 +373,41 @@ describe("a page a server drew (AC-4)", () => {
       expect(asInput(host.querySelector('input[type="text"]')).value).toBe("Dec 30, 2026");
       expect(asInput(host.querySelector('input[type="hidden"]')).value).toBe("2026-12-30");
       await expect.poll(() => onChange.mock.calls).toEqual([["2026-12-30"]]);
+      root.unmount();
+      host.remove();
+    },
+  );
+
+  it.skipIf(isIphone)(
+    "a value the app sets as the page loads stands, over the one the server drew",
+    async () => {
+      const heard: string[] = [];
+      function Page(): React.ReactNode {
+        const [due, setDue] = useState("2026-12-10");
+        // As an app does with a saved draft it can only read in the browser.
+        useEffect(() => setDue("2027-01-05"), []);
+        return (
+          <DateField
+            aria-label="Due"
+            today={TODAY}
+            value={due}
+            onChange={(value) => {
+              heard.push(value);
+              setDue(value);
+            }}
+          />
+        );
+      }
+      const host = document.createElement("div");
+      document.body.append(host);
+      host.innerHTML = renderToString(<Page />);
+      const root = hydrateRoot(host, <Page />);
+      await expect.poll(() => host.querySelector('input[type="text"]')).not.toBeNull();
+      await expect
+        .poll(() => asInput(host.querySelector('input[type="text"]')).value)
+        .toBe("Jan 5, 2027");
+      await pause();
+      expect(heard).toEqual([]);
       root.unmount();
       host.remove();
     },
@@ -1272,14 +1307,55 @@ describe.skipIf(isIphone)("in a form (AC-26, AC-32)", () => {
     await userEvent.keyboard("12/28");
     await userEvent.click(page.getByRole("button", { name: "After" }));
     await expect.poll(() => seen).toEqual(["2026-12-28", "blur"]);
+    // Into the calendar isn't leaving the field: no blur for the app until focus goes elsewhere.
+    seen.length = 0;
+    field().focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.poll(focusedDay).toBe("2026-12-28");
+    await pause();
+    expect(seen).toEqual([]);
   });
 
-  it("takes the typed date on Ctrl+Enter too, for an app whose shortcut saves", async () => {
-    const onChange = await show();
+  it("takes the typed date on Ctrl+Enter before the app's own key handler, whose shortcut saves", async () => {
+    const saved: string[] = [];
+    function Page(): React.ReactNode {
+      const [due, setDue] = useState("");
+      const form = useRef<HTMLFormElement>(null);
+      return (
+        <form ref={form} onSubmit={(event) => event.preventDefault()}>
+          <DateField
+            aria-label="Due"
+            name="due"
+            today={TODAY}
+            value={due}
+            onChange={setDue}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && event.ctrlKey && form.current !== null) {
+                event.preventDefault();
+                const sent = new FormData(form.current).get("due");
+                saved.push(typeof sent === "string" ? sent : "");
+              }
+            }}
+          />
+        </form>
+      );
+    }
+    await render(<Page />);
     field().focus();
     await userEvent.keyboard("12/28");
     await userEvent.keyboard("{Control>}{Enter}{/Control}");
-    await expect.poll(() => onChange.mock.calls).toEqual([["2026-12-28"]]);
+    await expect.poll(() => saved).toEqual(["2026-12-28"]);
+    expect(field().value).toBe("Dec 28, 2026");
+  });
+
+  it("a message about a limit goes when the app moves the limit", async () => {
+    const screen = await render(<DateField aria-label="Due" today={TODAY} max="2026-12-31" />);
+    await enter("1/5/2027");
+    await expect.poll(message).toBe("Enter Dec 31, 2026 or earlier");
+    await screen.rerender(<DateField aria-label="Due" today={TODAY} max="2027-01-31" />);
+    await expect.poll(message).toBe("");
+    expect(field().getAttribute("aria-invalid")).toBeNull();
+    expect(field().validity.valid).toBe(true);
   });
 
   it("a read-only field opens no calendar and changes nothing", async () => {

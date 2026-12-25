@@ -254,6 +254,11 @@ describe("the locale's order and names (AC-17, AC-20)", () => {
       ...misread("es-ES", TODAY, "2027-03-03", ["mar 3", "3 mar"]),
       ...misread("es-ES", TODAY, "2026-05-05", ["mar, 5 may 2026"]),
       ...misread("es-ES", TODAY, "2026-05-03", ["mar, 3/5/2026", "martes 3/5/2026"]),
+      // Numbers joined into a date of their own are one: the word is then the weekday.
+      ...misread("es-ES", "2026-12-25", "2026-12-31", ["mar 31/12", "mar, 31/12"]),
+      ...misread("es-ES", "2026-12-25", "2026-11-12", ["mar 12/11", "martes 12/11"]),
+      ...misread("es-ES", "2026-12-25", "2012-03-05", ["5 mar 12"]),
+      ...misread("es-ES", "2026-12-25", "2026-03-03", ["mar 3/26"]),
       ...misread("fr-FR", TODAY, "2026-03-05", ["5 mars 2026", "mar. 5 mars 2026"]),
       ...misread("fr-FR", TODAY, "2026-05-05", ["mardi 5 mai 2026"]),
     ]).toEqual([]);
@@ -264,6 +269,29 @@ describe("the locale's order and names (AC-17, AC-20)", () => {
       ...misread("tr-TR", TODAY, DAY, ["28 ARALIK 2026", "28 Aralık 2026", "28 aralik 2026"]),
       ...misread("sv-SE", TODAY, DAY, ["28/12", "28/12/2026", "2026-12-28"]),
       ...misread("sv-SE", TODAY, null, ["12/28", "12/28/2026"]),
+      // Its `/` joins a day and month only, so a short year after them is still the year.
+      ...misread("sv-SE", TODAY, DAY, ["28/12/26", "26-12-28"]),
+    ]).toEqual([]);
+  });
+
+  it("reads a year-first date as year, month, day even where the locale's order is another", () => {
+    // Kyrgyz writes year, day, month.
+    expect([
+      ...misread("ky-KG", TODAY, "2026-12-11", ["2026-12-11"]),
+      ...misread("ky-KG", TODAY, DAY, ["2026-12-28", exampleDate("ky-KG")]),
+    ]).toEqual([]);
+  });
+
+  it("takes a word after the last number as no label for the numbers", () => {
+    // Hong Kong writes 11/12/2026 day first, and 2026年12月11日 year first.
+    expect([
+      ...misread("zh-HK", TODAY, "2026-12-11", [
+        "11/12/2026",
+        "11/12/2026星期五",
+        "11/12/2026 星期五",
+        "2026年12月11日",
+        "2026年12月11日星期五",
+      ]),
     ]).toEqual([]);
   });
 

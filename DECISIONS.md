@@ -1213,3 +1213,13 @@ the agent for the owner to review.
   right loses it at once while typing; a new mistake waits for Enter or for leaving. (agent's call)
 - D-587 The example's New task sheet draws a new Due field each time it closes, which drops text that
   wasn't a date; the guideline says to do so where a field outlives its form. (agent's call)
+- D-588 Only a press in the box opens the calendar: a click on the field's label moves the cursor there
+  and opens nothing, as a label does for any text box. (agent's call)
+- D-589 The app's `onBlur` runs after the typed date is reported, and Enter with Ctrl or Cmd takes the
+  text too, so a check on blur and a save shortcut see the new date. A `readOnly` field opens no
+  calendar. (agent's call)
+- D-590 A day put in the field a server drew, before a computer's own field takes its place, is kept
+  and reported once. (agent's call)
+- D-591 `2026-12-11` is year, month, day in every locale, also where the locale's own order with the
+  year first is another (Kyrgyz). Numbers joined by the mark a locale uses for a day and month only
+  (Swedish's `/`) are a day and month, with the year last. (agent's call)

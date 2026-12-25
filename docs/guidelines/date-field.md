@@ -69,7 +69,12 @@ sets a new value.
   }
   ```
 
-- **`required`, `disabled` and the other `<input>` props** work as they do on an `Input`. Put the
+- **Saving from a shortcut?** Typed text is taken on Enter, with or without Ctrl or Cmd, and on
+  leaving the field. A save started any other way while the cursor is in the field should move focus
+  out of it first.
+- **`onBlur`** on the text box comes after `onChange`, so a check on blur sees the new date.
+- **`required`, `disabled`, `readOnly` and the other `<input>` props** work as they do on an `Input`:
+  a read-only field opens no calendar. Put the
   label, hint and your own error on its [`Field`](field.md).
 - **Text typed and then abandoned stays in the field.** Where the field outlives its form, such as in a
   sheet that stays on the page while closed, give it a new `key` when the form closes.
@@ -81,8 +86,10 @@ sets a new value.
 On an iPhone, an iPad, an Android device, and anything whose main pointer is a finger, the field is the
 device's own, exactly as an `Input` with `type="date"`: see "Dates and times" in [Input](input.md).
 tideline's calendar never opens there, and a tap never brings up a keyboard. `value`, `onChange`,
-`min`, `max`, `name` and `placeholder` work the same; the range, `today`, `formatDate` and `parseDate`
-have nothing to act on.
+`name` and `placeholder` work the same; the range, `today`, `formatDate` and `parseDate` have nothing
+to act on. `min` and `max` are the browser's there: its picker keeps to them, but a date outside them
+that it lets through still reaches `onChange`, and the browser marks the field invalid in place of
+tideline's message. Check the range where you save.
 
 A page a server draws starts as the device's field everywhere, since a server can't know the device. On
 a computer it becomes the text box as the page loads, with the same words, icon, size and value, so
@@ -113,7 +120,8 @@ nothing moves.
 
 ## Behavior
 
-- **A click anywhere in the field opens the calendar,** and the cursor stays in the text, so people can
+- **A click anywhere in the box opens the calendar** (a click on its label only moves the cursor
+  there), and the cursor stays in the text, so people can
   type straight away. The calendar follows what's typed: it shows the month of the date so far.
 - **A pick** fills the field, closes the calendar and puts focus back in the text. So do Clear and
   Today.

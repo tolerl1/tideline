@@ -190,7 +190,7 @@ tapped before the script runs.
 
 ## Decisions
 
-D-561 to D-587 in `DECISIONS.md`.
+D-561 to D-591 in `DECISIONS.md`.
 
 ## Tasks
 

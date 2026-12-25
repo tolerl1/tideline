@@ -47,8 +47,13 @@ const fieldBox = (name = "Due"): DOMRect => {
   }
   return group.getBoundingClientRect();
 };
-const popupOf = (name = "Due"): HTMLElement =>
-  findIn(".tl-date-field__popup", field(name).closest(".tl-date-field") ?? document);
+const popupOf = (name = "Due"): HTMLElement => {
+  const own = field(name).closest(".tl-date-field");
+  if (own === null) {
+    throw new Error("no date field");
+  }
+  return findIn(".tl-date-field__popup", own);
+};
 const isOpen = (name = "Due"): boolean => popupOf(name).matches(":popover-open");
 const day = (text: string): HTMLElement => findIn(`.tl-calendar__day[data-day="${text}"]`);
 const title = (): string => findIn(".tl-calendar__title").textContent;
@@ -176,6 +181,28 @@ describe.skipIf(isIphone)("where the calendar opens (AC-22)", () => {
       expect(second.top - fieldBox("To").bottom).toBeCloseTo(4, 0);
     });
 
+    it("is at the end edge to stay inside the sheet the field is in", async () => {
+      await page.viewport(1000, 700);
+      root.setAttribute("dir", dir);
+      await render(
+        <Sheet open onClose={() => undefined} title="Dates">
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
+            <DateField aria-label="From" today={TODAY} />
+            <DateField aria-label="To" today={TODAY} />
+          </div>
+        </Sheet>,
+      );
+      await expect.poll(sheetOpen).toBe(true);
+      await expect.poll(() => findIn("dialog").getAnimations({ subtree: true }).length).toBe(0);
+      const around = findIn("dialog").getBoundingClientRect();
+      // Two calendars side by side wouldn't fit the sheet: the second ends where its field ends.
+      expect(around.width).toBeLessThan(fieldBox("To").width + 222 + 222);
+      const second = await openIt("To");
+      expect(endGap(second, fieldBox("To"))).toBeCloseTo(0, 0);
+      expect(second.left).toBeGreaterThanOrEqual(around.left);
+      expect(second.right).toBeLessThanOrEqual(around.right);
+    });
+
     it("is above the field when there's no room below", async () => {
       await page.viewport(1000, 700);
       await placed({ bottom: "40px", insetInlineStart: "300px" }, {}, dir);
@@ -267,14 +294,16 @@ describe.skipIf(isIphone)("where the calendar opens (AC-22)", () => {
       </div>,
     );
     const scroller = findIn('[data-testid="box"]');
+    // The field's top is cut off by the box's edge: focus that scrolled to it would show here.
     window.scrollTo(0, 180);
-    scroller.scrollTop = 90;
+    scroller.scrollTop = 130;
     await pause();
     const at = (): number[] => [window.scrollX, window.scrollY, scroller.scrollTop];
     const before = at();
-    expect(before).toEqual([0, 180, 90]);
+    expect(before).toEqual([0, 180, 130]);
+    expect(fieldBox().top).toBeLessThan(scroller.getBoundingClientRect().top);
 
-    field().focus();
+    field().focus({ preventScroll: true });
     await userEvent.keyboard("{ArrowDown}");
     await expect.poll(focusedDay).toBe("2026-12-10");
     await userEvent.keyboard("{PageDown}");
@@ -286,10 +315,21 @@ describe.skipIf(isIphone)("where the calendar opens (AC-22)", () => {
     await userEvent.keyboard("{Enter}");
     await expect.poll(() => isOpen()).toBe(false);
     await expect.poll(() => document.activeElement).toBe(field());
-    await userEvent.click(field());
-    await expect.poll(() => isOpen()).toBe(true);
+    await pause();
+    expect(at()).toEqual(before);
+    // Escape from the calendar, and Today, put focus back in the field without a scroll too.
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.poll(() => focusedDay()).toBeDefined();
     await userEvent.keyboard("{Escape}");
     await expect.poll(() => isOpen()).toBe(false);
+    await expect.poll(() => document.activeElement).toBe(field());
+    await pause();
+    expect(at()).toEqual(before);
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.poll(() => focusedDay()).toBeDefined();
+    findIn(".tl-calendar__foot button:last-child").click();
+    await expect.poll(() => isOpen()).toBe(false);
+    await expect.poll(() => field().value).toBe("Dec 24, 2026");
     await pause();
     expect(at()).toEqual(before);
   });
@@ -518,9 +558,9 @@ describe.skipIf(isIphone)("inside a panel and a sheet (AC-25)", () => {
     const around = panel().getBoundingClientRect();
     // It hangs below the panel's foot, and every day there can be reached.
     expect(popup.bottom).toBeGreaterThan(around.bottom);
-    const last = [...document.querySelectorAll<HTMLElement>(".tl-calendar__day")].at(-1);
+    const last = findIn(".tl-calendar__week:last-child .tl-calendar__day");
     const today = findIn(".tl-calendar__foot button:last-child");
-    for (const part of [last ?? today, today]) {
+    for (const part of [last, today]) {
       const box = part.getBoundingClientRect();
       expect(box.top).toBeGreaterThan(around.bottom);
       expect(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)).toBe(

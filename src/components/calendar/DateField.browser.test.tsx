@@ -143,6 +143,7 @@ describe("which field a device gets (AC-1)", () => {
     expect(field().type).toBe("date");
   });
 
+  // Only Chromium can turn a mouse into a finger while a page is open (`setTouch`).
   it.runIf(isChromium)("is decided once: a finger that comes later changes nothing", async () => {
     const screen = await render(<DateField aria-label="Due" today={TODAY} />);
     expect(field().type).toBe("text");
@@ -162,19 +163,21 @@ describe("which field a device gets (AC-1)", () => {
           min="2026-12-01"
           max="2026-12-31"
           disabled
+          required
           placeholder="Pick a day"
         />
       </Field>,
     );
     const input = field();
-    expect([input.type, input.name, input.value, input.min, input.max, input.disabled]).toEqual([
-      "date",
-      "due",
-      "2026-12-28",
-      "2026-12-01",
-      "2026-12-31",
-      true,
-    ]);
+    expect([
+      input.type,
+      input.name,
+      input.value,
+      input.min,
+      input.max,
+      input.disabled,
+      input.required,
+    ]).toEqual(["date", "due", "2026-12-28", "2026-12-01", "2026-12-31", true, true]);
     expect(input.labels?.[0]?.textContent).toContain("Due");
     expect(input.getAttribute("aria-required")).toBe("true");
     const hint = document.getElementById(input.getAttribute("aria-describedby") ?? "");
@@ -355,6 +358,34 @@ describe("a page a server drew (AC-4)", () => {
       host.remove();
     },
   );
+
+  it.skipIf(isIphone)(
+    "keeps a day picked in the server's field before the script ran, and tells the app",
+    async () => {
+      const onChange = vi.fn<(value: string) => void>();
+      const host = document.createElement("div");
+      document.body.append(host);
+      const app = <DateField aria-label="Due" name="due" today={TODAY} onChange={onChange} />;
+      host.innerHTML = renderToString(app);
+      asInput(host.querySelector("input")).value = "2026-12-30";
+      const root = hydrateRoot(host, app);
+      await expect.poll(() => host.querySelector('input[type="text"]')).not.toBeNull();
+      expect(asInput(host.querySelector('input[type="text"]')).value).toBe("Dec 30, 2026");
+      expect(asInput(host.querySelector('input[type="hidden"]')).value).toBe("2026-12-30");
+      await expect.poll(() => onChange.mock.calls).toEqual([["2026-12-30"]]);
+      root.unmount();
+      host.remove();
+    },
+  );
+
+  it.skipIf(isIphone)("while it has focus, the server's empty field shows what's typed", () => {
+    const { host } = served({});
+    const input = asInput(host.querySelector("input"));
+    input.focus();
+    expect(getComputedStyle(input).color).not.toBe("rgba(0, 0, 0, 0)");
+    expect(getComputedStyle(findIn(".tl-input__placeholder", host)).visibility).toBe("hidden");
+    host.remove();
+  });
 
   it.skipIf(isIphone)("a filled one shows its date, not the words", () => {
     const { host } = served({ defaultValue: "2026-12-28" });
@@ -1217,6 +1248,65 @@ describe.skipIf(isIphone)("in a form (AC-26, AC-32)", () => {
     );
     await userEvent.click(findIn("label"));
     await expect.poll(() => document.activeElement).toBe(field());
+    await pause();
+    expect(isOpen()).toBe(false);
+    // A click in the box itself still opens it.
+    await userEvent.click(field());
+    await expect.poll(isOpen).toBe(true);
+  });
+
+  it("tells the app of a blur after the typed date, so a check on blur sees the new one", async () => {
+    const seen: string[] = [];
+    await render(
+      <>
+        <DateField
+          aria-label="Due"
+          today={TODAY}
+          onChange={(value) => seen.push(value)}
+          onBlur={() => seen.push("blur")}
+        />
+        <button type="button">After</button>
+      </>,
+    );
+    await userEvent.click(field());
+    await userEvent.keyboard("12/28");
+    await userEvent.click(page.getByRole("button", { name: "After" }));
+    await expect.poll(() => seen).toEqual(["2026-12-28", "blur"]);
+  });
+
+  it("takes the typed date on Ctrl+Enter too, for an app whose shortcut saves", async () => {
+    const onChange = await show();
+    field().focus();
+    await userEvent.keyboard("12/28");
+    await userEvent.keyboard("{Control>}{Enter}{/Control}");
+    await expect.poll(() => onChange.mock.calls).toEqual([["2026-12-28"]]);
+  });
+
+  it("a read-only field opens no calendar and changes nothing", async () => {
+    const onChange = await show({ readOnly: true, defaultValue: "2026-12-10" });
+    expect(field().readOnly).toBe(true);
+    expect(opener().matches(":disabled")).toBe(true);
+    await userEvent.click(field());
+    await userEvent.keyboard("{ArrowDown}");
+    await pause();
+    expect(isOpen()).toBe(false);
+    expect(calendars()).toBe(0);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(field().value).toBe("Dec 10, 2026");
+  });
+
+  it("names the calendar after a field named with aria-labelledby", async () => {
+    await render(
+      <>
+        <span id="due-words">Due back</span>
+        <DateField aria-labelledby="due-words" today={TODAY} />
+      </>,
+    );
+    await userEvent.click(field());
+    await expect.poll(isOpen).toBe(true);
+    expect(page.getByRole("dialog", { name: "Choose a date, Due back" }).elements()).toHaveLength(
+      1,
+    );
   });
 
   it("passes ref, id, class, handlers and other attributes to the text box", async () => {

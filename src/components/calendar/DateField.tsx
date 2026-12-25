@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useEffectEvent,
   useId,
@@ -125,24 +126,34 @@ const EDGE = 8;
 /** Where an open calendar sits, chosen once per opening so it doesn't jump between months. */
 type Side = "below" | "above" | "beside" | "over";
 
+/** An element's words, without what screen readers skip, such as a required field's asterisk. */
+function wordsOf(element: Element | null | undefined): string {
+  const words = element?.cloneNode(true);
+  if (!(words instanceof HTMLElement)) {
+    return "";
+  }
+  for (const hidden of words.querySelectorAll('[aria-hidden="true"]')) {
+    hidden.remove();
+  }
+  return words.textContent.trim();
+}
+
 /** A field's name as a screen reader says it: its `aria-label`, or its label's words. */
 function nameOf(field: HTMLInputElement): string {
+  // As the browser names the field: `aria-labelledby` first, then `aria-label`, then its label.
+  const named = (field.getAttribute("aria-labelledby") ?? "")
+    .split(/\s+/)
+    .map((id) => (id === "" ? "" : wordsOf(field.ownerDocument.getElementById(id))))
+    .filter((words) => words !== "")
+    .join(" ");
+  if (named !== "") {
+    return named;
+  }
   const own = field.getAttribute("aria-label");
   if (own !== null && own.trim() !== "") {
     return own.trim();
   }
-  const [label] = field.labels ?? [];
-  if (label === undefined) {
-    return "";
-  }
-  // Without what screen readers skip, such as a required field's asterisk.
-  const words = label.cloneNode(true);
-  if (words instanceof HTMLElement) {
-    for (const hidden of words.querySelectorAll('[aria-hidden="true"]')) {
-      hidden.remove();
-    }
-  }
-  return (words.textContent ?? "").trim();
+  return wordsOf(field.labels?.[0]);
 }
 
 /** The height the calendar has in a month of six weeks, so a place chosen for it holds for any month. */
@@ -235,7 +246,10 @@ function OwnField({
   name,
   form,
   disabled,
+  readOnly,
   ref,
+  onBlur: onFieldBlur,
+  seed,
   "aria-describedby": describedBy,
   "aria-invalid": invalid,
   ...rest
@@ -244,6 +258,8 @@ function OwnField({
   locale: string;
   weekStartsOn: NonNullable<CalendarProps["weekStartsOn"]>;
   placeholder: string;
+  /** A day put in the field a server drew, before this one took its place. */
+  seed: string;
 }): ReactNode {
   const root = useRef<HTMLSpanElement>(null);
   const field = useRef<HTMLInputElement>(null);
@@ -256,7 +272,7 @@ function OwnField({
   const messageId = useId();
   useLastInput();
 
-  const [own, setOwn] = useState(isDay(defaultValue) ? defaultValue : "");
+  const [own, setOwn] = useState(isDay(seed) ? seed : isDay(defaultValue) ? defaultValue : "");
   const value = given === undefined ? own : isDay(given) ? given : "";
   /** The text while it's being edited; `null` while the field shows its value. */
   const [draft, setDraft] = useState<string | null>(null);
@@ -338,6 +354,17 @@ function OwnField({
     field.current?.setCustomValidity(message);
   }, [message]);
 
+  // A day picked in the server's field before this one took its place is the app's to know about.
+  const early = useEffectEvent(() => {
+    const first = given ?? (isDay(defaultValue) ? defaultValue : "");
+    if (isDay(seed) && seed !== first) {
+      onChange?.(seed);
+    }
+  });
+  useEffect(() => {
+    early();
+  }, []);
+
   // A form's reset puts back the first day, and drops what was typed.
   useEffect(() => {
     const stop = new AbortController();
@@ -360,7 +387,7 @@ function OwnField({
   };
   /** Opens the calendar, or with it open, only moves focus into it. */
   const reveal = (into: boolean): void => {
-    if (disabled === true) {
+    if (disabled === true || readOnly === true) {
       return;
     }
     if (open) {
@@ -466,7 +493,14 @@ function OwnField({
   }, [open]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing) {
+    if (event.altKey || event.nativeEvent.isComposing) {
+      return;
+    }
+    if (event.ctrlKey || event.metaKey) {
+      // An app's own shortcut that saves (Ctrl+Enter) finds the typed date already taken.
+      if (event.key === "Enter") {
+        commit();
+      }
       return;
     }
     if (event.key === "ArrowDown") {
@@ -488,12 +522,8 @@ function OwnField({
     const next = event.relatedTarget;
     const inside = (part: HTMLElement | null): boolean =>
       next instanceof Node && part !== null && part.contains(next);
-    if (event.target === field.current) {
-      // Into the calendar isn't leaving: a day picked there replaces what was typed.
-      if (!inside(popup.current)) {
-        commit();
-      }
-    } else if (!inside(root.current)) {
+    // The text box takes its own text as it's left, before the app hears of the blur (`leaveBox`).
+    if (event.target !== field.current && !inside(root.current)) {
       commit();
     }
     // Focus that goes nowhere (to the page's text, another window) closes nothing.
@@ -501,6 +531,26 @@ function OwnField({
       shut();
     }
   };
+
+  const leaveBox = (event: FocusEvent<HTMLInputElement>): void => {
+    // Into the calendar isn't leaving: a day picked there replaces what was typed.
+    const next = event.relatedTarget;
+    if (!(next instanceof Node) || popup.current?.contains(next) !== true) {
+      commit();
+    }
+    onFieldBlur?.(event);
+  };
+
+  /** Set by a press in the box: only a click that began there opens the calendar, not a label's. */
+  const pressed = useRef(false);
+
+  const merged = useCallback(
+    (node: HTMLInputElement | null): void => {
+      field.current = node;
+      setRef(ref, node);
+    },
+    [ref],
+  );
 
   const pick = (day: string): void => {
     // Focus first: the day it's on is about to go.
@@ -532,13 +582,16 @@ function OwnField({
         autoCapitalize="none"
         spellCheck={false}
         {...rest}
-        ref={(node) => {
-          field.current = node;
-          setRef(ref, node);
-        }}
+        ref={merged}
         type="text"
         form={form}
         disabled={disabled}
+        readOnly={readOnly}
+        onBlur={leaveBox}
+        onPointerDown={(event) => {
+          rest.onPointerDown?.(event);
+          pressed.current = true;
+        }}
         placeholder={placeholder}
         value={draft ?? shown}
         aria-describedby={described === "" ? undefined : described}
@@ -553,7 +606,10 @@ function OwnField({
         }}
         onClick={(event) => {
           rest.onClick?.(event);
-          reveal(false);
+          if (pressed.current) {
+            pressed.current = false;
+            reveal(false);
+          }
         }}
         onKeyDown={(event) => {
           rest.onKeyDown?.(event);
@@ -565,6 +621,7 @@ function OwnField({
           <InputButton
             icon="calendar"
             label={text.openCalendar}
+            disabled={readOnly === true}
             aria-haspopup="dialog"
             aria-expanded={open}
             aria-controls={popupId}
@@ -641,14 +698,28 @@ export function DateField({
   // mounts: a mouse plugged in later changes nothing.
   const device = useSyncExternalStore(never, deviceKind, unknown);
   const [kind, setKind] = useState<Kind>("pending");
+  // What the field a server drew holds as a computer's own takes its place: a day picked there before
+  // the script ran isn't lost.
+  const [typed, setTyped] = useState("");
+  const served = useRef<HTMLInputElement>(null);
   if (kind === "pending" && device !== "pending") {
     setKind(device);
+    setTyped(served.current?.value ?? "");
   }
+  const { ref } = rest;
+  const merged = useCallback(
+    (node: HTMLInputElement | null): void => {
+      served.current = node;
+      setRef(ref, node);
+    },
+    [ref],
+  );
 
   if (kind === "own") {
     return (
       <OwnField
         {...rest}
+        seed={typed}
         weekStartsOn={weekStartsOn}
         locale={locale}
         text={{ ...DATE_FIELD_TEXT, ...text }}
@@ -656,5 +727,7 @@ export function DateField({
       />
     );
   }
-  return <Input {...deviceProps(rest)} data-date-field={kind} placeholder={placeholder} />;
+  return (
+    <Input {...deviceProps(rest)} ref={merged} data-date-field={kind} placeholder={placeholder} />
+  );
 }

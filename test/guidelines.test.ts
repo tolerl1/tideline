@@ -1103,6 +1103,14 @@ describe("the charts guideline (D-496, D-497)", () => {
   });
 });
 
+describe("the date field's guideline", () => {
+  it("says how a form that checks itself asks the field (AC-19)", () => {
+    const text = flat("date-field");
+    expect(text).toContain("`noValidate`");
+    expect(text).toContain("checkValidity()");
+  });
+});
+
 describe("the guideline on what tideline doesn't include", () => {
   const text = flat("not-included");
 

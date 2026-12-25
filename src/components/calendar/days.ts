@@ -273,6 +273,11 @@ interface Reading {
   labelled: Part[];
   /** Whether the year comes before the day beside a month's name, as in "2026年12月28日". */
   yearBeforeDay: boolean;
+  /**
+   * What stands between the numbers of a month and day but not in a whole date of numbers: Swedish's
+   * `/`, in 28/12 beside 2026-12-28. Numbers joined by one are a day and month, whatever follows.
+   */
+  pairOnly: Set<string>;
 }
 
 /**
@@ -354,6 +359,7 @@ function read(locale: string): Reading {
     monthFirst: false,
     labelled: [],
     yearBeforeDay: false,
+    pairOnly: new Set(),
   };
   // The digits Arabic and Persian are written with, whichever locale is asked for.
   for (const zero of [0x0660, 0x06f0]) {
@@ -409,6 +415,10 @@ function read(locale: string): Reading {
   reading.order = types(written(NUMBERS));
   const pair = types(written({ month: "numeric", day: "numeric" }));
   reading.monthFirst = pair.indexOf("month") < pair.indexOf("day");
+  const whole = new Set(between(written(NUMBERS)));
+  reading.pairOnly = new Set(
+    between(written({ month: "numeric", day: "numeric" })).filter((mark) => !whole.has(mark)),
+  );
   const short = written(SHORT);
   const named = types(short);
   reading.yearBeforeDay = named.indexOf("year") < named.indexOf("day");
@@ -416,6 +426,11 @@ function read(locale: string): Reading {
     ? named
     : reading.order;
   return reading;
+}
+
+/** The characters a format puts between its parts. */
+function between(parts: Intl.DateTimeFormatPart[]): string[] {
+  return parts.flatMap((part) => (part.type === "literal" ? Array.from(part.value.trim()) : []));
 }
 
 /** A locale's reading, or English's for a locale the browser doesn't know how to name. */
@@ -552,12 +567,14 @@ function inOrder(order: Part[], numbers: TypedNumber[]): string | null {
  *
  * @param order - The order of three numbers.
  * @param monthFirst - The order of two.
+ * @param pairMark - Whether they're joined as the locale joins a day and month only (28/12/26).
  */
 function numbersRead(
   order: Part[],
   monthFirst: boolean,
   numbers: TypedNumber[],
   today: string,
+  pairMark = false,
 ): string | null {
   const [first, second, third] = numbers;
   if (first === undefined || second === undefined || numbers.length > 3) {
@@ -568,12 +585,12 @@ function numbersRead(
     return month.size > 2 ? null : nearestDay(month.value, day, today);
   }
   if (first.size === 4) {
-    // The locale's own order where it starts with the year (Kyrgyz's is year, day, month), and
-    // 2026-12-28 in every locale.
+    // 2026-12-28 in every locale, then the locale's own order where that isn't a date (Kyrgyz's is
+    // year, day, month).
     const own = order[0] === "year" ? inOrder(order, numbers) : null;
-    return own ?? inOrder(YEAR_FIRST, numbers);
+    return inOrder(YEAR_FIRST, numbers) ?? own;
   }
-  if (order[0] === "year" && third.size === 4) {
+  if (order[0] === "year" && (third.size === 4 || pairMark)) {
     // A year-first locale's month and day, with the year typed last.
     return inOrder(monthFirst ? ["month", "day", "year"] : ["day", "month", "year"], numbers);
   }
@@ -626,22 +643,33 @@ export function parseTyped(
   const folded = fold(typed).replace(/\p{Nd}/gu, (digit) => reading.digits.get(digit) ?? digit);
   const numbers: TypedNumber[] = [];
   const words: Named = { months: new Set(), either: new Set() };
-  // Whether a word comes right after a number, as "月" does in "12月".
-  let labelled = false;
+  // How many numbers came before each word that follows one directly, as "月" does in "12月".
+  const follows: number[] = [];
+  // The marks that join two numbers with nothing else between them, as "/" does in 3/5.
+  const joins = new Set<string>();
   let afterNumber = false;
+  let mark: string | null = null;
   for (const [, digits, word, other] of folded.matchAll(TOKEN)) {
     if (digits !== undefined) {
+      if (mark !== null) {
+        joins.add(mark);
+      }
       numbers.push({ value: Number(digits), size: digits.length });
     } else if (word !== undefined) {
-      labelled ||= afterNumber;
+      if (afterNumber) {
+        follows.push(numbers.length);
+      }
       if (!takeWord(reading, lettersOf(word), words)) {
         return null;
       }
     } else if (other !== undefined && !/\s/u.test(other) && !reading.separators.has(other)) {
       return null;
     }
+    mark = other !== undefined && !/\s/u.test(other) && afterNumber ? other : null;
     afterNumber = digits !== undefined;
   }
+  // A word after the last number only (a weekday after 11/12/2026) labels nothing.
+  const labelled = follows.some((count) => count < numbers.length);
   // Spanish's "mar" is both Tuesday and March: it's the month only where no other word is one, and
   // where the numbers beside it make a date with it ("mar 3", but not "mar, 3/5/2026").
   const sure = words.months.size > 0;
@@ -654,12 +682,15 @@ export function parseTyped(
     month !== undefined && named.length === 1
       ? nameRead(reading, month, numbers, options.today)
       : null;
-  if (sure || withName !== null) {
+  if (sure) {
     return withName;
   }
   const order = labelled ? reading.labelled : reading.order;
   const monthFirst = labelled ? order.indexOf("month") < order.indexOf("day") : reading.monthFirst;
-  return numbersRead(order, monthFirst, numbers, options.today);
+  const pairMark = [...joins].some((each) => reading.pairOnly.has(each));
+  const plain = numbersRead(order, monthFirst, numbers, options.today, pairMark);
+  // Numbers joined into a date of their own ("mar 31/12") are one, and the word is the weekday.
+  return joins.size > 0 ? (plain ?? withName) : (withName ?? plain);
 }
 
 /**

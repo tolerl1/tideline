@@ -68,7 +68,8 @@
     inline-size: 100%;
   }
 
-  .tl-input-picker[data-empty] > [data-date-field="pending"] {
+  /* Not while it has focus: a date being typed there shows, and the words make way for it. */
+  .tl-input-picker[data-empty] > [data-date-field="pending"]:not(:focus) {
     color: transparent;
   }
 
@@ -93,7 +94,8 @@
     pointer-events: none;
   }
 
-  .tl-input-picker[data-empty]:has(> [data-date-field="pending"]) > .tl-input__placeholder {
+  .tl-input-picker[data-empty]:has(> [data-date-field="pending"]:not(:focus))
+    > .tl-input__placeholder {
     visibility: visible;
   }
 

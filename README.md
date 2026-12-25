@@ -98,6 +98,7 @@ props, and the guideline.
 | `Checkbox`                      | Say yes or no to one thing, or choose any number from a list                     | [Checkbox](docs/guidelines/checkbox.md)                  |
 | `ChoiceChip`, `ChoiceChipGroup` | Turn one choice on or off, such as a filter, or choose one from a set of chips   | [ChoiceChip](docs/guidelines/choice-chip.md)             |
 | `DataTable`                     | Show many records to sort, search, filter and select, on wide screens and phones | [DataTable](docs/guidelines/data-table.md)               |
+| `DateField`                     | Ask for a date in a form, typed or picked from a calendar                        | [DateField](docs/guidelines/date-field.md)               |
 | `EmptyState`                    | Say that there's nothing to show yet, and help people add the first item         | [Empty state](docs/guidelines/empty-state.md)            |
 | `Field`                         | Give a control a label, hint, and error                                          | [Field](docs/guidelines/field.md)                        |
 | `FieldGroup`                    | Space fields evenly, or put short ones side by side                              | [FieldGroup](docs/guidelines/field-group.md)             |

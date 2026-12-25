@@ -487,6 +487,7 @@ describe("the sidebar", () => {
           "Calendar",
           "Checkbox",
           "ChoiceChip",
+          "DateField",
           "Field",
           "FieldGroup",
           "FieldSeparator",

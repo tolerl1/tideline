@@ -309,6 +309,13 @@ React components and usage guidelines that apps install and build on.
   the page shows keeps what it had, with no placeholder: a check counts placeholders drawn after the first load.
 - `Calendar` reads the device's day with `useSyncExternalStore`, whose server snapshot is `""` (D-573): anything
   new that depends on today must draw without it.
+- A click on a part that takes no focus moves focus to the nearest focusable parent, which inside a `Popover` or
+  `Sheet` is the panel itself: a popup that closes when focus leaves it needs `tabindex="-1"` (D-585).
+- A test's `<form>` that submits without `preventDefault` reloads the test page, and every later test fails.
+- A contrast test "on the page" needs a box with `background: var(--background)`: the test page's own body is
+  white in every mode.
+- `DateField` draws the device's field until it knows the device (D-565), and its tests of the text box skip the
+  emulated iPhone run: a check that must hold on both reads `data-date-field`.
 
 ## Owner-only steps
 
@@ -319,4 +326,4 @@ React components and usage guidelines that apps install and build on.
 ## Not doing
 
 - App-specific tokens, charts, icons beyond the small common set (D-126), visual regression testing.
-  (Date pickers are in: `Calendar`, and `DateField` comes next, D-561.)
+  (Date pickers are in: `Calendar` and `DateField`, D-561.)

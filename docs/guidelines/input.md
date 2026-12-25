@@ -58,9 +58,17 @@ import { Input, InputButton } from "@tolerl1/tideline";
 `type="date"`, `"time"`, `"datetime-local"` and `"month"` give the browser's own picker field. Its value
 is plain text: `2027-01-05`, `09:30`, `2027-01-05T09:30` or `2027-01`.
 
+For a date, use a [`DateField`](date-field.md): on a computer it's a text box with tideline's calendar, and
+on phones and tablets it's this field. `type="date"` by itself gives the browser's field on every device.
+
 ```tsx
-<Field label="Due">
-  <Input type="date" name="due" value={due} onChange={(event) => setDue(event.target.value)} />
+<Field label="Starts at">
+  <Input
+    type="time"
+    name="start"
+    value={start}
+    onChange={(event) => setStart(event.target.value)}
+  />
 </Field>
 ```
 

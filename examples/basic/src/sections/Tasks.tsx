@@ -2,6 +2,7 @@ import {
   Alert,
   Button,
   ChoiceChipGroup,
+  DateField,
   Field,
   FieldGroup,
   Icon,
@@ -13,10 +14,10 @@ import {
   Textarea,
   Tooltip,
 } from "@tolerl1/tideline";
-import { useState, type FormEvent, type RefObject } from "react";
+import { useRef, useState, type FormEvent, type RefObject } from "react";
 import type { Shell } from "../App";
 import { addTask, resetTasks } from "../server";
-import { PRIORITIES, PROJECTS, dayFrom, type Priority } from "../tasks";
+import { PRIORITIES, PROJECTS, TODAY, dayFrom, type Priority } from "../tasks";
 import { TaskTable } from "./TaskTable";
 
 /** Marks a field as its sheet's starting place: React's `autoFocus` does nothing in a sheet. */
@@ -40,10 +41,14 @@ function NewTaskSheet({
   const [error, setError] = useState<string | undefined>(undefined);
   const [failed, setFailed] = useState(false);
   const [saving, setSaving] = useState(false);
+  const dueField = useRef<HTMLInputElement>(null);
+  /** Counts the times the form closed: a new Due field each time drops text that wasn't a date. */
+  const [closed, setClosed] = useState(0);
 
   const close = (): void => {
     setTitle("");
     setNotes("");
+    setClosed((count) => count + 1);
     setError(undefined);
     setFailed(false);
     onClose();
@@ -54,6 +59,11 @@ function NewTaskSheet({
     if (title.trim() === "") {
       setError("Give the task a title.");
       event.currentTarget.querySelector<HTMLInputElement>('input[name="title"]')?.focus();
+      return;
+    }
+    // The form checks itself (`noValidate`), so it asks the field: text that isn't a date isn't saved.
+    if (dueField.current?.checkValidity() === false) {
+      dueField.current.focus();
       return;
     }
     setFailed(false);
@@ -128,11 +138,13 @@ function NewTaskSheet({
               </Select>
             </Field>
             <Field label="Due">
-              <Input
+              <DateField
+                key={closed}
+                ref={dueField}
                 name="due"
-                type="date"
+                today={TODAY}
                 value={due}
-                onChange={(event) => setDue(event.target.value)}
+                onChange={setDue}
               />
             </Field>
           </FieldGroup>

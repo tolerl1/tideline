@@ -259,22 +259,60 @@ describe("the built example", () => {
     expect(rules).toMatch(/\.tl-input__picker-icon\{[^}]*display:block/);
   });
 
-  it("draws Due in the New task sheet as a picker field, with its words and icon", () =>
+  it("draws Due in the New task sheet as the device's picker field on a touch screen, with its words and icon", () =>
+    using(
+      390,
+      async ({ page }) => {
+        await go(page, "Tasks");
+        await rowsLoaded(page);
+        await page.getByRole("button", { name: "New task" }).click();
+        const sheet = page.getByRole("dialog", { name: "New task" });
+        await sheet.waitFor();
+        const due = sheet.locator('input[name="due"]');
+        expect(
+          await due.evaluate((input) => [
+            input.parentElement?.getAttribute("data-picker"),
+            input.parentElement?.querySelector(".tl-input__placeholder")?.textContent,
+            input.parentElement?.querySelector(".tl-input__picker-icon")?.tagName,
+            input.hasAttribute("placeholder"),
+          ]),
+        ).toEqual(["date", "Choose a date", "svg", false]);
+        // The device's own field and picker: tideline's calendar is never there (AC-3).
+        expect(await due.getAttribute("type")).toBe("date");
+        expect(await due.inputValue()).toBe("2026-12-27");
+        expect(await page.locator(".tl-calendar, .tl-date-field").count()).toBe(0);
+      },
+      true,
+    ));
+
+  it("draws Due there as a text box with tideline's calendar on a computer, at any width (AC-30)", () =>
     using(390, async ({ page }) => {
       await go(page, "Tasks");
       await rowsLoaded(page);
       await page.getByRole("button", { name: "New task" }).click();
       const sheet = page.getByRole("dialog", { name: "New task" });
       await sheet.waitFor();
-      const due = sheet.locator('input[name="due"]');
-      expect(
-        await due.evaluate((input) => [
-          input.parentElement?.getAttribute("data-picker"),
-          input.parentElement?.querySelector(".tl-input__placeholder")?.textContent,
-          input.parentElement?.querySelector(".tl-input__picker-icon")?.tagName,
-          input.hasAttribute("placeholder"),
-        ]),
-      ).toEqual(["date", "Choose a date", "svg", false]);
+      const due = sheet.getByRole("textbox", { name: "Due" });
+      await expect.poll(async () => due.inputValue()).toBe("Dec 27, 2026");
+      expect(await sheet.locator('input[name="due"]').inputValue()).toBe("2026-12-27");
+      await due.click();
+      const calendar = page.getByRole("dialog", { name: "Choose a date, Due" });
+      await calendar.waitFor();
+      // The example's own today, not the device's.
+      expect(await calendar.locator("[data-today]").getAttribute("data-day")).toBe("2026-12-20");
+      // It lies over the sheet, inside the window, uncut.
+      const [box, width] = await Promise.all([
+        calendar.boundingBox(),
+        page.evaluate(() => document.documentElement.clientWidth),
+      ]);
+      expect(box?.width).toBe(222);
+      expect(box?.x).toBeGreaterThanOrEqual(0);
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width);
+      await calendar.getByRole("button", { name: "Monday, December 28, 2026" }).click();
+      await expect.poll(async () => calendar.isVisible()).toBe(false);
+      await expect.poll(async () => due.inputValue()).toBe("Dec 28, 2026");
+      expect(await sheet.locator('input[name="due"]').inputValue()).toBe("2026-12-28");
+      expect(await sheet.isVisible()).toBe(true);
     }));
 });
 
@@ -771,6 +809,44 @@ describe("Tasks", () => {
       await sheet.getByRole("button", { name: "Add task" }).click();
       await expect.poll(async () => sheet.isVisible()).toBe(false);
       await toastSays(page, 'Added "Water the plants".');
+    }));
+
+  it("doesn't save while Due isn't a date, and drops that text when the sheet closes (AC-30)", () =>
+    using(1280, async ({ page }) => {
+      await go(page, "Tasks");
+      await rowsLoaded(page);
+      await page.getByRole("button", { name: "New task" }).click();
+      const sheet = page.getByRole("dialog", { name: "New task" });
+      await sheet.waitFor();
+      await page.keyboard.type("Sweep the porch");
+      const due = sheet.getByRole("textbox", { name: "Due" });
+      await due.fill("13/45");
+      await sheet.getByRole("button", { name: "Add task" }).click();
+      await expect
+        .poll(async () => sheet.getByText("Enter a date like 12/28/2026").count())
+        .toBe(1);
+      expect(await due.getAttribute("aria-invalid")).toBe("true");
+      await expect
+        .poll(async () => page.evaluate(() => document.activeElement?.getAttribute("aria-invalid")))
+        .toBe("true");
+      expect(await sheet.isVisible()).toBe(true);
+      // Cancel, and the next sheet starts with the date the app kept.
+      await sheet.getByRole("button", { name: "Cancel" }).click();
+      await expect.poll(async () => sheet.isVisible()).toBe(false);
+      await page.getByRole("button", { name: "New task" }).click();
+      await sheet.waitFor();
+      await expect.poll(async () => due.inputValue()).toBe("Dec 27, 2026");
+      expect(await sheet.getByText("Enter a date like 12/28/2026").count()).toBe(0);
+      // A typed date and Enter: the calendar closes on the first, and the form saves on the second.
+      await sheet.getByRole("textbox", { name: "Title" }).fill("Sweep the porch");
+      await due.click();
+      await due.fill("12/29");
+      await page.keyboard.press("Enter");
+      await expect.poll(async () => due.inputValue()).toBe("Dec 29, 2026");
+      expect(await sheet.isVisible()).toBe(true);
+      await page.keyboard.press("Enter");
+      await expect.poll(async () => sheet.isVisible()).toBe(false);
+      await toastSays(page, 'Added "Sweep the porch".');
     }));
 
   it("explains the table's keys in a popover, and resets the tasks from the ⋯ menu", () =>

@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { isIphone } from "../../test/emulate.js";
 import { sequentially, whileForced } from "../../test/states.js";
 import { Button, type ButtonVariant } from "./button/Button.js";
+import { DateField } from "./calendar/DateField.js";
 import { ChoiceChip } from "./chips/ChoiceChip.js";
 import { PickerChip } from "./chips/PickerChip.js";
 import { SegmentedControl } from "./chips/SegmentedControl.js";
@@ -75,6 +76,7 @@ describe("disabled controls", () => {
           ]}
         />
         <Input aria-label="Name" disabled data-testid="control" />
+        <DateField aria-label="Due" disabled data-testid="control" />
         <Textarea aria-label="Note" disabled data-testid="control" />
         <Select aria-label="Size" disabled data-testid="control">
           <option>Small</option>
@@ -85,7 +87,7 @@ describe("disabled controls", () => {
       ...screen.getByTestId("control").elements(),
       screen.getByRole("button", { name: "Name" }).element(),
     ];
-    expect(controls).toHaveLength(VARIANTS.length + 7);
+    expect(controls).toHaveLength(VARIANTS.length + 8);
     const changed = await sequentially(controls, async (control) => {
       const rest = look(control);
       const hovered = await whileForced(control, ["hover"], () => look(control));

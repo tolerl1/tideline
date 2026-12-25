@@ -11,7 +11,7 @@ tideline covers the parts most pages share. When it doesn't have what you need, 
 | You need                             | Use                                                                                                    |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------ |
 | A chart                              | Your own chart library, with tideline's colors: see [Charts](charts.md).                               |
-| A date or time field                 | An [`Input`](input.md) with `type="date"`, `"time"` or `"datetime-local"`.                             |
+| A date or time field                 | A [`DateField`](date-field.md) for a date. An [`Input`](input.md) with `type="time"` for a time.       |
 | A file, color or range control       | The browser's `<input>` with `type="file"`, `"color"` or `"range"`, and `accent-color: var(--accent)`. |
 | Suggestions while typing             | An `Input` with the browser's `<datalist>`.                                                            |
 | A section that opens and closes      | The browser's `<details>` and `<summary>`.                                                             |
@@ -21,14 +21,14 @@ tideline covers the parts most pages share. When it doesn't have what you need, 
 | An icon for something in your app    | Your own `<svg>`, drawn to match: see [Icon](icon.md).                                                 |
 | An avatar, breadcrumbs, a code block | Your own, from tokens.                                                                                 |
 
-A date field is a field like any other. To pick a day from a month that stays on the page, tideline has
-[`Calendar`](calendar.md).
+A date field is a field like any other: tideline has [`DateField`](date-field.md) for a date in a form,
+and [`Calendar`](calendar.md) for a day picked from a month that stays on the page.
 
 ```tsx
-import { Field, Input } from "@tolerl1/tideline";
+import { DateField, Field } from "@tolerl1/tideline";
 
 <Field label="Due" hint="Leave it empty if there's no deadline.">
-  <Input type="date" name="due" min="2026-01-01" />
+  <DateField name="due" min="2026-01-01" />
 </Field>;
 ```
 

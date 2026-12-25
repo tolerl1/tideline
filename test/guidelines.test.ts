@@ -297,6 +297,7 @@ describe("the choosing guideline", () => {
       "ChoiceChipGroup choice-chip.md",
       "PickerChip picker-chip.md",
       "PickerSheet picker-sheet.md",
+      "Calendar calendar.md",
       "Menu menu.md",
     ]);
     expect(text.match(/^\| -+/gm)).toHaveLength(1);
@@ -1105,10 +1106,12 @@ describe("the guideline on what tideline doesn't include", () => {
   const text = flat("not-included");
 
   it("says what to use for each missing part", () => {
-    for (const part of ["A chart", "A date or time picker", "A bar for work in progress"]) {
+    for (const part of ["A chart", "A date or time field", "A bar for work in progress"]) {
       expect(read("not-included")).toMatch(new RegExp(`^\\| ${part} +\\| \\S`, "m"));
     }
     expect(text).toContain('`type="date"`');
+    // tideline has a calendar of its own (D-561): the page points to it.
+    expect(read("not-included")).toContain("[`Calendar`](calendar.md)");
     expect(text).toContain("Use the browser's own control");
     expect(text).toContain("Build your own from tideline's tokens");
   });

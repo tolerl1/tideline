@@ -2,6 +2,7 @@ import {
   Alert,
   Badge,
   Button,
+  Calendar,
   Card,
   ChoiceChip,
   EmptyState,
@@ -20,8 +21,8 @@ import {
 } from "@tolerl1/tideline";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { Shell } from "../App";
-import { fetchSummary, type Summary } from "../server";
-import { PROJECTS, type Task } from "../tasks";
+import { fetchDueOn, fetchSummary, type Summary } from "../server";
+import { PROJECTS, TODAY, type Task } from "../tasks";
 import { STATUS_TONES, TaskStatus } from "../TaskStatus";
 
 const ALL = "all";
@@ -91,6 +92,32 @@ function DueList({
   );
 }
 
+/** One day's tasks beside the calendar that picked it, or a line that says there are none. */
+function DueOn({ day, tasks }: { day: string; tasks: Task[] }) {
+  if (day === "") {
+    return <p className="example-note">Pick a day to see what's due.</p>;
+  }
+  if (tasks.length === 0) {
+    return <p className="example-note">Nothing is due on {shortDate(day)}.</p>;
+  }
+  return (
+    <List aria-label={`Due on ${shortDate(day)}`}>
+      {tasks.map((task) => {
+        const tone = STATUS_TONES[task.status];
+        return (
+          <ListRow
+            key={task.id}
+            title={task.title}
+            {...(tone === undefined
+              ? { trailing: <Badge>{task.status}</Badge> }
+              : { trailing: <TaskStatus status={task.status} />, trailingTone: tone })}
+          />
+        );
+      })}
+    </List>
+  );
+}
+
 /** The figures, while they load: the same shapes, as placeholders. */
 const PLACEHOLDER = (
   <div className="example-stack">
@@ -115,6 +142,9 @@ export function Overview({
   const [failed, setFailed] = useState(false);
   const [retries, setRetries] = useState(0);
   const hideChip = useRef<HTMLButtonElement>(null);
+  // The day the "Due on" calendar shows tasks for: the example's own today at first.
+  const [dueDay, setDueDay] = useState(TODAY);
+  const [dueOn, setDueOn] = useState<{ day: string; tasks: Task[] } | null>(null);
 
   useEffect(() => {
     let current = true;
@@ -137,6 +167,26 @@ export function Overview({
       current = false;
     };
   }, [project, shell.version, retries]);
+
+  // After the figures' own request, so it's theirs that "Make the next request fail" fails.
+  useEffect(() => {
+    if (dueDay === "") {
+      return undefined;
+    }
+    let current = true;
+    fetchDueOn(dueDay, project === ALL ? null : project).then(
+      (tasks) => {
+        if (current) {
+          setDueOn({ day: dueDay, tasks });
+        }
+      },
+      // The overview's own alert says when the server doesn't answer.
+      () => undefined,
+    );
+    return () => {
+      current = false;
+    };
+  }, [dueDay, project, shell.version, retries]);
 
   // The button goes with the empty state, so focus goes to the chip it turned off.
   const showBlocked = (): void => {
@@ -192,8 +242,12 @@ export function Overview({
           The server didn't answer. Try again in a moment.
         </Alert>
       ) : (
-        <Loading loading={summary === null} label="Loading the overview" placeholder={PLACEHOLDER}>
-          {summary === null ? null : (
+        <Loading
+          loading={summary === null || dueOn === null}
+          label="Loading the overview"
+          placeholder={PLACEHOLDER}
+        >
+          {summary === null || dueOn === null ? null : (
             <div className="example-stack">
               <StatRow>
                 <StatTile label="Open tasks" value={summary.open} />
@@ -215,20 +269,37 @@ export function Overview({
                 </Alert>
               ) : null}
               <div className="example-cards">
-                <Card title="This week's hours" headingLevel={2}>
-                  <div className="example-amount">
-                    <span id="hours-name">Hours done</span>
-                    <span>
-                      {summary.weekHoursDone} of {summary.weekHours} h
-                    </span>
-                  </div>
-                  <Meter
-                    aria-labelledby="hours-name"
-                    value={summary.weekHoursDone}
-                    max={Math.max(summary.weekHours, 1)}
-                    valueText={`${summary.weekHoursDone} of ${summary.weekHours} hours done`}
-                  />
-                </Card>
+                <div className="example-column">
+                  <Card title="This week's hours" headingLevel={2}>
+                    <div className="example-amount">
+                      <span id="hours-name">Hours done</span>
+                      <span>
+                        {summary.weekHoursDone} of {summary.weekHours} h
+                      </span>
+                    </div>
+                    <Meter
+                      aria-labelledby="hours-name"
+                      value={summary.weekHoursDone}
+                      max={Math.max(summary.weekHours, 1)}
+                      valueText={`${summary.weekHoursDone} of ${summary.weekHours} hours done`}
+                    />
+                  </Card>
+                  <Card title="Due on" headingLevel={2}>
+                    <div className="example-column">
+                      {/* The example's own today, so the dot and Today match its made-up tasks. */}
+                      <Calendar
+                        aria-label="Due on"
+                        today={TODAY}
+                        value={dueDay}
+                        onChange={setDueDay}
+                      />
+                      {/* The last day's tasks stay until the picked day's arrive, as the figures do. */}
+                      <div aria-live="polite" aria-busy={dueDay !== "" && dueOn.day !== dueDay}>
+                        <DueOn day={dueDay === "" ? "" : dueOn.day} tasks={dueOn.tasks} />
+                      </div>
+                    </div>
+                  </Card>
+                </div>
                 <Card
                   title="Due soon"
                   headingLevel={2}

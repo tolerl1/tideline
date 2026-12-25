@@ -69,29 +69,29 @@ and, as on `Input`: `name`, `form`, `required`, `disabled`, `id`, `ref` (the vis
   window's width. On `pointer: coarse` these are 44px tall and the calendar is up to 334px wide. In a
   narrower box the columns narrow to fit and nothing is cut off, down to a card on a 320px screen
   (columns about 32px wide there). The month and year are centered text between two arrow buttons, the
-  only buttons for changing month. The edge is `--border`; no lines inside. Test:
+  only buttons for changing month. The edge is `--border`; no lines inside. Test: `Calendar.browser.test.tsx` › size and parts (AC-5)
 - AC-6: February 2026, April 2026 and August 2026 show 4, 5 and 6 rows from Sunday. February 2024 has a
   29th and 2026 doesn't. With `weekStartsOn={1}` the first column is Monday. Neighboring months' days
-  fill the first and last rows. Test:
+  fill the first and last rows. Test: `Calendar.browser.test.tsx` › months (AC-6); `test/days.test.ts` › lays a month out in 4, 5 or 6 weeks, knows leap years
 - AC-7: Picking a day, in this month or a neighboring one, reports it once. Today reports today. Clear
   reports `""`, and is disabled with no value. After a pick, Today or a new `value`, the calendar shows
-  the chosen day's month; after Clear it stays on the month shown. Test:
+  the chosen day's month; after Clear it stays on the month shown. Test: `Calendar.browser.test.tsx` › picking (AC-7)
 - AC-8: A day before `min` or after `max` can't be picked or focused. Today is disabled when today is
   outside them, and an arrow is disabled when its whole month is. When the day that would take focus is
-  outside them, the calendar shows and focuses the nearest allowed day. Test:
+  outside them, the calendar shows and focuses the nearest allowed day. Test: `Calendar.browser.test.tsx` › earliest and latest days (AC-8)
 - AC-9: Today has a dot, the chosen day has the `--accent` fill, and with `rangeStart` and `rangeEnd`
-  both ends are filled and the days between are shaded with square corners. No day is red. Test:
+  both ends are filled and the days between are shaded with square corners. No day is red. Test: `Calendar.browser.test.tsx` › marks (AC-9)
 - AC-10: In a time zone where a midnight is skipped (Node, with `TZ` set to one), every day of that
-  month shows once, in the right column, and picking each reports its own date. Test:
+  month shows once, in the right column, and picking each reports its own date. Test: `test/days.test.ts` › in %s, where %s had no midnight, every day of the month is there once, in its column; reads the device's own day from its clock
 - AC-11: Keys in the grid: arrows move a day or a week (Left and Right swap in right-to-left). Home and
   End go to the week's first and last day. Page Up and Page Down change month and keep the day, or the
   month's last. Enter and Space pick. Moving past a month's edge shows the next month. The grid is one
-  Tab stop. Test:
+  Tab stop. Test: `Calendar.browser.test.tsx` › keys (AC-11)
 - AC-12: For screen readers (the grid of WAI-ARIA's "Date Picker Dialog" pattern): the days are a `grid`
   named by the month, and column headings carry full weekday names. Each day's name is its full date,
   such as "Monday, December 28, 2026", plus "today" and "in range" where true. The chosen day and a
   range's ends are `aria-selected`, and today is `aria-current="date"`. The month title is a polite
-  live region, so a month change is announced. Test:
+  live region, so a month change is announced. Test: `Calendar.browser.test.tsx` › screen readers (AC-12)
 
 **DateField on a computer**
 
@@ -152,20 +152,20 @@ and, as on `Input`: `name`, `form`, `required`, `disabled`, `id`, `ref` (the vis
 - AC-27: Every text and state is at least 4.5:1 (the today dot and focus rings 3:1) in both palettes,
   light and dark. That covers days of this month and of neighboring months, at rest, on hover, pressed,
   chosen and in a range; disabled words are excepted. The pairs are in `test/token-names.ts` and
-  `color.md`. Test:
+  `color.md`. Test: for `Calendar`: `Calendar.browser.test.tsx` › contrast and states
 - AC-28: High-contrast mode shows the chosen day, the range, today, focus and the calendar's edge in
   system colors. Right-to-left mirrors the arrows and the grid. Under reduced motion nothing animates.
   Hover looks are inside `(hover: hover)`, every button has a pressed look, and a nested `data-theme`
-  gets its own colors. Test:
+  gets its own colors. Test: for `Calendar`: `Calendar.browser.test.tsx` › contrast and states, high-contrast mode, keys › in a right-to-left page; `test/hover.test.ts`
 - AC-29: Storybook has a Calendar page and a DateField page (Forms) with made-up content, and guidelines
   `calendar.md` and `date-field.md` exist and are linked. `choosing.md`, `input.md`, `not-included.md`,
   `docs/agent-guide.md`, the README's table, `AGENTS.md` and `docs/PLAN.md` say tideline has a date
-  picker. Test:
+  picker. Test: for `Calendar`: `test/catalog.test.ts`, `test/guidelines.test.ts`, `test/docgen.test.ts`, `test/catalog/docs-pages.check.ts`
 - AC-30: The example's Overview has a "Due on" `Calendar` that lists the tasks due on the picked day; it
   starts on the example's fixed today and says so when nothing is due. Its Due field is a `DateField`
   with the same `today`, and New task (a `noValidate` form) doesn't save while Due's text isn't a date.
-  Test:
-- AC-31: `Input type="date"` and `DataTable` are unchanged: their tests pass untouched. Test:
+  Test: for `Calendar`: `test/catalog/example.check.ts` › Overview's Due on card (AC-30)
+- AC-31: `Input type="date"` and `DataTable` are unchanged: their tests pass untouched. Test: the untouched `Input.browser.test.tsx` and `data-table/*.browser.test.tsx`
 
 ## Approach
 
@@ -196,14 +196,15 @@ D-561 to D-578 in `DECISIONS.md`.
 
 PR 1, `Calendar` (AC-5 to AC-12, its share of AC-27 to AC-31):
 
-- [ ] T1: This doc, D-561 to D-578, F18a to F18c in `docs/PLAN.md` with "date pickers" out of Not doing,
+- [x] T1: This doc, D-561 to D-578, F18a to F18c in `docs/PLAN.md` with "date pickers" out of Not doing,
       `AGENTS.md`, `not-included.md`, `docs/features/sheet-actions-gap.md` to `done`
-- [ ] T2: Day math and names — `src/components/calendar/days.ts`, `test/days.test.ts`
-- [ ] T3: `Calendar` — `src/components/calendar/Calendar.tsx`, `calendar.css`,
+- [x] T2: Day math and names — `src/components/calendar/days.ts`, `test/days.test.ts`
+- [x] T3: `Calendar` — `src/components/calendar/Calendar.tsx`, `calendar.css`,
       `Calendar.browser.test.tsx`, `src/index.ts`, `src/components.css`
-- [ ] T4: Shared checks — `test/token-names.ts`, `docs/guidelines/color.md`, `test/hover.test.ts`,
-      `touch.browser.test.tsx`, `forced-colors.browser.test.tsx`, `focus-ring.browser.test.tsx`
-- [ ] T5: Its story page, `docs/guidelines/calendar.md`, `choosing.md`, `docs/agent-guide.md`,
+- [x] T4: Shared checks: touch, pressed looks, high-contrast mode and contrast are in
+      `Calendar.browser.test.tsx` itself, and `test/hover.test.ts` reads every stylesheet. No new contrast
+      pair was needed: `test/token-names.ts` already has each one the calendar uses
+- [x] T5: Its story page, `docs/guidelines/calendar.md`, `choosing.md`, `docs/agent-guide.md`,
       `guideline-links.ts`, `.storybook/main.ts`, `README.md`, and the "Due on" card —
       `examples/basic/src/sections/Overview.tsx`
 - [ ] T6: `pnpm check`, review, pictures (computer and phone, light and dark) and the PR, titled

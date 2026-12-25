@@ -7,6 +7,7 @@ export const GUIDELINE_PAGES: Readonly<Record<string, string>> = {
   "badge.md": "Data display/Badge",
   "bottom-nav.md": "Navigation/BottomNav",
   "button.md": "Actions/Button",
+  "calendar.md": "Forms/Calendar",
   "card.md": "Data display/Card",
   "charts.md": "Guidelines/Charts",
   "checkbox.md": "Forms/Checkbox",

@@ -1,0 +1,25 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/calendar.md?raw";
+import * as CalendarStories from "./calendar.stories.tsx";
+
+<Meta of={CalendarStories} />
+
+<Canvas of={CalendarStories.Chosen} />
+
+## Calendar props
+
+<ArgTypes of={CalendarStories} />
+
+<Canvas of={CalendarStories.OnAPage} />
+
+<Canvas of={CalendarStories.Range} />
+
+<Canvas of={CalendarStories.Limits} />
+
+<Canvas of={CalendarStories.Weeks} />
+
+<Canvas of={CalendarStories.Language} />
+
+<Canvas of={CalendarStories.RightToLeft} />
+
+<Markdown>{guide}</Markdown>

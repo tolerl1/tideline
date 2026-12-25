@@ -139,7 +139,8 @@ export function Calendar({
   const [seen, setSeen] = useState(value);
   if (seen !== value) {
     setSeen(value);
-    setMoved(value === "" ? cursor : null);
+    // Emptied by the app: the month that was showing stays, not today's.
+    setMoved(value === "" ? hold(moved ?? (seen || start || UNKNOWN)) : null);
   }
 
   useEffect(() => {

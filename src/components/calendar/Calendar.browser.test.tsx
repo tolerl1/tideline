@@ -270,6 +270,9 @@ function Controlled(): React.ReactNode {
       <button type="button" onClick={() => setValue("2027-06-15")}>
         June
       </button>
+      <button type="button" onClick={() => setValue("")}>
+        Empty
+      </button>
       <Calendar today={TODAY} value={value} />
     </>
   );
@@ -327,6 +330,15 @@ describe("picking (AC-7)", () => {
     await userEvent.click(button("June"));
     await expect.poll(title).toBe("June 2027");
     expect(day("2027-06-15").dataset.chosen).toBe("");
+  });
+
+  it("stays on the month it shows when the app empties the value", async () => {
+    await render(<Controlled />);
+    await userEvent.click(button("June"));
+    await expect.poll(title).toBe("June 2027");
+    await userEvent.click(button("Empty"));
+    await expect.poll(() => document.querySelectorAll("[data-chosen]").length).toBe(0);
+    expect(title()).toBe("June 2027");
   });
 
   it("starts on the chosen day's month, else `defaultMonth`'s, else today's", async () => {

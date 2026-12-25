@@ -104,6 +104,18 @@ body {
   }
 }
 
+/* Cards, or a card's parts, one above the other. */
+.example-column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.example-note {
+  margin: 0;
+  color: var(--muted-foreground);
+}
+
 .example-table {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

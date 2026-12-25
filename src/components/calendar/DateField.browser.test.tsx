@@ -247,7 +247,10 @@ describe("the device's field (AC-2, AC-3)", () => {
       input.getAttribute("aria-describedby"),
       input.getAttribute("aria-invalid"),
     ]).toEqual(["due-day", "note", "true"]);
-    input.focus();
+    // The events themselves: whether a script's focus on a date field sends one differs by engine
+    // (WebKit sent none here), and what's checked is that the app's handlers are on the field.
+    input.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    input.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
     await userEvent.click(page.getByRole("button", { name: "Ask" }));
     expect(seen).toEqual(["focus", "blur", "ref is date"]);
   });

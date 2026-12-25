@@ -623,33 +623,23 @@ describe.skipIf(isIphone)("inside a panel and a sheet (AC-25)", () => {
     expect(dialog.width).toBeGreaterThan(0);
   });
 
-  // Chromium only: there focus stays where it is through the close and the opening, so the late
-  // `close` event alone decides. WebKit closed the calendar here before the event came, which fits
-  // focus leaving the field as the dialog closes, and that closes a calendar anywhere.
-  it.runIf(isChromium)(
-    "a sheet that closes and opens again at once keeps a calendar opened since",
-    async () => {
-      await render(<InASheet onClose={() => undefined} />);
-      await expect.poll(sheetOpen).toBe(true);
-      const dialog = document.querySelector("dialog");
-      if (dialog === null) {
-        throw new Error("no dialog");
-      }
-      await userEvent.click(field());
-      await expect.poll(() => isOpen()).toBe(true);
-      // The `close` event comes a moment later, when the sheet is open again.
-      const closed = new Promise((resolve) => {
-        dialog.addEventListener("close", resolve, { once: true });
-      });
-      dialog.close();
-      dialog.showModal();
-      await closed;
-      await pause();
-      expect(dialog.open).toBe(true);
-      expect(popupOf().isConnected).toBe(true);
-      expect(document.querySelectorAll(".tl-calendar")).toHaveLength(1);
-    },
-  );
+  it("a sheet's late `close` event, come when the sheet is open again, keeps a calendar opened since", async () => {
+    await render(<InASheet onClose={() => undefined} />);
+    await expect.poll(sheetOpen).toBe(true);
+    const dialog = document.querySelector("dialog");
+    if (dialog === null) {
+      throw new Error("no dialog");
+    }
+    await userEvent.click(field());
+    await expect.poll(() => isOpen()).toBe(true);
+    // The event alone, as it comes a moment after a close: closing and opening for real would also
+    // move focus, which closes a calendar by itself.
+    dialog.dispatchEvent(new Event("close"));
+    await pause();
+    expect(dialog.open).toBe(true);
+    expect(isOpen()).toBe(true);
+    expect(document.querySelectorAll(".tl-calendar")).toHaveLength(1);
+  });
 
   it("in a sheet, focus stays inside it: Tab from the calendar goes on to the sheet's next control", async () => {
     await render(<InASheet onClose={() => undefined} />);

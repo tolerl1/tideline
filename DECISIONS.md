@@ -1235,6 +1235,6 @@ the agent for the owner to review.
 - D-596 The words of `DateField` go in `filterText.dateField`, as one group. (agent's call)
 - D-597 While one field's text isn't a date, the other's new date waits; it applies once the text is fixed,
   emptied or put back. (agent's call)
-- D-598 A `DateField` message drawn by a press elsewhere takes no room until the press is over: pushed down
+- D-598 A message drawn by a press elsewhere, a `DateField`'s or the table's "From is after To", takes no room until the press is over: pushed down
   between press and release, a button under the field lost the click. For every `DateField`, forms
   included. (agent's call)

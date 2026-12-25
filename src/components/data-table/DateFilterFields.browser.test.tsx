@@ -557,6 +557,38 @@ describe.skipIf(isIphone)("custom dates on a computer", () => {
       await expect.poll(panelOpen).toBe(false);
     });
 
+    it("one long press on Clear filter works as From is after To appears", async () => {
+      const onFiltersChange = await start(BOTH);
+      await type("From", "1/5/2027");
+      await userEvent.click(findIn(".tl-data-table__clear-filter", panel()), { delay: 600 });
+      await expect.poll(() => onFiltersChange.mock.calls).toEqual([[{}]]);
+      await expect.poll(panelOpen).toBe(false);
+    });
+
+    it("a press whose end is never heard doesn't hide the next message", async () => {
+      await start(BOTH);
+      await type("From", "abc");
+      field("From").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+      await userEvent.keyboard("{Tab}{Tab}");
+      const message = findIn(".tl-date-field__message", ownOf("From"));
+      await expect.poll(() => message.textContent).not.toBe("");
+      await expect.poll(() => getComputedStyle(message).visibility).toBe("visible");
+    });
+
+    it("a waiting date applies when the field's own day is picked over the wrong text", async () => {
+      const onFiltersChange = await start(BOTH);
+      await type("From", "abc");
+      field("To").focus();
+      await type("To", "12/30");
+      await openCalendar("From");
+      await pause();
+      expect(onFiltersChange).not.toHaveBeenCalled();
+      await userEvent.click(day("From", "2026-12-28"));
+      await expect
+        .poll(() => onFiltersChange.mock.calls)
+        .toEqual([[custom("2026-12-28", "2026-12-30")]]);
+    });
+
     it("one press on the other field opens its calendar as the message appears", async () => {
       await start(BOTH);
       await type("From", "abc");
@@ -627,20 +659,25 @@ describe.skipIf(isIphone)("custom dates on a computer", () => {
   });
 
   describe("looks (AC-15)", () => {
-    it.each(["ltr", "rtl"])("fit the panel, whatever a message says, in %s", async (dir) => {
+    it.each([
+      ["panel", "ltr", start],
+      ["panel", "rtl", start],
+      ["sheet", "ltr", startSheet],
+      ["sheet", "rtl", startSheet],
+    ] as const)("fit the %s, whatever a message says, in %s", async (_name, dir, open) => {
       root.dir = dir;
-      await start();
-      const width = panel().getBoundingClientRect().width;
+      await open();
+      const width = place().getBoundingClientRect().width;
       const fits = (): void => {
         for (const end of ["From", "To"] as const) {
           expect(field(end).scrollWidth).toBeLessThanOrEqual(field(end).clientWidth);
-          const inner = panel().getBoundingClientRect();
+          const inner = place().getBoundingClientRect();
           expect(box(end).left).toBeGreaterThanOrEqual(inner.left);
           expect(box(end).right).toBeLessThanOrEqual(inner.right);
           expect(box(end).width).toBeCloseTo(box("From").width, 0);
         }
-        expect(panel().getBoundingClientRect().width).toBeCloseTo(width, 0);
-        expect(panel().scrollWidth).toBeLessThanOrEqual(panel().clientWidth);
+        expect(place().getBoundingClientRect().width).toBeCloseTo(width, 0);
+        expect(place().scrollWidth).toBeLessThanOrEqual(place().clientWidth);
       };
       fits();
       await type("From", "12/28/2026");
@@ -652,7 +689,7 @@ describe.skipIf(isIphone)("custom dates on a computer", () => {
       fits();
       await openCalendar("From");
       const at = popup("From").getBoundingClientRect();
-      const inner = panel().getBoundingClientRect();
+      const inner = place().getBoundingClientRect();
       expect(at.left).toBeGreaterThanOrEqual(inner.left);
       expect(at.right).toBeLessThanOrEqual(inner.right);
     });
@@ -681,9 +718,12 @@ describe.skipIf(isIphone)("custom dates on a computer", () => {
       },
     );
 
-    it("are 44px tall at 760px and narrower", async () => {
+    it.each([
+      ["panel", start],
+      ["sheet", startSheet],
+    ] as const)("are 44px tall at 760px and narrower in the %s", async (_name, open) => {
       await page.viewport(760, 900);
-      await start(BOTH);
+      await open(BOTH);
       expect(box("From").height).toBeGreaterThanOrEqual(44);
       expect(box("To").height).toBeGreaterThanOrEqual(44);
     });

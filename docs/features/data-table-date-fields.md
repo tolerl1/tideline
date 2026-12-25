@@ -47,7 +47,7 @@ device's field" are as in `calendar-date-field.md`. Tests are in
 - AC-10: Closing the panel applies a finished date once. If either date is wrong, it drops both edits and
   keeps the filter that was on. Test: "closing the panel applies a finished date once"; "closing the panel with %s drops both edits"
 - AC-11: One press on Clear filter, or on the other field, still works when a message appears and moves
-  things down. Test: "one press on Clear filter works as the message appears"; "one press on the other field opens its calendar as the message appears"
+  things down. Test: "one press on Clear filter works as the message appears"; "one long press on Clear filter works as From is after To appears"; "one press on the other field opens its calendar as the message appears"
 
 **Language and words**
 

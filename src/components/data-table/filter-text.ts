@@ -47,7 +47,7 @@ export interface DataTableFilterText {
   dateTo?: string;
   /**
    * What an empty From or To says on a computer, and on an iPhone or iPad, whose date field is blank
-   * while empty (D-541). An Android device shows its own field, and not these words.
+   * while empty (D-541). Other devices show their own field, and not these words.
    */
   datePlaceholder?: string;
   /**

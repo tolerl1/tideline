@@ -307,6 +307,8 @@ React components and usage guidelines that apps install and build on.
 - The example's "fail the next request" fails whichever request starts first: a page's extra request must
   start after the one its check expects to fail: put its effect after that one's. And a part that loads after
   the page shows keeps what it had, with no placeholder: a check counts placeholders drawn after the first load.
+- A message drawn as focus leaves a field pushes down what the mouse is pressing, and the click is lost: hold
+  it until the press is over with `usePressHold` (`src/components/press-hold.ts`, D-598).
 - `Calendar` reads the device's day with `useSyncExternalStore`, whose server snapshot is `""` (D-573): anything
   new that depends on today must draw without it.
 - A click on a part that takes no focus moves focus to the nearest focusable parent, which inside a `Popover` or

@@ -222,8 +222,8 @@ on phones and touch screens.
   ```
 
   Both days are in the range, and an empty field is left out, for no limit on that side. With both
-  empty there is no filter. Until it has a date, each field says "Choose a date", except on an Android
-  device, which shows its own words.
+  empty there is no filter. Until it has a date, each field says "Choose a date" on a computer, an iPhone and an iPad; other
+  devices show their own words.
 
   **On a computer,** a picked date applies a moment later, and a typed one on Enter or on leaving the
   field, never while it's being typed. Enter closes an open calendar first; the next one closes the panel.

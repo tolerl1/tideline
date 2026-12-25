@@ -16,6 +16,7 @@ import { DateField } from "../calendar/DateField.js";
 import { Field } from "../field/Field.js";
 import { Input } from "../field/Input.js";
 import { Icon } from "../icon/Icon.js";
+import { usePressHold } from "../press-hold.js";
 import { Popover } from "../popover/Popover.js";
 import { Checkbox } from "../selection/Checkbox.js";
 import { RadioGroup } from "../selection/RadioGroup.js";
@@ -459,6 +460,7 @@ function DatePanel({
   /** Counts the times the fields start again, so half-typed parts go with what's dropped. */
   const [fresh, setFresh] = useState(0);
   const [settled, setSettled] = useState<DatesProblem | null>(null);
+  const { held, hold } = usePressHold();
   /** Set while Enter or Apply asks for the dates: only then does a missing part say so. */
   const asked = useRef(false);
   /** Set when this panel turned the filter off itself, so its fields stay. */
@@ -481,6 +483,9 @@ function DatePanel({
         const problem = problemNow(draft);
         const quiet =
           problem?.message === null || (problem?.message === "dateIncomplete" && !asked.current);
+        if (settled === null) {
+          hold();
+        }
         setSettled(quiet ? null : problem);
       },
       replaced: startAgain,
@@ -711,13 +716,25 @@ function DatePanel({
           aria-label={text.datePresets.custom}
           className="tl-data-table__dates"
           onKeyDown={onEnter}
+          onClick={() => {
+            // A day picked over text that wasn't a date can be the one the field already had, which
+            // reports nothing, though a date may be waiting in the other field.
+            if (isTextBox(fromField.current)) {
+              typed.again();
+            }
+          }}
         >
           {field("from")}
           {field("to")}
         </div>
       ) : null}
       {hasCustom ? (
-        <p id={messageId} className="tl-data-table__number-message" aria-live="polite">
+        <p
+          id={messageId}
+          className="tl-data-table__number-message"
+          data-held={held ? "" : undefined}
+          aria-live="polite"
+        >
           {mode !== "custom" || problem === null || problem.message === null
             ? null
             : text[problem.message]}

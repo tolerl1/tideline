@@ -931,6 +931,12 @@ thead .tl-data-table__filler {
   font-size: var(--text-sm);
 }
 
+/* While a press is still down, so nothing moves under the mouse (D-598). */
+.tl-data-table__number-message[data-held] {
+  position: absolute;
+  visibility: hidden;
+}
+
 .tl-data-table__number-message:empty {
   margin-block-start: calc(-1 * var(--space-2));
 }

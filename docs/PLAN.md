@@ -144,11 +144,15 @@ baseline, not a spec (D-082).
       guideline linked from DataTable's, and the example app (docs only, D-423)
 - [x] F17: Example app — a Vite + React app in `examples/basic` built from the packed package in CI,
       and published on Pages at `/tideline/example/`
+- [x] F18a: Calendar — a month to pick a day from, usable on a page, with a guideline (D-561)
+- [ ] F18b: DateField — a text box that opens Calendar on computers, and the device's picker on phones
+      and tablets, with a guideline
+- [ ] F18c: DataTable's Custom dates use DateField, with one shaded range for From and To
 
 ## Not doing
 
 - App-specific tokens or aliases (apps define their own).
-- Charts, date pickers, and icons beyond the small set of common UI ones (D-126).
+- Charts, and icons beyond the small set of common UI ones (D-126).
 - Visual regression testing.
 
 ## Owner-only steps

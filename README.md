@@ -93,6 +93,7 @@ props, and the guideline.
 | `Badge`                         | Label an item, such as its type or a count                                       | [Badge](docs/guidelines/badge.md)                        |
 | `BottomNav`                     | Move between an app's main pages on phones                                       | [BottomNav](docs/guidelines/bottom-nav.md)               |
 | `Button`                        | Start an action, such as saving a form or opening a sheet                        | [Button](docs/guidelines/button.md)                      |
+| `Calendar`                      | Pick a day from a month, on a page or in a card                                  | [Calendar](docs/guidelines/calendar.md)                  |
 | `Card`                          | Group related content on a raised panel                                          | [Card](docs/guidelines/card.md)                          |
 | `Checkbox`                      | Say yes or no to one thing, or choose any number from a list                     | [Checkbox](docs/guidelines/checkbox.md)                  |
 | `ChoiceChip`, `ChoiceChipGroup` | Turn one choice on or off, such as a filter, or choose one from a set of chips   | [ChoiceChip](docs/guidelines/choice-chip.md)             |

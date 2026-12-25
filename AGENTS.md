@@ -300,6 +300,15 @@ React components and usage guidelines that apps install and build on.
   calendar unless a `keydown` handler calls `preventDefault`. Only Chromium lets a test open the calendar (a click
   at the field's end edge) and says so (`:open`); its first Escape puts back a day changed with the arrows.
 - `expect.poll(() => a).toBeGreaterThan(b)` reads `b` once, before the wait: poll the difference when both change.
+- A focus ring with an offset lies on the neighbors, not on its own element: where they have a fill of their
+  own (a calendar's shaded range), check the ring against that fill, or give the ring a gap in the surface's color.
+- In a browser test, `render` and `unmount` are both async: a second `render` after an `unmount` that wasn't
+  awaited draws nothing, and every later test in the file fails.
+- The example's "fail the next request" fails whichever request starts first: a page's extra request must
+  start after the one its check expects to fail: put its effect after that one's. And a part that loads after
+  the page shows keeps what it had, with no placeholder: a check counts placeholders drawn after the first load.
+- `Calendar` reads the device's day with `useSyncExternalStore`, whose server snapshot is `""` (D-573): anything
+  new that depends on today must draw without it.
 
 ## Owner-only steps
 
@@ -309,5 +318,5 @@ React components and usage guidelines that apps install and build on.
 
 ## Not doing
 
-- App-specific tokens, charts, date pickers, icons beyond the small common set (D-126), visual
-  regression testing.
+- App-specific tokens, charts, icons beyond the small common set (D-126), visual regression testing.
+  (Date pickers are in: `Calendar`, and `DateField` comes next, D-561.)

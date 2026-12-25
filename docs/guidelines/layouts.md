@@ -98,7 +98,8 @@ What matters now, most important first. Code:
 1. The title, with a filter for the whole page if it has one.
 2. Key figures, in a `StatRow` of about four.
 3. An `Alert`, only while something needs attention.
-4. Cards: a [`Meter`](meter.md), or a short [`List`](list.md) with a link to the full page.
+4. Cards: a [`Meter`](meter.md), a short [`List`](list.md) with a link to the full page, or a
+   [`Calendar`](calendar.md) with what's on the picked day.
 
 - **On phones,** the cards stack in one column, in order of importance, and the tiles wrap two to a row.
 - **From 1001px,** the cards sit side by side, a narrow one and a wide one. A chart needs the wide one: if it

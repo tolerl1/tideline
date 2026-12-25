@@ -41,6 +41,12 @@ export interface Summary {
   nextWeek: Task[];
 }
 
+/** Fetches the tasks due on one day, for one project or all with `null`. */
+export async function fetchDueOn(day: string, project: string | null): Promise<Task[]> {
+  await roundTrip();
+  return tasks.filter((task) => task.due === day && (project === null || task.project === project));
+}
+
 /** A new task, as the form sends it. */
 export interface NewTask {
   title: string;

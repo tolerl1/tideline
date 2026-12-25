@@ -24,6 +24,8 @@ export { Alert } from "./components/alert/Alert.js";
 export type { AlertProps, AlertTone } from "./components/alert/Alert.js";
 export { Button } from "./components/button/Button.js";
 export type { ButtonProps, ButtonSize, ButtonVariant } from "./components/button/Button.js";
+export { Calendar } from "./components/calendar/Calendar.js";
+export type { CalendarProps, CalendarText } from "./components/calendar/Calendar.js";
 export { Card } from "./components/card/Card.js";
 export type { CardProps } from "./components/card/Card.js";
 export { DataTable } from "./components/data-table/DataTable.js";

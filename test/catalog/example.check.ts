@@ -425,6 +425,61 @@ describe("Overview", () => {
     }));
 });
 
+describe("Overview's Due on card (AC-30)", () => {
+  it.each([
+    ["a computer", 1280, false, 28],
+    ["a phone", 390, true, 44],
+  ])(
+    "lists the picked day's tasks on %s, and says when there are none",
+    (_name, width, touch, tall) =>
+      using(
+        width,
+        async ({ page }) => {
+          const calendar = page.getByRole("group", { name: "Due on" });
+          await calendar.waitFor();
+          const list = page.getByRole("list", { name: /^Due on / });
+          // It starts on the example's own today, which has the dot and is the chosen day.
+          expect(await calendar.locator(".tl-calendar__title").innerText()).toBe("December 2026");
+          expect(await calendar.locator("[data-today]").getAttribute("data-day")).toBe(
+            "2026-12-20",
+          );
+          expect(await calendar.locator("[data-chosen]").getAttribute("data-day")).toBe(
+            "2026-12-20",
+          );
+          await expect.poll(async () => list.getAttribute("aria-label")).toBe("Due on Sun, Dec 20");
+          expect(await list.getByRole("listitem").count()).toBeGreaterThan(0);
+          // 28px days with a mouse, 44px on a touch screen, inside its card either way.
+          expect((await calendar.locator("[data-chosen]").boundingBox())?.height).toBe(tall);
+          expect((await calendar.boundingBox())?.width).toBeLessThanOrEqual(334);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+
+          await calendar.getByRole("button", { name: "Monday, December 21, 2026" }).click();
+          await expect.poll(async () => list.getAttribute("aria-label")).toBe("Due on Mon, Dec 21");
+
+          // A day with nothing due says so.
+          await calendar.getByRole("button", { name: "Previous month" }).click();
+          await calendar.getByRole("button", { name: "Previous month" }).click();
+          await calendar.getByRole("button", { name: "Thursday, October 1, 2026" }).click();
+          await expect
+            .poll(async () => page.getByText("Nothing is due on Thu, Oct 1.").count())
+            .toBe(1);
+          expect(await list.count()).toBe(0);
+
+          await calendar.getByRole("button", { name: "Clear" }).click();
+          await expect
+            .poll(async () => page.getByText("Pick a day to see what's due.").count())
+            .toBe(1);
+          expect(await calendar.locator(".tl-calendar__title").innerText()).toBe("October 2026");
+
+          await calendar.getByRole("button", { name: "Today" }).click();
+          await expect.poll(async () => list.getAttribute("aria-label")).toBe("Due on Sun, Dec 20");
+          expect(await calendar.locator(".tl-calendar__title").innerText()).toBe("December 2026");
+        },
+        touch,
+      ),
+  );
+});
+
 describe("Tasks", () => {
   it("loads, searches, filters, selects and switches footers, wide", () =>
     using(1280, async ({ page }) => {

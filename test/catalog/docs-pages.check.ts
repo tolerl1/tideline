@@ -484,6 +484,7 @@ describe("the sidebar", () => {
       [
         "Forms",
         [
+          "Calendar",
           "Checkbox",
           "ChoiceChip",
           "Field",

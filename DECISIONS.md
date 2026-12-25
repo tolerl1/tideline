@@ -1153,3 +1153,49 @@ the agent for the owner to review.
   from 80px. (agent's call)
 - D-559 The three rules use `--space-5` directly, with no new custom property. (agent's call)
 - D-560 This is a deliberate difference from the reference design (D-082). (agent's call)
+- D-561 tideline has a date picker: `Calendar` and `DateField`. Replaces "no date pickers" in
+  `docs/PLAN.md`, `AGENTS.md` and `not-included.md`. (user)
+- D-562 Built as three PRs: `Calendar` with the rule changes and its place in the example; `DateField`
+  with the example's Due field; then the table's Custom dates. (user)
+- D-563 Values are plain `YYYY-MM-DD` text, `""` for none, and `onChange` gets the value, not an event.
+  (user: the text; agent's call: the callback)
+- D-564 tideline's field shows where the main pointer is precise and can hover and the device isn't an
+  iPhone, iPad or Android; everything else gets `Input type="date"`. A touch-screen laptop gets
+  tideline's; an iPad or Android tablet with a mouse gets the device's. Known limit: an Android tablet
+  that asks for desktop sites and has a mouse gets tideline's. (user: phones and tablets; agent's call,
+  accepted by the user: the rule)
+- D-565 A server draws the device's field; a computer swaps it at hydration. (agent's call)
+- D-566 The calendar's days, arrows, Clear and Today are 28px with a mouse at any window width, and 44px
+  tall on touch screens, where columns narrow to fit. An exception to D-042. (user: the days; agent's
+  call: the other buttons and the narrowing)
+- D-567 The calendar's look: 222px, a centered month between two arrows, a `--border` edge below 3:1
+  with its shadow (a real edge in high-contrast mode), a dot for today, `--accent` for the chosen day, a
+  shaded range, Clear and Today, no red weekends, no month or year list. (user)
+- D-568 Neighboring months' days are `--muted-foreground` at full strength, not faded: at 60% they'd be
+  about 2.6:1. A deliberate difference (D-082). (agent's call, told to the user)
+- D-569 `locale` picks names, the shown format and the typed order, `"en-US"` unless set and never the
+  device's; `text` holds the words; `formatDate` overrides the shown format. The message's example date
+  follows the locale. (user)
+- D-570 The field reads back whatever it shows: unchanged text is the value it stands for, and the
+  locale's own form is read when edited. `parseDate` reads what tideline can't. (user: the rule; agent's
+  call: `parseDate`)
+- D-571 Text that isn't a date keeps the app's value and shows the message under the field. A form the
+  browser validates won't submit meanwhile; a `noValidate` form checks for itself. (user: keep the
+  value; agent's call: the form)
+- D-572 A two-digit year is 2000 to 2099. Without a year, the nearest of last, this and next year.
+  (user: nearest; agent's call: two digits)
+- D-573 Today's dot is drawn after mount, or from `today`, so a server and the browser agree. (agent's
+  call)
+- D-574 The pattern is WAI-ARIA's "Date Picker Dialog", not modal, without its year keys. (agent's call;
+  user: no year jump)
+- D-575 No mockup file is added to the repo: the decisions here are the spec. (agent's call)
+- D-576 The example's `Calendar` is a "Due on" card on the Overview. (agent's call)
+- D-577 Typed text is reported on Enter and on leaving the field, never key by key. (agent's call)
+- D-578 `DateField`'s text box turns off the browser's autofill, autocorrect and spelling marks unless
+  the app sets them: the browser's list of past entries can cover the calendar. (user)
+- D-579 Month and day names are the Gregorian calendar's in every locale, as the days and the value are.
+  (agent's call)
+- D-580 A weekday heading longer than four letters uses the locale's narrow name, to fit its column.
+  (agent's call)
+- D-581 A calendar whose value the app sets stays on its month when a neighboring month's day is
+  picked, until the app's new value shows that month: the app may refuse the pick. (agent's call)

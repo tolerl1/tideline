@@ -256,6 +256,12 @@ describe.each([
     ],
   ],
   [
+    "calendar",
+    "CalendarStories",
+    ["Playground", "Chosen", "OnAPage", "Range", "Limits", "Weeks", "Language", "RightToLeft"],
+    ['["card", "background"]', "rangeStart=", "min:", "weekStartsOn: 1", 'dir="rtl"'],
+  ],
+  [
     "tooltip",
     "TooltipStories",
     ["Playground", "IconOnly", "Description", "Placements", "ScreenEdge"],

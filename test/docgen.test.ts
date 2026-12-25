@@ -343,6 +343,29 @@ describe("the tooltip props table", () => {
   });
 });
 
+describe("the calendar props table", () => {
+  it("lists every prop with a description, and the defaults", () => {
+    const props = propsOf("components/calendar/Calendar.tsx");
+    expect(Object.keys(props).toSorted()).toEqual([
+      "defaultMonth",
+      "defaultValue",
+      "locale",
+      "max",
+      "min",
+      "onChange",
+      "rangeEnd",
+      "rangeStart",
+      "text",
+      "today",
+      "value",
+      "weekStartsOn",
+    ]);
+    expect(Object.values(props).filter((prop) => prop.description === "")).toEqual([]);
+    expect(props["weekStartsOn"]?.default).toBe("0");
+    expect(props["locale"]?.default).toBe('"en-US"');
+  });
+});
+
 describe("the stat tile props tables", () => {
   it("list every prop with a description, the trend's type and the default words", () => {
     const tile = propsOf("components/stat/StatTile.tsx");

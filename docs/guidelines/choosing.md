@@ -16,6 +16,7 @@ page shows how to use it.
 | [`ChoiceChipGroup`](choice-chip.md)        | One of several or many options, short or long, picked once, usually in a sheet or panel where big targets help.   |
 | [`PickerChip`](picker-chip.md)             | A filter in a toolbar that shows its current value, such as "This week ▾". Pressing it opens the choices.         |
 | [`PickerSheet`](picker-sheet.md)           | One option from a handful, in a sheet with Apply and Cancel. A `PickerChip` usually opens it.                     |
+| [`Calendar`](calendar.md)                  | A day picked from a month that stays on the page, where the pick changes what's beside it.                        |
 | [`Menu`](menu.md)                          | Settings that change a view at once, tucked in a menu: checkbox items for columns shown, radio items for density. |
 
 ## Close calls
@@ -45,8 +46,8 @@ page shows how to use it.
 - **Information, not a control:** [`Badge`](badge.md). If people can press it, it isn't a badge.
 
 To tell people something, or open something over the page, see
-[Choosing feedback and overlays](feedback.md). For a date or anything else that isn't here, see
-[What tideline doesn't include](not-included.md).
+[Choosing feedback and overlays](feedback.md). For a date in a form, use an [`Input`](input.md) with
+`type="date"`. For anything else that isn't here, see [What tideline doesn't include](not-included.md).
 
 For the advice that several controls share, such as labels, errors and states, see
 [Form fields](inputs.md), [Selection controls](selection.md) and [Chips](chips.md).

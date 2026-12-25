@@ -57,10 +57,10 @@ export function onFloating(listener: () => void): () => void {
 /**
  * Calls back when places on the screen may have changed: a scroll, in any box, or a new window size.
  *
- * @param moved - Called on each.
+ * @param moved - Called on each, with its event.
  * @returns What stops it.
  */
-export function onScreenMoves(moved: () => void): () => void {
+export function onScreenMoves(moved: (event: Event) => void): () => void {
   const stop = new AbortController();
   // Captured, so it hears boxes that scroll inside the page too.
   document.addEventListener("scroll", moved, {

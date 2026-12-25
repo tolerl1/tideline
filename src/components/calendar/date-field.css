@@ -1,0 +1,118 @@
+/*
+ * DateField: on a computer, a text box with a calendar button, and the calendar in a popover that lies
+ * over whatever the field is in. The box and its button are Input's own. Colors are tokens only.
+ */
+.tl-date-field {
+  position: relative;
+  display: inline-grid;
+  /* One column that never grows for the message under the field. */
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  vertical-align: top;
+}
+
+/*
+ * The calendar's popover: the browser's own look off, placed by script (it must know the panel's edge),
+ * and scrolling within itself in a window too small for it.
+ */
+.tl-date-field__popup {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  max-inline-size: calc(100vw - 1rem);
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: none;
+  color: inherit;
+  box-shadow: var(--shadow-lg);
+}
+
+/* It takes focus only so a click on the month's name stays inside the field: nothing to show. */
+.tl-date-field__popup:focus {
+  outline: none;
+}
+
+/* What's wrong with the typed text: in a live region that's always there, empty until it's needed. */
+.tl-date-field__message {
+  /* It never makes the field wider than its box. */
+  inline-size: 0;
+  min-inline-size: 100%;
+  margin: 0.25rem 0 0;
+  color: var(--danger);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+.tl-date-field__message:empty {
+  margin: 0;
+}
+
+/*
+ * A page a server drew shows the device's date field until the script runs. On a computer, an empty one
+ * shows the words and the icon meanwhile, as the text box then will, in place of the browser's own
+ * "mm/dd/yyyy".
+ */
+@media (hover: hover) and (pointer: fine) {
+  .tl-input-picker:has(> [data-date-field="pending"]) {
+    position: relative;
+    display: inline-grid;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .tl-input-picker > [data-date-field="pending"] {
+    inline-size: 100%;
+  }
+
+  /* Not while it has focus: a date being typed there shows, and the words make way for it. */
+  .tl-input-picker[data-empty] > [data-date-field="pending"]:not(:focus) {
+    color: transparent;
+  }
+
+  .tl-input-picker > [data-date-field="pending"]::-webkit-calendar-picker-indicator {
+    opacity: 0;
+  }
+
+  .tl-input-picker:has(> [data-date-field="pending"]) > .tl-input__placeholder {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline: 0;
+    display: block;
+    translate: 0 -50%;
+    padding-inline: calc(0.75rem + 1px) calc(2.75rem + 1px);
+    overflow: hidden;
+    visibility: hidden;
+    color: var(--muted-foreground);
+    font-size: var(--text-base);
+    line-height: var(--leading-normal);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .tl-input-picker[data-empty]:has(> [data-date-field="pending"]:not(:focus))
+    > .tl-input__placeholder {
+    visibility: visible;
+  }
+
+  .tl-input-picker:has(> [data-date-field="pending"]) > .tl-input__picker-icon {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 0.75rem;
+    display: block;
+    translate: 0 -50%;
+    color: var(--muted-foreground);
+    pointer-events: none;
+  }
+}
+
+/* High-contrast mode drops the shadow: the calendar's own edge says where it ends. */
+@media (forced-colors: active) {
+  .tl-date-field__message {
+    color: CanvasText;
+  }
+}

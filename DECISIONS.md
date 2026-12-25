@@ -1199,3 +1199,27 @@ the agent for the owner to review.
   (agent's call)
 - D-581 A calendar whose value the app sets stays on its month when a neighboring month's day is
   picked, until the app's new value shows that month: the app may refuse the pick. (agent's call)
+- D-582 `DateField`'s calendar is a `popover="manual"` inside the field's own element: only the field
+  opens and closes it, so the button's `aria-expanded` is always right, and its place is set by script.
+  (agent's call)
+- D-583 On a device with its own picker, `DateField` draws `Input type="date"` and nothing around it, so
+  every rule and fix of Input's applies as it is. (agent's call)
+- D-584 An open calendar shows the month the typed text reads as, through a context only `DateField`
+  sets. It isn't exported: `Calendar` has no prop for the month shown. (agent's call)
+- D-585 The calendar's popover can take focus (`tabindex="-1"`): a click on its month's name then keeps
+  focus inside the field, where a panel or sheet around it would take it and close the calendar.
+  (agent's call)
+- D-586 The field's own message is a polite live region that's always there, under the field. Text put
+  right loses it at once while typing; a new mistake waits for Enter or for leaving. (agent's call)
+- D-587 The example's New task sheet draws a new Due field each time it closes, which drops text that
+  wasn't a date; the guideline says to do so where a field outlives its form. (agent's call)
+- D-588 Only a press in the box opens the calendar: a click on the field's label moves the cursor there
+  and opens nothing, as a label does for any text box. (agent's call)
+- D-589 `onBlur` is called when focus leaves the whole field (text box, button and calendar are one),
+  after the typed date is reported; Enter with Ctrl or Cmd takes the text too. So a check on blur and
+  a save shortcut see the new date. A `readOnly` field opens no calendar. (agent's call)
+- D-590 A day put in the field a server drew, before a computer's own field takes its place, is kept
+  and reported once. (agent's call)
+- D-591 `2026-12-11` is year, month, day in every locale, also where the locale's own order with the
+  year first is another (Kyrgyz). Numbers joined by the mark a locale uses for a day and month only
+  (Swedish's `/`) are a day and month, with the year last. (agent's call)

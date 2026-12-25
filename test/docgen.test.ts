@@ -366,6 +366,34 @@ describe("the calendar props table", () => {
   });
 });
 
+describe("the date field props table", () => {
+  it("lists every prop with a description, and the defaults", () => {
+    const props = propsOf("components/calendar/DateField.tsx");
+    expect(Object.keys(props).toSorted()).toEqual([
+      "defaultMonth",
+      "defaultValue",
+      "formatDate",
+      "locale",
+      "max",
+      "min",
+      "onBlur",
+      "onChange",
+      "parseDate",
+      "placeholder",
+      "rangeEnd",
+      "rangeStart",
+      "text",
+      "today",
+      "value",
+      "weekStartsOn",
+    ]);
+    expect(Object.values(props).filter((prop) => prop.description === "")).toEqual([]);
+    expect(props["placeholder"]?.default).toBe('"Choose a date"');
+    expect(props["locale"]?.default).toBe('"en-US"');
+    expect(props["weekStartsOn"]?.default).toBe("0");
+  });
+});
+
 describe("the stat tile props tables", () => {
   it("list every prop with a description, the trend's type and the default words", () => {
     const tile = propsOf("components/stat/StatTile.tsx");

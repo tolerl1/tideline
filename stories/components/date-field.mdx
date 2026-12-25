@@ -1,0 +1,29 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
+import guide from "../../docs/guidelines/date-field.md?raw";
+import * as DateFieldStories from "./date-field.stories.tsx";
+
+<Meta of={DateFieldStories} />
+
+<Canvas of={DateFieldStories.States} />
+
+## DateField props
+
+<ArgTypes of={DateFieldStories} />
+
+<Canvas of={DateFieldStories.Typing} />
+
+<Canvas of={DateFieldStories.Limits} />
+
+<Canvas of={DateFieldStories.Language} />
+
+<Canvas of={DateFieldStories.OwnFormat} />
+
+<Canvas of={DateFieldStories.InAForm} />
+
+<Canvas of={DateFieldStories.InAPanel} />
+
+<Canvas of={DateFieldStories.InASheet} />
+
+<Canvas of={DateFieldStories.RightToLeft} />
+
+<Markdown>{guide}</Markdown>

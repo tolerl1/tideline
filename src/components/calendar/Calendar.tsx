@@ -1,4 +1,6 @@
 import {
+  createContext,
+  use,
   useEffect,
   useId,
   useRef,
@@ -86,6 +88,12 @@ export interface CalendarProps extends Omit<
   text?: Partial<CalendarText>;
 }
 
+/**
+ * A day whose month to show, from a date field around the calendar: its text as it's typed, which is no
+ * chosen day yet. `""` asks for nothing.
+ */
+export const CalendarMonthContext = createContext("");
+
 /** The month a server shows when it knows no day: hidden until the device's own day is known. */
 const UNKNOWN = "2000-01-01";
 
@@ -130,7 +138,8 @@ export function Calendar({
   const value = given === undefined ? own : isDay(given) ? given : "";
   const start = isDay(defaultMonth) ? defaultMonth : today;
   /** The day the keyboard is on, once a key, an arrow or a pick has said; the month shown is its month. */
-  const [moved, setMoved] = useState<string | null>(null);
+  const asked = use(CalendarMonthContext);
+  const [moved, setMoved] = useState<string | null>(isDay(asked) ? asked : null);
   const hold = (day: string): string => clampDay(day, min, max);
   const cursor = hold(moved ?? (value || start || UNKNOWN));
   const pending = moved === null && value === "" && start === "";
@@ -141,6 +150,15 @@ export function Calendar({
     setSeen(value);
     // Emptied by the app: the month that was showing stays, not today's.
     setMoved(value === "" ? hold(moved ?? (seen || start || UNKNOWN)) : null);
+  }
+
+  // A field's typed text shows its month, and the keyboard's place goes there with it.
+  const [seenAsked, setSeenAsked] = useState(asked);
+  if (seenAsked !== asked) {
+    setSeenAsked(asked);
+    if (isDay(asked)) {
+      setMoved(hold(asked));
+    }
   }
 
   useEffect(() => {

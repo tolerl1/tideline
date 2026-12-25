@@ -11,7 +11,7 @@ import "@tolerl1/tideline/components.css";
 <Calendar aria-label="Due on" value={day} onChange={setDay} />;
 ```
 
-For a date in a form, use an [`Input`](input.md) with `type="date"`: it takes less room, and people
+For a date in a form, use a [`DateField`](date-field.md): it takes less room, and people
 can type. To choose between the controls, see [Choosing a control](choosing.md).
 
 ## Days
@@ -98,5 +98,5 @@ name it with `aria-label` or `aria-labelledby`.
    for.
 2. **Show what the pick changed** next to it, such as that day's list, and say so when there's nothing
    on that day.
-3. **Don't use it for a date far away,** such as a birthday: a field people can type in is quicker.
+3. **Don't use it for a date far away,** such as a birthday: a [`DateField`](date-field.md), which people can type in, is quicker.
 4. **Don't restyle it,** and don't color days by hand. Use `min`, `max` and the range.

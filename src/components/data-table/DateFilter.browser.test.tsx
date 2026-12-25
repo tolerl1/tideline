@@ -1,7 +1,8 @@
 // A DataTable's date columns that say whether their dates are past or future: their choices, Custom
 // dates' From and To fields, the first sort and the words (D-525 to D-537). Only Chromium opens the
 // browser's own calendar for a test: elsewhere a whole date set in one step stands in for a pick,
-// which sends the same events.
+// which sends the same events. From and To are the device's own fields throughout, as on a phone or
+// tablet: a computer's are tested in DateFilterFields.browser.test.tsx.
 import "../../tokens.css";
 import "../../components.css";
 import { page, userEvent } from "vitest/browser";
@@ -12,6 +13,7 @@ import { isChromium, setTouch, hasTouch } from "../../../test/emulate.js";
 import { findIn, focusInside } from "../../../test/find.js";
 import { setForcedColors } from "../../../test/forced-colors.js";
 import { forceIphoneRules, imitateReset, pretendIphone } from "../../../test/iphone-rules.js";
+import { pretendAndroid } from "../../../test/pretend-android.js";
 import { paint, paintedBackground } from "../../../test/states.js";
 import fieldCss from "../field/field.css?raw";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
@@ -266,10 +268,12 @@ async function openPage(column: string): Promise<HTMLElement> {
 
 // Today is Dec 23, 2026, so summaries that leave this year out read the same in any year.
 beforeEach(async () => {
+  pretendAndroid();
   vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 11, 23, 12) });
   await page.viewport(1280, 800);
 });
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.useRealTimers();
   delete root.dataset["palette"];
   delete root.dataset["theme"];

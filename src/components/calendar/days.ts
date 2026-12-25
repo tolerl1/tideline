@@ -212,6 +212,11 @@ export function shortDate(locale: string, text: string): string {
   return format(locale, { month: "short", day: "numeric", year: "numeric" }).format(moment(text));
 }
 
+/** A day's short date without its year, for a day in the current one: "Dec 28". */
+export function shortDay(locale: string, text: string): string {
+  return format(locale, { month: "short", day: "numeric" }).format(moment(text));
+}
+
 /**
  * The seven column headings, from the week's first day.
  *

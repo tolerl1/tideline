@@ -36,6 +36,7 @@ export type {
   DataTableColumnDates,
   DataTableColumnType,
   DataTableDateFilter,
+  DataTableDateOptions,
   DataTableDatePreset,
   DataTableDensity,
   DataTableEmpty,

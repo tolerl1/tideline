@@ -896,6 +896,11 @@ thead .tl-data-table__filler {
   padding-inline-start: 1.875rem;
 }
 
+/* A computer's DateField, whose text box fills it. */
+.tl-data-table__dates .tl-date-field {
+  inline-size: 100%;
+}
+
 .tl-data-table__date-field {
   inline-size: 100%;
   color-scheme: var(--tl-date-scheme);

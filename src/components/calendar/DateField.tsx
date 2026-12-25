@@ -343,11 +343,47 @@ function OwnField({
     const wrong = wrongWith(day);
     if (day === null || wrong !== null) {
       setProblem(wrong);
+      // A message that's already there keeps its place.
+      if (problem === null) {
+        setHeld(pressing.current);
+      }
     } else {
       report(day);
     }
   };
   const leave = useEffectEvent(commit);
+
+  // A press elsewhere leaves the field, and a message drawn then would push what's pressed out from under
+  // the mouse before it's let go, which loses the click: it takes no room until the press is over.
+  const pressing = useRef(false);
+  const [held, setHeld] = useState(false);
+  useEffect(() => {
+    const stop = new AbortController();
+    const options = { capture: true, signal: stop.signal };
+    let timer = 0;
+    const over = (): void => {
+      window.clearTimeout(timer);
+      // The click comes right after the release.
+      timer = window.setTimeout(() => {
+        pressing.current = false;
+        setHeld(false);
+      });
+    };
+    document.addEventListener(
+      "pointerdown",
+      () => {
+        window.clearTimeout(timer);
+        pressing.current = true;
+      },
+      options,
+    );
+    document.addEventListener("pointerup", over, options);
+    document.addEventListener("pointercancel", over, options);
+    return () => {
+      window.clearTimeout(timer);
+      stop.abort();
+    };
+  }, []);
 
   // What's wrong now: limits the app has moved since may allow the text, or refuse it the other way.
   const wrong = problem !== null && draft !== null ? wrongWith(read(draft)) : null;
@@ -700,7 +736,12 @@ function OwnField({
           </CalendarMonthContext>
         ) : null}
       </div>
-      <p id={messageId} className="tl-date-field__message" aria-live="polite">
+      <p
+        id={messageId}
+        className="tl-date-field__message"
+        data-held={held ? "" : undefined}
+        aria-live="polite"
+      >
         {message}
       </p>
     </span>

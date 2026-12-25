@@ -1,8 +1,18 @@
 // A DataTable column's filter: its button beside the heading, and the panel it opens, with the
 // text, checklist, date or number filter (D-223, D-262, D-341 to D-354). The app's server filters
 // (D-219).
-import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
+import { flushSync } from "react-dom";
 import { Button } from "../button/Button.js";
+import { DateField } from "../calendar/DateField.js";
 import { Field } from "../field/Field.js";
 import { Input } from "../field/Input.js";
 import { Icon } from "../icon/Icon.js";
@@ -10,7 +20,7 @@ import { Popover } from "../popover/Popover.js";
 import { Checkbox } from "../selection/Checkbox.js";
 import { RadioGroup } from "../selection/RadioGroup.js";
 import { Tooltip } from "../tooltip/Tooltip.js";
-import { plainNumber, type FilterWords } from "./filter-text.js";
+import { plainNumber, type DataTableDateOptions, type FilterWords } from "./filter-text.js";
 import { TEXT_RULES, useTyped } from "./typed.js";
 
 /** One choice in an `options` column's checklist. */
@@ -161,6 +171,8 @@ interface ColumnFilterProps {
   /** Called with the column's new filter, or `undefined` to turn it off. */
   onChange: (filter: DataTableFilter | undefined) => void;
   text: FilterWords;
+  /** The app's language, today and first weekday for From and To. */
+  dates?: DataTableDateOptions | undefined;
   /** Takes a function that drops the panel's pending typing, for Clear filters. */
   register: (key: string, drop: (() => void) | null) => void;
 }
@@ -177,6 +189,8 @@ interface PanelProps {
   filter: DataTableFilter | undefined;
   onChange: (filter: DataTableFilter | undefined) => void;
   text: FilterWords;
+  /** The app's language, today and first weekday for From and To. */
+  dates?: DataTableDateOptions | undefined;
   /** In the phone's sheet: gets the function that takes pending typing at once. */
   flush?: RefObject<Flush | null> | undefined;
 }
@@ -323,7 +337,7 @@ function TextPanel({
   );
 }
 
-/** Custom dates' two fields: each a day as the browser gives it, or `""`. */
+/** Custom dates' two fields: each a day as its field gives it, or `""`. */
 interface DatesDraft {
   from: string;
   to: string;
@@ -331,7 +345,8 @@ interface DatesDraft {
 
 /** What's wrong with custom dates, and which fields it marks. */
 interface DatesProblem {
-  message: "dateIncomplete" | "fromAfterTo";
+  /** `null` where the field says it itself, as `DateField` does under text that isn't a date. */
+  message: "dateIncomplete" | "fromAfterTo" | null;
   from: boolean;
   to: boolean;
 }
@@ -349,6 +364,14 @@ const datesKey = (draft: DatesDraft): string => `${draft.from}\u0000${draft.to}`
  */
 const isPartial = (field: HTMLInputElement | null): boolean =>
   field !== null && field.value === "" && field.validity.badInput;
+
+/** Whether a field is `DateField`'s text box, as on a computer, and not the device's own field. */
+const isTextBox = (field: EventTarget | null): boolean =>
+  field instanceof HTMLInputElement && field.type === "text";
+
+/** Whether a field holds something that isn't a whole date: a missing part, or text it refuses. */
+const isUnread = (field: HTMLInputElement | null): boolean =>
+  isTextBox(field) ? field?.validity.customError === true : isPartial(field);
 
 /** Whether a date field's own calendar is showing, where the browser can say (`:open`). */
 function hasOpenPicker(field: HTMLInputElement): boolean {
@@ -395,15 +418,18 @@ function datesFilter(draft: DatesDraft): DataTableDateFilter | undefined {
 
 /**
  * The date filter: a choice of presets, each reported at once; the panel stays open (D-352). A
- * column that says whether its dates are past or future also has Custom dates, whose From and To
- * fields are reported once typing pauses, at once on Enter (which also closes the panel) and when the
- * panel closes. A date with a part missing, or a From after To, reports nothing (D-526 to D-531).
+ * column that says whether its dates are past or future also has Custom dates, whose From and To are
+ * `DateField`s: a computer's gives whole dates only, and a device's own may have a part missing. They're
+ * reported after the typing pause, at once on Enter (which also closes the panel, or first a
+ * computer's open calendar) and when the panel closes. A date that isn't whole, or a From after To,
+ * reports nothing (D-526 to D-531, D-592 to D-597).
  */
 function DatePanel({
   column,
   filter,
   onChange,
   text,
+  dates,
   drop,
   close,
   flush,
@@ -416,8 +442,13 @@ function DatePanel({
   const fromField = useRef<HTMLInputElement>(null);
   const toField = useRef<HTMLInputElement>(null);
   /** What's wrong with a draft, with the fields as they stand now. */
-  const problemNow = (draft: DatesDraft): DatesProblem | null =>
-    datesProblem(draft, { from: isPartial(fromField.current), to: isPartial(toField.current) });
+  const problemNow = (draft: DatesDraft): DatesProblem | null => {
+    const unread = { from: isUnread(fromField.current), to: isUnread(toField.current) };
+    const problem = datesProblem(draft, unread);
+    return problem?.message === "dateIncomplete" && isTextBox(fromField.current)
+      ? { ...problem, message: null }
+      : problem;
+  };
   const presets = PRESETS[column.dates ?? "unset"];
   const hasCustom = column.dates !== undefined;
   const preset = presetOf(filter);
@@ -448,7 +479,9 @@ function DatePanel({
       valid: (draft) => problemNow(draft) === null,
       settled: (draft) => {
         const problem = problemNow(draft);
-        setSettled(problem?.message === "dateIncomplete" && !asked.current ? null : problem);
+        const quiet =
+          problem?.message === null || (problem?.message === "dateIncomplete" && !asked.current);
+        setSettled(quiet ? null : problem);
       },
       replaced: startAgain,
     },
@@ -491,6 +524,11 @@ function DatePanel({
     const panel = wrap.current?.closest(".tl-popover__panel");
     const onToggle = (event: Event): void => {
       if (event.target === panel && event instanceof ToggleEvent && event.newState === "closed") {
+        // A computer's field takes its text on being left, which a closing panel may not have done yet.
+        const left = document.activeElement;
+        if (left instanceof HTMLElement && wrap.current?.contains(left) === true) {
+          flushSync(() => left.blur());
+        }
         const taken = typedRef.current.commit();
         if (!taken) {
           putBack();
@@ -569,28 +607,40 @@ function DatePanel({
 
   const field = (end: "from" | "to"): ReactNode => (
     <Field label={end === "from" ? text.dateFrom : text.dateTo}>
-      <Input
+      <DateField
+        {...dates}
         key={fresh}
         ref={end === "from" ? fromField : toField}
-        type="date"
         max="9999-12-31"
         placeholder={text.datePlaceholder}
+        text={text.dateField}
+        rangeStart={typed.draft.from}
+        rangeEnd={typed.draft.to}
+        {...(end === "to" && typed.draft.from !== "" ? { defaultMonth: typed.draft.from } : {})}
         value={typed.draft[end]}
         aria-invalid={problem?.[end] === true ? true : undefined}
         aria-describedby={problem?.[end] === true ? messageId : undefined}
         className="tl-data-table__date-field"
-        onChange={(event) => {
-          const draft = { ...typed.draft, [end]: event.currentTarget.value };
+        onChange={(day) => {
+          const draft = { ...typed.draft, [end]: day };
           typed.change(draft);
           if (problemNow(draft) === null) {
             setSettled(null);
           }
         }}
+        onBlur={() => {
+          // Text that wasn't a date may have been emptied or put back, which changes no value: a date
+          // that waited for it in the other field can go now (D-597).
+          if (isTextBox(fromField.current)) {
+            typed.again();
+          }
+        }}
         onKeyDown={(event) => {
-          if (event.key !== "Enter") {
+          const input = event.currentTarget;
+          // A text box takes the key itself first: see `onEnter`.
+          if (event.key !== "Enter" || isTextBox(input)) {
             return;
           }
-          const input = event.currentTarget;
           if (input.form !== null) {
             // Inside an app's form, Enter would send it: there, Space opens the calendar.
             event.preventDefault();
@@ -608,7 +658,7 @@ function DatePanel({
           });
         }}
         onKeyUp={(event) => {
-          if (event.key === "Enter" || event.key === "Tab") {
+          if (event.key === "Enter" || event.key === "Tab" || isTextBox(event.currentTarget)) {
             return;
           }
           // The browser sends no event when a part is typed into an empty field, or when the last
@@ -621,6 +671,27 @@ function DatePanel({
       />
     </Field>
   );
+
+  /** Enter in a computer's text box, once the field has taken it: it says so when it closed its calendar. */
+  const onEnter = (event: KeyboardEvent<HTMLDivElement>): void => {
+    const input = event.target;
+    const { key, ctrlKey, metaKey, altKey } = event;
+    if (key !== "Enter" || ctrlKey || metaKey || altKey || event.nativeEvent.isComposing) {
+      return;
+    }
+    if (!(input instanceof HTMLInputElement) || !isTextBox(input)) {
+      return;
+    }
+    const closedCalendar = event.isDefaultPrevented();
+    // Never an app's form around the table.
+    event.preventDefault();
+    // Whether its text is a date shows once React has drawn the answer.
+    window.setTimeout(() => {
+      if (input.isConnected && ask() && !closedCalendar) {
+        close();
+      }
+    });
+  };
 
   return (
     <div ref={wrap} className="tl-data-table__date-filter">
@@ -635,14 +706,21 @@ function DatePanel({
         onChange={choose}
       />
       {mode === "custom" ? (
-        <div role="group" aria-label={text.datePresets.custom} className="tl-data-table__dates">
+        <div
+          role="group"
+          aria-label={text.datePresets.custom}
+          className="tl-data-table__dates"
+          onKeyDown={onEnter}
+        >
           {field("from")}
           {field("to")}
         </div>
       ) : null}
       {hasCustom ? (
         <p id={messageId} className="tl-data-table__number-message" aria-live="polite">
-          {mode !== "custom" || problem === null ? null : text[problem.message]}
+          {mode !== "custom" || problem === null || problem.message === null
+            ? null
+            : text[problem.message]}
         </p>
       ) : null}
     </div>

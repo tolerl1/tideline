@@ -11,6 +11,8 @@ export interface Typed<Draft> {
   draft: Draft;
   /** Takes new typing, and reports it after the pause. */
   change: (draft: Draft) => void;
+  /** Starts the pause again for the draft as it stands, for a field whose own check has changed. */
+  again: () => void;
   /** Reports what's typed at once, if it's new and can be reported. Returns whether it can be. */
   commit: () => boolean;
   /** Shows and counts as reported this draft, dropping any pending report. */
@@ -81,6 +83,11 @@ export function useTyped<Draft>(
     return true;
   };
 
+  const again = (): void => {
+    cancel();
+    timer.current = window.setTimeout(commit, TYPING_PAUSE);
+  };
+
   const valueKey = key(value);
   useEffect(() => {
     if (valueKey !== sent.current) {
@@ -97,9 +104,9 @@ export function useTyped<Draft>(
     draft,
     change: (next) => {
       show(next);
-      cancel();
-      timer.current = window.setTimeout(commit, TYPING_PAUSE);
+      again();
     },
+    again,
     commit,
     reset: (next) => {
       cancel();

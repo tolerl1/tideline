@@ -1,0 +1,267 @@
+/*
+ * Calendar: a month of days to pick one from. With a mouse it's 222px wide with 28px days at any
+ * window width; on a touch screen its days and buttons are 44px tall and its columns share the room
+ * (D-566). Colors are tokens only.
+ */
+.tl-calendar {
+  --tl-calendar-cell: 1.75rem;
+  box-sizing: border-box;
+  display: block;
+  inline-size: calc(var(--tl-calendar-cell) * 7 + 1.5rem + 2px);
+  max-inline-size: 100%;
+  padding: 0.625rem 0.75rem 0.5rem;
+  /* A soft edge, below 3:1: the fill and, in a field's popup, the shadow say where it ends (D-567). */
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+  font-family: inherit;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-regular);
+  line-height: 1.4;
+  text-align: start;
+}
+
+/* A server that knows no day draws a month to keep the room, unseen until the device's day is known. */
+.tl-calendar[data-pending] > * {
+  visibility: hidden;
+}
+
+.tl-calendar__head {
+  display: flex;
+  align-items: center;
+  margin-block-end: 0.375rem;
+}
+
+.tl-calendar__title {
+  flex: 1;
+  min-inline-size: 0;
+  font-size: 0.8125rem;
+  font-weight: var(--weight-medium);
+  text-align: center;
+}
+
+.tl-calendar :is(.tl-calendar__arrow, .tl-calendar__day, .tl-calendar__action) {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tl-calendar :is(.tl-calendar__arrow, .tl-calendar__day, .tl-calendar__action):disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.tl-calendar :is(.tl-calendar__arrow, .tl-calendar__day, .tl-calendar__action):focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.tl-calendar__arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--tl-calendar-cell);
+  block-size: var(--tl-calendar-cell);
+  border-radius: var(--radius-sm);
+}
+
+.tl-calendar :is(.tl-calendar__arrow, .tl-calendar__action) {
+  color: var(--muted-foreground);
+}
+
+.tl-calendar__arrow > .tl-icon {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+}
+
+/* The arrows point the way the months run. */
+.tl-calendar__arrow:dir(rtl) > .tl-icon {
+  transform: scaleX(-1);
+}
+
+.tl-calendar__week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.tl-calendar__weekday {
+  overflow: hidden;
+  block-size: 1.5rem;
+  color: var(--muted-foreground);
+  font-size: 0.6875rem;
+  line-height: 1.5rem;
+  text-align: center;
+}
+
+.tl-calendar__day {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  block-size: var(--tl-calendar-cell);
+  border-radius: var(--radius-md);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* A neighboring month's days: quieter, at full strength so they still read, since they can be picked (D-568). */
+.tl-calendar .tl-calendar__day[data-outside] {
+  color: var(--muted-foreground);
+}
+
+/* Today: a dot under the number. A border, not a fill, so high-contrast mode keeps it. */
+.tl-calendar__day[data-today]::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 0.1875rem;
+  inset-inline-start: calc(50% - 0.125rem);
+  border: 0.125rem solid currentColor;
+  border-radius: var(--radius-full);
+}
+
+/* The days between a range's ends, edge to edge. */
+.tl-calendar .tl-calendar__day[data-between] {
+  border-radius: 0;
+  background-color: var(--accent-soft);
+}
+
+/*
+ * The ring of a day in a range would lie on its neighbors' shading, where it's too faint in dark mode:
+ * the gap inside the ring takes the calendar's own fill, which the ring always reads against.
+ */
+.tl-calendar .tl-calendar__day[data-between]:focus-visible {
+  box-shadow: 0 0 0 2px var(--popover);
+}
+
+.tl-calendar .tl-calendar__day[data-chosen] {
+  background-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: var(--weight-medium);
+}
+
+.tl-calendar__foot {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.25rem -0.25rem 0;
+}
+
+.tl-calendar__action {
+  block-size: var(--tl-calendar-cell);
+  border-radius: var(--radius-sm);
+}
+
+.tl-calendar .tl-calendar__action {
+  padding-inline: 0.5rem;
+  font-weight: var(--weight-medium);
+}
+
+@media (hover: hover) {
+  .tl-calendar :is(.tl-calendar__arrow, .tl-calendar__action):hover:not(:disabled) {
+    background-color: var(--muted);
+    color: var(--foreground);
+  }
+
+  .tl-calendar .tl-calendar__day:hover:not(:disabled, [data-chosen], [data-between]) {
+    background-color: var(--muted);
+  }
+
+  .tl-calendar .tl-calendar__day[data-between]:hover:not(:disabled, [data-chosen]) {
+    background-color: color-mix(in oklab, var(--accent-soft), var(--foreground) 8%);
+  }
+
+  .tl-calendar .tl-calendar__day[data-chosen]:hover:not(:disabled) {
+    background-color: color-mix(in oklab, var(--accent) 85%, transparent);
+  }
+}
+
+.tl-calendar :is(.tl-calendar__arrow, .tl-calendar__action):active:not(:disabled) {
+  background-color: var(--pressed);
+  color: var(--foreground);
+}
+
+.tl-calendar .tl-calendar__day:active:not(:disabled, [data-chosen], [data-between]) {
+  background-color: var(--pressed);
+  color: var(--foreground);
+}
+
+.tl-calendar .tl-calendar__day[data-between]:active:not(:disabled, [data-chosen]) {
+  background-color: color-mix(in oklab, var(--accent-soft), var(--foreground) 16%);
+  color: var(--foreground);
+}
+
+.tl-calendar .tl-calendar__day[data-chosen]:active:not(:disabled) {
+  background-color: color-mix(in oklab, var(--accent) 80%, transparent);
+}
+
+/* A touch screen: 44px tall, and as wide as the room allows, up to 44px a day (D-566). */
+@media (pointer: coarse) {
+  .tl-calendar {
+    --tl-calendar-cell: 2.75rem;
+    font-size: var(--text-sm);
+  }
+
+  .tl-calendar__title {
+    font-size: var(--text-sm);
+  }
+
+  .tl-calendar__weekday {
+    font-size: var(--text-xs);
+  }
+
+  .tl-calendar__arrow > .tl-icon {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+  }
+}
+
+/* High-contrast mode drops fills: the chosen day takes the system's highlight, a range its lines. */
+@media (forced-colors: active) {
+  .tl-calendar .tl-calendar__day[data-chosen] {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  .tl-calendar .tl-calendar__day[data-between] {
+    border-block: 2px solid Highlight;
+  }
+
+  .tl-calendar :is(.tl-calendar__arrow, .tl-calendar__day, .tl-calendar__action):disabled {
+    opacity: 1;
+    color: GrayText;
+  }
+
+  .tl-calendar
+    :is(.tl-calendar__arrow, .tl-calendar__day, .tl-calendar__action):active:not(
+      :disabled,
+      [data-chosen]
+    ) {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  .tl-calendar .tl-calendar__day[data-chosen]:active:not(:disabled) {
+    background-color: HighlightText;
+    color: Highlight;
+  }
+}
+
+@media (forced-colors: active) and (hover: hover) {
+  .tl-calendar
+    :is(.tl-calendar__arrow, .tl-calendar__day, .tl-calendar__action):hover:not(
+      :disabled,
+      [data-chosen],
+      :focus-visible
+    ) {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+}

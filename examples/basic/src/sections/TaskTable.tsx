@@ -22,7 +22,7 @@ import {
   type Removed,
   type TaskChanges,
 } from "../server";
-import type { Task } from "../tasks";
+import { TODAY, type Task } from "../tasks";
 import { TaskStatus } from "../TaskStatus";
 import { DeleteTasks, EditTasks } from "./TaskActions";
 
@@ -276,6 +276,8 @@ export function TaskTable({ shell, heading }: TaskTableProps) {
         onSearchChange={(search) => ask({ search })}
         filters={query.filters}
         onFiltersChange={(filters) => ask({ filters })}
+        // The example's own today, for Due's custom dates; an app without a made-up one leaves it out.
+        dateOptions={{ today: TODAY }}
         sort={query.sort}
         onSortChange={(sort) => ask({ sort })}
         // Phones page with the floating capsule; wide screens keep the full pager.

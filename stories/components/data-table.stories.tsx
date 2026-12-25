@@ -10,7 +10,7 @@ import {
   type DataTableFilters,
   type DataTableSort,
 } from "../../src/index.js";
-import { matching as serverMatching } from "../support/sample-server.js";
+import { matching as serverMatching, TODAY } from "../support/sample-server.js";
 import { TrailPatterns } from "../support/table-patterns.js";
 
 /** One trail's latest report. Made up. */
@@ -759,8 +759,9 @@ const PASS_COLUMNS: DataTableColumn<Pass>[] = [
 /**
  * Date columns that say which way their dates lie. Added is `dates: "past"`: its filter looks back,
  * and it sorts newest first. Renews is `dates: "future"`: its filter looks ahead, and it sorts
- * soonest first. Both have Custom dates, with From and To. The presets count from a made-up today,
- * December 20, 2026, which is one of their days.
+ * soonest first. Both have Custom dates, whose From and To are date fields: type a day or pick it, and
+ * the days between are shaded. The presets and the calendars count from a made-up today, December 20,
+ * 2026, which is one of their days.
  */
 export const PastAndFutureDates = meta.story({
   name: "Past and future dates",
@@ -790,6 +791,7 @@ export const PastAndFutureDates = meta.story({
         empty={{ title: "No passes yet" }}
         filters={filters}
         onFiltersChange={setFilters}
+        dateOptions={{ today: TODAY }}
         sort={sort}
         onSortChange={setSort}
       />

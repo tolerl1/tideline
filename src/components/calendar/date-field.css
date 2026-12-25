@@ -51,6 +51,12 @@
   margin: 0;
 }
 
+/* While the press that left the field is still down, so nothing moves under the mouse. */
+.tl-date-field__message[data-held] {
+  position: absolute;
+  visibility: hidden;
+}
+
 /*
  * A page a server drew shows the device's date field until the script runs. On a computer, an empty one
  * shows the words and the icon meanwhile, as the text box then will, in place of the browser's own

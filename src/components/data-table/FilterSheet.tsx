@@ -17,7 +17,7 @@ import {
   type FilterColumn,
   type Flush,
 } from "./Filter.js";
-import type { FilterWords } from "./filter-text.js";
+import type { DataTableDateOptions, FilterWords } from "./filter-text.js";
 
 /** A column as Sort needs it. */
 export interface SortColumn {
@@ -45,6 +45,8 @@ interface FilterSheetProps {
   /** Whether the table has filters at all: without, the sheet is Sort alone (D-393). */
   filters: boolean;
   text: FilterWords;
+  /** The app's language, today and first weekday for From and To. */
+  dates?: DataTableDateOptions | undefined;
   /** Called with what changed, once, when Apply closes the sheet (D-238, D-400). */
   onApply: (changed: Partial<FilterDraft>) => void;
   /** Closes the sheet, dropping the draft: Cancel, Escape or the backdrop (D-238). */
@@ -91,6 +93,7 @@ export function FilterSheet({
   start,
   filters: hasFilters,
   text,
+  dates,
   onApply,
   onClose,
 }: FilterSheetProps): ReactNode {
@@ -293,6 +296,7 @@ export function FilterSheet({
             filter={shownFilter}
             onChange={(filter) => setFilter(shownColumn.key, filter)}
             text={text}
+            dates={dates}
             drop={drop}
             flush={flush}
             close={apply}

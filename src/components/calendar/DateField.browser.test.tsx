@@ -10,6 +10,7 @@ import { render } from "vitest-browser-react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { hasTouch, isChromium, isIphone, setTouch } from "../../../test/emulate.js";
 import { findIn, focusInside } from "../../../test/find.js";
+import { pretendAndroid } from "../../../test/pretend-android.js";
 import { imitateReset, pretendIphone } from "../../../test/iphone-rules.js";
 import { Field } from "../field/Field.js";
 import { DateField, type DateFieldProps } from "./DateField.js";
@@ -98,13 +99,6 @@ async function enter(text: string): Promise<void> {
   field().focus();
   await userEvent.clear(field());
   await userEvent.keyboard(text === "" ? "{Enter}" : `${text}{Enter}`);
-}
-
-/** Makes this browser say it's an Android phone's. */
-function pretendAndroid(): void {
-  vi.spyOn(navigator, "userAgent", "get").mockReturnValue(
-    "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36",
-  );
 }
 
 describe("which field a device gets (AC-1)", () => {

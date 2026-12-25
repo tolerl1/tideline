@@ -278,6 +278,7 @@ describe("the data table props table", () => {
       "onFiltersChange",
       "noResults",
       "filterText",
+      "dateOptions",
       "selectionActions",
       "selected",
       "onSelectionChange",

@@ -453,6 +453,7 @@ describe("the package entry", () => {
       "DataTableColumnDates",
       "DataTableColumnType",
       "DataTableDateFilter",
+      "DataTableDateOptions",
       "DataTableDatePreset",
       "DataTableDensity",
       "DataTableEmpty",

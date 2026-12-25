@@ -1083,7 +1083,7 @@ the agent for the owner to review.
 - D-529 "Last 7 days" and "Next 7 days" both count today as one of the days; 30 likewise. (user)
 - D-530 Custom dates with both ends empty is no filter. A From after To shows "From is after To" and
   applies nothing until it's fixed. (user; agent's call: the words)
-- D-531 A typed date applies after the typing pause, on Enter and when the panel closes, as numbers do.
+- D-531 (amended by D-593) A typed date applies after the typing pause, on Enter and when the panel closes, as numbers do.
   A missing part, or a year outside 1000 to 9999, never applies: closing drops it, and the sheet's Apply
   says "Enter a full date". A pause on a date that is already whole applies it, as with text. (agent's
   call, told to the user)
@@ -1091,7 +1091,7 @@ the agent for the owner to review.
   summary functions get the plain `YYYY-MM-DD` text, so an app formats dates its own way. (agent's call)
 - D-533 A saved preset the column doesn't list stays on until cleared and ticks nothing; a custom end
   that isn't a real date is ignored, and with no real end the filter is off. (agent's call)
-- D-534 A custom summary shows the year whenever the date isn't in the device's current year, with
+- D-534 (amended by D-595) A custom summary shows the year whenever the date isn't in the device's current year, with
   English month names by default. (user: the rule; agent's call: the device's year)
 - D-535 The date field sets its own `color-scheme` per mode, so the browser's calendar icon is visible
   in a dark section of a light page. (agent's call)
@@ -1223,3 +1223,18 @@ the agent for the owner to review.
 - D-591 `2026-12-11` is year, month, day in every locale, also where the locale's own order with the
   year first is another (Kyrgyz). Numbers joined by the mark a locale uses for a day and month only
   (Swedish's `/`) are a day and month, with the year last. (agent's call)
+- D-592 On a computer, Custom dates' From and To are `DateField`s. Both calendars shade the range, and an
+  empty To opens on From's month. (user)
+- D-593 There, a typed date applies on Enter or on leaving the field, not after a pause while typing: on the
+  way to 12/28, 12/2 already reads as a date. Amends D-531 on computers. (user)
+- D-594 With its calendar open, Enter in From or To takes the date and closes the calendar; the next Enter
+  closes the panel, or applies the sheet. (agent's call)
+- D-595 `DataTable` takes `dateOptions={{ locale, today, weekStartsOn }}` for From, To and the built-in
+  date summaries. Without it a typed 1/2 is January 2, whatever the app's language. Amends D-534: with
+  `today` set, the year left out is that day's. (user)
+- D-596 The words of `DateField` go in `filterText.dateField`, as one group. (agent's call)
+- D-597 While one field's text isn't a date, the other's new date waits; it applies once the text is fixed,
+  emptied or put back. (agent's call)
+- D-598 A message drawn by a press elsewhere, a `DateField`'s or the table's "From is after To", takes no room until the press is over: pushed down
+  between press and release, a button under the field lost the click. For every `DateField`, forms
+  included. (agent's call)

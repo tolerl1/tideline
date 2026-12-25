@@ -896,6 +896,11 @@ thead .tl-data-table__filler {
   padding-inline-start: 1.875rem;
 }
 
+/* A computer's DateField, whose text box fills it. */
+.tl-data-table__dates .tl-date-field {
+  inline-size: 100%;
+}
+
 .tl-data-table__date-field {
   inline-size: 100%;
   color-scheme: var(--tl-date-scheme);
@@ -924,6 +929,12 @@ thead .tl-data-table__filler {
   margin: 0;
   color: var(--danger);
   font-size: var(--text-sm);
+}
+
+/* While a press is still down, so nothing moves under the mouse (D-598). */
+.tl-data-table__number-message[data-held] {
+  position: absolute;
+  visibility: hidden;
 }
 
 .tl-data-table__number-message:empty {

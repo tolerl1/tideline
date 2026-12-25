@@ -1,10 +1,21 @@
 // The words of the DataTable's filters and its No results state (D-343).
 import type { ReactNode } from "react";
+import type { DateFieldProps, DateFieldText } from "../calendar/DateField.js";
+import { deviceToday, isDay, shortDate, shortDay } from "../calendar/days.js";
 import type { DataTableColumnDates, DataTableColumnType } from "./DataTable.js";
 import type { DataTableDatePreset } from "./Filter.js";
 
 /** The date choices an app has always named (D-351). */
 type FirstDateChoices = "any" | "last7" | "last14" | "month";
+
+/** How Custom dates' From and To read, show and count days (D-595). */
+export interface DataTableDateOptions extends Pick<DateFieldProps, "today" | "weekStartsOn"> {
+  /**
+   * The language and order of dates, such as `"en-GB"`, for what people type, what From and To show, and
+   * the month names and day order in the filter's summary. `"en-US"` unless set.
+   */
+  locale?: string;
+}
 
 /** The filter panels' and search's words, in English unless the app passes its own (D-343). */
 export interface DataTableFilterText {
@@ -35,10 +46,15 @@ export interface DataTableFilterText {
   /** The label of Custom dates' second field. */
   dateTo?: string;
   /**
-   * What an empty From or To says on an iPhone or iPad, whose date field is blank while empty
-   * (D-541). Other browsers show their own field, and not these words.
+   * What an empty From or To says on a computer, and on an iPhone or iPad, whose date field is blank
+   * while empty (D-541). Other devices show their own field, and not these words.
    */
   datePlaceholder?: string;
+  /**
+   * Any of the words of From's and To's `DateField` on a computer: its calendar's, its button's and its
+   * messages (D-596).
+   */
+  dateField?: Partial<DateFieldText>;
   /** Custom dates' summary with both ends, such as "Dec 28 to Jan 31, 2027". Each is `YYYY-MM-DD`. */
   datesBetween?: (from: string, to: string) => string;
   /** Custom dates' summary with only a first day, such as "From Dec 28". */
@@ -47,7 +63,7 @@ export interface DataTableFilterText {
   datesUntil?: (to: string) => string;
   /** What Custom dates says when From is later than To. */
   fromAfterTo?: string;
-  /** What Custom dates says on Apply when a date has a part missing (D-531). */
+  /** What Custom dates says on Apply when a device's own date field has a part missing (D-531). */
   dateIncomplete?: string;
   /** A number range's first field name, such as "Minimum distance". */
   min: (label: string) => string;
@@ -131,17 +147,24 @@ export type FilterWords = Required<Omit<DataTableFilterText, "datePresets">> & {
 };
 
 /**
- * A day (`YYYY-MM-DD`) in English, such as "Dec 28", with its year unless it's this year (D-534).
+ * Custom dates' summaries, with each day as the locale writes it, such as "Dec 28", and its year unless
+ * it's this year: the year of the app's `today`, or else the device's (D-534, D-595).
  *
- * @returns The day's short name.
+ * @returns The three summaries.
  */
-function dayName(day: string): string {
-  const [year = 0, month = 1, date = 1] = day.split("-").map(Number);
-  return new Date(year, month - 1, date).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    ...(year === new Date().getFullYear() ? {} : { year: "numeric" }),
-  });
+function dateSummaries({
+  locale = "en-US",
+  today,
+}: DataTableDateOptions): Pick<FilterWords, "datesBetween" | "datesFrom" | "datesUntil"> {
+  const name = (day: string): string => {
+    const now = isDay(today) ? today : deviceToday();
+    return day.slice(0, 4) === now.slice(0, 4) ? shortDay(locale, day) : shortDate(locale, day);
+  };
+  return {
+    datesBetween: (from, to) => `${name(from)} to ${name(to)}`,
+    datesFrom: (from) => `From ${name(from)}`,
+    datesUntil: (to) => `Until ${name(to)}`,
+  };
 }
 
 /** The filters' English words (D-343). */
@@ -167,9 +190,8 @@ export const FILTER_TEXT: FilterWords = {
   dateFrom: "From",
   dateTo: "To",
   datePlaceholder: "Choose a date",
-  datesBetween: (from, to) => `${dayName(from)} to ${dayName(to)}`,
-  datesFrom: (from) => `From ${dayName(from)}`,
-  datesUntil: (to) => `Until ${dayName(to)}`,
+  dateField: {},
+  ...dateSummaries({}),
   fromAfterTo: "From is after To",
   dateIncomplete: "Enter a full date",
   min: (label) => `Minimum ${label.toLowerCase()}`,
@@ -224,11 +246,17 @@ export const FILTER_TEXT: FilterWords = {
  * The table's words: the app's own where it passed them, English for the rest. Date choices are
  * merged name by name, so an app that names four keeps them and gets the newer ones (D-532).
  *
+ * @param own - The app's words.
+ * @param dates - The app's date options, for the summaries it leaves to the table.
  * @returns Every word.
  */
-export function filterWordsOf(own: Partial<DataTableFilterText> | undefined): FilterWords {
+export function filterWordsOf(
+  own: Partial<DataTableFilterText> | undefined,
+  dates: DataTableDateOptions = {},
+): FilterWords {
   return {
     ...FILTER_TEXT,
+    ...dateSummaries(dates),
     ...own,
     datePresets: { ...FILTER_TEXT.datePresets, ...own?.datePresets },
   };

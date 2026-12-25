@@ -39,6 +39,7 @@ import { FilterSheet, startSort, type FilterDraft } from "./FilterSheet.js";
 import {
   filterWordsOf,
   NO_RESULTS,
+  type DataTableDateOptions,
   type DataTableFilterText,
   type DataTableNoResults,
 } from "./filter-text.js";
@@ -65,7 +66,11 @@ import { StackedPlaceholders, StackedRows, type StackedLine } from "./StackedRow
 export type { DataTableFooterText } from "./footer-text.js";
 export type { DataTableSelectionText } from "./selection-text.js";
 export type { DataTableDensity, DataTableView, DataTableViewText } from "./view.js";
-export type { DataTableFilterText, DataTableNoResults } from "./filter-text.js";
+export type {
+  DataTableDateOptions,
+  DataTableFilterText,
+  DataTableNoResults,
+} from "./filter-text.js";
 export type { DataTableStacked } from "./stacked.js";
 export type { DataTableStackedText } from "./stacked-text.js";
 export type {
@@ -309,6 +314,11 @@ export interface DataTableProps<Row> extends Omit<ComponentPropsWithRef<"div">, 
   noResults?: Partial<DataTableNoResults>;
   /** Replaces any of the filter panels' words, such as `{ clearFilter: "Reset" }`. */
   filterText?: Partial<DataTableFilterText>;
+  /**
+   * How Custom dates' From and To read and show days: `locale` (`"en-US"` unless set), the app's own
+   * `today` and `weekStartsOn`, as on `DateField`. A phone's or tablet's own picker follows the device.
+   */
+  dateOptions?: DataTableDateOptions;
   /**
    * The bar's actions while rows are selected, such as Edit and Delete. With these or
    * `onSelectionChange`, each row gets a checkbox (D-356).
@@ -781,6 +791,7 @@ export function DataTable<Row>({
   onFiltersChange,
   noResults,
   filterText,
+  dateOptions,
   selectionActions,
   selected,
   onSelectionChange,
@@ -1251,7 +1262,7 @@ export function DataTable<Row>({
     startOver();
     moveFocus(searchRef.current ?? tableRef.current);
   };
-  const filterWords = filterWordsOf(filterText);
+  const filterWords = filterWordsOf(filterText, dateOptions);
 
   // The phone's filter button, chips and sheet (D-237, D-238, D-392 to D-400). Only shown columns
   // filter, since a hidden one never keeps a filter (D-363, D-399).
@@ -1977,6 +1988,7 @@ export function DataTable<Row>({
         filter={filtered[column.key]}
         onChange={(filter) => setFilter(column.key, filter)}
         text={filterWords}
+        dates={dateOptions}
         register={register}
       />
     );
@@ -2565,6 +2577,7 @@ export function DataTable<Row>({
           start={{ sort: sorted, filters: onesOn(filtered) }}
           filters={onFiltersChange !== undefined}
           text={filterWords}
+          dates={dateOptions}
           onApply={applySheet}
           onClose={closeSheet}
         />

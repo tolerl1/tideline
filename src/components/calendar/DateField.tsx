@@ -17,6 +17,7 @@ import { Input, type InputProps } from "../field/Input.js";
 import { InputButton } from "../field/InputButton.js";
 import { onScreenMoves } from "../floating.js";
 import { moveFocus, useLastInput } from "../focus.js";
+import { usePressHold } from "../press-hold.js";
 import { setRef } from "../set-ref.js";
 import {
   Calendar,
@@ -286,6 +287,7 @@ function OwnField({
   /** The text while it's being edited; `null` while the field shows its value. */
   const [draft, setDraft] = useState<string | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
+  const { held, hold } = usePressHold();
   const [open, setOpen] = useState(false);
   /** The field's name, read as the calendar opens. */
   const [label, setLabel] = useState("");
@@ -343,6 +345,10 @@ function OwnField({
     const wrong = wrongWith(day);
     if (day === null || wrong !== null) {
       setProblem(wrong);
+      // A message that's already there keeps its place.
+      if (problem === null) {
+        hold();
+      }
     } else {
       report(day);
     }
@@ -700,7 +706,12 @@ function OwnField({
           </CalendarMonthContext>
         ) : null}
       </div>
-      <p id={messageId} className="tl-date-field__message" aria-live="polite">
+      <p
+        id={messageId}
+        className="tl-date-field__message"
+        data-held={held ? "" : undefined}
+        aria-live="polite"
+      >
         {message}
       </p>
     </span>

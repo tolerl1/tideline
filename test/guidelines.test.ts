@@ -524,10 +524,15 @@ describe("the data table guideline", () => {
       '{ preset: "custom", from: "2026-12-28", to: "2027-01-31" }',
       "Both days are in the range, and an empty field is left out",
       "a From after To shows a short message and applies nothing until it's fixed",
+      // On a computer they're DateFields, with the app's language and today (D-592 to D-597).
+      "a typed one on Enter or on leaving the field, never while it's being typed",
+      "neither field applies anything until it's put right",
+      "**set it if your app isn't in US English**",
+      "A phone's or tablet's own date field follows the device instead",
       "ignore a day that isn't real, and keep no rows for a preset it doesn't know",
       "`datesBetween`, `datesFrom` and `datesUntil`",
       // What iPhones do with a date field (D-538 to D-543).
-      "`datePlaceholder` (what an empty one says on an iPhone)",
+      "`datePlaceholder` (what an empty one says), `dateField` (any of",
       'each field says "Choose a date"',
       "An iPhone also fills in today's date as soon as its picker",
       "`fromAfterTo` and `dateIncomplete`",

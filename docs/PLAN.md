@@ -147,7 +147,7 @@ baseline, not a spec (D-082).
 - [x] F18a: Calendar — a month to pick a day from, usable on a page, with a guideline (D-561)
 - [x] F18b: DateField — a text box that opens Calendar on computers, and the device's picker on phones
       and tablets, with a guideline
-- [ ] F18c: DataTable's Custom dates use DateField, with one shaded range for From and To
+- [x] F18c: DataTable's Custom dates use DateField, with one shaded range for From and To
 
 ## Not doing
 

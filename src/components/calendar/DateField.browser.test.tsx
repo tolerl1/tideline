@@ -1314,6 +1314,15 @@ describe.skipIf(isIphone)("in a form (AC-26, AC-32)", () => {
     await expect.poll(focusedDay).toBe("2026-12-28");
     await pause();
     expect(seen).toEqual([]);
+    // Leaving from the calendar is leaving the field: one blur, after the text typed before.
+    await userEvent.click(page.getByRole("button", { name: "After" }));
+    await expect.poll(() => seen).toEqual(["blur"]);
+    seen.length = 0;
+    field().focus();
+    await userEvent.keyboard("{Control>}a{/Control}12/30{ArrowDown}");
+    await expect.poll(focusedDay).toBe("2026-12-30");
+    await userEvent.click(page.getByRole("button", { name: "After" }));
+    await expect.poll(() => seen).toEqual(["2026-12-30", "blur"]);
   });
 
   it("takes the typed date on Ctrl+Enter before the app's own key handler, whose shortcut saves", async () => {
@@ -1349,11 +1358,25 @@ describe.skipIf(isIphone)("in a form (AC-26, AC-32)", () => {
   });
 
   it("a message about a limit goes when the app moves the limit", async () => {
-    const screen = await render(<DateField aria-label="Due" today={TODAY} max="2026-12-31" />);
-    await enter("1/5/2027");
+    const onChange = vi.fn<(value: string) => void>();
+    const withMax = (max: string): React.ReactNode => (
+      <form>
+        <DateField aria-label="Due" name="due" today={TODAY} max={max} onChange={onChange} />
+        <button type="button">After</button>
+      </form>
+    );
+    const screen = await render(withMax("2026-12-31"));
+    await userEvent.click(field());
+    await userEvent.keyboard("1/5/2027");
+    await userEvent.click(page.getByRole("button", { name: "After" }));
     await expect.poll(message).toBe("Enter Dec 31, 2026 or earlier");
-    await screen.rerender(<DateField aria-label="Due" today={TODAY} max="2027-01-31" />);
+    expect(onChange).not.toHaveBeenCalled();
+    await screen.rerender(withMax("2027-01-31"));
     await expect.poll(message).toBe("");
+    // The text that's now allowed is taken, so the form never sends an older day than the box shows.
+    await expect.poll(() => onChange.mock.calls).toEqual([["2027-01-05"]]);
+    await expect.poll(() => field().value).toBe("Jan 5, 2027");
+    expect(new FormData(theForm()).get("due")).toBe("2027-01-05");
     expect(field().getAttribute("aria-invalid")).toBeNull();
     expect(field().validity.valid).toBe(true);
   });

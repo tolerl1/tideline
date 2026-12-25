@@ -54,7 +54,7 @@ const DATE_FIELD_TEXT: DateFieldText = {
 /** Props for `DateField`. The native `<input>` props that `Input` takes reach the visible field. */
 export interface DateFieldProps extends Omit<
   ComponentPropsWithRef<"input">,
-  "value" | "defaultValue" | "onChange" | "min" | "max" | "type" | "placeholder"
+  "value" | "defaultValue" | "onChange" | "onBlur" | "min" | "max" | "type" | "placeholder"
 > {
   /** The chosen day as `YYYY-MM-DD`, or `""` for none, when the app keeps it. */
   value?: string;
@@ -65,6 +65,11 @@ export interface DateFieldProps extends Omit<
    * text on Enter and on leaving the field, never key by key.
    */
   onChange?: (value: string) => void;
+  /**
+   * Called when focus leaves the field (its text box, button and calendar together), after `onChange`
+   * for text typed there: a check on blur sees the new day.
+   */
+  onBlur?: (event: FocusEvent<HTMLElement>) => void;
   /** The earliest day that can be picked or typed, as `YYYY-MM-DD`. */
   min?: string;
   /** The latest day that can be picked or typed. */
@@ -355,6 +360,20 @@ function OwnField({
           ? text.tooLate(show(max))
           : "";
 
+  // Limits the app moved now allow text that was refused: it's taken, as it would have been. With
+  // the cursor still in it, it waits for Enter or for leaving, like any text.
+  const allowed = problem !== null && draft !== null && wrong === null;
+  useEffect(() => {
+    if (!allowed) {
+      return;
+    }
+    if (document.activeElement === field.current) {
+      setProblem(null);
+    } else {
+      leave();
+    }
+  }, [allowed]);
+
   // A form the browser checks won't send text that isn't a date; a `noValidate` form asks the field.
   useLayoutEffect(() => {
     field.current?.setCustomValidity(message);
@@ -417,7 +436,11 @@ function OwnField({
     const stop = new AbortController();
     const { signal } = stop;
     let timer = 0;
-    const settle = (): void => {
+    const settle = (moved?: Event): void => {
+      // Its own scroll, in a window too small for it, moves nothing it's placed by.
+      if (moved?.target instanceof Node && calendar.contains(moved.target)) {
+        return;
+      }
       side.current = place(around, box.parentElement ?? box, calendar, side.current);
     };
     const start = (): void => {
@@ -446,7 +469,7 @@ function OwnField({
 
     const stopMoves = onScreenMoves(settle);
     // A month with more weeks is taller.
-    const sized = new ResizeObserver(settle);
+    const sized = new ResizeObserver(() => settle());
     sized.observe(calendar);
     document.addEventListener(
       "keydown",
@@ -467,6 +490,10 @@ function OwnField({
       "pointerdown",
       (event) => {
         if (!(event.target instanceof Node) || !around.contains(event.target)) {
+          // Focus in the calendar would vanish with it, unseen: from the box, the app hears it leave.
+          if (calendar.contains(document.activeElement)) {
+            moveFocus(box, { preventScroll: true });
+          }
           leave();
           setOpen(false);
         }
@@ -533,22 +560,18 @@ function OwnField({
     const next = event.relatedTarget;
     const inside = (part: HTMLElement | null): boolean =>
       next instanceof Node && part !== null && part.contains(next);
-    // The text box takes its own text as it's left, before the app hears of the blur (`leaveBox`).
-    if (event.target !== field.current && !inside(root.current)) {
+    if (!inside(root.current)) {
+      // Leaving the whole field, from the box, the button or the calendar: the text is taken, and
+      // only then does the app hear of the blur.
+      commit();
+      onFieldBlur?.(event);
+    } else if (event.target === field.current && !inside(popup.current)) {
+      // To the button. Into the calendar isn't leaving the text: a day picked there replaces it.
       commit();
     }
     // Focus that goes nowhere (to the page's text, another window) closes nothing.
     if (next instanceof Element && !inside(root.current)) {
       shut();
-    }
-  };
-
-  const leaveBox = (event: FocusEvent<HTMLInputElement>): void => {
-    // Into the calendar isn't leaving: a day picked there replaces what was typed.
-    const next = event.relatedTarget;
-    if (!(next instanceof Node) || popup.current?.contains(next) !== true) {
-      commit();
-      onFieldBlur?.(event);
     }
   };
 
@@ -598,7 +621,6 @@ function OwnField({
         form={form}
         disabled={disabled}
         readOnly={readOnly}
-        onBlur={leaveBox}
         onPointerDown={(event) => {
           rest.onPointerDown?.(event);
           pressed.current = true;

@@ -1215,9 +1215,9 @@ the agent for the owner to review.
   wasn't a date; the guideline says to do so where a field outlives its form. (agent's call)
 - D-588 Only a press in the box opens the calendar: a click on the field's label moves the cursor there
   and opens nothing, as a label does for any text box. (agent's call)
-- D-589 The app's `onBlur` runs after the typed date is reported, and Enter with Ctrl or Cmd takes the
-  text too, so a check on blur and a save shortcut see the new date. A `readOnly` field opens no
-  calendar. (agent's call)
+- D-589 `onBlur` is called when focus leaves the whole field (text box, button and calendar are one),
+  after the typed date is reported; Enter with Ctrl or Cmd takes the text too. So a check on blur and
+  a save shortcut see the new date. A `readOnly` field opens no calendar. (agent's call)
 - D-590 A day put in the field a server drew, before a computer's own field takes its place, is kept
   and reported once. (agent's call)
 - D-591 `2026-12-11` is year, month, day in every locale, also where the locale's own order with the

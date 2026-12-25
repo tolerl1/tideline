@@ -376,6 +376,7 @@ describe("the date field props table", () => {
       "locale",
       "max",
       "min",
+      "onBlur",
       "onChange",
       "parseDate",
       "placeholder",

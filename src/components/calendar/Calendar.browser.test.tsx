@@ -341,6 +341,14 @@ describe("picking (AC-7)", () => {
     expect(day("2026-12-28").dataset.chosen).toBe("");
   });
 
+  it("Today goes back to today's month when the app's value is already today", async () => {
+    await render(<Calendar today={TODAY} value={TODAY} onChange={() => undefined} />);
+    await userEvent.click(button("Next month"));
+    await expect.poll(title).toBe("January 2027");
+    await userEvent.click(button("Today"));
+    await expect.poll(title).toBe("December 2026");
+  });
+
   it("Clear, pressed from the keyboard, hands focus to the grid's day as it switches off", async () => {
     await show({ defaultValue: "2026-12-16" });
     button("Clear").focus();

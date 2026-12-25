@@ -157,7 +157,9 @@ export function Calendar({
       setOwn(day);
     }
     // An app that sets the value may refuse the pick: only its answer shows another month.
-    const stays = day === "" || (given !== undefined && (day < first || day > last));
+    // The day it already has is no question: its month shows at once.
+    const stays =
+      day === "" || (given !== undefined && day !== value && (day < first || day > last));
     setMoved(stays ? cursor : day);
     onChange?.(day);
   };

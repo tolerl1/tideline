@@ -635,7 +635,8 @@ it("the fill under a drawer's title row leaves the ×'s whole focus ring in view
     await painted(middle, box.top - 3),
     await painted(middle, box.bottom + 3),
   ];
-  const surface = await painted(middle, box.bottom + 8);
+  // Beside it, past the ring: its tooltip is below.
+  const surface = await painted(box.left - 6, (box.top + box.bottom) / 2);
   expect(apart(below, above)).toBeLessThan(12);
   expect(apart(below, surface)).toBeGreaterThan(60);
 });
@@ -645,11 +646,11 @@ it("counts the 12px in the room for a focused control, and in what's left for th
   const least = head().offsetHeight + footHeight() + 96;
   expect(titleRoom()).toBeCloseTo(head().offsetHeight + 12, 0);
   // The sheet is 26px shorter than the window: 12px at each end and its two 1px edges.
-  await page.viewport(390, Math.ceil(least) + 26 + 13);
-  await expect.poll(state).toEqual([true, true]);
   await page.viewport(390, Math.ceil(least) + 26 + 10);
   await expect.poll(state).toEqual([false, true]);
   expect(titleRoom()).toBe(0);
+  await page.viewport(390, Math.ceil(least) + 26 + 13);
+  await expect.poll(state).toEqual([true, true]);
 });
 
 it("a title that scrolls away has no fill under it, and has it again once it sticks (AC-17)", async () => {

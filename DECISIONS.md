@@ -525,7 +525,7 @@ the agent for the owner to review.
 - D-291 The panel is a non-modal `role="dialog"` named by `label`, and its button has
   `aria-haspopup="dialog"`, as the mockup's filter button does. Focus starts on the first control (the
   chosen radio button in a radio group), else on the panel. (agent's call)
-- D-292 Look: Menu's surface, border and shadow, 0.75rem padding, at least 13rem and at most 20rem
+- D-292 Look (its border amended by D-599): Menu's surface, border and shadow, 0.75rem padding, at least 13rem and at most 20rem
   wide, at most just under half the window tall, then it scrolls (D-117). It stays attached on phones
   (D-115). (agent's call)
 - D-293 Storybook lists Popover under Overlays. `choosing.md` points to it under "When it isn't one of
@@ -1168,7 +1168,7 @@ the agent for the owner to review.
 - D-566 The calendar's days, arrows, Clear and Today are 28px with a mouse at any window width, and 44px
   tall on touch screens, where columns narrow to fit. An exception to D-042. (user: the days; agent's
   call: the other buttons and the narrowing)
-- D-567 The calendar's look: 222px, a centered month between two arrows, a `--border` edge below 3:1
+- D-567 The calendar's look (its edge amended by D-599): 222px, a centered month between two arrows, a `--border` edge below 3:1
   with its shadow (a real edge in high-contrast mode), a dot for today, `--accent` for the chosen day, a
   shaded range, Clear and Today, no red weekends, no month or year list. (user)
 - D-568 Neighboring months' days are `--muted-foreground` at full strength, not faded: at 60% they'd be
@@ -1238,3 +1238,12 @@ the agent for the owner to review.
 - D-598 A message drawn by a press elsewhere, a `DateField`'s or the table's "From is after To", takes no room until the press is over: pushed down
   between press and release, a button under the field lost the click. For every `DateField`, forms
   included. (agent's call)
+- D-599 Every pop-up (`Popover`, `Menu`, `Calendar`, `DateField`'s calendar) shares one outline, quieter than a
+  control's: `--border` in light mode, and `--border` with 45% `--input` in dark, where a pop-up has the
+  same fill as what's behind it. Amends D-292 and D-567. (user)
+- D-600 That outline has no 3:1 minimum: the pop-up's fill, shadow and content say it's there, not its edge.
+  High-contrast mode draws a real edge. (user)
+- D-601 Its token is `--popover-border`, derived in `semantic.css`, beside `--popover` and
+  `--popover-foreground`. The chart hover panel in `charts.md` uses it too. (agent's call, approved by the user)
+- D-602 In dark mode a test holds that outline at 2.2:1 or more on `--card` and `--background`, so a new palette
+  can't make it too faint. (agent's call)

@@ -1,6 +1,6 @@
 # One quieter outline for every pop-up
 
-Status: building
+Status: in review
 
 ## Goal
 
@@ -62,6 +62,6 @@ D-599 to D-602 in `DECISIONS.md`.
 - [x] T3: "Before" pictures first, then the three components and their tests, and the shared
       `src/components/popup-edge.browser.test.tsx`
 - [x] T4: The five guidelines and their tests, and one line in `AGENTS.md`
-- [ ] T5: `pnpm check`, review, "after" pictures (a filter panel with its calendar open, and a row menu, on a
+- [x] T5: `pnpm check`, review, "after" pictures (a filter panel with its calendar open, and a row menu, on a
       computer in light and dark; sent to the owner, not committed) and the PR, which says the word check is
       the owner's to run

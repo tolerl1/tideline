@@ -93,10 +93,11 @@ On iPhones and iPads before iOS 18.3, a tap outside an open panel doesn't close 
 
 ## Look
 
-The panel is the `--popover` surface, with a 1px `--input` edge, the large radius and shadow, and 12px
+The panel is the `--popover` surface, with a 1px `--popover-border` edge, the large radius and shadow, and 12px
 around its content. It's at least 13rem wide and grows with its content up to 20rem, where text wraps.
 It fades in over 150ms, without motion when the device asks for reduced motion. In high-contrast mode
-its edge stays.
+its edge stays. Menus and calendars have the same edge, so they match when one opens over the panel; see
+[color](color.md).
 
 ## Rules
 

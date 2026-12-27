@@ -146,6 +146,8 @@ On iPhones and iPads before iOS 18.3, a tap outside an open menu doesn't close i
 
 ## States
 
+- **The list:** a `--popover` fill with a 1px `--popover-border` edge, as a popover and a calendar have. In
+  high-contrast mode the edge stays.
 - **Hover:** a `--muted` fill. Hover doesn't show on touch screens.
 - **Pressed:** a `--pressed` fill, or a `--danger` edge on a danger item.
 - **Checked:** a checkbox item's box has an `--input` edge, and an `--accent` fill with a check when it's

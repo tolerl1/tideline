@@ -28,6 +28,7 @@ or mode by setting both attributes on its own element.
 | `--foreground`       | Body text and icons, on any surface.                                                                         |
 | `--muted-foreground` | Secondary text: hints, captions, timestamps, placeholder text. Also an outline button's border in dark mode. |
 | `--border`           | Dividers, card outlines, meter tracks and skeletons. Decorative, so it has no contrast minimum.              |
+| `--popover-border`   | The outline of pop-ups: menus, popovers and calendars. See Pop-ups below.                                    |
 | `--input`            | Borders of form controls, which must be visible (3:1).                                                       |
 
 ## Accent
@@ -111,11 +112,25 @@ guidelines.
 A tooltip is the same ink as a toast: a `--foreground` fill with `--card` text. See the
 [tooltip guideline](tooltip.md).
 
+## Pop-ups
+
+Menus, popovers and calendars share one look: a `--popover` fill and a 1px `--popover-border` outline, so
+they match when one opens over another. The outline is quieter than a control's. In light mode it's
+`--border`. In dark mode, where a pop-up has the same fill as what's behind it and its shadow hardly
+shows, it sits between `--border` and `--input`.
+
+It has no 3:1 minimum, because the edge isn't what tells people a pop-up is there: its fill, shadow and
+content do. A test still keeps it at 2.2:1 or more in dark mode. In high-contrast mode it's a solid line
+in a system color.
+
+It follows your own `--border` and `--input` if you set them on the root element, or on an element with its
+own `data-palette` and `data-theme`. Use it for a pop-up you draw yourself, never for a control, which needs
+`--input`.
+
 ## Menus
 
-A menu is `--popover` with an `--input` border, so its edge shows on every surface. A hovered item has
-a `--muted` fill; the focus ring sits on the plain surface instead, because `--ring` can fall below 3:1
-on `--muted` in dark mode. See the [menu guideline](menu.md).
+A menu is a pop-up, with the outline above. A hovered item has a `--muted` fill; the focus ring sits on
+the plain surface instead, because `--ring` can fall below 3:1 on `--muted` in dark mode. See the [menu guideline](menu.md).
 
 ## Status colors
 

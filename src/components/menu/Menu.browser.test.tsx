@@ -513,7 +513,7 @@ describe("the look", () => {
       const item = (name: string): Element => screen.getByRole("menuitem", { name }).element();
       const list = getComputedStyle(query('[role="menu"]'));
       expect(paint(list.backgroundColor)).toEqual(resolveToken("popover"));
-      expect(paint(list.borderTopColor)).toEqual(resolveToken("input"));
+      expect(paint(list.borderTopColor)).toEqual(resolveToken("popover-border"));
       expect([list.borderTopWidth, list.borderRadius]).toEqual(["1px", "10px"]);
       expect(list.boxShadow).not.toBe("none");
       const look = getComputedStyle(item("Share"));
@@ -564,7 +564,7 @@ const combinations = PALETTES.flatMap((palette) =>
 const STATES: ForcedState[][] = [[], ["hover"], ["hover", "active"]];
 
 describe.each(combinations)("%s in %s mode", (palette, theme) => {
-  it("keeps text at 4.5:1 and the ring and border at 3:1", async () => {
+  it("keeps text at 4.5:1 and the ring at 3:1", async () => {
     root.dataset.palette = palette;
     root.dataset.theme = theme;
     const screen = await render(<Menu label="File" items={ITEMS} />);
@@ -595,11 +595,6 @@ describe.each(combinations)("%s in %s mode", (palette, theme) => {
     );
     const ring = { shape: "solid 2px -2px", visible: true };
     expect(rings).toEqual([ring, ring]);
-
-    const border = paint(getComputedStyle(query('[role="menu"]')).borderTopColor);
-    for (const surface of ["card", "background"]) {
-      expect(contrast(border, resolveToken(surface))).toBeGreaterThanOrEqual(3);
-    }
   });
 });
 

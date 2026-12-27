@@ -33,7 +33,7 @@ Your library's defaults rarely fit. Start from these:
 - **Axes:** amounts start at 0, with only the grid lines across. On a phone, label every second or third month,
   evenly: many libraries drop labels wherever they don't fit. Set the text's color on the axis itself, to
   `--muted-foreground`: many libraries give it a gray of their own, which is too faint in dark mode.
-- **A panel for the point under the mouse** has a `--popover` fill, a `--border` line, `--radius-lg` and
+- **A panel for the point under the mouse** has a `--popover` fill, a `--popover-border` line, `--radius-lg` and
   `--shadow-md`, with text in `--text-sm`. Touch screens may never show it, so nothing is only there.
 - **A period that isn't over,** such as this month, looks like a drop. Leave it out, or say so in the summary.
 - **No animation,** or none under `prefers-reduced-motion: reduce`.

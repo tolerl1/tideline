@@ -29,6 +29,7 @@ export const DERIVED_COLOR_TOKENS = [
   "card-foreground",
   "popover",
   "popover-foreground",
+  "popover-border",
   "primary",
   "primary-foreground",
   "secondary-foreground",

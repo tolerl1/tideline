@@ -1,6 +1,6 @@
 // Resolves the tokens in a real browser for every palette and mode, the way apps will see them.
 import "../tokens.css";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { CONTRAST_PAIRS, CORE_COLOR_TOKENS, DERIVED_COLOR_TOKENS } from "../../test/token-names.js";
 import {
   contrast,
@@ -152,5 +152,78 @@ describe("selecting a palette and mode", () => {
     expect(hex(resolve("popover", scoped))).toBe(expected["puget-sound"].dark.card);
     expect(hex(resolve("popover"))).toBe(expected["olympic-coast"].light.card);
     scoped.remove();
+  });
+});
+
+describe("the pop-ups' outline (D-599)", () => {
+  const MIX = "color-mix(in oklab, var(--border), var(--input) 45%)";
+  /** What the outline should be on an element, from the border and input colors there. */
+  const wanted = (theme: Theme, within: HTMLElement): string => {
+    within.style.setProperty("--wanted", theme === "dark" ? MIX : "var(--border)");
+    const color = hex(resolve("wanted", within));
+    within.style.removeProperty("--wanted");
+    return color;
+  };
+  let section: HTMLElement;
+
+  beforeEach(() => {
+    section = document.createElement("div");
+    document.body.append(section);
+  });
+  afterEach(() => {
+    section.remove();
+    root.removeAttribute("style");
+  });
+
+  it.each(combinations)(
+    "is --border in light mode and the mix in dark: %s %s",
+    (palette, theme) => {
+      select(palette, theme);
+      expect(hex(resolve("popover-border"))).toBe(wanted(theme, root));
+      expect(hex(resolve("popover-border")) === hex(resolve("border"))).toBe(theme === "light");
+    },
+  );
+
+  it.each(PALETTES)("is at least 2.2:1 on both surfaces in dark mode: %s", (palette) => {
+    select(palette, "dark");
+    for (const surface of ["card", "background"]) {
+      expect(contrast(resolve("popover-border"), resolve(surface))).toBeGreaterThanOrEqual(2.2);
+    }
+  });
+
+  it.each(THEMES)("follows an app's own --border and --input in %s mode", (theme) => {
+    select("olympic-coast", theme);
+    const before = hex(resolve("popover-border"));
+    root.style.setProperty("--border", "#806040");
+    const bordered = hex(resolve("popover-border"));
+    expect(bordered).toBe(wanted(theme, root));
+    expect(bordered).not.toBe(before);
+    root.style.setProperty("--input", "#d0a070");
+    expect(hex(resolve("popover-border"))).toBe(wanted(theme, root));
+    expect(hex(resolve("popover-border")) === bordered).toBe(theme === "light");
+  });
+
+  it.each(THEMES)("follows them in a %s section of a page in the other mode", (theme) => {
+    select("olympic-coast", theme === "dark" ? "light" : "dark");
+    section.dataset["palette"] = "puget-sound";
+    section.dataset["theme"] = theme;
+    const page = hex(resolve("popover-border"));
+    section.style.setProperty("--border", "#806040");
+    section.style.setProperty("--input", "#d0a070");
+    expect(hex(resolve("popover-border", section))).toBe(wanted(theme, section));
+    expect(hex(resolve("popover-border"))).toBe(page);
+  });
+
+  it.each(THEMES)("gives way to an app's own --popover-border in %s mode", (theme) => {
+    const own = document.createElement("style");
+    // Before tideline's own styles, where only a stronger selector wins.
+    own.textContent = ":root { --popover-border: #ff00ff; }";
+    document.head.prepend(own);
+    try {
+      select("puget-sound", theme);
+      expect(hex(resolve("popover-border"))).toBe("#ff00ff");
+    } finally {
+      own.remove();
+    }
   });
 });

@@ -615,6 +615,29 @@ describe("the popover guideline", () => {
   });
 });
 
+describe("the pop-ups' outline (D-599)", () => {
+  it("is --popover-border in every guideline that describes it", () => {
+    const says: Record<string, string> = {
+      popover: "with a 1px `--popover-border` edge",
+      menu: "a `--popover` fill with a 1px `--popover-border` edge",
+      calendar: "a soft `--popover-border` line on the `--popover` surface",
+      charts: "a `--popover` fill, a `--popover-border` line",
+      color: "a `--popover` fill and a 1px `--popover-border` outline",
+    };
+    for (const [name, phrase] of Object.entries(says)) {
+      expect(read(name).replaceAll(/\s+/g, " ")).toContain(phrase);
+    }
+  });
+
+  it("has no 3:1 minimum, and color.md says why", () => {
+    const color = read("color").replaceAll(/\s+/g, " ");
+    expect(color).toContain(
+      "It has no 3:1 minimum, because the edge isn't what tells people a pop-up is there: its fill, shadow and content do.",
+    );
+    expect(CONTRAST_PAIRS.flatMap(([a, b]) => [a, b])).not.toContain("popover-border");
+  });
+});
+
 describe("the menu and button guidelines", () => {
   it("say when to use a menu, a picker, a select or buttons", () => {
     const menu = read("menu");

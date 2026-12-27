@@ -79,6 +79,8 @@ React components and usage guidelines that apps install and build on.
 - A new palette is token values only: one file under `src/tokens/palettes/`, no component changes.
 - Any change to `--chart-1` to `--chart-5` or a status color keeps the distances in `tokens.browser.test.ts`
   (D-498). Only `stories/support/chart-sample.tsx` may draw its own `<svg>` in stories (D-501).
+- A pop-up on the `--popover` fill (a menu, a popover, a calendar) is outlined in `--popover-border`, never in
+  `--input` or `--border` (D-599); tooltips and toasts are ink and have no line. Add each new pop-up to `popup-edge.browser.test.tsx`.
 - Palettes are selected with `data-palette` and `data-theme` on the root element.
 - Mode-specific component values are `--tl-*` custom properties set in
   `:where(:root, [data-theme="light"])` and then `:where([data-theme="dark"])` blocks, so a

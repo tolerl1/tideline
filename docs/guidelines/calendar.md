@@ -89,8 +89,8 @@ name it with `aria-label` or `aria-labelledby`.
 - **The dot** marks today, the `--accent` fill the chosen day, and `--accent-soft` a range. Days of
   the neighboring months are in `--muted-foreground`, and can be picked. Weekends look like any other
   day: red means danger or an error.
-- **Its edge** is a soft `--border` line on the `--popover` surface. In high-contrast mode the edge,
-  the chosen day and the range use the system's colors.
+- **Its edge** is a soft `--popover-border` line on the `--popover` surface, the same as a menu's or a popover's,
+  on a page too. In high-contrast mode the edge, the chosen day and the range use the system's colors.
 
 ## Rules
 

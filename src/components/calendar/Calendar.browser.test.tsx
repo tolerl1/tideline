@@ -132,11 +132,11 @@ describe("size and parts (AC-5)", () => {
     ]);
   });
 
-  it("has a soft edge from --border and no lines inside", async () => {
+  it("has a soft edge from --popover-border and no lines inside", async () => {
     await show({ defaultValue: "2026-12-28" });
     const style = getComputedStyle(calendar());
     expect(style.borderTopWidth).toBe("1px");
-    expect(paint(style.borderTopColor)).toEqual(resolveToken("border"));
+    expect(paint(style.borderTopColor)).toEqual(resolveToken("popover-border"));
     for (const part of calendar().querySelectorAll("*")) {
       const own = getComputedStyle(part);
       const lines = [

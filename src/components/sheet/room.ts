@@ -1,4 +1,4 @@
-// How much of an open sheet its title and buttons may cover (D-604 to D-609). They stick to its edges while
+// How much of an open sheet its title and buttons may cover (D-604 to D-611). They stick to its edges while
 // the rest scrolls between them; in a window too short for that they let go, the title first.
 
 import { pointerLast } from "../focus.js";
@@ -6,11 +6,16 @@ import { pointerLast } from "../focus.js";
 /** The least room for what scrolls, in rem: a field with its label. */
 const LEAST = 6;
 
+/** The fill kept between a title that sticks and what scrolls under it, in rem: `--space-3` (D-611). */
+const GAP = 0.75;
+
 /** The sheet's title, with a drawer's × beside it. */
 const HEAD = ":scope > :is(.tl-sheet__header, .tl-sheet__title)";
 const FOOT = ":scope > .tl-sheet__actions";
 /** What scrolls between them. */
 const CONTENT = ":scope > :is(.tl-sheet__description, .tl-sheet__body)";
+
+const rem = (): number => Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
 
 const heightOf = (part: Element | null): number =>
   part === null ? 0 : part.getBoundingClientRect().height;
@@ -24,11 +29,23 @@ function footHeight(foot: Element | null): number {
   return heightOf(foot) + (Number.isNaN(above) ? 0 : above);
 }
 
+/**
+ * Draws the fill under the title as tall as the sheet is scrolled, up to the whole gap: it covers nothing at
+ * the top, where a description sits closer than that, and comes in with the scroll, not at once.
+ */
+function drawGap(sheet: HTMLElement): void {
+  // Safari pulls a sheet past its top, which reads as less than 0.
+  const gap = `${Math.max(0, Math.min(sheet.scrollTop, GAP * rem()))}px`;
+  if (sheet.style.getPropertyValue("--tl-sheet-title-gap") !== gap) {
+    sheet.style.setProperty("--tl-sheet-title-gap", gap);
+  }
+}
+
 /** Decides what sticks, and tells the CSS how much of the sheet that covers. */
 function measure(sheet: HTMLElement): void {
-  const least = LEAST * Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const least = LEAST * rem();
   const height = sheet.clientHeight;
-  const head = heightOf(sheet.querySelector(HEAD));
+  const head = heightOf(sheet.querySelector(HEAD)) + GAP * rem();
   const foot = footHeight(sheet.querySelector(FOOT));
   const footSticks = height - foot >= least;
   const headSticks = footSticks && height - foot - head >= least;
@@ -36,6 +53,7 @@ function measure(sheet: HTMLElement): void {
   sheet.toggleAttribute("data-loose-actions", !footSticks);
   sheet.style.setProperty("--tl-sheet-title-room", `${headSticks ? head : 0}px`);
   sheet.style.setProperty("--tl-sheet-actions-room", `${footSticks ? foot : 0}px`);
+  drawGap(sheet);
 }
 
 /** Scrolls a focused control in the content clear of the title and buttons, if it isn't. */
@@ -66,6 +84,7 @@ export function startAtTop(sheet: HTMLElement): void {
   sheet.scrollTop = 0;
   measure(sheet);
   showFocused(sheet);
+  drawGap(sheet);
 }
 
 /**
@@ -92,12 +111,15 @@ export function keepRoom(sheet: HTMLElement): () => void {
       showFocused(sheet);
     }
   };
+  const onScroll = (): void => drawGap(sheet);
   sheet.addEventListener("focusin", onFocus);
+  sheet.addEventListener("scroll", onScroll, { passive: true });
   for (const part of [sheet, ...sheet.querySelectorAll(`${HEAD}, ${FOOT}`)]) {
     observer.observe(part, { box: "border-box" });
   }
   return () => {
     observer.disconnect();
     sheet.removeEventListener("focusin", onFocus);
+    sheet.removeEventListener("scroll", onScroll);
   };
 }

@@ -254,6 +254,10 @@
   padding-inline-start: 0.625rem;
 }
 
+.tl-sheet--nav > .tl-sheet__title::after {
+  content: none;
+}
+
 .tl-sheet--nav > .tl-sheet__body {
   display: contents;
 }

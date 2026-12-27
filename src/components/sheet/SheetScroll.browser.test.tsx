@@ -1,4 +1,4 @@
-// How every sheet scrolls (D-604 to D-609): its title and buttons stay in view, the rest scrolls between
+// How every sheet scrolls (D-604 to D-611): its title and buttons stay in view, the rest scrolls between
 // them, a focused control stops clear of them, and they let go when a window is too short for them.
 import "../../tokens.css";
 import "../../components.css";
@@ -10,7 +10,7 @@ import { isChromium, setSafeArea } from "../../../test/emulate.js";
 import { findIn } from "../../../test/find.js";
 import { setForcedColors } from "../../../test/forced-colors.js";
 import { TABS } from "../../../test/nav-fixtures.js";
-import { actionsGap, footTop } from "../../../test/sheet-gap.js";
+import { actionsGap, footTop, headBottom } from "../../../test/sheet-gap.js";
 import { paint } from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import { Button } from "../button/Button.js";
@@ -173,7 +173,48 @@ const hidden = (): string[] =>
     .filter((part) => !shows(part))
     .map((part) => part.textContent || "×");
 
+/** How tall the fill under the title is. */
+const titleGap = (): number => headBottom(head()) - head().getBoundingClientRect().bottom;
+
 describe.each(KINDS)("a long %s sheet", (kind) => {
+  it("keeps 12px of fill under its title once it's scrolled, which grows with the scroll (AC-17)", async () => {
+    await render(<Example kind={kind} count={20} />);
+    const description = findIn(".tl-sheet__description", dialog());
+    const places = (): number[] =>
+      [title(), description, body()].map((part) => part.getBoundingClientRect().top);
+    // At the top it covers nothing: the description is 4px down.
+    const atTop = places();
+    expect(titleGap()).toBe(0);
+    expect(places()[1]).toBeCloseTo(head().getBoundingClientRect().bottom + 4, 0);
+    // Never taller than the scroll is far, so it comes in without a jump, and goes the same way.
+    for (const [to, tall] of [
+      [1, 1],
+      [5, 5],
+      [11, 11],
+      [12, 12],
+      [13, 12],
+      [200, 12],
+      [scrollEnd(), 12],
+      [6, 6],
+      [0, 0],
+    ] as const) {
+      dialog().scrollTop = to;
+      // oxlint-disable-next-line no-await-in-loop -- one place at a time
+      await expect.poll(titleGap, { message: `scrolled ${to}px` }).toBeCloseTo(tall, 0);
+    }
+    expect(places()).toEqual(atTop);
+    // It covers what's behind it, out to the sheet's edges.
+    dialog().scrollTop = 200;
+    await expect.poll(titleGap).toBeCloseTo(12, 0);
+    const bottom = headBottom(head());
+    const middle = body().getBoundingClientRect().left + 20;
+    expect(head().contains(document.elementFromPoint(middle, bottom - 2))).toBe(true);
+    expect(head().contains(document.elementFromPoint(middle, bottom + 2))).toBe(false);
+    const fill = getComputedStyle(head(), "::after");
+    expect(parseFloat(fill.width)).toBeCloseTo(dialog().clientWidth, 0);
+    expect(paint(fill.backgroundColor)).toEqual(paint(getComputedStyle(head()).backgroundColor));
+  });
+
   it.each([
     [390, 664],
     [1280, 800],
@@ -303,6 +344,8 @@ describe.each(KINDS)("a long %s sheet", (kind) => {
           left: panel.left + dialog().clientLeft,
           top: panel.top + dialog().clientTop,
         };
+        const below = getComputedStyle(head(), "::after");
+        expect(paint(below.backgroundColor)).toEqual(resolveToken("card"));
         const above = getComputedStyle(foot(), "::before");
         expect(paint(above.backgroundColor)).toEqual(resolveToken("card"));
         expect(parseFloat(above.width)).toBeCloseTo(dialog().clientWidth, 0);
@@ -354,7 +397,7 @@ function clear(): { title: number; buttons: number } | null {
   }
   const box = at.getBoundingClientRect();
   return {
-    title: dialog().scrollTop < 1 ? 1000 : box.top - head().getBoundingClientRect().bottom,
+    title: dialog().scrollTop < 1 ? 1000 : box.top - headBottom(head()),
     buttons: dialog().scrollTop >= scrollEnd() - 1 ? 1000 : footTop(foot()) - box.bottom,
   };
 }
@@ -459,7 +502,7 @@ describe("a focused control (AC-4, AC-5)", () => {
         )
         .toBeGreaterThanOrEqual(16);
     }
-    expect(lineEnds(19)).toBeGreaterThanOrEqual(head().getBoundingClientRect().bottom);
+    expect(lineEnds(19)).toBeGreaterThanOrEqual(headBottom(head()));
   });
 
   it("starts in view on an app's own `autofocus` field low in a long sheet", async () => {
@@ -481,7 +524,7 @@ const state = (): boolean[] => [sticks(head()), sticks(foot())];
 /** How much of the sheet is left for what scrolls. */
 const room = (): number =>
   dialog().clientHeight -
-  (sticks(head()) ? head().offsetHeight : 0) -
+  (sticks(head()) ? head().offsetHeight + 0.75 * parseFloat(getComputedStyle(root).fontSize) : 0) -
   (sticks(foot()) ? footHeight() : 0);
 
 describe("a window too short for the title and the buttons (AC-6, D-608)", () => {
@@ -541,6 +584,32 @@ describe("a window too short for the title and the buttons (AC-6, D-608)", () =>
     root.style.fontSize = "48px";
     await expect.poll(state).not.toEqual([true, true]);
   });
+});
+
+it("a title that scrolls away has no fill under it, and has it again once it sticks (AC-17)", async () => {
+  await render(<Example kind="confirmation" count={6} />);
+  dialog().scrollTop = 100;
+  await expect.poll(titleGap).toBeCloseTo(12, 0);
+  await page.viewport(390, 270);
+  await expect.poll(state).toEqual([false, true]);
+  expect(getComputedStyle(head(), "::after").content).toBe("none");
+  await page.viewport(390, 664);
+  await expect.poll(state).toEqual([true, true]);
+  dialog().scrollTop = 100;
+  await expect.poll(titleGap).toBeCloseTo(12, 0);
+});
+
+it("has the fill at once when it opens scrolled, and none when it opens again at its top (AC-17)", async () => {
+  const { rerender } = await render(lowStart(true));
+  expect(dialog().scrollTop).toBeGreaterThan(100);
+  expect(titleGap()).toBeCloseTo(12, 0);
+  await rerender(<Sheet open={false} onClose={none} title="Edit" actions={BUTTONS} />);
+  await rerender(
+    <Sheet open onClose={none} title="Edit" actions={BUTTONS}>
+      <div style={{ blockSize: "1800px" }} />
+    </Sheet>,
+  );
+  expect(titleGap()).toBe(0);
 });
 
 describe("a sheet that fits (AC-2)", () => {
@@ -714,6 +783,7 @@ it.skipIf(!isChromium)(
         expect(paint(getComputedStyle(part).backgroundColor).join()).toBe(canvas);
       }
       expect(paint(getComputedStyle(foot(), "::before").backgroundColor).join()).toBe(canvas);
+      expect(paint(getComputedStyle(head(), "::after").backgroundColor).join()).toBe(canvas);
       expect(hidden()).toEqual([]);
       // oxlint-disable-next-line no-await-in-loop -- as above
       await screen.unmount();
@@ -735,6 +805,7 @@ it("the navigation's More sheet still scrolls as one piece (AC-13)", async () =>
   // Its 1px edge, its 12px padding, then half of what Close is taller than the title.
   expect(Math.round(at.top - panel.top)).toBe(13 + (44 - 24) / 2);
   expect(getComputedStyle(title()).paddingTop).toBe("0px");
+  expect(getComputedStyle(title(), "::after").content).toBe("none");
   dialog().scrollTop = 50;
   expect(Math.round(at.top - title().getBoundingClientRect().top)).toBe(50);
 });

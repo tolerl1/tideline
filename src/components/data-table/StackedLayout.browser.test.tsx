@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
 import { holdsTouch, setMedia, setTouch } from "../../../test/emulate.js";
 import { focusInside } from "../../../test/find.js";
-import { contentArea } from "../../../test/sheet-gap.js";
+import { contentArea, titleGap } from "../../../test/sheet-gap.js";
 import {
   paint,
   paintedBackground,
@@ -995,6 +995,8 @@ describe("the details sheet's Close (D-446)", () => {
       [true, 17],
       [true, 17],
     ]);
+    // Scrolled, 12px of fill stays under the title (D-611).
+    await expect.poll(() => titleGap(panel)).toBe(12);
     // At the end, the last action is clear of it.
     const last = actionRows().at(-1)?.getBoundingClientRect().bottom ?? Infinity;
     expect(last).toBeLessThanOrEqual(closeButton().getBoundingClientRect().top);

@@ -48,6 +48,10 @@ details. The navigation's More sheet isn't one of them (AC-13).
   `done`, and T1 in `data-table-date-number.md` is ticked. Test: review
 - AC-16: Before and after pictures, sent in chat and not committed: a long form at 390 and 1280px wide, a long
   confirmation, a long `PickerSheet`, and a focused full-width field in a drawer. Test: review
+- AC-17 (added in review): Given a title that sticks, when the sheet is scrolled 12px or more, then 12px of its fill
+  is between the title and the content under it, in every sheet. At the top of the scroll nothing is moved or covered,
+  and the fill grows with the scroll. It counts in the room a focused control stops clear of (AC-4) and in the 6rem
+  rule (AC-6). A title that scrolls away has none. Test: "keeps 12px of fill under its title once it's scrolled"; "a title that scrolls away has no fill under it"; "has the fill at once when it opens scrolled"; `SheetGap` and `StackedLayout`: the table's two sheets
 
 Tests without a file are in `SheetScroll.browser.test.tsx`. They run in Chromium, WebKit and the emulated iPhone. Where an engine can't emulate something (safe areas and
 high contrast outside Chromium), the test says so.
@@ -56,7 +60,7 @@ high contrast outside Chromium), the test says so.
 
 The dialog itself scrolls, as row details do today. The title row and the buttons are `position: sticky` at its edges,
 on the sheet's own fill, and reach across its padding. The side padding scrolls with the content, so rings have room.
-The buttons' fill goes on into the 20px above them, but for 4px where the last field's ring shows. `Sheet` watches the size of the dialog, its title row and its buttons with a `ResizeObserver`, and lets go of
+`Sheet` draws a strip of the same fill under the title, as tall as the sheet is scrolled, up to 12px (D-611). The buttons' fill goes on into the 20px above them, but for 4px where the last field's ring shows. `Sheet` watches the size of the dialog, its title row and its buttons with a `ResizeObserver`, and lets go of
 the title, then the buttons, when room runs out. `scroll-padding` keeps a focused control clear, but only while focus
 is in the content: set all the time, it opened a long confirmation 292px down in both engines. WebKit scrolls to a
 field's text rather than its box, so the room is 20px, which leaves 8px there. The separate rules for drawers,
@@ -89,6 +93,7 @@ the sheet's, and row details' room for focus goes from 8px to 20px.
   (agent's call)
 - D-610 A problem the late run finds goes in `COMPONENT_PROBLEMS`, and in `TASKS.md` only if a person could run into
   it in normal use. Amends D-466. (user)
+- D-611 12px of the sheet's fill stays between a title that sticks and the content, growing with the scroll. (user)
 
 ## Tasks
 

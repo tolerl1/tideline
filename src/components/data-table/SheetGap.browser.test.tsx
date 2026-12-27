@@ -5,7 +5,7 @@ import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { findIn } from "../../../test/find.js";
-import { actionsGap, buttonsTop, contentArea, footTop } from "../../../test/sheet-gap.js";
+import { actionsGap, buttonsTop, contentArea, footTop, titleGap } from "../../../test/sheet-gap.js";
 import { DataTable, type DataTableColumn, type DataTableProps } from "./DataTable.js";
 
 interface Task {
@@ -194,7 +194,11 @@ describe('"Filter and sort"', () => {
       buttons: buttonsShow(dialog),
       inside: dialog.getBoundingClientRect().bottom <= window.innerHeight,
     }).toEqual({ scrolls: true, buttons: true, inside: true });
+    // Scrolled, 12px of fill stays under the title (D-611); at the top there's none.
+    await expect.poll(() => titleGap(dialog)).toBe(12);
     expect(contentArea(dialog).height).toBeGreaterThanOrEqual(160);
+    dialog.scrollTop = 0;
+    await expect.poll(() => titleGap(dialog)).toBe(0);
   });
 });
 

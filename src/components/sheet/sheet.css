@@ -75,6 +75,20 @@
 }
 
 /*
+ * Once the sheet is scrolled, the title's fill goes on 12px below it, so the content doesn't run right up
+ * against it (D-611). `Sheet` lets it grow with the scroll: at the top it's nothing, as a description sits
+ * only 4px down.
+ */
+.tl-sheet > :is(.tl-sheet__title, .tl-sheet__header)::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  block-size: var(--tl-sheet-title-gap, 0px);
+  background-color: var(--card);
+}
+
+/*
  * A control that gets focus in the content stops clear of both: 20px, since WebKit scrolls to a field's text
  * and not its box (D-609). Only while focus is there: otherwise focus on a button that sticks would scroll the
  * sheet, and a long confirmation would open partway down.
@@ -147,6 +161,10 @@
 .tl-sheet[data-loose-actions] > .tl-sheet__actions {
   position: relative;
   inset: auto;
+}
+
+.tl-sheet[data-loose-title] > :is(.tl-sheet__title, .tl-sheet__header)::after {
+  content: none;
 }
 
 /*

@@ -126,6 +126,7 @@ a [`PickerSheet`](picker-sheet.md) and a drawer, and there's nothing to set.
 - **It opens at the top,** or at the field you mark as its starting place.
 - **A focused field stops clear** of the title and the buttons, with its whole focus ring in view. Don't put
   the content in a scrolling box of your own: it cuts off the rings at its sides.
+- **Once it's scrolled,** 12px of the sheet's own fill stays between the title and what scrolls under it.
 - **The arrow and Page keys** scroll it from the title or a button, also when it holds only text.
 - **In a very short window,** such as a phone on its side with large text, the title scrolls away too when
   less than 6rem (96px) would be left for the content. If that isn't enough, so do the buttons. They stay put

@@ -53,6 +53,23 @@ export function footTop(foot: Element): number {
   return foot.getBoundingClientRect().top - (Number.isNaN(above) ? 0 : above);
 }
 
+/**
+ * Where the fill of a sheet's title ends: it goes on below it once the sheet is scrolled (D-611).
+ *
+ * @param head - The title, or a drawer's title row.
+ * @returns Its bottom, in the window.
+ */
+export function headBottom(head: Element): number {
+  const below = Number.parseFloat(getComputedStyle(head, "::after").height);
+  return head.getBoundingClientRect().bottom + (Number.isNaN(below) ? 0 : below);
+}
+
+/** How tall the fill under an open sheet's title is. */
+export function titleGap(dialog: Element): number {
+  const head = findIn(":scope > :is(.tl-sheet__header, .tl-sheet__title)", dialog);
+  return Math.round(headBottom(head) - head.getBoundingClientRect().bottom);
+}
+
 const sticks = (part: Element | null): part is Element =>
   part !== null && getComputedStyle(part).position === "sticky";
 
@@ -71,7 +88,7 @@ export function contentArea(dialog: HTMLElement): DOMRect {
   const head = dialog.querySelector(":scope > :is(.tl-sheet__header, .tl-sheet__title)");
   const foot = dialog.querySelector(":scope > .tl-sheet__actions");
   if (sticks(head)) {
-    top = head.getBoundingClientRect().bottom;
+    top = headBottom(head);
   }
   if (sticks(foot)) {
     bottom = footTop(foot);

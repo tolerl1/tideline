@@ -1261,3 +1261,6 @@ the agent for the owner to review.
   (agent's call)
 - D-610 A problem the late run finds goes in `COMPONENT_PROBLEMS`, and in `TASKS.md` only if a person could run into
   it in normal use. Amends D-466. (user)
+- D-611 Once a sheet is scrolled, 12px of its fill stays between a title that sticks and the content under it. It
+  grows with the scroll, so nothing is covered at the top and nothing jumps. It counts in the room of D-608 and
+  D-609. (user)

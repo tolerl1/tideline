@@ -445,15 +445,18 @@ describe("a focused control (AC-4, AC-5)", () => {
     for (let line = 8; line <= 20; line += 1) {
       // oxlint-disable-next-line no-await-in-loop -- typed in order
       await userEvent.keyboard("{Enter}");
-      // At a person's pace: WebKit skips some scrolls when keys come less than about 50ms apart, and catches
-      // up at a later key.
-      // oxlint-disable-next-line no-await-in-loop -- as above
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      // WebKit skips a scroll when a key comes before it has drawn the last one, and catches up at a later key:
+      // type on along the line, as a person does, until it's clear.
       // oxlint-disable-next-line no-await-in-loop -- as above
       await expect
-        .poll(() => footTop(foot()) - lineEnds(line), {
-          message: `line ${line}`,
-        })
+        .poll(
+          async () => {
+            await userEvent.keyboard("x");
+            await new Promise((resolve) => setTimeout(resolve, 100));
+            return footTop(foot()) - lineEnds(line);
+          },
+          { message: `line ${line}` },
+        )
         .toBeGreaterThanOrEqual(16);
     }
     expect(lineEnds(19)).toBeGreaterThanOrEqual(head().getBoundingClientRect().bottom);

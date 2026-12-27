@@ -328,8 +328,8 @@ React components and usage guidelines that apps install and build on.
   dialog, not `.tl-sheet__body`, and what shows with `contentArea` (`test/sheet-gap.ts`).
 - `scroll-padding` for a sticky part also makes focus on that part scroll its box: set it only while focus is in the
   content (`sheet.css`), or a long confirmation opens partway down.
-- WebKit skips some scrolls to the cursor when keys come less than about 50ms apart: a test that types and reads the
-  scroll pauses between keys.
+- WebKit skips a scroll to the cursor when the next key comes too soon (under about 50ms, longer on a busy machine), and
+  catches up at a later key: a test that reads the scroll while typing types on until it's right.
 
 ## Owner-only steps
 

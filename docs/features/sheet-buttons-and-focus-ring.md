@@ -51,7 +51,7 @@ details. The navigation's More sheet isn't one of them (AC-13).
 - AC-17 (added in review): Given a title that sticks, when the sheet is scrolled 12px or more, then 12px of its fill
   is between the title and the content under it, in every sheet. At the top of the scroll nothing is moved or covered,
   and the fill grows with the scroll. It counts in the room a focused control stops clear of (AC-4) and in the 6rem
-  rule (AC-6). A title that scrolls away has none. Test: "keeps 12px of fill under its title once it's scrolled"; "a title that scrolls away has no fill under it"; "has the fill at once when it opens scrolled"; `SheetGap` and `StackedLayout`: the table's two sheets
+  rule (AC-6). A title that scrolls away has none. Test: "keeps 12px of fill under its title once it's scrolled"; "a title that scrolls away has no fill under it"; "has the fill at once when it opens scrolled"; "leaves the ×'s whole focus ring in view"; "counts the 12px in the room for a focused control"; `SheetGap` and `StackedLayout`: the table's two sheets
 
 Tests without a file are in `SheetScroll.browser.test.tsx`. They run in Chromium, WebKit and the emulated iPhone. Where an engine can't emulate something (safe areas and
 high contrast outside Chromium), the test says so.

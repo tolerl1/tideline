@@ -85,6 +85,8 @@
   inset-block-start: 100%;
   inset-inline: 0;
   block-size: var(--tl-sheet-title-gap, 0px);
+  /* Over what scrolls, but under the ×, whose focus ring reaches below its row. */
+  z-index: -1;
   background-color: var(--card);
 }
 

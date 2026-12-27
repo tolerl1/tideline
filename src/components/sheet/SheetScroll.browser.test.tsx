@@ -586,6 +586,72 @@ describe("a window too short for the title and the buttons (AC-6, D-608)", () =>
   });
 });
 
+/** The color of a spot on the open sheet as it's painted, outlines included. */
+async function painted(x: number, y: number): Promise<number[]> {
+  const shot = await page.screenshot({ element: dialog(), base64: true, save: false });
+  const image = new Image();
+  image.src = `data:image/png;base64,${shot}`;
+  await image.decode();
+  const canvas = document.createElement("canvas");
+  canvas.width = image.naturalWidth;
+  canvas.height = image.naturalHeight;
+  const context = canvas.getContext("2d");
+  if (context === null) {
+    throw new Error("no canvas");
+  }
+  context.drawImage(image, 0, 0);
+  const box = dialog().getBoundingClientRect();
+  const scale = image.naturalWidth / box.width;
+  return [
+    ...context.getImageData(
+      Math.floor((x - box.left) * scale),
+      Math.floor((y - box.top) * scale),
+      1,
+      1,
+    ).data,
+  ].slice(0, 3);
+}
+
+/** How far apart two colors are; smoothing alone makes a few levels. */
+const apart = (one: number[], other: number[]): number =>
+  Math.max(...one.map((level, at) => Math.abs(level - (other[at] ?? Infinity))));
+
+/** The room the sheet counts for its title. */
+const titleRoom = (): number =>
+  parseFloat(dialog().style.getPropertyValue("--tl-sheet-title-room"));
+
+it("the fill under a drawer's title row leaves the ×'s whole focus ring in view (AC-17)", async () => {
+  await render(<Example kind="drawer" count={20} />);
+  const cross = findIn(".tl-sheet__close", dialog());
+  // From the keyboard, so the ring shows in every engine.
+  await userEvent.keyboard("{Tab}");
+  expect(document.activeElement).toBe(cross);
+  dialog().scrollTop = 200;
+  await expect.poll(titleGap).toBeCloseTo(12, 0);
+  const box = cross.getBoundingClientRect();
+  // The ring is 2px wide, 2px away: its middle is 3px out.
+  const middle = (box.left + box.right) / 2;
+  const [above, below] = [
+    await painted(middle, box.top - 3),
+    await painted(middle, box.bottom + 3),
+  ];
+  const surface = await painted(middle, box.bottom + 8);
+  expect(apart(below, above)).toBeLessThan(12);
+  expect(apart(below, surface)).toBeGreaterThan(60);
+});
+
+it("counts the 12px in the room for a focused control, and in what's left for the content (AC-17)", async () => {
+  await render(<Example kind="plain" count={6} />);
+  const least = head().offsetHeight + footHeight() + 96;
+  expect(titleRoom()).toBeCloseTo(head().offsetHeight + 12, 0);
+  // The sheet is 26px shorter than the window: 12px at each end and its two 1px edges.
+  await page.viewport(390, Math.ceil(least) + 26 + 13);
+  await expect.poll(state).toEqual([true, true]);
+  await page.viewport(390, Math.ceil(least) + 26 + 10);
+  await expect.poll(state).toEqual([false, true]);
+  expect(titleRoom()).toBe(0);
+});
+
 it("a title that scrolls away has no fill under it, and has it again once it sticks (AC-17)", async () => {
   await render(<Example kind="confirmation" count={6} />);
   dialog().scrollTop = 100;

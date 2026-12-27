@@ -7,6 +7,8 @@
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
+  /* The outline of every pop-up: menus, popovers and calendars. Dark mode's is below (D-599). */
+  --popover-border: var(--border);
   --primary: var(--foreground);
   --primary-foreground: var(--card);
   --secondary-foreground: var(--foreground);
@@ -36,4 +38,12 @@
   --shadow-lg:
     0 2px 6px color-mix(in srgb, var(--shadow-color) 8%, transparent),
     0 16px 40px -8px color-mix(in srgb, var(--shadow-color) 20%, transparent);
+}
+
+/*
+ * Dark mode, after the block above so that it wins. A pop-up there has the fill of what's behind it and its shadow
+ * hardly shows, so --border alone is too faint.
+ */
+:where([data-theme="dark"]) {
+  --popover-border: color-mix(in oklab, var(--border), var(--input) 45%);
 }

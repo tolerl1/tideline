@@ -142,8 +142,7 @@ describe("the sheet and toast guidelines", () => {
   });
 
   it("say what stays in view in a long sheet, and what happens in a short window (D-604 to D-608)", () => {
-    const flatten = (name: string): string => read(name).replaceAll(/\s+/g, " ");
-    const sheet = flatten("sheet");
+    const sheet = flat("sheet");
     for (const words of [
       "The title and the buttons stay in view, and everything between them scrolls, the description included.",
       "**It opens at the top,**",
@@ -157,8 +156,8 @@ describe("the sheet and toast guidelines", () => {
     expect(
       readFileSync(new URL("../src/components/sheet/room.ts", import.meta.url), "utf8"),
     ).toContain("const LEAST = 6;");
-    expect(flatten("picker-sheet")).toContain("the title, Cancel and Apply stay in view");
-    const table = flatten("data-table");
+    expect(flat("picker-sheet")).toContain("the title, Cancel and Apply stay in view");
+    const table = flat("data-table");
     expect(table).toContain("It and the title stay in view while the rest scrolls.");
     expect(table).toContain("scrolls between the title and the buttons.");
   });

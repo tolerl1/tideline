@@ -324,6 +324,13 @@ React components and usage guidelines that apps install and build on.
 - `DateField` draws the device's field until it knows the device (D-565), and its tests of the text box skip the
   emulated iPhone run: a check that must hold on both reads `data-date-field`.
 
+- A sheet scrolls as a whole, under its title and buttons, which stick to its edges (D-605): read `scrollTop` from the
+  dialog, not `.tl-sheet__body`, and what shows with `contentArea` (`test/sheet-gap.ts`).
+- `scroll-padding` for a sticky part also makes focus on that part scroll its box: set it only while focus is in the
+  content (`sheet.css`), or a long confirmation opens partway down.
+- WebKit skips some scrolls to the cursor when keys come less than about 50ms apart: a test that types and reads the
+  scroll pauses between keys.
+
 ## Owner-only steps
 
 - Repo Settings → Pages → Source: "GitHub Actions" (before F2 merges).

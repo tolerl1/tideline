@@ -15,41 +15,41 @@ details. The navigation's More sheet isn't one of them (AC-13).
 
 - AC-1: Given content taller than the screen, at 390 x 664 and 1280 x 800, when the sheet opens and at any scroll
   position, then its title and all its buttons are wholly in view, and only what's between them moves. A drawer's ×
-  stays too. The description scrolls with the content.
+  stays too. The description scrolls with the content. Test: "keeps its title and buttons in view while the rest scrolls" (each kind of sheet); `SheetGap` and `StackedLayout`: the table's two sheets
 - AC-2: Given content that fits, then the panel, title, description, content and buttons are where they were before,
-  to the pixel, at 390 and 1280px wide, including the 20px above the buttons (D-553) and 8px between stacked ones.
+  to the pixel, at 390 and 1280px wide, including the 20px above the buttons (D-553) and 8px between stacked ones. Test: "a sheet that fits"; `Sheet.browser.test.tsx`: "the gap above the buttons (D-553)"; before and after pictures compared pixel by pixel
 - AC-3: The whole focus ring (2px, 2px away) of a full-width field shows at both sides in every sheet, and under the
-  last field at the scroll's end. The fields don't move or change width.
+  last field at the scroll's end. The fields don't move or change width. Test: "shows a full-width field's whole focus ring at both sides"; `DateFilter`: "the last field's focus ring in the phone's sheet"
 - AC-4: Tabbing forward or back through a long form, each focused control in the content ends 8px or more above the
   buttons and starts 8px or more below the title, unless the scroll is at its end. In a text area too tall for that,
-  the line being typed on stays in view.
+  the line being typed on stays in view. Test: "stops 8px or more clear of the title and the buttons"; "shows the line being typed on in a text area taller than the room"
 - AC-5: With a phone keyboard that makes the window shorter (imitated at 390 x 330), AC-1 and AC-4 still hold. This
-  doesn't prove it for a keyboard that covers the page: see Out of scope.
+  doesn't prove it for a keyboard that covers the page: see Out of scope. Test: the same at 330px tall; "stays clear when a phone's keyboard shortens the window"
 - AC-6: When the title and buttons would leave less than 6rem for the rest, the title row (a drawer's × with it)
   scrolls with the content. If that still leaves less than 6rem, the buttons scroll too. Both stay put again when
   there's room, in a sheet that's already open too. At 320 x 256, 664 x 320 and 320 x 360, at normal and 200% text,
-  with wrapped and stacked buttons, some content shows and everything can be reached by scrolling.
-- AC-7: A sheet with no `actions` keeps its title in view and scrolls to its end, with its usual padding there.
-- AC-8: A button outside the form (`type="submit"` with `form`) still submits it, and so does Enter in a field.
+  with wrapped and stacked buttons, some content shows and everything can be reached by scrolling. Test: "a window too short for the title and the buttons"
+- AC-7: A sheet with no `actions` keeps its title in view and scrolls to its end, with its usual padding there. Test: "with no buttons keeps its title, and its padding at the end"
+- AC-8: A button outside the form (`type="submit"` with `form`) still submits it, and so does Enter in a field. Test: "a pinned Save outside the form submits it, and so does Enter in a field"
 - AC-9: On a phone upright and on its side, every sheet's title and buttons, and a drawer's ×, stay clear of the
-  safe areas. Nothing shows through beside or under the pinned buttons.
+  safe areas. Nothing shows through beside or under the pinned buttons. Test: `safe-areas.browser.test.tsx`: "scrolled anywhere, its title, × and buttons are clear of them"; "hides what scrolls under its title and buttons, out to its edges"
 - AC-10: Every sheet opens at the top, a long confirmation and one opened again included, unless an app's `autofocus`
-  field is lower down. Focus moving to the title, the × or a pinned button never scrolls it.
+  field is lower down. Focus moving to the title, the × or a pinned button never scrolls it. Test: "opens at its top, also when it's opened again"; "doesn't scroll when focus moves to its title, its × or a button"
 - AC-11: With focus on the title or a button, the arrow and Page keys scroll every sheet, one with only text
   included. Focus starts where it did, Tab order is the same, there's no new Tab stop, and the dialog's name,
-  description and roles are the same.
+  description and roles are the same. Test: "scrolls with the arrow and Page keys from its title and from a button"; "adds no Tab stop, and keeps the order"; `Sheet.browser.test.tsx`: its name, description and where focus starts
 - AC-12: In right-to-left text and in high-contrast mode, AC-1 and AC-3 hold, and scrolled content never shows
-  through the title or buttons, in both palettes and modes.
-- AC-13: The More sheet looks and scrolls as before.
+  through the title or buttons, in both palettes and modes. Test: "keeps its title and buttons in view in right-to-left text"; "hides what scrolls under…"; "in high-contrast mode the title and the buttons keep a solid fill"
+- AC-13: The More sheet looks and scrolls as before. Test: "the navigation's More sheet still scrolls as one piece"
 - AC-14: `sheet.md`, `picker-sheet.md` and `data-table.md` say what stays in view, what scrolls and what happens in a
-  short window.
+  short window. Test: `test/guidelines.test.ts`: "say what stays in view in a long sheet, and what happens in a short window"
 - AC-15: `TASKS.md` has no open items. `AGENTS.md` and `test/late-setup.ts` say a problem the late run finds goes in
   `COMPONENT_PROBLEMS`, and in `TASKS.md` only if a person could run into it in normal use. `popup-outline.md` is
-  `done`, and T1 in `data-table-date-number.md` is ticked.
+  `done`, and T1 in `data-table-date-number.md` is ticked. Test: review
 - AC-16: Before and after pictures, sent in chat and not committed: a long form at 390 and 1280px wide, a long
-  confirmation, a long `PickerSheet`, and a focused full-width field in a drawer.
+  confirmation, a long `PickerSheet`, and a focused full-width field in a drawer. Test: review
 
-The tests run in Chromium, WebKit and the emulated iPhone. Where an engine can't emulate something (safe areas and
+Tests without a file are in `SheetScroll.browser.test.tsx`. They run in Chromium, WebKit and the emulated iPhone. Where an engine can't emulate something (safe areas and
 high contrast outside Chromium), the test says so.
 
 ## Approach

@@ -9,7 +9,7 @@ import { resolveToken } from "../../../test/color.js";
 import { isChromium, setSafeArea } from "../../../test/emulate.js";
 import { findIn } from "../../../test/find.js";
 import { setForcedColors } from "../../../test/forced-colors.js";
-import { GROUPS, TABS } from "../../../test/nav-fixtures.js";
+import { TABS } from "../../../test/nav-fixtures.js";
 import { paint } from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import { Button } from "../button/Button.js";
@@ -22,12 +22,14 @@ import { Sheet } from "./Sheet.js";
 const root = document.documentElement;
 const none = (): void => {};
 /** Enough pages to fill the More sheet. */
-const MANY_GROUPS = Array.from({ length: 4 }, (_, at) =>
-  GROUPS.map((group) => ({
-    heading: `${group.heading ?? "Pages"} ${at}`,
-    items: group.items.map((item) => ({ ...item, href: `${item.href}-${at}` })),
-  })),
-).flat();
+const MANY_GROUPS = [
+  {
+    items: Array.from({ length: 16 }, (_, at) => ({
+      href: `#page-${at}`,
+      label: `Page ${at + 1}`,
+    })),
+  },
+];
 
 // Read final places, not ones partway through an animation.
 const noMotion = document.createElement("style");
@@ -356,6 +358,17 @@ function clear(): { title: number; buttons: number } | null {
   };
 }
 
+/** Marks a field as the sheet's starting place. */
+const mark = (field: HTMLInputElement | null): void => field?.setAttribute("autofocus", "");
+/** A long sheet whose starting field is halfway down. */
+const lowStart = (open: boolean): React.ReactNode => (
+  <Sheet open={open} onClose={none} title="Edit" actions={BUTTONS}>
+    <div style={{ blockSize: "900px" }} />
+    <Input aria-label="Start" ref={mark} />
+    <div style={{ blockSize: "900px" }} />
+  </Sheet>
+);
+
 describe("a focused control (AC-4, AC-5)", () => {
   it.each([664, 330])(
     "stops 8px or more clear of the title and the buttons, %ipx tall, forward and back",
@@ -369,15 +382,18 @@ describe("a focused control (AC-4, AC-5)", () => {
           // oxlint-disable-next-line no-await-in-loop -- key presses happen in order
           await userEvent.keyboard(key);
           const name = document.activeElement?.getAttribute("aria-label") ?? "";
-          if (clear() !== null) {
-            checked += 1;
-            // oxlint-disable-next-line no-await-in-loop -- WebKit scrolls a moment after the key
-            await expect
-              .poll(() => Math.min(clear()?.title ?? -1, clear()?.buttons ?? -1), {
-                message: `${key} ${press} ${name}`,
-              })
-              .toBeGreaterThanOrEqual(7.9);
-          }
+          checked += clear() === null ? 0 : 1;
+          // WebKit scrolls a moment after the key. On a button there's nothing to check.
+          // oxlint-disable-next-line no-await-in-loop -- as above
+          await expect
+            .poll(
+              () => {
+                const at = clear();
+                return at === null ? 1000 : Math.min(at.title, at.buttons);
+              },
+              { message: `${key} ${press} ${name}` },
+            )
+            .toBeGreaterThanOrEqual(7.9);
         }
       }
       expect(checked).toBeGreaterThan(35);
@@ -403,6 +419,8 @@ describe("a focused control (AC-4, AC-5)", () => {
       <Sheet open onClose={none} title="Notes" actions={BUTTONS}>
         <textarea
           aria-label="Notes"
+          // Seven lines, which still fit: each new one then has to scroll.
+          defaultValue={"\n".repeat(6)}
           style={{
             boxSizing: "border-box",
             display: "block",
@@ -416,29 +434,33 @@ describe("a focused control (AC-4, AC-5)", () => {
       </Sheet>,
     );
     const area = findIn("textarea", dialog());
+    if (!(area instanceof HTMLTextAreaElement)) {
+      throw new Error("not a text area");
+    }
     area.focus();
-    for (let line = 1; line <= 16; line += 1) {
+    area.setSelectionRange(6, 6);
+    /** Where a line ends, from the first. */
+    const lineEnds = (line: number): number => area.getBoundingClientRect().top + line * 20;
+    for (let line = 8; line <= 20; line += 1) {
       // oxlint-disable-next-line no-await-in-loop -- typed in order
       await userEvent.keyboard("{Enter}");
+      // At a person's pace: WebKit skips some scrolls when keys come less than about 50ms apart, and catches
+      // up at a later key.
+      // oxlint-disable-next-line no-await-in-loop -- as above
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      // oxlint-disable-next-line no-await-in-loop -- as above
+      await expect
+        .poll(() => foot().getBoundingClientRect().top - lineEnds(line), {
+          message: `line ${line}`,
+        })
+        .toBeGreaterThanOrEqual(16);
     }
-    const lineEnds = (): number => area.getBoundingClientRect().top + 17 * 20;
-    await expect
-      .poll(() => foot().getBoundingClientRect().top - lineEnds())
-      .toBeGreaterThanOrEqual(0);
-    expect(lineEnds() - 20).toBeGreaterThanOrEqual(head().getBoundingClientRect().bottom);
+    expect(lineEnds(19)).toBeGreaterThanOrEqual(head().getBoundingClientRect().bottom);
   });
 
   it("starts in view on an app's own `autofocus` field low in a long sheet", async () => {
-    const mark = (field: HTMLInputElement | null): void => field?.setAttribute("autofocus", "");
-    const sheet = (open: boolean): React.ReactNode => (
-      <Sheet open={open} onClose={none} title="Edit" actions={BUTTONS}>
-        <div style={{ blockSize: "900px" }} />
-        <Input aria-label="Start" ref={mark} />
-        <div style={{ blockSize: "900px" }} />
-      </Sheet>
-    );
-    const { rerender } = await render(sheet(false));
-    await rerender(sheet(true));
+    const { rerender } = await render(lowStart(false));
+    await rerender(lowStart(true));
     expect(document.activeElement?.getAttribute("aria-label")).toBe("Start");
     await expect
       .poll(() => (clear()?.buttons ?? -1) >= 8 && (clear()?.title ?? -1) >= 8)
@@ -448,6 +470,8 @@ describe("a focused control (AC-4, AC-5)", () => {
 
 /** Whether a part sticks. */
 const sticks = (part: Element): boolean => getComputedStyle(part).position === "sticky";
+/** Whether the title sticks, then whether the buttons do. */
+const state = (): boolean[] => [sticks(head()), sticks(foot())];
 /** How much of the sheet is left for what scrolls. */
 const room = (): number =>
   dialog().clientHeight -
@@ -479,9 +503,7 @@ describe("a window too short for the title and the buttons (AC-6, D-608)", () =>
             // oxlint-disable-next-line no-await-in-loop -- as above
             await expect.poll(room).toBeGreaterThanOrEqual(6 * size - 1);
             // The buttons stick whenever there's room for them without the title.
-            expect(sticks(foot())).toBe(
-              dialog().clientHeight - foot().offsetHeight >= 6 * size ? true : false,
-            );
+            expect(sticks(foot())).toBe(dialog().clientHeight - foot().offsetHeight >= 6 * size);
             dialog().scrollTop = 0;
             expect(inner(title()).top).toBeGreaterThanOrEqual(dialog().getBoundingClientRect().top);
             dialog().scrollTop = scrollEnd() + 100;
@@ -501,7 +523,6 @@ describe("a window too short for the title and the buttons (AC-6, D-608)", () =>
 
   it("lets go of the title first, then the buttons, and holds them again, while it's open", async () => {
     await render(<Example kind="confirmation" count={6} />);
-    const state = (): boolean[] => [sticks(head()), sticks(foot())];
     expect(state()).toEqual([true, true]);
     // Stacked, the buttons take 128px and the title 40px.
     await page.viewport(390, 270);

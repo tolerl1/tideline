@@ -188,14 +188,19 @@ describe('"Filter and sort"', () => {
     const dialog = await openFilters();
     await screen.getByRole("button", { name: "List, List 1" }).click();
     await expect.poll(() => buttonNames(dialog)).toEqual(["Clear", "Cancel", "Apply"]);
-    dialog.scrollTop = dialog.scrollHeight;
+    // Scrolled, 12px of fill stays under the title (D-611); at the top there's none. WebKit scrolls to the
+    // page's heading a moment after it gets focus, which takes back an earlier scroll: scroll until it holds.
+    await expect
+      .poll(() => {
+        dialog.scrollTop = dialog.scrollHeight;
+        return titleGap(dialog);
+      })
+      .toBe(12);
     expect({
       scrolls: dialog.scrollHeight > dialog.clientHeight,
       buttons: buttonsShow(dialog),
       inside: dialog.getBoundingClientRect().bottom <= window.innerHeight,
     }).toEqual({ scrolls: true, buttons: true, inside: true });
-    // Scrolled, 12px of fill stays under the title (D-611); at the top there's none.
-    await expect.poll(() => titleGap(dialog)).toBe(12);
     expect(contentArea(dialog).height).toBeGreaterThanOrEqual(160);
     dialog.scrollTop = 0;
     await expect.poll(() => titleGap(dialog)).toBe(0);

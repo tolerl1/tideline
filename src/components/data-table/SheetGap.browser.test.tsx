@@ -5,7 +5,7 @@ import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { findIn } from "../../../test/find.js";
-import { actionsGap, buttonsTop } from "../../../test/sheet-gap.js";
+import { actionsGap, buttonsTop, contentArea } from "../../../test/sheet-gap.js";
 import { DataTable, type DataTableColumn, type DataTableProps } from "./DataTable.js";
 
 interface Task {
@@ -146,7 +146,6 @@ describe('"Filter and sort"', () => {
       const dialog = await openFilters();
       await screen.getByRole("button", { name: "Task, Any" }).click();
       const field = screen.getByRole("textbox").element();
-      const body = findIn(".tl-sheet__body", dialog);
       // From the keyboard, so the ring shows in every engine.
       await expect.poll(() => dialog.contains(document.activeElement)).toBe(true);
       for (let presses = 0; presses < 4 && document.activeElement !== field; presses += 1) {
@@ -154,7 +153,7 @@ describe('"Filter and sort"', () => {
         await userEvent.keyboard("{Tab}");
       }
       expect(document.activeElement).toBe(field);
-      body.scrollTop = body.scrollHeight;
+      dialog.scrollTop = dialog.scrollHeight;
       const ring = getComputedStyle(field);
       expect([ring.outlineStyle, ring.outlineWidth, ring.outlineOffset]).toEqual([
         "solid",
@@ -164,10 +163,10 @@ describe('"Filter and sort"', () => {
       const read = (): Record<string, boolean | number> => {
         const ringEnds = field.getBoundingClientRect().bottom + 4;
         return {
-          scrolls: body.scrollHeight > body.clientHeight,
-          atEnd: Math.abs(body.scrollTop - (body.scrollHeight - body.clientHeight)) < 1,
-          // The body clips at its own edge.
-          ringInside: ringEnds <= body.getBoundingClientRect().bottom,
+          scrolls: dialog.scrollHeight > dialog.clientHeight,
+          atEnd: Math.abs(dialog.scrollTop - (dialog.scrollHeight - dialog.clientHeight)) < 1,
+          // The buttons' own fill starts below it.
+          ringInside: ringEnds <= contentArea(dialog).bottom,
           ringToButtons: buttonsTop(dialog) - ringEnds,
         };
       };
@@ -189,15 +188,13 @@ describe('"Filter and sort"', () => {
     const dialog = await openFilters();
     await screen.getByRole("button", { name: "List, List 1" }).click();
     await expect.poll(() => buttonNames(dialog)).toEqual(["Clear", "Cancel", "Apply"]);
-    const body = findIn(".tl-sheet__body", dialog);
-    body.scrollTop = body.scrollHeight;
+    dialog.scrollTop = dialog.scrollHeight;
     expect({
-      scrolls: body.scrollHeight > body.clientHeight,
+      scrolls: dialog.scrollHeight > dialog.clientHeight,
       buttons: buttonsShow(dialog),
       inside: dialog.getBoundingClientRect().bottom <= window.innerHeight,
     }).toEqual({ scrolls: true, buttons: true, inside: true });
-    // Without the 4px it keeps for a last field's ring.
-    expect(body.clientHeight - 4).toBeGreaterThanOrEqual(160);
+    expect(contentArea(dialog).height).toBeGreaterThanOrEqual(160);
   });
 });
 
@@ -270,9 +267,9 @@ describe("row details", () => {
     }
     // At least the first was measured away from the scroll's end.
     expect(seen).toContain("Mark done");
-    // The room the sheet keeps at its foot when it scrolls to a control: the foot's height and 8px (D-558).
+    // The room the sheet keeps at its foot when it scrolls to a control: the foot's height and 20px (D-609).
     const room = parseFloat(getComputedStyle(dialog).scrollPaddingBottom);
-    expect(room - foot.getBoundingClientRect().height).toBe(8);
+    expect(room - foot.getBoundingClientRect().height).toBe(20);
   });
 
   it("at 320px by 360px shows Close and 160px or more of long content above the foot", async () => {

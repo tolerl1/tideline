@@ -254,50 +254,12 @@ DataTable's page (`stories/components/data-table.stories.tsx`), a link from
 - [x] Guidelines, stories and tests for the strip — `docs/guidelines/data-table.md`, `inputs.md`, `button.md`,
       `stories/components/data-table.stories.tsx` and `.mdx`, `src/components/forced-colors.browser.test.tsx`,
       `touch.browser.test.tsx`
-- [ ] The bar still remembers a focused action whose label the app changes while rows stay selected: a
-      resize with focus on the page can then move focus into the bar. Forget it when its button is replaced —
-      `src/components/data-table/SelectionBar.tsx`
 
 ## Later
 
-- [ ] Sheet: a drawer (`placement="end"`) clips the focus ring of a field as wide as its content, at both
-      sides, and at the bottom for a last field at the scroll's end: its content's scrolling box ends at the
-      field's own edge (measured in Chromium). Give the box 4px of room, as "Filter and sort" has —
-      `src/components/sheet/sheet.css`
-- [ ] Sheet: a plain sheet, a confirmation and a `PickerSheet` scroll as one piece, so their buttons scroll out
-      of view under content taller than the screen (D-556). Decide whether to pin them, as a drawer does —
-      `src/components/sheet/sheet.css`
-- [ ] Input: a date field (`type="date"`) gets no focus ring in WebKit, which doesn't match `:focus-visible` on it
-      even after Tab and marks only the part being typed. Check in Safari, and decide whether the field needs
-      its own ring there — `src/components/field/field.css`
-- [ ] Input: check `type="time"`, `"datetime-local"` and `"month"` on a real iPhone (only `date` was tried
-      there, D-538), and a date field with no `Field` around it (its natural width, empty and filled) —
-      `src/components/field/field.css`
-- [ ] Input: the iPhone picker's Reset now empties a controlled field (D-547), tried on a real iPhone only for
-      `date` in a page drawn in the browser. Still to try there: the other three types, a page a server drew,
-      a form's own reset, and Reset on a field with `defaultValue` (expected: back to the default, D-548) —
-      `src/components/field/Input.tsx`
-- [ ] Input: from the Reset fix's review: `value={null}`, which only plain JavaScript or a cast can pass, counts as
-      controlled, so on an iPhone its `defaultValue`'s attribute is emptied too. Treat null as React does —
-      `src/components/field/Input.tsx`
 - [x] Input: the state that holds the field's element (for the picker listeners) is no longer needed now that
       the field keeps its place, and costs every Input one more draw after it mounts: read the ref in the effect
       instead — `src/components/field/Input.tsx`
-- [ ] DataTable: test a date filter's Enter inside an app's `<form>` (it must not send the form, D-537), and
-      try Enter on a date field's calendar button in Safari and Firefox, which may lack `:open` there.
-- [ ] Decide on a server snapshot for `useTheme` if an app renders on the server —
-      `src/theme/react.ts`
-- [ ] Before upgrading to Storybook 12: its react-docgen props tables (D-041) go away, so move
-      to TypeScript 6 alongside 7 or another docgen — `.storybook/main.ts`, `package.json`
-- [ ] Make "release only from main" a hard limit (D-324): a `release` environment whose deployment
-      branches are only `main`, named on the publish job and in npm's trusted-publisher settings
-      (owner-only steps in GitHub and npm) — `.github/workflows/release.yml`, `AGENTS.md`
-- [ ] On phones, a row that takes keyboard focus near the foot of the screen can sit under the capsule pager or
-      `BottomNav`: keep it clear when it scrolls into view — `src/components/data-table/data-table.css`,
-      `StackedRows.tsx`
-- [ ] On a very slow machine, WebKit's scroll to a focused row can come more than 100ms after its tooltip
-      shows, which hides the tooltip (seen at 101 to 120ms with 24 busy processes). Tell the focus scroll
-      from the person's own another way than by time — `src/components/data-table/DataTable.tsx`
 - [x] A scroll event that comes after the mouse has settled on cut-off text cancelled its tooltip until the
       mouse left and returned. It now comes back once the mouse has rested again (D-472) —
       `src/components/data-table/DataTable.tsx`
@@ -327,7 +289,7 @@ Two fresh coding agents each built an app from the packed package alone. These a
 
 ### Safe areas components get wrong (D-476)
 
-Measured with an iPhone's safe areas set in Chromium. All six are fixed (D-482); the last two were found since.
+Measured with an iPhone's safe areas set in Chromium. All six are fixed (D-482).
 
 - [x] A Sheet and a PickerSheet sit 12px above the screen's foot whatever the safe area, so upright on a phone
       (34px) their last buttons go 1 to 5px into the home indicator's space. A very tall sheet would also start
@@ -344,10 +306,3 @@ Measured with an iPhone's safe areas set in Chromium. All six are fixed (D-482);
       status bar (D-481). Its height limit leaves out the safe areas too — `src/components/nav/nav.css`
 - [x] BottomNav's More sheet has no side safe areas, so on a zoomed phone's side (47px) its links would start in
       the camera area (from its CSS, not measured: the example has no More) — `src/components/nav/nav.css`
-- [ ] Tooltip and the table's full-text tooltip keep 8px from the screen's edge, not from the safe areas. Tooltip
-      never shows on touch; the full text also shows on a tap in a wide table whose rows don't open —
-      `src/components/tooltip/tooltip.css`, `Tooltip.tsx`, `src/components/data-table/DataTable.tsx`
-- [ ] A capsule pager in a table's own scrolling box: with a page of a fixed height, it follows content that loads
-      above the box only at the next scroll or resize. And where the box ends just below the screen, the capsule can
-      sit partly in the home indicator's space, as it sits partly off the screen without one —
-      `src/components/data-table/CapsuleDock.tsx`

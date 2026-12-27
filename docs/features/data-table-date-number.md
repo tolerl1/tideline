@@ -147,7 +147,7 @@ arrow key; a list of plain buttons instead would need its own keyboard handling.
 
 ## Tasks
 
-- [ ] T1: Records — this doc, `DECISIONS.md`, `docs/PLAN.md`, `TASKS.md`,
+- [x] T1: Records — this doc, `DECISIONS.md`, `docs/PLAN.md`, `TASKS.md`,
       `docs/features/data-table-filters.md`
 - [x] T2: Endless scroll stall (AC-6) — `DataTable.tsx`, tests
 - [x] T3: Date filter (AC-1, AC-2, AC-3b) — `Filter.tsx`, `DataTable.tsx`, `filter-text.ts`,

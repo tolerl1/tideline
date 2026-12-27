@@ -41,3 +41,28 @@ export function rowGaps(dialog: Element): number[] {
   }
   return rows.slice(1).map((row, index) => row.top - (rows[index]?.bottom ?? NaN));
 }
+
+/**
+ * The part of an open sheet its content shows in: between the title and the buttons, where they stick, out to
+ * the sheet's own edges.
+ *
+ * @param dialog - The open sheet.
+ * @returns The area, in the window.
+ */
+export function contentArea(dialog: HTMLElement): DOMRect {
+  const box = dialog.getBoundingClientRect();
+  const left = box.left + dialog.clientLeft;
+  let top = box.top + dialog.clientTop;
+  let bottom = top + dialog.clientHeight;
+  const sticks = (part: Element | null): part is Element =>
+    part !== null && getComputedStyle(part).position === "sticky";
+  const head = dialog.querySelector(":scope > :is(.tl-sheet__header, .tl-sheet__title)");
+  const foot = dialog.querySelector(":scope > .tl-sheet__actions");
+  if (sticks(head)) {
+    top = head.getBoundingClientRect().bottom;
+  }
+  if (sticks(foot)) {
+    bottom = foot.getBoundingClientRect().top;
+  }
+  return new DOMRect(left, top, dialog.clientWidth, bottom - top);
+}

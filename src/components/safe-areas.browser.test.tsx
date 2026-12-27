@@ -166,6 +166,35 @@ describe.skipIf(!isChromium)("a sheet and the safe areas", () => {
     },
   );
 
+  it.each(
+    bothWays(UPRIGHT, ZOOMED, SIDE, TABLET, UNEVEN).flatMap((screen) =>
+      (["auto", "end"] as const).map((placement) => ({ ...screen, placement })),
+    ),
+  )(
+    "scrolled anywhere ($placement), its title, × and buttons are clear of them on $name, in $dir text",
+    async ({ dir, placement, ...screen }) => {
+      await show(screen);
+      await render(
+        <Sheet open onClose={none} title="Notes" placement={placement} actions={actions} dir={dir}>
+          {lines(60)}
+        </Sheet>,
+      );
+      const end = dialog().scrollHeight - dialog().clientHeight;
+      for (const to of [0, end / 2, end]) {
+        dialog().scrollTop = to;
+        const pinned = [
+          ...dialog().querySelectorAll(".tl-sheet__header button, .tl-sheet__actions button"),
+        ];
+        expect(pinned.length).toBe(placement === "end" ? 3 : 2);
+        expect(pinned.map((part) => outside(part, screen))).toEqual(pinned.map(() => 0));
+        const title = findIn(".tl-sheet__title", dialog());
+        const text = document.createRange();
+        text.selectNodeContents(title);
+        expect(text.getBoundingClientRect().top).toBeGreaterThanOrEqual(screen.area.top);
+      }
+    },
+  );
+
   it("ends at a phone's safe area, not 12px above it (D-483), and at 12px with a smaller one", async () => {
     await show(UPRIGHT);
     await render(

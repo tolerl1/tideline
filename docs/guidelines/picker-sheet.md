@@ -39,3 +39,5 @@ from its size, its look are the same as any other [sheet's](sheet.md), so focus 
   button, set `aria-haspopup="dialog"` too.
 - It has 20px padding and is 400px wide from 601px. Its buttons sit 20px below its content, as in
   any [sheet](sheet.md).
+- With more chips than fit the screen, the title, Cancel and Apply stay in view and the chips scroll between
+  them.

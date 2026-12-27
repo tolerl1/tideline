@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
 import { isChromium, setMedia, setSafeArea, tapScreens } from "../../../test/emulate.js";
 import { findIn } from "../../../test/find.js";
-import { actionsGap, rowGaps } from "../../../test/sheet-gap.js";
+import { actionsGap, contentArea, rowGaps } from "../../../test/sheet-gap.js";
 import {
   paint,
   paintedBackground,
@@ -151,7 +151,7 @@ describe("Sheet", () => {
       display: row.display,
       justify: row.justifyContent,
       gap: row.columnGap,
-      above: row.marginTop,
+      above: actionsGap(dialog),
       actionsAfterBody: body.nextElementSibling === actions,
     }).toEqual({
       titleSize: "16px",
@@ -162,7 +162,7 @@ describe("Sheet", () => {
       display: "flex",
       justify: "end",
       gap: "8px",
-      above: "20px",
+      above: 20,
       actionsAfterBody: true,
     });
   });
@@ -475,10 +475,11 @@ describe("a confirmation (role alertdialog)", () => {
     await page.viewport(600, 800);
     const screen = await render(<Confirm />);
     const { Cancel: cancel, Delete: remove } = await openConfirm(screen);
-    const actions = document.querySelector(".tl-sheet__actions")?.getBoundingClientRect();
-    if (cancel === undefined || remove === undefined || actions === undefined) {
+    if (cancel === undefined || remove === undefined) {
       throw new Error("missing buttons");
     }
+    // The panel's width inside its 16px padding and 1px edges.
+    const width = Math.round(findIn("dialog").getBoundingClientRect().width) - 34;
     expect({
       deleteAbove: remove.bottom <= cancel.top,
       deleteWidth: Math.round(remove.width),
@@ -486,8 +487,8 @@ describe("a confirmation (role alertdialog)", () => {
       tall: Math.min(remove.height, cancel.height) >= 44,
     }).toEqual({
       deleteAbove: true,
-      deleteWidth: Math.round(actions.width),
-      cancelWidth: Math.round(actions.width),
+      deleteWidth: width,
+      cancelWidth: width,
       tall: true,
     });
   });
@@ -505,11 +506,11 @@ describe("a confirmation (role alertdialog)", () => {
     await page.viewport(601, 800);
     const screen = await render(<Confirm />);
     const { Cancel: cancel, Delete: remove } = await openConfirm(screen);
-    const actions = document.querySelector(".tl-sheet__actions")?.getBoundingClientRect();
+    const panel = findIn("dialog").getBoundingClientRect();
     expect({
       sameRow: cancel?.top === remove?.top,
       cancelFirst: (cancel?.right ?? Infinity) <= (remove?.left ?? -Infinity),
-      atEnd: Math.round(remove?.right ?? 0) === Math.round(actions?.right ?? -1),
+      atEnd: Math.round(remove?.right ?? 0) === Math.round(panel.right) - 17,
     }).toEqual({ sameRow: true, cancelFirst: true, atEnd: true });
   });
 
@@ -584,17 +585,19 @@ describe("the gap above the buttons (D-553)", () => {
       await page.viewport(width, 800);
       const screen = await render(<Drawer tall />);
       const dialog = await openDrawer(screen);
-      const body = findIn(".tl-sheet__body", dialog);
       const buttons = (): boolean[] =>
         ["Edit", "Delete"].map((name) => inView(screen.getByRole("button", { name }).element()));
       expect(buttons()).toEqual([true, true]);
-      body.scrollTop = body.scrollHeight;
+      dialog.scrollTop = dialog.scrollHeight;
       expect({
-        atEnd: body.scrollTop === body.scrollHeight - body.clientHeight && body.scrollTop > 0,
+        atEnd:
+          Math.abs(dialog.scrollTop - (dialog.scrollHeight - dialog.clientHeight)) < 1 &&
+          dialog.scrollTop > 0,
         buttons: buttons(),
         gap: actionsGap(dialog),
       }).toEqual({ atEnd: true, buttons: [true, true], gap: 20 });
       dialog.style.setProperty("--space-5", "31px");
+      dialog.scrollTop = dialog.scrollHeight;
       expect(actionsGap(dialog)).toBe(31);
     },
   );
@@ -605,8 +608,8 @@ describe("the gap above the buttons (D-553)", () => {
       await page.viewport(width, 800);
       const screen = await render(<Drawer />);
       const dialog = await openDrawer(screen);
-      const actions = findIn(".tl-sheet__actions", dialog).getBoundingClientRect();
-      expect(Math.round(window.innerHeight - actions.bottom)).toBe(16);
+      const button = screen.getByRole("button", { name: "Delete" }).element();
+      expect(Math.round(window.innerHeight - button.getBoundingClientRect().bottom)).toBe(16);
       expect(actionsGap(dialog)).toBe(20);
     },
   );
@@ -638,16 +641,15 @@ describe("the gap above the buttons (D-553)", () => {
     await page.viewport(320, 360);
     const screen = await render(<Drawer tall />);
     const dialog = await openDrawer(screen);
-    const body = findIn(".tl-sheet__body", dialog);
-    body.scrollTop = body.scrollHeight;
+    dialog.scrollTop = dialog.scrollHeight;
     expect({
       buttons: ["Edit", "Delete"].map((name) =>
         inView(screen.getByRole("button", { name }).element()),
       ),
-      scrolls: body.scrollHeight > body.clientHeight,
+      scrolls: dialog.scrollHeight > dialog.clientHeight,
       gap: actionsGap(dialog),
     }).toEqual({ buttons: [true, true], scrolls: true, gap: 20 });
-    expect(body.clientHeight).toBeGreaterThanOrEqual(160);
+    expect(contentArea(dialog).height).toBeGreaterThanOrEqual(160);
   });
 });
 
@@ -736,18 +738,13 @@ describe("the end placement", () => {
   it("scrolls only its content: the title row and the actions stay in view", async () => {
     const screen = await render(<Drawer tall />);
     const dialog = await openDrawer(screen);
-    const body = dialog.querySelector(".tl-sheet__body");
-    if (body === null) {
-      throw new Error("no body");
-    }
-    body.scrollTop = 500;
+    dialog.scrollTop = 500;
     expect({
-      dialogScrolls: dialog.scrollHeight > dialog.clientHeight,
-      bodyScrolls: body.scrollHeight > body.clientHeight && body.scrollTop === 500,
+      scrolls: dialog.scrollTop === 500,
       title: inView(screen.getByRole("heading").element()),
       close: inView(screen.getByRole("button", { name: "Close" }).element()),
       edit: inView(screen.getByRole("button", { name: "Edit" }).element()),
-    }).toEqual({ dialogScrolls: false, bodyScrolls: true, title: true, close: true, edit: true });
+    }).toEqual({ scrolls: true, title: true, close: true, edit: true });
   });
 
   it("slides in from its edge over 200ms, without motion under reduced motion", async () => {

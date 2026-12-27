@@ -1,0 +1,673 @@
+// How every sheet scrolls (D-604 to D-609): its title and buttons stay in view, the rest scrolls between
+// them, a focused control stops clear of them, and they let go when a window is too short for them.
+import "../../tokens.css";
+import "../../components.css";
+import { page, userEvent } from "vitest/browser";
+import { render } from "vitest-browser-react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { resolveToken } from "../../../test/color.js";
+import { isChromium, setSafeArea } from "../../../test/emulate.js";
+import { findIn } from "../../../test/find.js";
+import { setForcedColors } from "../../../test/forced-colors.js";
+import { GROUPS, TABS } from "../../../test/nav-fixtures.js";
+import { paint } from "../../../test/states.js";
+import { PALETTES, THEMES } from "../../tokens/palettes.js";
+import { Button } from "../button/Button.js";
+import { Field } from "../field/Field.js";
+import { Input } from "../field/Input.js";
+import { BottomNav } from "../nav/BottomNav.js";
+import { PickerSheet } from "./PickerSheet.js";
+import { Sheet } from "./Sheet.js";
+
+const root = document.documentElement;
+const none = (): void => {};
+/** Enough pages to fill the More sheet. */
+const MANY_GROUPS = Array.from({ length: 4 }, (_, at) =>
+  GROUPS.map((group) => ({
+    heading: `${group.heading ?? "Pages"} ${at}`,
+    items: group.items.map((item) => ({ ...item, href: `${item.href}-${at}` })),
+  })),
+).flat();
+
+// Read final places, not ones partway through an animation.
+const noMotion = document.createElement("style");
+noMotion.textContent = "*, *::before, *::after { animation: none !important; }";
+
+beforeEach(async () => {
+  document.head.append(noMotion);
+  await page.viewport(390, 664);
+});
+
+afterEach(async () => {
+  noMotion.remove();
+  root.removeAttribute("data-palette");
+  root.removeAttribute("data-theme");
+  root.style.fontSize = "";
+  root.dir = "";
+  if (isChromium) {
+    await setForcedColors(false);
+  }
+  await setSafeArea({});
+});
+
+const KINDS = ["plain", "confirmation", "picker", "drawer"] as const;
+type Kind = (typeof KINDS)[number];
+
+const BUTTONS = (
+  <>
+    <Button variant="outline" size="lg">
+      Cancel
+    </Button>
+    <Button variant="accent" size="lg">
+      Save
+    </Button>
+  </>
+);
+
+/** One of the sheets, open, with as many full-width fields (or chips) as asked. */
+function Example({
+  kind,
+  count,
+  open = true,
+  actions = BUTTONS,
+  text = false,
+}: {
+  kind: Kind;
+  count: number;
+  open?: boolean;
+  actions?: React.ReactNode;
+  text?: boolean;
+}): React.ReactNode {
+  const words = { title: "Edit event", description: "Everyone who signed up sees the changes." };
+  if (kind === "picker") {
+    return (
+      <PickerSheet
+        {...words}
+        open={open}
+        onClose={none}
+        legend="Album"
+        options={Array.from({ length: count * 3 }, (_, at) => ({
+          value: `${at}`,
+          label: `Album ${at + 1}`,
+        }))}
+        onApply={none}
+        value="0"
+      >
+        <Field label="Note">
+          <Input />
+        </Field>
+      </PickerSheet>
+    );
+  }
+  return (
+    <Sheet
+      {...words}
+      open={open}
+      onClose={none}
+      actions={actions}
+      placement={kind === "drawer" ? "end" : "auto"}
+      {...(kind === "confirmation" ? { role: "alertdialog" } : {})}
+    >
+      {text ? (
+        Array.from({ length: count }, (_, at) => <p key={at}>Line {at + 1}</p>)
+      ) : (
+        <div style={{ display: "grid", gap: "var(--space-5)" }}>
+          {Array.from({ length: count }, (_, at) => (
+            <Field key={at} label={`Field ${at + 1}`}>
+              <Input />
+            </Field>
+          ))}
+        </div>
+      )}
+    </Sheet>
+  );
+}
+
+const dialog = (): HTMLElement => findIn("dialog[open]");
+const title = (): HTMLElement => findIn(".tl-sheet__title", dialog());
+const body = (): HTMLElement => findIn(".tl-sheet__body", dialog());
+const foot = (): HTMLElement => findIn(".tl-sheet__actions", dialog());
+/** What stays at the top: the title, with a drawer's ×. */
+const head = (): HTMLElement => dialog().querySelector<HTMLElement>(".tl-sheet__header") ?? title();
+const buttons = (): HTMLElement[] => [...foot().querySelectorAll<HTMLElement>("button")];
+const close = (): HTMLElement[] => [
+  ...dialog().querySelectorAll<HTMLElement>(".tl-sheet__header button"),
+];
+
+/** Where a part's own content is, inside its padding, whoever's the padding is. */
+function inner(part: Element): { top: number; bottom: number; left: number; right: number } {
+  const box = part.getBoundingClientRect();
+  const style = getComputedStyle(part);
+  return {
+    top: box.top + parseFloat(style.paddingTop),
+    bottom: box.bottom - parseFloat(style.paddingBottom),
+    left: box.left + parseFloat(style.paddingLeft),
+    right: box.right - parseFloat(style.paddingRight),
+  };
+}
+
+/** Whether a part is wholly inside the sheet, with nothing over its middle. */
+function shows(part: HTMLElement): boolean {
+  const box = inner(part);
+  const panel = dialog().getBoundingClientRect();
+  const on = document.elementFromPoint(
+    box.left + Math.min(20, (box.right - box.left) / 2),
+    (box.top + box.bottom) / 2,
+  );
+  return (
+    box.top >= Math.max(0, panel.top) &&
+    box.bottom <= Math.min(window.innerHeight, panel.bottom) &&
+    on !== null &&
+    part.contains(on)
+  );
+}
+
+const scrollEnd = (): number => dialog().scrollHeight - dialog().clientHeight;
+
+/** The names of the pinned parts that don't show. */
+const hidden = (): string[] =>
+  [title(), ...close(), ...buttons()]
+    .filter((part) => !shows(part))
+    .map((part) => part.textContent || "×");
+
+describe.each(KINDS)("a long %s sheet", (kind) => {
+  it.each([
+    [390, 664],
+    [1280, 800],
+  ])(
+    "at %i by %i keeps its title and buttons in view while the rest scrolls (AC-1)",
+    async (width, height) => {
+      await page.viewport(width, height);
+      await render(<Example kind={kind} count={20} />);
+      const description = findIn(".tl-sheet__description", dialog());
+      const places = (): number[] => [title(), ...buttons()].map((part) => inner(part).top);
+      const before = places();
+      const descriptionAt = description.getBoundingClientRect().top;
+      expect(scrollEnd()).toBeGreaterThan(300);
+      for (const share of [0, 0.5, 1]) {
+        const to = Math.floor(scrollEnd() * share);
+        dialog().scrollTop = to;
+        expect({ hidden: hidden(), places: places() }).toEqual({ hidden: [], places: before });
+        expect(description.getBoundingClientRect().top).toBeCloseTo(descriptionAt - to, 0);
+      }
+      // The end shows all of the content, as far above the buttons as in a short sheet.
+      dialog().scrollTop = scrollEnd() + 100;
+      const gap = Math.min(...buttons().map((button) => button.getBoundingClientRect().top));
+      expect(gap - body().getBoundingClientRect().bottom).toBeCloseTo(20, 0);
+    },
+  );
+
+  it("opens at its top, also when it's opened again (AC-10)", async () => {
+    const { rerender } = await render(<Example kind={kind} count={20} open={false} />);
+    await rerender(<Example kind={kind} count={20} />);
+    expect(dialog().scrollTop).toBe(0);
+    dialog().scrollTop = 200;
+    await expect.poll(() => dialog().scrollTop).toBe(200);
+    await rerender(<Example kind={kind} count={20} open={false} />);
+    await rerender(<Example kind={kind} count={20} />);
+    await expect.poll(() => dialog().scrollTop).toBe(0);
+    // Nothing moves it a moment later either.
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(dialog().scrollTop).toBe(0);
+  });
+
+  it("doesn't scroll when focus moves to its title, its × or a button (AC-10)", async () => {
+    await render(<Example kind={kind} count={20} />);
+    for (const part of [title(), ...close(), ...buttons()]) {
+      dialog().scrollTop = 200;
+      // oxlint-disable-next-line no-await-in-loop -- one part at a time
+      await expect.poll(() => dialog().scrollTop).toBe(200);
+      part.focus();
+      expect(document.activeElement).toBe(part);
+      // oxlint-disable-next-line no-await-in-loop -- WebKit scrolls a moment after the focus
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      expect(dialog().scrollTop).toBe(200);
+    }
+  });
+
+  it("scrolls with the arrow and Page keys from its title and from a button (AC-11)", async () => {
+    await render(<Example kind={kind} count={30} text />);
+    for (const part of [title(), buttons()[0]]) {
+      dialog().scrollTop = 0;
+      part?.focus();
+      // oxlint-disable-next-line no-await-in-loop -- key presses happen in order
+      await userEvent.keyboard("{ArrowDown}");
+      // oxlint-disable-next-line no-await-in-loop -- as above
+      await expect.poll(() => dialog().scrollTop).toBeGreaterThan(20);
+      const far = dialog().scrollTop;
+      // oxlint-disable-next-line no-await-in-loop -- as above
+      await userEvent.keyboard("{PageDown}");
+      // oxlint-disable-next-line no-await-in-loop -- as above
+      await expect.poll(() => dialog().scrollTop - far).toBeGreaterThan(80);
+    }
+  });
+
+  it("shows a full-width field's whole focus ring at both sides (AC-3)", async () => {
+    for (const dir of ["ltr", "rtl"]) {
+      root.dir = dir;
+      // oxlint-disable-next-line no-await-in-loop -- one direction at a time
+      const screen = await render(<Example kind={kind} count={8} />);
+      const field = findIn("input.tl-input", dialog()).getBoundingClientRect();
+      const area = body().getBoundingClientRect();
+      expect(field.width).toBeCloseTo(area.width, 0);
+      const cut: string[] = [];
+      for (
+        let part: HTMLElement | null = body();
+        part !== null && part !== root;
+        part = part.parentElement
+      ) {
+        if (getComputedStyle(part).overflowY !== "visible") {
+          const left = part.getBoundingClientRect().left + part.clientLeft;
+          if (field.left - 4 < left || field.right + 4 > left + part.clientWidth) {
+            cut.push(part.className);
+          }
+        }
+        if (part === dialog()) {
+          break;
+        }
+      }
+      expect(cut).toEqual([]);
+      // At the end, the buttons' fill starts below the last ring.
+      dialog().scrollTop = scrollEnd() + 100;
+      const last = [...dialog().querySelectorAll("input.tl-input")].at(-1);
+      expect(
+        foot().getBoundingClientRect().top - (last?.getBoundingClientRect().bottom ?? Infinity),
+      ).toBeGreaterThanOrEqual(3.9);
+      // oxlint-disable-next-line no-await-in-loop -- as above
+      await screen.unmount();
+    }
+  });
+
+  it("keeps its title and buttons in view in right-to-left text (AC-12)", async () => {
+    root.dir = "rtl";
+    await render(<Example kind={kind} count={20} />);
+    for (const to of [0, 150, scrollEnd()]) {
+      dialog().scrollTop = to;
+      expect(hidden()).toEqual([]);
+    }
+  });
+
+  it("hides what scrolls under its title and buttons, out to its edges (AC-9, AC-12)", async () => {
+    for (const palette of PALETTES) {
+      for (const theme of THEMES) {
+        root.dataset["palette"] = palette;
+        root.dataset["theme"] = theme;
+        // oxlint-disable-next-line no-await-in-loop -- one look at a time
+        const screen = await render(<Example kind={kind} count={20} />);
+        dialog().scrollTop = 150;
+        const panel = dialog().getBoundingClientRect();
+        const edge = {
+          left: panel.left + dialog().clientLeft,
+          top: panel.top + dialog().clientTop,
+        };
+        for (const part of [head(), foot()]) {
+          expect(paint(getComputedStyle(part).backgroundColor)).toEqual(resolveToken("card"));
+          const box = part.getBoundingClientRect();
+          expect(box.left).toBeCloseTo(edge.left, 0);
+          expect(box.width).toBeCloseTo(dialog().clientWidth, 0);
+        }
+        expect(head().getBoundingClientRect().top).toBeCloseTo(edge.top, 0);
+        expect(foot().getBoundingClientRect().bottom).toBeCloseTo(
+          edge.top + dialog().clientHeight,
+          0,
+        );
+        // oxlint-disable-next-line no-await-in-loop -- as above
+        await screen.unmount();
+      }
+    }
+  });
+});
+
+/** Text fields, a button, a dropdown and a text area, all full width. */
+function Mixed(): React.ReactNode {
+  return (
+    <Sheet open onClose={none} title="Edit event" actions={BUTTONS}>
+      <div style={{ display: "grid", gap: "16px" }}>
+        {Array.from({ length: 5 }, (_, at) => (
+          <div key={at} style={{ display: "grid", gap: "16px" }}>
+            <Field label={`Name ${at}`}>
+              <Input />
+            </Field>
+            <Button variant="outline">Pick {at}</Button>
+            <select aria-label={`Kind ${at}`} style={{ blockSize: "44px" }}>
+              <option>One</option>
+            </select>
+            <textarea aria-label={`Notes ${at}`} style={{ blockSize: "72px", margin: 0 }} />
+          </div>
+        ))}
+      </div>
+    </Sheet>
+  );
+}
+
+/** How far the focused control in the content is from the title and the buttons, unless the scroll is at that end. */
+function clear(): { title: number; buttons: number } | null {
+  const at = document.activeElement;
+  if (at === null || !body().contains(at)) {
+    return null;
+  }
+  const box = at.getBoundingClientRect();
+  return {
+    title: dialog().scrollTop < 1 ? 1000 : box.top - head().getBoundingClientRect().bottom,
+    buttons:
+      dialog().scrollTop >= scrollEnd() - 1
+        ? 1000
+        : foot().getBoundingClientRect().top - box.bottom,
+  };
+}
+
+describe("a focused control (AC-4, AC-5)", () => {
+  it.each([664, 330])(
+    "stops 8px or more clear of the title and the buttons, %ipx tall, forward and back",
+    async (height) => {
+      await page.viewport(390, height);
+      await render(<Mixed />);
+      title().focus();
+      let checked = 0;
+      for (const key of ["{Tab}", "{Shift>}{Tab}{/Shift}"]) {
+        for (let press = 0; press < 20; press += 1) {
+          // oxlint-disable-next-line no-await-in-loop -- key presses happen in order
+          await userEvent.keyboard(key);
+          const name = document.activeElement?.getAttribute("aria-label") ?? "";
+          if (clear() !== null) {
+            checked += 1;
+            // oxlint-disable-next-line no-await-in-loop -- WebKit scrolls a moment after the key
+            await expect
+              .poll(() => Math.min(clear()?.title ?? -1, clear()?.buttons ?? -1), {
+                message: `${key} ${press} ${name}`,
+              })
+              .toBeGreaterThanOrEqual(7.9);
+          }
+        }
+      }
+      expect(checked).toBeGreaterThan(35);
+    },
+  );
+
+  it("stays clear when a phone's keyboard shortens the window", async () => {
+    await render(<Mixed />);
+    // Low in the window, above the buttons.
+    const field = findIn('[aria-label="Kind 1"]', dialog());
+    field.focus();
+    await expect.poll(() => (clear()?.buttons ?? -1) >= 8).toBe(true);
+    await page.viewport(390, 330);
+    await expect
+      .poll(() => (clear()?.buttons ?? -1) >= 8 && (clear()?.title ?? -1) >= 8)
+      .toBe(true);
+    expect(hidden()).toEqual([]);
+  });
+
+  it("shows the line being typed on in a text area taller than the room", async () => {
+    await page.viewport(390, 330);
+    await render(
+      <Sheet open onClose={none} title="Notes" actions={BUTTONS}>
+        <textarea
+          aria-label="Notes"
+          style={{
+            boxSizing: "border-box",
+            display: "block",
+            blockSize: "600px",
+            inlineSize: "100%",
+            padding: 0,
+            border: 0,
+            lineHeight: "20px",
+          }}
+        />
+      </Sheet>,
+    );
+    const area = findIn("textarea", dialog());
+    area.focus();
+    for (let line = 1; line <= 16; line += 1) {
+      // oxlint-disable-next-line no-await-in-loop -- typed in order
+      await userEvent.keyboard("{Enter}");
+    }
+    const lineEnds = (): number => area.getBoundingClientRect().top + 17 * 20;
+    await expect
+      .poll(() => foot().getBoundingClientRect().top - lineEnds())
+      .toBeGreaterThanOrEqual(0);
+    expect(lineEnds() - 20).toBeGreaterThanOrEqual(head().getBoundingClientRect().bottom);
+  });
+
+  it("starts in view on an app's own `autofocus` field low in a long sheet", async () => {
+    const mark = (field: HTMLInputElement | null): void => field?.setAttribute("autofocus", "");
+    const sheet = (open: boolean): React.ReactNode => (
+      <Sheet open={open} onClose={none} title="Edit" actions={BUTTONS}>
+        <div style={{ blockSize: "900px" }} />
+        <Input aria-label="Start" ref={mark} />
+        <div style={{ blockSize: "900px" }} />
+      </Sheet>
+    );
+    const { rerender } = await render(sheet(false));
+    await rerender(sheet(true));
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Start");
+    await expect
+      .poll(() => (clear()?.buttons ?? -1) >= 8 && (clear()?.title ?? -1) >= 8)
+      .toBe(true);
+  });
+});
+
+/** Whether a part sticks. */
+const sticks = (part: Element): boolean => getComputedStyle(part).position === "sticky";
+/** How much of the sheet is left for what scrolls. */
+const room = (): number =>
+  dialog().clientHeight -
+  (sticks(head()) ? head().offsetHeight : 0) -
+  (sticks(foot()) ? foot().offsetHeight : 0);
+
+describe("a window too short for the title and the buttons (AC-6, D-608)", () => {
+  const LONG = ["Cancel this change", "Keep a copy here", "Delete everything"];
+  const many = LONG.map((label) => (
+    <Button key={label} size="lg">
+      {label}
+    </Button>
+  ));
+
+  for (const kind of KINDS) {
+    it.each([
+      [320, 256],
+      [664, 320],
+      [320, 360],
+    ])(
+      `leaves room in a ${kind} sheet at %i by %i, and everything can be reached`,
+      async (w, h) => {
+        await page.viewport(w, h);
+        for (const size of [16, 32]) {
+          for (const actions of [BUTTONS, many]) {
+            root.style.fontSize = `${size}px`;
+            // oxlint-disable-next-line no-await-in-loop -- one at a time
+            const screen = await render(<Example kind={kind} count={6} actions={actions} />);
+            // oxlint-disable-next-line no-await-in-loop -- as above
+            await expect.poll(room).toBeGreaterThanOrEqual(6 * size - 1);
+            // The buttons stick whenever there's room for them without the title.
+            expect(sticks(foot())).toBe(
+              dialog().clientHeight - foot().offsetHeight >= 6 * size ? true : false,
+            );
+            dialog().scrollTop = 0;
+            expect(inner(title()).top).toBeGreaterThanOrEqual(dialog().getBoundingClientRect().top);
+            dialog().scrollTop = scrollEnd() + 100;
+            for (const button of buttons()) {
+              button.scrollIntoView({ block: "nearest" });
+              const box = button.getBoundingClientRect();
+              expect(box.top).toBeGreaterThanOrEqual(-1);
+              expect(box.bottom).toBeLessThanOrEqual(h + 1);
+            }
+            // oxlint-disable-next-line no-await-in-loop -- as above
+            await screen.unmount();
+          }
+        }
+      },
+    );
+  }
+
+  it("lets go of the title first, then the buttons, and holds them again, while it's open", async () => {
+    await render(<Example kind="confirmation" count={6} />);
+    const state = (): boolean[] => [sticks(head()), sticks(foot())];
+    expect(state()).toEqual([true, true]);
+    // Stacked, the buttons take 128px and the title 40px.
+    await page.viewport(390, 270);
+    await expect.poll(state).toEqual([false, true]);
+    await page.viewport(390, 230);
+    await expect.poll(state).toEqual([false, false]);
+    await page.viewport(390, 664);
+    await expect.poll(state).toEqual([true, true]);
+    // Larger text counts as well.
+    root.style.fontSize = "48px";
+    await expect.poll(state).not.toEqual([true, true]);
+  });
+});
+
+describe("a sheet that fits (AC-2)", () => {
+  it.each([390, 1280])("keeps its spacing at %ipx", async (width) => {
+    await page.viewport(width, 800);
+    for (const kind of ["plain", "confirmation", "picker"] as const) {
+      // oxlint-disable-next-line no-await-in-loop -- one at a time
+      const screen = await render(<Example kind={kind} count={1} />);
+      const panel = dialog().getBoundingClientRect();
+      const description = findIn(".tl-sheet__description", dialog()).getBoundingClientRect();
+      const content = body().getBoundingClientRect();
+      const rows = buttons().map((button) => button.getBoundingClientRect());
+      const pad = (kind === "picker" ? 20 : 16) + 1;
+      const gaps = {
+        aboveTitle: inner(title()).top - panel.top,
+        besideTitle: inner(title()).left - panel.left,
+        underTitle: description.top - inner(title()).bottom,
+        underDescription: content.top - description.bottom,
+        besideContent: content.left - panel.left,
+        aboveButtons: Math.min(...rows.map((box) => box.top)) - content.bottom,
+        underButtons: panel.bottom - Math.max(...rows.map((box) => box.bottom)),
+        besideButtons: panel.right - Math.max(...rows.map((box) => box.right)),
+        scrolls: scrollEnd(),
+      };
+      expect(
+        Object.fromEntries(Object.entries(gaps).map(([k, gap]) => [k, Math.round(gap * 10) / 10])),
+      ).toEqual({
+        aboveTitle: pad,
+        besideTitle: pad,
+        underTitle: 4,
+        underDescription: 16,
+        besideContent: pad,
+        aboveButtons: 20,
+        underButtons: pad,
+        besideButtons: pad,
+        scrolls: 0,
+      });
+      // oxlint-disable-next-line no-await-in-loop -- as above
+      await screen.unmount();
+    }
+  });
+});
+
+it.each(["plain", "drawer"] as const)(
+  "a %s sheet with no buttons keeps its title, and its padding at the end (AC-7)",
+  async (kind) => {
+    await render(<Example kind={kind} count={20} actions={null} />);
+    dialog().scrollTop = scrollEnd() + 100;
+    expect(dialog().querySelector(".tl-sheet__actions")).toBeNull();
+    expect([title(), ...close()].filter((part) => !shows(part))).toEqual([]);
+    const { bottom } = dialog().getBoundingClientRect();
+    expect(Math.round(bottom - dialog().clientTop - body().getBoundingClientRect().bottom)).toBe(
+      16,
+    );
+  },
+);
+
+it("a long confirmation whose words are all in its description can be read (D-607)", async () => {
+  await render(
+    <Sheet
+      open
+      onClose={none}
+      role="alertdialog"
+      title="Delete?"
+      description={"All of it goes, in every shared album. ".repeat(60)}
+      actions={BUTTONS}
+    />,
+  );
+  const description = findIn(".tl-sheet__description", dialog());
+  expect(hidden()).toEqual([]);
+  dialog().scrollTop = scrollEnd() + 100;
+  expect(hidden()).toEqual([]);
+  expect(description.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+    foot().getBoundingClientRect().top,
+  );
+});
+
+it("a pinned Save outside the form submits it, and so does Enter in a field (AC-8)", async () => {
+  const onSubmit = vi.fn<() => void>();
+  const screen = await render(
+    <Sheet
+      open
+      onClose={none}
+      title="Edit"
+      actions={
+        <Button type="submit" form="long-form" size="lg">
+          Save
+        </Button>
+      }
+    >
+      <form
+        id="long-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          onSubmit();
+        }}
+      >
+        <Input aria-label="Name" />
+        <div style={{ blockSize: "1500px" }} />
+      </form>
+    </Sheet>,
+  );
+  await screen.getByRole("button", { name: "Save" }).click();
+  expect(onSubmit).toHaveBeenCalledTimes(1);
+  findIn("input", dialog()).focus();
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(() => onSubmit.mock.calls.length).toBe(2);
+});
+
+it("adds no Tab stop, and keeps the order: the content, then the buttons (AC-11)", async () => {
+  await render(<Example kind="plain" count={2} />);
+  expect(document.activeElement).toBe(title());
+  const inputs = [...dialog().querySelectorAll("input")];
+  for (const next of [...inputs, ...buttons()]) {
+    // oxlint-disable-next-line no-await-in-loop -- key presses happen in order
+    await userEvent.keyboard("{Tab}");
+    expect(document.activeElement).toBe(next);
+  }
+  expect(dialog().querySelectorAll('[tabindex="0"]')).toHaveLength(0);
+});
+
+it.skipIf(!isChromium)(
+  "in high-contrast mode the title and the buttons keep a solid fill over what scrolls (AC-12)",
+  async () => {
+    await setForcedColors(true);
+    for (const kind of KINDS) {
+      // oxlint-disable-next-line no-await-in-loop -- one at a time
+      const screen = await render(<Example kind={kind} count={20} />);
+      dialog().scrollTop = 150;
+      const canvas = paint("Canvas").join();
+      for (const part of [head(), foot()]) {
+        expect(paint(getComputedStyle(part).backgroundColor).join()).toBe(canvas);
+      }
+      expect(hidden()).toEqual([]);
+      // oxlint-disable-next-line no-await-in-loop -- as above
+      await screen.unmount();
+    }
+  },
+);
+
+it("the navigation's More sheet still scrolls as one piece (AC-13)", async () => {
+  await page.viewport(390, 420);
+  const screen = await render(<BottomNav items={TABS} groups={MANY_GROUPS} />);
+  await screen.getByRole("button", { name: "More" }).click();
+  await expect.poll(() => document.querySelector("dialog[open]") !== null).toBe(true);
+  const panel = dialog().getBoundingClientRect();
+  const at = title().getBoundingClientRect();
+  expect({ position: getComputedStyle(title()).position, room: scrollEnd() > 50 }).toEqual({
+    position: "static",
+    room: true,
+  });
+  // Its 1px edge, its 12px padding, then half of what Close is taller than the title.
+  expect(Math.round(at.top - panel.top)).toBe(13 + (44 - 24) / 2);
+  expect(getComputedStyle(title()).paddingTop).toBe("0px");
+  dialog().scrollTop = 50;
+  expect(Math.round(at.top - title().getBoundingClientRect().top)).toBe(50);
+});

@@ -6,7 +6,7 @@ comeLate(LATE);
 
 /**
  * Tests that wait as they should, and still fail when an event comes late, because the component is
- * wrong: each has its entry in TASKS.md. A late run expects them to fail, and says so once one
+ * wrong. One that a person could run into in normal use has its entry in TASKS.md too. A late run expects them to fail, and says so once one
  * passes: then take it off this list. Any other run expects them to pass. Each is its file, then its
  * full name.
  */

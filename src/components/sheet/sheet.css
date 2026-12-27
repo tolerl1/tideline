@@ -8,6 +8,11 @@
  * they're larger (D-483).
  */
 .tl-sheet {
+  /* The room at each side of the content, which the title and the buttons reach across. */
+  --tl-sheet-top: 1rem;
+  --tl-sheet-end: 1rem;
+  --tl-sheet-bottom: 1rem;
+  --tl-sheet-start: 1rem;
   box-sizing: border-box;
   position: fixed;
   inset: auto max(0.75rem, env(safe-area-inset-right, 0px))
@@ -20,7 +25,8 @@
       max(0.75rem, env(safe-area-inset-bottom, 0px))
   );
   margin: 0;
-  padding: 1rem;
+  padding-block: var(--tl-sheet-top) var(--tl-sheet-bottom);
+  padding-inline: var(--tl-sheet-start) var(--tl-sheet-end);
   overflow-y: auto;
   border: 1px solid var(--border);
   border-radius: 0.875rem;
@@ -52,6 +58,38 @@
   overflow: hidden;
 }
 
+/*
+ * The sheet itself scrolls (D-605), so nothing cuts off a focus ring at its sides, and the arrow keys work
+ * from the title and the buttons. Those two stick to its edges, on its own fill, and reach across its
+ * padding. Browsers measure where they stick from inside that padding.
+ */
+.tl-sheet > :is(.tl-sheet__title, .tl-sheet__header) {
+  position: sticky;
+  z-index: 1;
+  inset-block-start: calc(-1 * var(--tl-sheet-top));
+  margin-block: calc(-1 * var(--tl-sheet-top)) 0;
+  margin-inline: calc(-1 * var(--tl-sheet-start)) calc(-1 * var(--tl-sheet-end));
+  padding-block: var(--tl-sheet-top) 0;
+  padding-inline: var(--tl-sheet-start) var(--tl-sheet-end);
+  background-color: var(--card);
+}
+
+/* With too little room for the content, `Sheet` lets go of the title, then the buttons (D-608). */
+.tl-sheet[data-loose-title] > :is(.tl-sheet__title, .tl-sheet__header),
+.tl-sheet[data-loose-actions] > .tl-sheet__actions {
+  position: static;
+}
+
+/*
+ * A control that gets focus in the content stops clear of both: 20px, since WebKit scrolls to a field's text
+ * and not its box (D-609). Only while focus is there: otherwise focus on a button that sticks would scroll the
+ * sheet, and a long confirmation would open partway down.
+ */
+.tl-sheet:where(:has(> :is(.tl-sheet__description, .tl-sheet__body) :focus)) {
+  scroll-padding-block: calc(var(--tl-sheet-title-room, 0px) + 1.25rem)
+    calc(var(--tl-sheet-actions-room, 0px) + 1.25rem);
+}
+
 .tl-sheet__title {
   margin: 0;
   font-size: var(--text-base);
@@ -73,6 +111,8 @@
 }
 
 .tl-sheet__body {
+  /* Whatever the content layers stays under the title and the buttons. */
+  isolation: isolate;
   margin-block-start: 1rem;
 }
 
@@ -81,8 +121,21 @@
   flex-wrap: wrap;
   justify-content: end;
   gap: 0.5rem;
-  /* As far from the content as a form's fields are from each other (D-553). */
-  margin-block-start: var(--space-5);
+}
+
+.tl-sheet > .tl-sheet__actions {
+  position: sticky;
+  z-index: 1;
+  inset-block-end: calc(-1 * var(--tl-sheet-bottom));
+  /*
+   * As far from the content as a form's fields are from each other (D-553). The first 4px are outside the
+   * fill, for the last field's focus ring.
+   */
+  margin-block: 0.25rem calc(-1 * var(--tl-sheet-bottom));
+  margin-inline: calc(-1 * var(--tl-sheet-start)) calc(-1 * var(--tl-sheet-end));
+  padding-block: calc(var(--space-5) - 0.25rem) var(--tl-sheet-bottom);
+  padding-inline: var(--tl-sheet-start) var(--tl-sheet-end);
+  background-color: var(--card);
 }
 
 /*
@@ -128,27 +181,26 @@
 /*
  * The end placement: a drawer at the end edge, the full height of the screen (D-271 to D-276). On
  * phones it fills the screen. Its content stays clear of the safe areas, and at the end edge by 8px more,
- * since the × reaches that far past the padding. Its title row and actions stay put while only the content
- * scrolls.
+ * since the × reaches that far past the padding. Short content leaves its actions at its foot.
  */
 .tl-sheet[data-placement="end"] {
+  --tl-sheet-top: max(1rem, env(safe-area-inset-top, 0px));
+  --tl-sheet-end: max(1rem, env(safe-area-inset-right, 0px) + 0.5rem);
+  --tl-sheet-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  --tl-sheet-start: max(1rem, env(safe-area-inset-left, 0px));
   inset: 0;
   inline-size: 100%;
   block-size: 100dvh;
   max-inline-size: none;
   max-block-size: none;
   margin: 0;
-  padding: max(1rem, env(safe-area-inset-top, 0px))
-    max(1rem, env(safe-area-inset-right, 0px) + 0.5rem) max(1rem, env(safe-area-inset-bottom, 0px))
-    max(1rem, env(safe-area-inset-left, 0px));
-  overflow: hidden;
   border: 0;
   border-radius: 0;
 }
 
 .tl-sheet[data-placement="end"]:dir(rtl) {
-  padding-inline: max(1rem, env(safe-area-inset-right, 0px))
-    max(1rem, env(safe-area-inset-left, 0px) + 0.5rem);
+  --tl-sheet-end: max(1rem, env(safe-area-inset-left, 0px) + 0.5rem);
+  --tl-sheet-start: max(1rem, env(safe-area-inset-right, 0px));
 }
 
 .tl-sheet[data-placement="end"][open] {
@@ -158,16 +210,16 @@
 
 @media (min-width: 601px) {
   .tl-sheet[data-placement="end"] {
+    --tl-sheet-start: 1rem;
     inset-inline: auto 0;
     /* Wider by the safe area beside it, so its fields aren't narrower (D-484). */
     inline-size: min(22.75rem + max(1rem, env(safe-area-inset-right, 0px) + 0.5rem), 90vw);
-    padding-inline-start: 1rem;
     border-inline-start: 1px solid var(--border);
   }
 
   .tl-sheet[data-placement="end"]:dir(rtl) {
+    --tl-sheet-start: 1rem;
     inline-size: min(22.75rem + max(1rem, env(safe-area-inset-left, 0px) + 0.5rem), 90vw);
-    padding-inline-start: 1rem;
   }
 }
 
@@ -189,20 +241,17 @@
   margin-inline-end: -0.5rem;
 }
 
-.tl-sheet[data-placement="end"] > .tl-sheet__description {
+.tl-sheet[data-placement="end"] > * {
   flex: none;
 }
 
 .tl-sheet[data-placement="end"] > .tl-sheet__body {
-  flex: 1 1 auto;
-  min-block-size: 0;
-  overflow-y: auto;
+  flex: 1 0 auto;
 }
 
-.tl-sheet[data-placement="end"] > .tl-sheet__actions {
-  flex: none;
+/* With no content of its own, a drawer still has its buttons at its foot. */
+.tl-sheet[data-placement="end"] > :not(.tl-sheet__body) + .tl-sheet__actions {
   margin-block-start: auto;
-  padding-block-start: var(--space-5);
 }
 
 @keyframes tl-sheet-slide {
@@ -239,7 +288,10 @@
 
 /* PickerSheet: a little narrower, with more room around the chips. */
 .tl-sheet--picker {
-  padding: 1.25rem;
+  --tl-sheet-top: 1.25rem;
+  --tl-sheet-end: 1.25rem;
+  --tl-sheet-bottom: 1.25rem;
+  --tl-sheet-start: 1.25rem;
 }
 
 @media (min-width: 601px) {

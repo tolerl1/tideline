@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
 import { holdsTouch, setMedia, setTouch } from "../../../test/emulate.js";
 import { focusInside } from "../../../test/find.js";
+import { contentArea } from "../../../test/sheet-gap.js";
 import {
   paint,
   paintedBackground,
@@ -2183,14 +2184,13 @@ describe("filter sheet", () => {
     );
     await userEvent.click(sheetButton());
     await screen.getByRole("button", { name: "Place, Any" }).click();
-    const body = query(".tl-sheet__body", dialog());
     const apply = screen.getByRole("button", { name: "Apply" }).element().getBoundingClientRect();
     const search = screen.getByRole("textbox", { name: "Search place" }).element();
     expect({
-      scrolls: body.scrollHeight > body.clientHeight,
+      scrolls: dialog().scrollHeight > dialog().clientHeight,
       footInView: apply.bottom <= window.innerHeight,
       inside: dialog().getBoundingClientRect().bottom <= window.innerHeight,
-      search: search.getBoundingClientRect().top >= body.getBoundingClientRect().top,
+      search: search.getBoundingClientRect().top >= contentArea(dialog()).top,
     }).toEqual({ scrolls: true, footInView: true, inside: true, search: true });
   });
 

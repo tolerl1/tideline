@@ -1,0 +1,94 @@
+// How much of an open sheet its title and buttons may cover (D-604 to D-609). They stick to its edges while
+// the rest scrolls between them; in a window too short for that they let go, the title first.
+
+import { pointerLast } from "../focus.js";
+
+/** The least room for what scrolls, in rem: a field with its label. */
+const LEAST = 6;
+
+/** The sheet's title, with a drawer's × beside it. */
+const HEAD = ":scope > :is(.tl-sheet__header, .tl-sheet__title)";
+const FOOT = ":scope > .tl-sheet__actions";
+/** What scrolls between them. */
+const CONTENT = ":scope > :is(.tl-sheet__description, .tl-sheet__body)";
+
+const heightOf = (part: Element | null): number =>
+  part === null ? 0 : part.getBoundingClientRect().height;
+
+/** Decides what sticks, and tells the CSS how much of the sheet that covers. */
+function measure(sheet: HTMLElement): void {
+  const least = LEAST * Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const height = sheet.clientHeight;
+  const head = heightOf(sheet.querySelector(HEAD));
+  const foot = heightOf(sheet.querySelector(FOOT));
+  const footSticks = height - foot >= least;
+  const headSticks = footSticks && height - foot - head >= least;
+  sheet.toggleAttribute("data-loose-title", !headSticks);
+  sheet.toggleAttribute("data-loose-actions", !footSticks);
+  sheet.style.setProperty("--tl-sheet-title-room", `${headSticks ? head : 0}px`);
+  sheet.style.setProperty("--tl-sheet-actions-room", `${footSticks ? foot : 0}px`);
+}
+
+/** Scrolls a focused control in the content clear of the title and buttons, if it isn't. */
+function showFocused(sheet: HTMLElement): void {
+  const focused = document.activeElement;
+  if (
+    focused === null ||
+    // A calendar or menu open over the sheet scrolls by itself.
+    focused.closest("[popover]") !== null ||
+    ![...sheet.querySelectorAll(CONTENT)].some((part) => part.contains(focused))
+  ) {
+    return;
+  }
+  // A text area taller than the room stays where the browser put its cursor.
+  const style = getComputedStyle(sheet);
+  const room =
+    sheet.clientHeight -
+    Number.parseFloat(style.scrollPaddingTop) -
+    Number.parseFloat(style.scrollPaddingBottom);
+  if (heightOf(focused) <= room) {
+    focused.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+}
+
+/** Starts a sheet that has just opened at its top, or at the field an app starts focus in. */
+export function startAtTop(sheet: HTMLElement): void {
+  // Chromium brings back how far a sheet was scrolled when it last closed.
+  sheet.scrollTop = 0;
+  measure(sheet);
+  showFocused(sheet);
+}
+
+/**
+ * Keeps an open sheet's title and buttons in view while there's room for them, whatever changes size: the
+ * window, the text, or buttons that wrap.
+ *
+ * @param sheet - The open sheet.
+ * @returns What stops it.
+ */
+export function keepRoom(sheet: HTMLElement): () => void {
+  let height = sheet.clientHeight;
+  const observer = new ResizeObserver(() => {
+    measure(sheet);
+    // A phone's keyboard can shorten the window after a tap on a field.
+    if (sheet.clientHeight < height) {
+      showFocused(sheet);
+    }
+    height = sheet.clientHeight;
+  });
+  // Browsers scroll to the cursor in a text area, and WebKit in any field, which can leave the rest of it
+  // covered. Not after a press: what moves under a finger loses its click.
+  const onFocus = (): void => {
+    if (!pointerLast()) {
+      showFocused(sheet);
+    }
+  };
+  sheet.addEventListener("focusin", onFocus);
+  for (const part of [sheet, ...sheet.querySelectorAll(`${HEAD}, ${FOOT}`)]) {
+    observer.observe(part, { box: "border-box" });
+  }
+  return () => {
+    observer.disconnect();
+    sheet.removeEventListener("focusin", onFocus);
+  };
+}

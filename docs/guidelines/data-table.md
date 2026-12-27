@@ -424,8 +424,8 @@ so the two layouts could take turns.
 - **Its actions** are a list under one line, one full-width row each: Open first, when the row opens
   (`onRowOpen`, or a link to `rowHref`), then your `rowActions` in their order, with danger ones in the
   danger color. Give all of them an icon, or none; if only some have one, the labels still line up.
-  With nothing to do there's no list and no line. **Close** runs the full width at the foot, and stays in
-  view while the rest scrolls. An action closes the sheet and runs once focus is back on the row, so an
+  With nothing to do there's no list and no line. **Close** runs the full width at the foot. It and
+  the title stay in view while the rest scrolls. An action closes the sheet and runs once focus is back on the row, so an
   app's own confirmation opens from there. During a reload, Open and the actions pause; if the row goes,
   or the table widens, the sheet closes.
 - **Sort and filters** are behind one button at the end of the search field, after its ×, with a
@@ -440,7 +440,8 @@ so the two layouts could take turns.
   reports the new sort and filters at once, then the rows fade while they load. **Cancel**, Escape or a
   tap outside closes it and drops the changes. **Clear all** clears every filter, not the search or the
   sort. Typed text and ranges count at once on Back and Apply, and Enter in a field applies; a range
-  that isn't valid keeps Apply from closing until it's fixed.
+  that isn't valid keeps Apply from closing until it's fixed. A page taller than the screen scrolls between
+  the title and the buttons.
 - **Chips** under the search field show each filter that's on, such as "Region: Foothills". Tapping
   one removes that filter at once, and focus moves to the next chip, or back to the button.
 - **Select mode** is how phones select, when the table has `selectionActions` or

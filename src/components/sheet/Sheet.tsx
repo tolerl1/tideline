@@ -15,6 +15,7 @@ import { withClass } from "../class-name.js";
 import { Icon } from "../icon/Icon.js";
 import { setRef } from "../set-ref.js";
 import { Tooltip } from "../tooltip/Tooltip.js";
+import { keepRoom, startAtTop } from "./room.js";
 
 /** Props for `Sheet`. Every native `<dialog>` prop is accepted too, except `open`. */
 export interface SheetProps extends Omit<
@@ -61,7 +62,8 @@ function onBackdrop(dialog: HTMLDialogElement, event: { clientX: number; clientY
 /**
  * A modal panel for a short task, such as a form or a choice: along the foot of the screen on
  * phones, centred on wider screens. While it's open the page behind can't be reached or
- * scrolled. Focus starts on the title, or on the first action with `role="alertdialog"`. Escape or a
+ * scrolled. Content taller than the screen scrolls between the title and the actions, which stay in
+ * view. Focus starts on the title, or on the first action with `role="alertdialog"`. Escape or a
  * click on the backdrop calls `onClose`; the app then sets `open` to false, and focus goes back to
  * where it was.
  *
@@ -135,6 +137,7 @@ export function Sheet({
       if (first instanceof HTMLElement && first.matches(":not(.tl-sheet__title)")) {
         quietFocus(first);
       }
+      startAtTop(element);
     } else if (!open && element.open) {
       element.close();
       giveBack();
@@ -143,6 +146,13 @@ export function Sheet({
 
   const hasDescription = description !== undefined && description !== null && description !== false;
   const end = placement === "end";
+  const hasActions = actions !== undefined && actions !== null;
+  // Again when the parts it watches come or go.
+  useEffect(() => {
+    const element = dialog.current;
+    return open && element !== null ? keepRoom(element) : undefined;
+  }, [open, end, hasActions]);
+
   const heading = (
     <h2 className="tl-sheet__title" id={titleId} tabIndex={-1}>
       {title}
@@ -222,9 +232,7 @@ export function Sheet({
       {children !== undefined && children !== null ? (
         <div className="tl-sheet__body">{children}</div>
       ) : null}
-      {actions !== undefined && actions !== null ? (
-        <div className="tl-sheet__actions">{actions}</div>
-      ) : null}
+      {hasActions ? <div className="tl-sheet__actions">{actions}</div> : null}
     </dialog>
   );
 }

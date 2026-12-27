@@ -1,6 +1,6 @@
 # Sheet buttons stay in view, and focus rings are whole
 
-Status: building
+Status: in review
 
 ## Goal
 
@@ -102,8 +102,8 @@ the sheet's, and row details' room for focus goes from 8px to 20px.
 - [x] T4: One scrolling layout and its measuring — `Sheet.tsx`, `sheet.css`
 - [x] T5: "Filter and sort" and row details use it; their own rules go — `data-table.css`, the table's browser tests
 - [x] T6: Guidelines and their tests; the last two entries leave `TASKS.md` (AC-14, AC-15)
-- [ ] T7: `pnpm check`, then `pnpm test:webkit`, `pnpm test:iphone` and `pnpm test:catalog:webkit`, one at a time;
+- [x] T7: `pnpm check`, then `pnpm test:webkit`, `pnpm test:iphone` and `pnpm test:catalog:webkit`, one at a time;
       review; "after" pictures, sent in chat and not committed
-- [ ] T8: The PR: `fix(components): keep sheet buttons in view and focus rings whole`. The word check isn't in the
+- [x] T8: The PR: `fix(components): keep sheet buttons in view and focus rings whole`. The word check isn't in the
       repo, so the PR says it's the owner's to run. It lists the deliberate
       differences from the reference design (D-082): the title and buttons stay in view, and the description scrolls

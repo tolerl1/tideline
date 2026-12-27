@@ -28,7 +28,7 @@
   margin: 0 auto;
   padding: 0.25rem;
   overflow: hidden auto;
-  border: 1px solid var(--input);
+  border: 1px solid var(--popover-border);
   border-radius: var(--radius-lg);
   background-color: var(--popover);
   color: var(--popover-foreground);

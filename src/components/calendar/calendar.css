@@ -10,8 +10,8 @@
   inline-size: calc(var(--tl-calendar-cell) * 7 + 1.5rem + 2px);
   max-inline-size: 100%;
   padding: 0.625rem 0.75rem 0.5rem;
-  /* A soft edge, below 3:1: the fill and, in a field's popup, the shadow say where it ends (D-567). */
-  border: 1px solid var(--border);
+  /* Every pop-up's soft edge, on a page too: below 3:1 on purpose (D-599, D-600). */
+  border: 1px solid var(--popover-border);
   border-radius: var(--radius-lg);
   background-color: var(--popover);
   color: var(--popover-foreground);

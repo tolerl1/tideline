@@ -42,6 +42,17 @@ export function rowGaps(dialog: Element): number[] {
   return rows.slice(1).map((row, index) => row.top - (rows[index]?.bottom ?? NaN));
 }
 
+/**
+ * Where the fill of a sheet's buttons starts: it goes on above them, over what scrolls.
+ *
+ * @param foot - The buttons' row.
+ * @returns Its top, in the window.
+ */
+export function footTop(foot: Element): number {
+  const above = Number.parseFloat(getComputedStyle(foot, "::before").height);
+  return foot.getBoundingClientRect().top - (Number.isNaN(above) ? 0 : above);
+}
+
 const sticks = (part: Element | null): part is Element =>
   part !== null && getComputedStyle(part).position === "sticky";
 
@@ -63,7 +74,7 @@ export function contentArea(dialog: HTMLElement): DOMRect {
     top = head.getBoundingClientRect().bottom;
   }
   if (sticks(foot)) {
-    bottom = foot.getBoundingClientRect().top;
+    bottom = footTop(foot);
   }
   return new DOMRect(left, top, dialog.clientWidth, bottom - top);
 }

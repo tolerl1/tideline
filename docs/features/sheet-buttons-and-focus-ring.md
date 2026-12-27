@@ -56,8 +56,7 @@ high contrast outside Chromium), the test says so.
 
 The dialog itself scrolls, as row details do today. The title row and the buttons are `position: sticky` at its edges,
 on the sheet's own fill, and reach across its padding. The side padding scrolls with the content, so rings have room.
-The 20px above the buttons becomes 4px of margin, where the last field's ring shows, and 16px of the buttons' own
-padding. `Sheet` watches the size of the dialog, its title row and its buttons with a `ResizeObserver`, and lets go of
+The buttons' fill goes on into the 20px above them, but for 4px where the last field's ring shows. `Sheet` watches the size of the dialog, its title row and its buttons with a `ResizeObserver`, and lets go of
 the title, then the buttons, when room runs out. `scroll-padding` keeps a focused control clear, but only while focus
 is in the content: set all the time, it opened a long confirmation 292px down in both engines. WebKit scrolls to a
 field's text rather than its box, so the room is 20px, which leaves 8px there. The separate rules for drawers,

@@ -5,7 +5,7 @@ import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { findIn } from "../../../test/find.js";
-import { actionsGap, buttonsTop, contentArea } from "../../../test/sheet-gap.js";
+import { actionsGap, buttonsTop, contentArea, footTop } from "../../../test/sheet-gap.js";
 import { DataTable, type DataTableColumn, type DataTableProps } from "./DataTable.js";
 
 interface Task {
@@ -251,7 +251,7 @@ describe("row details", () => {
       if (row === null || row === undefined || atEnd) {
         return null;
       }
-      return foot.getBoundingClientRect().top - row.getBoundingClientRect().bottom;
+      return footTop(foot) - row.getBoundingClientRect().bottom;
     };
     const seen: string[] = [];
     for (const name of ["Mark done", "Rename", "Share"]) {
@@ -269,7 +269,7 @@ describe("row details", () => {
     expect(seen).toContain("Mark done");
     // The room the sheet keeps at its foot when it scrolls to a control: the foot's height and 20px (D-609).
     const room = parseFloat(getComputedStyle(dialog).scrollPaddingBottom);
-    expect(room - foot.getBoundingClientRect().height).toBe(20);
+    expect(room - (foot.getBoundingClientRect().bottom - footTop(foot))).toBe(20);
   });
 
   it("at 320px by 360px shows Close and 160px or more of long content above the foot", async () => {
@@ -281,8 +281,7 @@ describe("row details", () => {
       scrolls: dialog.scrollHeight > dialog.clientHeight,
       close: buttonsShow(dialog),
     }).toEqual({ scrolls: true, close: true });
-    const shown =
-      foot.getBoundingClientRect().top - (dialog.getBoundingClientRect().top + dialog.clientTop);
+    const shown = footTop(foot) - (dialog.getBoundingClientRect().top + dialog.clientTop);
     expect(shown).toBeGreaterThanOrEqual(160);
   });
 });

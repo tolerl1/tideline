@@ -15,12 +15,21 @@ const CONTENT = ":scope > :is(.tl-sheet__description, .tl-sheet__body)";
 const heightOf = (part: Element | null): number =>
   part === null ? 0 : part.getBoundingClientRect().height;
 
+/** The height of the buttons, with the fill above them that keeps them off the content. */
+function footHeight(foot: Element | null): number {
+  if (foot === null) {
+    return 0;
+  }
+  const above = Number.parseFloat(getComputedStyle(foot, "::before").height);
+  return heightOf(foot) + (Number.isNaN(above) ? 0 : above);
+}
+
 /** Decides what sticks, and tells the CSS how much of the sheet that covers. */
 function measure(sheet: HTMLElement): void {
   const least = LEAST * Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
   const height = sheet.clientHeight;
   const head = heightOf(sheet.querySelector(HEAD));
-  const foot = heightOf(sheet.querySelector(FOOT));
+  const foot = footHeight(sheet.querySelector(FOOT));
   const footSticks = height - foot >= least;
   const headSticks = footSticks && height - foot - head >= least;
   sheet.toggleAttribute("data-loose-title", !headSticks);

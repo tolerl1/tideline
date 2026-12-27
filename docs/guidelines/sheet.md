@@ -134,6 +134,9 @@ a [`PickerSheet`](picker-sheet.md) and a drawer, and there's nothing to set.
 - **Without `actions`** only the title stays. Put the buttons in `actions`, not in the content, or they scroll
   away with it. A form's Save goes there too, with `type="submit"` and the form's `id` in `form`.
 
+- **Don't set the sheet's padding.** The title and the buttons reach across it to the sheet's edges, and with
+  another padding they'd no longer line up.
+
 ## Buttons
 
 `actions` sit at the foot, at the end, 8px apart, and 20px (`--space-5`) below the content: as far

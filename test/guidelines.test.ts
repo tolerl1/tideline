@@ -134,11 +134,11 @@ describe("the sheet and toast guidelines", () => {
     );
     const row = /^\| `--space-5`\s*\| 20px\s*\| (.+?)\s*\|$/m.exec(read("spacing"))?.[1] ?? "";
     expect(row).toContain("a sheet's content and its buttons");
-    // One rule for every sheet: 4px outside the buttons' fill, and the rest inside it.
+    // One rule for every sheet, and a drawer's without content.
     const css = componentCss("sheet/sheet.css");
-    expect(css).toContain("margin-block: 0.25rem calc(-1 * var(--tl-sheet-bottom));");
-    expect(css).toContain("padding-block: calc(var(--space-5) - 0.25rem) var(--tl-sheet-bottom);");
-    expect(css.match(/--space-5/g)).toHaveLength(1);
+    expect(css).toContain("margin-block: var(--space-5) calc(-1 * var(--tl-sheet-bottom));");
+    expect(css).toContain("block-size: calc(var(--space-5) - 0.25rem);");
+    expect(css.match(/--space-5/g)).toHaveLength(3);
   });
 
   it("say what stays in view in a long sheet, and what happens in a short window (D-604 to D-608)", () => {

@@ -10,6 +10,7 @@ import { isChromium, setSafeArea } from "../../../test/emulate.js";
 import { findIn } from "../../../test/find.js";
 import { setForcedColors } from "../../../test/forced-colors.js";
 import { TABS } from "../../../test/nav-fixtures.js";
+import { actionsGap, footTop } from "../../../test/sheet-gap.js";
 import { paint } from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import { Button } from "../button/Button.js";
@@ -273,7 +274,7 @@ describe.each(KINDS)("a long %s sheet", (kind) => {
       dialog().scrollTop = scrollEnd() + 100;
       const last = [...dialog().querySelectorAll("input.tl-input")].at(-1);
       expect(
-        foot().getBoundingClientRect().top - (last?.getBoundingClientRect().bottom ?? Infinity),
+        footTop(foot()) - (last?.getBoundingClientRect().bottom ?? Infinity),
       ).toBeGreaterThanOrEqual(3.9);
       // oxlint-disable-next-line no-await-in-loop -- as above
       await screen.unmount();
@@ -302,6 +303,9 @@ describe.each(KINDS)("a long %s sheet", (kind) => {
           left: panel.left + dialog().clientLeft,
           top: panel.top + dialog().clientTop,
         };
+        const above = getComputedStyle(foot(), "::before");
+        expect(paint(above.backgroundColor)).toEqual(resolveToken("card"));
+        expect(parseFloat(above.width)).toBeCloseTo(dialog().clientWidth, 0);
         for (const part of [head(), foot()]) {
           expect(paint(getComputedStyle(part).backgroundColor)).toEqual(resolveToken("card"));
           const box = part.getBoundingClientRect();
@@ -351,10 +355,7 @@ function clear(): { title: number; buttons: number } | null {
   const box = at.getBoundingClientRect();
   return {
     title: dialog().scrollTop < 1 ? 1000 : box.top - head().getBoundingClientRect().bottom,
-    buttons:
-      dialog().scrollTop >= scrollEnd() - 1
-        ? 1000
-        : foot().getBoundingClientRect().top - box.bottom,
+    buttons: dialog().scrollTop >= scrollEnd() - 1 ? 1000 : footTop(foot()) - box.bottom,
   };
 }
 
@@ -450,7 +451,7 @@ describe("a focused control (AC-4, AC-5)", () => {
       await new Promise((resolve) => setTimeout(resolve, 100));
       // oxlint-disable-next-line no-await-in-loop -- as above
       await expect
-        .poll(() => foot().getBoundingClientRect().top - lineEnds(line), {
+        .poll(() => footTop(foot()) - lineEnds(line), {
           message: `line ${line}`,
         })
         .toBeGreaterThanOrEqual(16);
@@ -470,13 +471,15 @@ describe("a focused control (AC-4, AC-5)", () => {
 
 /** Whether a part sticks. */
 const sticks = (part: Element): boolean => getComputedStyle(part).position === "sticky";
+/** The buttons' height with the fill above them. */
+const footHeight = (): number => foot().getBoundingClientRect().bottom - footTop(foot());
 /** Whether the title sticks, then whether the buttons do. */
 const state = (): boolean[] => [sticks(head()), sticks(foot())];
 /** How much of the sheet is left for what scrolls. */
 const room = (): number =>
   dialog().clientHeight -
   (sticks(head()) ? head().offsetHeight : 0) -
-  (sticks(foot()) ? foot().offsetHeight : 0);
+  (sticks(foot()) ? footHeight() : 0);
 
 describe("a window too short for the title and the buttons (AC-6, D-608)", () => {
   const LONG = ["Cancel this change", "Keep a copy here", "Delete everything"];
@@ -503,7 +506,7 @@ describe("a window too short for the title and the buttons (AC-6, D-608)", () =>
             // oxlint-disable-next-line no-await-in-loop -- as above
             await expect.poll(room).toBeGreaterThanOrEqual(6 * size - 1);
             // The buttons stick whenever there's room for them without the title.
-            expect(sticks(foot())).toBe(dialog().clientHeight - foot().offsetHeight >= 6 * size);
+            expect(sticks(foot())).toBe(dialog().clientHeight - footHeight() >= 6 * size);
             dialog().scrollTop = 0;
             expect(inner(title()).top).toBeGreaterThanOrEqual(dialog().getBoundingClientRect().top);
             dialog().scrollTop = scrollEnd() + 100;
@@ -578,6 +581,47 @@ describe("a sheet that fits (AC-2)", () => {
   });
 });
 
+it.each([390, 1280])(
+  "leaves 20px above the buttons at %ipx under content that ends in a paragraph (AC-2)",
+  async (width) => {
+    await page.viewport(width, 800);
+    const gaps: number[] = [];
+    for (const content of [
+      <p key="p">A paragraph with the browser's own margins.</p>,
+      <form key="form">
+        <p>One inside a form.</p>
+      </form>,
+    ]) {
+      // oxlint-disable-next-line no-await-in-loop -- one at a time
+      const screen = await render(
+        <Sheet open onClose={none} title="Notes" actions={BUTTONS}>
+          {content}
+        </Sheet>,
+      );
+      gaps.push(actionsGap(dialog(), findIn("p", body())));
+      // oxlint-disable-next-line no-await-in-loop -- as above
+      await screen.unmount();
+    }
+    expect(gaps).toEqual([20, 20]);
+  },
+);
+
+it("a drawer with only a long description leaves 20px above its buttons at the end", async () => {
+  await render(
+    <Sheet
+      open
+      onClose={none}
+      placement="end"
+      title="Delete?"
+      description={"All of it goes, in every shared album. ".repeat(80)}
+      actions={BUTTONS}
+    />,
+  );
+  dialog().scrollTop = scrollEnd() + 100;
+  expect(actionsGap(dialog())).toBeCloseTo(20, 0);
+  expect(hidden()).toEqual([]);
+});
+
 it.each(["plain", "drawer"] as const)(
   "a %s sheet with no buttons keeps its title, and its padding at the end (AC-7)",
   async (kind) => {
@@ -607,9 +651,7 @@ it("a long confirmation whose words are all in its description can be read (D-60
   expect(hidden()).toEqual([]);
   dialog().scrollTop = scrollEnd() + 100;
   expect(hidden()).toEqual([]);
-  expect(description.getBoundingClientRect().bottom).toBeLessThanOrEqual(
-    foot().getBoundingClientRect().top,
-  );
+  expect(description.getBoundingClientRect().bottom).toBeLessThanOrEqual(footTop(foot()));
 });
 
 it("a pinned Save outside the form submits it, and so does Enter in a field (AC-8)", async () => {
@@ -668,6 +710,7 @@ it.skipIf(!isChromium)(
       for (const part of [head(), foot()]) {
         expect(paint(getComputedStyle(part).backgroundColor).join()).toBe(canvas);
       }
+      expect(paint(getComputedStyle(foot(), "::before").backgroundColor).join()).toBe(canvas);
       expect(hidden()).toEqual([]);
       // oxlint-disable-next-line no-await-in-loop -- as above
       await screen.unmount();

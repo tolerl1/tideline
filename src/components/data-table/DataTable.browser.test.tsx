@@ -668,6 +668,21 @@ const drawScrolling = async (
   return query(".tl-data-table__text");
 };
 
+/**
+ * Runs steps while the page's clock stands still, so how long the machine takes no longer matters: a timer runs
+ * out only when a step moves the clock on (D-612). Before the clock runs again, move it past any timer whose
+ * result is checked: one still waiting is dropped. In the steps, wait with `framesUntil` and type with
+ * `userEvent.keyboard`: Vitest's own polling, typing into a field and clicks move a still clock on by themselves.
+ */
+async function withStillClock(steps: () => Promise<void>): Promise<void> {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  try {
+    await steps();
+  } finally {
+    vi.useRealTimers();
+  }
+}
+
 describe("long text", () => {
   it("ends in … on one line, and shows the full text after hovering it", async () => {
     await render(<Trails rows={LONG} columns={NARROW} />);
@@ -676,9 +691,15 @@ describe("long text", () => {
     expect(text.scrollWidth).toBeGreaterThan(text.clientWidth);
     expect(rowsOf()[0]?.getBoundingClientRect().height).toBe(44);
     const box = text.getBoundingClientRect();
-    await commands.moveMouse(box.left + 10, box.top + 5);
-    expect(tipShown()).toBe(null);
-    await expect.poll(tipShown).toBe(LONG[0]!.trail);
+    await withStillClock(async () => {
+      await commands.moveMouse(box.left + 10, box.top + 5);
+      await framesUntil(() => text.matches(":hover"));
+      // Not at once, and not a moment before its half second.
+      vi.advanceTimersByTime(400);
+      expect(tipShown()).toBe(null);
+      vi.advanceTimersByTime(100);
+      expect(tipShown()).toBe(LONG[0]!.trail);
+    });
     expect(tip().getAttribute("aria-hidden")).toBe("true");
     const placed = tip().getBoundingClientRect();
     expect(placed.bottom).toBeLessThanOrEqual(box.top);
@@ -806,14 +827,26 @@ describe("long text", () => {
     await commands.moveMouse(box.left + 10, box.top + 5);
     await expect.poll(tipShown).toBe(LONG[0]!.trail);
     const scroller = query(".tl-data-table__scroll");
-    scroller.scrollLeft = 40;
-    await expect.poll(tipShown).toBe(null);
+    // It comes back half a second after it hides (D-472), which a slow machine can take to look: with the
+    // clock still, it stays hidden.
+    await withStillClock(async () => {
+      scroller.scrollLeft = 40;
+      await framesUntil(() => tipShown() === null);
+    });
     await commands.moveMouse(0, 0);
+    // Wait for this scroll's own event, so only the resize can hide the tooltip below.
+    const scrolledBack = new Promise((done) => {
+      scroller.addEventListener("scroll", done, { once: true });
+    });
     scroller.scrollLeft = 0;
+    await scrolledBack;
     await commands.moveMouse(box.left + 10, box.top + 5);
     await expect.poll(tipShown).not.toBe(null);
-    await page.viewport(670, 800);
-    await expect.poll(tipShown).toBe(null);
+    await withStillClock(async () => {
+      expect(tipShown()).toBe(LONG[0]!.trail);
+      await page.viewport(670, 800);
+      await framesUntil(() => tipShown() === null);
+    });
   });
 
   it.each(["scroll", "resize"])(
@@ -2448,9 +2481,17 @@ async function typeAndEscape(field: HTMLInputElement, text: string, reports: Moc
     expect(reports).toHaveBeenCalledTimes(before);
     await userEvent.keyboard("{Escape}");
     await framesUntil(() => reports.mock.calls.length > before);
+    // Past the typing pause too, so a second report would show.
+    vi.advanceTimersByTime(1000);
   } finally {
     vi.useRealTimers();
   }
+}
+/** Replaces a field's text with real key presses, which leave a still clock alone (`userEvent.fill` moves it on). */
+async function typeOver(field: HTMLInputElement, text: string): Promise<void> {
+  field.focus();
+  field.select();
+  await userEvent.keyboard(text);
 }
 /** Waits past the typing pause. */
 const pause = async (): Promise<void> => new Promise((done) => setTimeout(done, 400));
@@ -2476,14 +2517,19 @@ describe("search", () => {
   it("reports the text after a pause, or at once on Enter", async () => {
     const onSearchChange = vi.fn<OnSearch>();
     await render(<Trails searchLabel="Search trails" onSearchChange={onSearchChange} />);
-    await userEvent.type(searchField()!, "ced");
-    expect(onSearchChange).not.toHaveBeenCalled();
-    await vi.waitFor(() => expect(onSearchChange.mock.calls).toEqual([["ced"]]));
-    await userEvent.type(searchField()!, "ar{Enter}");
-    expect(onSearchChange.mock.calls).toEqual([["ced"], ["cedar"]]);
-    // Each settled text once: the pause after Enter reports nothing more.
-    await pause();
-    expect(onSearchChange).toHaveBeenCalledTimes(2);
+    searchField()!.focus();
+    await withStillClock(async () => {
+      await userEvent.keyboard("ced");
+      vi.advanceTimersByTime(200);
+      expect(onSearchChange).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(100);
+      expect(onSearchChange.mock.calls).toEqual([["ced"]]);
+      await userEvent.keyboard("ar{Enter}");
+      expect(onSearchChange.mock.calls).toEqual([["ced"], ["cedar"]]);
+      // Each settled text once: the pause after Enter reports nothing more.
+      vi.advanceTimersByTime(1000);
+      expect(onSearchChange).toHaveBeenCalledTimes(2);
+    });
   });
 
   it("follows the app's search", async () => {
@@ -2506,12 +2552,16 @@ describe("search", () => {
     const onSearchChange = vi.fn<OnSearch>();
     const props = { searchLabel: "Search trails", onSearchChange } as const;
     const screen = await render(<Trails {...props} search="" />);
-    await userEvent.type(searchField()!, "gor{Enter}");
-    await userEvent.type(searchField()!, "g");
-    // The app's echo of "gor" lands after a round trip.
-    await screen.rerender(<Trails {...props} search="gor" />);
-    expect(searchField()!.value).toBe("gorg");
-    await vi.waitFor(() => expect(onSearchChange.mock.lastCall).toEqual(["gorg"]));
+    searchField()!.focus();
+    await withStillClock(async () => {
+      await userEvent.keyboard("gor{Enter}");
+      await userEvent.keyboard("g");
+      // The app's echo of "gor" lands after a round trip, inside the typing pause.
+      await screen.rerender(<Trails {...props} search="gor" />);
+      expect(searchField()!.value).toBe("gorg");
+      vi.advanceTimersByTime(1000);
+      expect(onSearchChange.mock.lastCall).toEqual(["gorg"]);
+    });
   });
 
   it("stays enabled while the rows reload", async () => {
@@ -2600,19 +2650,25 @@ describe("search", () => {
 
   it("a pending report is cancelled", async () => {
     const onSearchChange = vi.fn<OnSearch>();
-    const screen = await render(
-      <Trails searchLabel="Search trails" onSearchChange={onSearchChange} />,
-    );
-    // Typed but not yet reported: clearing reports nothing, since "" is what the app has.
-    await userEvent.type(searchField()!, "ce");
-    await screen.getByRole("button", { name: "Clear search" }).click();
-    await pause();
-    expect(onSearchChange).not.toHaveBeenCalled();
-    // Reported, then more typed: only the clear is reported, never the pending text.
-    await userEvent.type(searchField()!, "cedar{Enter}x");
-    await screen.getByRole("button", { name: "Clear search" }).click();
-    await pause();
-    expect(onSearchChange.mock.calls).toEqual([["cedar"], [""]]);
+    await render(<Trails searchLabel="Search trails" onSearchChange={onSearchChange} />);
+    const clear = async (): Promise<void> => {
+      query('button[aria-label="Clear search"]').click();
+      await framesUntil(() => searchField()!.value === "");
+    };
+    searchField()!.focus();
+    await withStillClock(async () => {
+      // Typed but not yet reported: clearing reports nothing, since "" is what the app has.
+      await userEvent.keyboard("ce");
+      await clear();
+      vi.advanceTimersByTime(1000);
+      expect(onSearchChange).not.toHaveBeenCalled();
+      // Reported, then more typed: only the clear is reported, never the pending text.
+      searchField()!.focus();
+      await userEvent.keyboard("cedar{Enter}x");
+      await clear();
+      vi.advanceTimersByTime(1000);
+      expect(onSearchChange.mock.calls).toEqual([["cedar"], [""]]);
+    });
   });
 });
 
@@ -2774,12 +2830,16 @@ describe("filters", () => {
     expect(document.activeElement).toBe(field);
     expect(field.getAttribute("aria-label")).toBe("Trail contains");
     expect(field.getAttribute("placeholder")).toBe("Contains…");
-    await userEvent.type(field, "gor");
-    expect(onFiltersChange).not.toHaveBeenCalled();
-    await vi.waitFor(() =>
-      expect(onFiltersChange.mock.calls).toEqual([[{ ...others, trail: { contains: "gor" } }]]),
-    );
-    await userEvent.type(field, "ge{Enter}");
+    await withStillClock(async () => {
+      await userEvent.keyboard("gor");
+      vi.advanceTimersByTime(200);
+      expect(onFiltersChange).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(100);
+      expect(onFiltersChange.mock.calls).toEqual([[{ ...others, trail: { contains: "gor" } }]]);
+      await userEvent.keyboard("ge{Enter}");
+      // Past the typing pause too, so a second report would show.
+      vi.advanceTimersByTime(1000);
+    });
     expect(onFiltersChange.mock.lastCall).toEqual([{ ...others, trail: { contains: "gorge" } }]);
     expect(isOpen("Trail")).toBe(false);
     expect(document.activeElement).toBe(filterButton("Trail"));
@@ -2808,13 +2868,16 @@ describe("filters", () => {
     const onFiltersChange = vi.fn<OnFilters>();
     const screen = await render(<Filtered filters={{}} onFiltersChange={onFiltersChange} />);
     const panel = await openFilter("Trail");
-    await userEvent.type(query("input", panel), "gor");
-    await vi.waitFor(() => expect(onFiltersChange).toHaveBeenCalledTimes(1));
-    await userEvent.type(query("input", panel), "g");
-    await screen.rerender(
-      <Filtered filters={{ trail: { contains: "gor" } }} onFiltersChange={onFiltersChange} />,
-    );
-    expect(inputIn(panel).value).toBe("gorg");
+    await withStillClock(async () => {
+      await userEvent.keyboard("gor");
+      vi.advanceTimersByTime(300);
+      expect(onFiltersChange).toHaveBeenCalledTimes(1);
+      await userEvent.keyboard("g");
+      await screen.rerender(
+        <Filtered filters={{ trail: { contains: "gor" } }} onFiltersChange={onFiltersChange} />,
+      );
+      expect(inputIn(panel).value).toBe("gorg");
+    });
   });
 
   it("Clear filters inside the pause doesn't bring the old text back", async () => {
@@ -3146,12 +3209,17 @@ describe("filters", () => {
     expect(query(".tl-data-table__number-range", panel).textContent).toBe("tomi");
     // The unit describes each field.
     expect([describes(min), describes(max)]).toEqual([["mi"], ["mi"]]);
-    await userEvent.type(min, "2");
-    expect(onFiltersChange).not.toHaveBeenCalled();
-    await vi.waitFor(() =>
-      expect(onFiltersChange.mock.calls).toEqual([[{ ...others, distance: { min: 2 } }]]),
-    );
-    await userEvent.type(max, "8{Enter}");
+    await withStillClock(async () => {
+      await userEvent.keyboard("2");
+      vi.advanceTimersByTime(200);
+      expect(onFiltersChange).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(100);
+      expect(onFiltersChange.mock.calls).toEqual([[{ ...others, distance: { min: 2 } }]]);
+      max.focus();
+      await userEvent.keyboard("8{Enter}");
+      // Past the typing pause too, so a second report would show.
+      vi.advanceTimersByTime(1000);
+    });
     expect(onFiltersChange.mock.lastCall).toEqual([{ ...others, distance: { min: 2, max: 8 } }]);
     expect(isOpen("Distance")).toBe(false);
     // Closing with Escape reports what's pending at once.
@@ -3237,33 +3305,39 @@ describe("filters", () => {
     // Always there, so screen readers hear it appear.
     expect(message.getAttribute("aria-live")).toBe("polite");
     expect(paint(getComputedStyle(message).color)).toEqual(resolveToken("danger"));
-    await userEvent.type(min, "-");
-    // Not on each keystroke: only once typing pauses.
-    expect(message.textContent).toBe("");
-    expect(min.hasAttribute("aria-invalid")).toBe(false);
-    await vi.waitFor(() => expect(message.textContent).toBe("Enter a number"));
-    expect(min.getAttribute("aria-invalid")).toBe("true");
-    expect(max.hasAttribute("aria-invalid")).toBe(false);
-    expect(describes(min)).toEqual(["mi", "Enter a number"]);
-    expect(describes(max)).toEqual(["mi"]);
-    // Fixed: it goes at once.
-    await userEvent.fill(min, "9");
-    expect(message.textContent).toBe("");
-    expect(min.hasAttribute("aria-invalid")).toBe(false);
-    await userEvent.type(max, "3");
-    await vi.waitFor(() => expect(message.textContent).toBe("Min is more than max"));
-    expect([min.getAttribute("aria-invalid"), max.getAttribute("aria-invalid")]).toEqual([
-      "true",
-      "true",
-    ]);
-    await userEvent.keyboard("{Enter}");
-    expect(isOpen("Distance")).toBe(true);
-    expect(onFiltersChange).not.toHaveBeenCalled();
-    await userEvent.type(max, "0");
-    expect(message.textContent).toBe("");
-    await vi.waitFor(() =>
-      expect(onFiltersChange.mock.calls).toEqual([[{ distance: { min: 9, max: 30 } }]]),
-    );
+    await withStillClock(async () => {
+      await userEvent.keyboard("-");
+      // Not on each keystroke: only once typing pauses.
+      vi.advanceTimersByTime(200);
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      expect(message.textContent).toBe("");
+      expect(min.hasAttribute("aria-invalid")).toBe(false);
+      vi.advanceTimersByTime(100);
+      await framesUntil(() => message.textContent === "Enter a number");
+      expect(min.getAttribute("aria-invalid")).toBe("true");
+      expect(max.hasAttribute("aria-invalid")).toBe(false);
+      expect(describes(min)).toEqual(["mi", "Enter a number"]);
+      expect(describes(max)).toEqual(["mi"]);
+      // Fixed: it goes at once.
+      await typeOver(min, "9");
+      expect(message.textContent).toBe("");
+      expect(min.hasAttribute("aria-invalid")).toBe(false);
+      max.focus();
+      await userEvent.keyboard("3");
+      vi.advanceTimersByTime(300);
+      await framesUntil(() => message.textContent === "Min is more than max");
+      expect([min.getAttribute("aria-invalid"), max.getAttribute("aria-invalid")]).toEqual([
+        "true",
+        "true",
+      ]);
+      await userEvent.keyboard("{Enter}");
+      expect(isOpen("Distance")).toBe(true);
+      expect(onFiltersChange).not.toHaveBeenCalled();
+      await userEvent.keyboard("0");
+      expect(message.textContent).toBe("");
+      vi.advanceTimersByTime(300);
+      expect(onFiltersChange.mock.calls).toEqual([[{ distance: { min: 9, max: 30 } }]]);
+    });
     await screen.unmount();
     // The app's own range, with Min above Max: shown as given, and marked at once.
     await render(<Filtered filters={{ distance: { min: 9, max: 3 } }} />);
@@ -3298,12 +3372,17 @@ describe("filters", () => {
       />,
     );
     const panel = await openFilter("Distance");
-    await userEvent.fill(rangeIn(panel)[0], "5");
-    await userEvent.fill(rangeIn(panel)[1], "x");
-    await userEvent.keyboard("{Escape}");
-    expect(isOpen("Distance")).toBe(false);
-    await pause();
-    expect(onFiltersChange).not.toHaveBeenCalled();
+    await withStillClock(async () => {
+      // "5" alone is a valid range, which a pause before the "x" would report.
+      await typeOver(rangeIn(panel)[0], "5");
+      await typeOver(rangeIn(panel)[1], "x");
+      expect(rangeIn(panel).map((field) => field.value)).toEqual(["5", "x"]);
+      await userEvent.keyboard("{Escape}");
+      expect(isOpen("Distance")).toBe(false);
+      await framesUntil(() => rangeIn(panel)[1].value === "8");
+      vi.advanceTimersByTime(1000);
+      expect(onFiltersChange).not.toHaveBeenCalled();
+    });
     await openFilter("Distance");
     expect(rangeIn(panel).map((field) => field.value)).toEqual(["2", "8"]);
     expect(messageIn(panel).textContent).toBe("");
@@ -3314,13 +3393,16 @@ describe("filters", () => {
     const onFiltersChange = vi.fn<OnFilters>();
     const screen = await render(<Filtered filters={{}} onFiltersChange={onFiltersChange} />);
     const panel = await openFilter("Distance");
-    await userEvent.type(rangeIn(panel)[0], "2");
-    await vi.waitFor(() => expect(onFiltersChange).toHaveBeenCalledTimes(1));
-    await userEvent.type(rangeIn(panel)[0], "5");
-    await screen.rerender(
-      <Filtered filters={{ distance: { min: 2 } }} onFiltersChange={onFiltersChange} />,
-    );
-    expect(rangeIn(panel)[0].value).toBe("25");
+    await withStillClock(async () => {
+      await userEvent.keyboard("2");
+      vi.advanceTimersByTime(300);
+      expect(onFiltersChange).toHaveBeenCalledTimes(1);
+      await userEvent.keyboard("5");
+      await screen.rerender(
+        <Filtered filters={{ distance: { min: 2 } }} onFiltersChange={onFiltersChange} />,
+      );
+      expect(rangeIn(panel)[0].value).toBe("25");
+    });
     // A new range from the app does replace it.
     await screen.rerender(
       <Filtered filters={{ distance: { max: 6 } }} onFiltersChange={onFiltersChange} />,
@@ -3356,10 +3438,13 @@ describe("filters", () => {
     const onFiltersChange = vi.fn<OnFilters>();
     const screen = await render(<Filtered onFiltersChange={onFiltersChange} />);
     const panel = await openFilter("Distance");
-    await userEvent.type(rangeIn(panel)[0], "4");
-    await screen.unmount();
-    await pause();
-    expect(onFiltersChange).not.toHaveBeenCalled();
+    await withStillClock(async () => {
+      await userEvent.keyboard("4");
+      expect(rangeIn(panel)[0].value).toBe("4");
+      await screen.unmount();
+      vi.advanceTimersByTime(1000);
+      expect(onFiltersChange).not.toHaveBeenCalled();
+    });
   });
 
   it("keeps the number row's order in right-to-left text", async () => {

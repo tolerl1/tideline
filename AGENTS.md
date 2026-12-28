@@ -205,6 +205,9 @@ React components and usage guidelines that apps install and build on.
   for the next file, whose colors all read black.
 - Browsers send `pointerover` and `pointermove` for a still mouse when a scroll changes what's under it:
   compare places before taking one for a move.
+- A test that races a timer (the typing pause, a tooltip's half second) stops the page's clock with `withStillClock`
+  (`DataTable.browser.test.tsx`) and moves it on itself. Vitest's `expect.poll`, clicks, `type` and `fill` move a
+  fake clock on; `userEvent.keyboard` and `page.viewport` don't (D-612).
 - A mock call is recorded before React draws what follows from it: wait for the text on the page, don't
   read it once after waiting for the call.
 - Waiting for text the page may already show, such as a second toast with the first one's words, waits for

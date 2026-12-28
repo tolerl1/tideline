@@ -1264,3 +1264,7 @@ the agent for the owner to review.
 - D-611 Once a sheet is scrolled, 12px of its fill stays between a title that sticks and the content under it. It
   grows with the scroll, so nothing is covered at the top and nothing jumps. It counts in the room of D-608 and
   D-609. (user)
+- D-612 A test that races one of the data table's timers stops the page's clock for those steps and moves it on
+  itself, so the machine's speed doesn't matter. (agent's call)
+- D-613 The PR that steadies those tests leaves alone what a typed field shows when the app confirms an older text or
+  range after a newer one was reported; the tests check what they did before. (user)

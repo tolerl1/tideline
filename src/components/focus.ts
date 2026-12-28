@@ -40,7 +40,7 @@ export function useLastInput(): void {
 }
 
 /** Whether a pointer was used last. Before any input, a screen that can't hover is likely being touched. */
-function pointerLast(): boolean {
+export function pointerLast(): boolean {
   return lastInput === undefined
     ? window.matchMedia("(hover: none)").matches
     : lastInput === "pointer";

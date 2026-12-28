@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
 import { holdsTouch, setMedia, setTouch } from "../../../test/emulate.js";
 import { focusInside } from "../../../test/find.js";
+import { contentArea, titleGap } from "../../../test/sheet-gap.js";
 import {
   paint,
   paintedBackground,
@@ -994,6 +995,8 @@ describe("the details sheet's Close (D-446)", () => {
       [true, 17],
       [true, 17],
     ]);
+    // Scrolled, 12px of fill stays under the title (D-611).
+    await expect.poll(() => titleGap(panel)).toBe(12);
     // At the end, the last action is clear of it.
     const last = actionRows().at(-1)?.getBoundingClientRect().bottom ?? Infinity;
     expect(last).toBeLessThanOrEqual(closeButton().getBoundingClientRect().top);
@@ -2183,14 +2186,13 @@ describe("filter sheet", () => {
     );
     await userEvent.click(sheetButton());
     await screen.getByRole("button", { name: "Place, Any" }).click();
-    const body = query(".tl-sheet__body", dialog());
     const apply = screen.getByRole("button", { name: "Apply" }).element().getBoundingClientRect();
     const search = screen.getByRole("textbox", { name: "Search place" }).element();
     expect({
-      scrolls: body.scrollHeight > body.clientHeight,
+      scrolls: dialog().scrollHeight > dialog().clientHeight,
       footInView: apply.bottom <= window.innerHeight,
       inside: dialog().getBoundingClientRect().bottom <= window.innerHeight,
-      search: search.getBoundingClientRect().top >= body.getBoundingClientRect().top,
+      search: search.getBoundingClientRect().top >= contentArea(dialog()).top,
     }).toEqual({ scrolls: true, footInView: true, inside: true, search: true });
   });
 

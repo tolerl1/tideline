@@ -1568,25 +1568,7 @@ thead .tl-data-table__filler {
   display: contents;
 }
 
-/*
- * Close stays in view at the foot while the sheet scrolls (D-446), on the sheet's own fill out to its
- * edges, and a control that gets focus stops above it.
- */
-.tl-data-table__details > .tl-sheet__actions {
-  position: sticky;
-  /* Browsers measure this from inside the panel's padding, which the foot covers. */
-  inset-block-end: -1rem;
-  margin: 0 -1rem -1rem;
-  /* The gap above Close is the foot's own, so it's filled too (D-553). */
-  padding: var(--space-5) 1rem 1rem;
-  background-color: var(--card);
-}
-
-/* The foot's height, and 8px more (D-558). */
-.tl-sheet.tl-data-table__details {
-  scroll-padding-block-end: 5.5rem;
-}
-
+/* Close runs the full width of the foot (D-446). */
 .tl-data-table__details-close.tl-button {
   flex: 1;
 }
@@ -1743,35 +1725,6 @@ thead .tl-data-table__filler {
   font-weight: var(--weight-semibold);
   line-height: 1.25rem;
   text-align: center;
-}
-
-/*
- * The filter sheet (D-238, D-392 to D-397): its body scrolls between the title and the foot, which
- * stay in view. Only while open, so a closed sheet stays hidden.
- */
-.tl-sheet.tl-data-table__filter-sheet[open] {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.tl-data-table__filter-sheet > :not(.tl-sheet__body) {
-  flex: none;
-}
-
-/*
- * The body clips what it scrolls, so a field that ends the page needs room under it for its focus
- * ring (2px, 2px away). The room is taken back from the gap above the foot, so nothing moves.
- */
-.tl-data-table__filter-sheet > .tl-sheet__body {
-  flex: 0 1 auto;
-  min-block-size: 0;
-  margin-block-end: -0.25rem;
-  margin-inline: -1rem;
-  padding-block-end: 0.25rem;
-  padding-inline: 1rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
 }
 
 /* Clear all, or Clear, at the start; Cancel and Apply at the end. */

@@ -14,6 +14,7 @@ import { findIn, focusInside } from "../../../test/find.js";
 import { setForcedColors } from "../../../test/forced-colors.js";
 import { forceIphoneRules, imitateReset, pretendIphone } from "../../../test/iphone-rules.js";
 import { pretendAndroid } from "../../../test/pretend-android.js";
+import { contentArea } from "../../../test/sheet-gap.js";
 import { paint, paintedBackground } from "../../../test/states.js";
 import fieldCss from "../field/field.css?raw";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
@@ -1313,13 +1314,12 @@ describe("custom dates in a small window", () => {
       />,
     );
     const sheet = await openPage("Renews");
-    const body = findIn(".tl-sheet__body", sheet);
-    expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
+    expect(sheet.scrollHeight).toBeGreaterThan(sheet.clientHeight);
     const [from, to] = datesIn(sheet);
     for (const field of [from, to]) {
       field.focus();
       // oxlint-disable-next-line no-await-in-loop -- one field at a time
-      await expect.poll(() => shown(field, body.getBoundingClientRect())).toBe(true);
+      await expect.poll(() => shown(field, contentArea(sheet))).toBe(true);
       for (const name of ["Clear", "Cancel", "Apply"]) {
         const at = footButton(name).getBoundingClientRect();
         expect(at.top).toBeGreaterThanOrEqual(0);
@@ -1329,7 +1329,7 @@ describe("custom dates in a small window", () => {
   });
 });
 
-/** How far a focused field's ring reaches past each side of the sheet's scrolling body. */
+/** How far a focused field's ring reaches past each side of where the sheet's content shows. */
 function ringOutside(field: HTMLElement): { side: string; by: number }[] {
   const style = getComputedStyle(field);
   // A field's ring is 2px, 2px away. WebKit never draws it on a date field, not even after Tab
@@ -1340,15 +1340,13 @@ function ringOutside(field: HTMLElement): { side: string; by: number }[] {
       ? 0
       : Number.parseFloat(style.outlineWidth) + Number.parseFloat(style.outlineOffset);
   const reach = Math.max(4, drawn);
-  const body = partIn(HTMLElement, ".tl-sheet__body", dialog());
-  const clip = body.getBoundingClientRect();
+  const clip = contentArea(dialog());
   const at = field.getBoundingClientRect();
-  // The body clips at its padding box: inside its border, if it ever has one.
   const edges = {
-    top: at.top - reach - (clip.top + body.clientTop),
-    bottom: clip.top + body.clientTop + body.clientHeight - (at.bottom + reach),
-    left: at.left - reach - (clip.left + body.clientLeft),
-    right: clip.left + body.clientLeft + body.clientWidth - (at.right + reach),
+    top: at.top - reach - clip.top,
+    bottom: clip.bottom - (at.bottom + reach),
+    left: at.left - reach - clip.left,
+    right: clip.right - (at.right + reach),
   };
   return Object.entries(edges)
     .filter(([, room]) => room < -0.5)
@@ -1375,57 +1373,54 @@ describe("the last field's focus ring in the phone's sheet", () => {
     ["Renews", 664],
     ["Size", 844],
     ["Size", 664],
-  ] as const)(
-    "is whole inside the scrolling body on %s's page, %spx tall",
-    async (column, tall) => {
-      await page.viewport(390, tall);
-      await render(
-        <div style={{ inlineSize: 380 }}>
-          <DataTable
-            label="Passes"
-            columns={SIZED_COLUMNS}
-            rows={SIZED}
-            rowKey={(row) => row.id}
-            loadingLabel="Loading passes"
-            empty={{ title: "No passes yet" }}
-            onFiltersChange={() => {}}
-            defaultFilters={{ renews: { preset: "custom", from: "2026-12-28" } }}
-          />
-        </div>,
-      );
-      const sheet = await openPage(column);
-      const fields = [
-        ...sheet.querySelectorAll<HTMLInputElement>(".tl-sheet__body input:not([type='radio'])"),
-      ];
-      expect(fields).toHaveLength(2);
-      const last = fields[1];
-      if (last === undefined) {
-        throw new Error("no last field");
-      }
-      // The fields are the last thing on the page: nothing below them gives the ring room.
-      const pageBox = partIn(HTMLElement, ".tl-data-table__sheet-page", sheet);
-      expect(
-        pageBox.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom,
-      ).toBeLessThan(4);
-      const first = fields[0];
-      if (first === undefined) {
-        throw new Error("no first field");
-      }
-      // A press at the first field's start, clear of a date field's calendar button, then Tab to
-      // the last. A date field can take several Tabs, one for each of its parts.
-      await userEvent.click(first, { position: { x: 12, y: 12 } });
-      await expect.poll(() => document.activeElement).toBe(first);
-      for (let presses = 0; presses < 6 && document.activeElement !== last; presses += 1) {
-        // oxlint-disable-next-line no-await-in-loop -- one key at a time
-        await userEvent.keyboard("{Tab}");
-      }
-      expect(document.activeElement).toBe(last);
-      await expect.poll(() => ringOutside(last)).toEqual([]);
-      // Where the browser draws the ring, it is drawn now: the check above was of a real ring.
-      const draws = isChromium || last.type !== "date";
-      expect(getComputedStyle(last).outlineStyle).toBe(draws ? "solid" : "none");
-    },
-  );
+  ] as const)("is whole where the content shows on %s's page, %spx tall", async (column, tall) => {
+    await page.viewport(390, tall);
+    await render(
+      <div style={{ inlineSize: 380 }}>
+        <DataTable
+          label="Passes"
+          columns={SIZED_COLUMNS}
+          rows={SIZED}
+          rowKey={(row) => row.id}
+          loadingLabel="Loading passes"
+          empty={{ title: "No passes yet" }}
+          onFiltersChange={() => {}}
+          defaultFilters={{ renews: { preset: "custom", from: "2026-12-28" } }}
+        />
+      </div>,
+    );
+    const sheet = await openPage(column);
+    const fields = [
+      ...sheet.querySelectorAll<HTMLInputElement>(".tl-sheet__body input:not([type='radio'])"),
+    ];
+    expect(fields).toHaveLength(2);
+    const last = fields[1];
+    if (last === undefined) {
+      throw new Error("no last field");
+    }
+    // The fields are the last thing on the page: nothing below them gives the ring room.
+    const pageBox = partIn(HTMLElement, ".tl-data-table__sheet-page", sheet);
+    expect(
+      pageBox.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom,
+    ).toBeLessThan(4);
+    const first = fields[0];
+    if (first === undefined) {
+      throw new Error("no first field");
+    }
+    // A press at the first field's start, clear of a date field's calendar button, then Tab to
+    // the last. A date field can take several Tabs, one for each of its parts.
+    await userEvent.click(first, { position: { x: 12, y: 12 } });
+    await expect.poll(() => document.activeElement).toBe(first);
+    for (let presses = 0; presses < 6 && document.activeElement !== last; presses += 1) {
+      // oxlint-disable-next-line no-await-in-loop -- one key at a time
+      await userEvent.keyboard("{Tab}");
+    }
+    expect(document.activeElement).toBe(last);
+    await expect.poll(() => ringOutside(last)).toEqual([]);
+    // Where the browser draws the ring, it is drawn now: the check above was of a real ring.
+    const draws = isChromium || last.type !== "date";
+    expect(getComputedStyle(last).outlineStyle).toBe(draws ? "solid" : "none");
+  });
 });
 
 describe("the browser's own calendar", () => {

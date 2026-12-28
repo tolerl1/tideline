@@ -494,7 +494,7 @@ the agent for the owner to review.
   can't be used while it's open. (agent's call)
 - D-275 It's 380px wide (at most 90% of the screen), full height, flush to the edge with square
   corners, and slides in over 200ms. (agent's call)
-- D-276 Its title row and actions stay put and only the content scrolls. (agent's call)
+- D-276 (amended by D-605) Its title row and actions stay put and only the content scrolls. (agent's call)
 - D-277 Focus goes to the first control in the content or actions, else to the panel itself, never
   first to the ×: an edit form starts on its first field, and Escape closes a details drawer at
   once. (user)
@@ -928,7 +928,7 @@ the agent for the owner to review.
 - D-446 The details sheet lists Open and the row actions as full-width rows under one line, with no lines
   between fields or actions, and Close full width and always in view. Amends D-377. (user)
 - D-447 Open looks like the other rows, without the accent fill, and has no icon. (agent's call)
-- D-448 The title scrolls away with the content, as today; only Close stays. (agent's call)
+- D-448 (replaced by D-606) The title scrolls away with the content, as today; only Close stays. (agent's call)
 - D-449 Actions is a ghost button at the bar's end, shown only while rows are selected; paused, it stays
   visible but off. Amends D-406. (user)
 - D-450 If Actions goes while it has focus, the bar's checkbox takes it. (agent's call)
@@ -960,7 +960,7 @@ the agent for the owner to review.
 - D-464 `pnpm check` runs the late mode in Chromium, about two minutes more before each push; CI
   doesn't, to save Actions minutes. (user)
 - D-465 The Storybook and example checks count as browser tests here. (agent's call)
-- D-466 Each test that fails with late events is judged first: an impatient test is fixed here; a wrong
+- D-466 (amended by D-610) Each test that fails with late events is judged first: an impatient test is fixed here; a wrong
   component is only listed, in the PR and `TASKS.md`, and its test stays as it is. (user)
 - D-467 The late run keeps a list of tests that fail because a component is wrong, and expects them to fail:
   so `pnpm check` stays usable, the tests stay as they are, and the run says so once one passes. (agent's
@@ -1146,10 +1146,10 @@ the agent for the owner to review.
   `PickerSheet`, the table's "Filter and sort" and row details, and drawers. (user)
 - D-555 In row details the 20px is measured from the last line's box, as everywhere else, so the last
   field's text sits 28px above Close. (user)
-- D-556 A plain sheet, a confirmation and a `PickerSheet` still scroll as one piece; only the drawer,
+- D-556 (replaced by D-604) A plain sheet, a confirmation and a `PickerSheet` still scroll as one piece; only the drawer,
   "Filter and sort" and row details pin their buttons. (user)
 - D-557 No smaller gap in short or narrow windows: 20px costs 8px of content height. (agent's call)
-- D-558 Row details keep a focused control 8px clear of the taller foot: 88px of scroll padding, up
+- D-558 (amended by D-609) Row details keep a focused control 8px clear of the taller foot: 88px of scroll padding, up
   from 80px. (agent's call)
 - D-559 The three rules use `--space-5` directly, with no new custom property. (agent's call)
 - D-560 This is a deliberate difference from the reference design (D-082). (agent's call)
@@ -1247,3 +1247,20 @@ the agent for the owner to review.
   `--popover-foreground`. The chart hover panel in `charts.md` uses it too. (agent's call, approved by the user)
 - D-602 In dark mode a test holds that outline at 2.2:1 or more on `--card` and `--background`, so a new palette
   can't make it too faint. (agent's call)
+- D-603 `TASKS.md` keeps only two open items, the sheet's clipped focus ring and its buttons that scroll out of
+  view, both fixed in the same PR (D-604, D-605). Every other unfinished entry is removed, not moved: they were rare edge cases, checks already done,
+  or work for things that don't exist yet. (user)
+- D-604 Every sheet's buttons stay in view; only the content scrolls. Replaces D-556. (user)
+- D-605 Every sheet scrolls the same way: the dialog scrolls, and the title row and buttons stick to its edges.
+  Amends D-276. (user)
+- D-606 The title stays in view in every sheet, row details included. Replaces D-448. (user)
+- D-607 The description scrolls with the content, in drawers too, so a long confirmation can be read. (user)
+- D-608 With less than 6rem left for content, the title scrolls away first, then the buttons. A drawer's × goes
+  with its title. (agent's call)
+- D-609 A focused control stops 20px from the title and the buttons: at least 8px in WebKit. Amends D-558.
+  (agent's call)
+- D-610 A problem the late run finds goes in `COMPONENT_PROBLEMS`, and in `TASKS.md` only if a person could run into
+  it in normal use. Amends D-466. (user)
+- D-611 Once a sheet is scrolled, 12px of its fill stays between a title that sticks and the content under it. It
+  grows with the scroll, so nothing is covered at the top and nothing jumps. It counts in the room of D-608 and
+  D-609. (user)

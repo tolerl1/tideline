@@ -134,10 +134,32 @@ describe("the sheet and toast guidelines", () => {
     );
     const row = /^\| `--space-5`\s*\| 20px\s*\| (.+?)\s*\|$/m.exec(read("spacing"))?.[1] ?? "";
     expect(row).toContain("a sheet's content and its buttons");
-    expect(componentCss("sheet/sheet.css").match(/-start: var\(--space-5\);/g)).toHaveLength(2);
-    expect(componentCss("data-table/data-table.css")).toContain(
-      "padding: var(--space-5) 1rem 1rem;",
-    );
+    // One rule for every sheet, and a drawer's without content.
+    const css = componentCss("sheet/sheet.css");
+    expect(css).toContain("margin-block: var(--space-5) calc(-1 * var(--tl-sheet-bottom));");
+    expect(css).toContain("block-size: calc(var(--space-5) - 0.25rem);");
+    expect(css.match(/--space-5/g)).toHaveLength(3);
+  });
+
+  it("say what stays in view in a long sheet, and what happens in a short window (D-604 to D-608)", () => {
+    const sheet = flat("sheet");
+    for (const words of [
+      "The title and the buttons stay in view, and everything between them scrolls, the description included.",
+      "**It opens at the top,**",
+      "less than 6rem (96px) would be left for the content",
+      "If that isn't enough, so do the buttons.",
+      "**A phone's keyboard** can cover the buttons",
+      "**Without `actions`** only the title stays.",
+    ]) {
+      expect(sheet).toContain(words);
+    }
+    expect(
+      readFileSync(new URL("../src/components/sheet/room.ts", import.meta.url), "utf8"),
+    ).toContain("const LEAST = 6;");
+    expect(flat("picker-sheet")).toContain("the title, Cancel and Apply stay in view");
+    const table = flat("data-table");
+    expect(table).toContain("It and the title stay in view while the rest scrolls.");
+    expect(table).toContain("scrolls between the title and the buttons.");
   });
 
   it("explain who closes a sheet and how the picker applies a choice", () => {

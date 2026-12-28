@@ -234,6 +234,7 @@
   padding: 0.75rem max(0.75rem, env(safe-area-inset-right, 0px))
     calc(1.75rem + env(safe-area-inset-bottom, 0px)) max(0.75rem, env(safe-area-inset-left, 0px));
   border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+  scroll-padding-block: auto;
 }
 
 /* The title and Close share the first row; the body's own box steps aside to allow it. */
@@ -245,8 +246,16 @@
   gap: 0.125rem 0.75rem;
 }
 
+/* It scrolls as one piece: it has no actions of its own to keep in view. */
 .tl-sheet--nav > .tl-sheet__title {
+  position: static;
+  margin: 0;
+  padding: 0;
   padding-inline-start: 0.625rem;
+}
+
+.tl-sheet--nav > .tl-sheet__title::after {
+  content: none;
 }
 
 .tl-sheet--nav > .tl-sheet__body {

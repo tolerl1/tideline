@@ -107,7 +107,7 @@ table, and that's too long for a centred sheet.
   and the home indicator), and the drawer gets wider by the one beside it, so its fields don't shrink.
 - **The ×** sits at the end of the title row, named "Close", or `closeLabel`, with a tooltip. It calls
   `onClose`. On phones, where the drawer covers the backdrop, it's the only way to close it by tap.
-- **Scrolling:** the title row and the actions stay put; only the content between them scrolls.
+- **Scrolling:** as in every sheet, only what's between the title row, with its ×, and the actions scrolls.
 - **Focus** starts on the title, as in any sheet, never on the ×, so Escape closes it at once; Tab then
   reaches the ×. If the × has focus, the first Escape hides its tooltip, and the next closes the drawer.
 - **Motion:** it slides in from its edge over 200ms, with no motion when the device asks for reduced
@@ -116,6 +116,27 @@ table, and that's too long for a centred sheet.
   opening another row.
 
 A [`PickerSheet`](picker-sheet.md) has no side placement.
+
+## Long content
+
+Content taller than the screen scrolls inside the sheet. The title and the buttons stay in view, and
+everything between them scrolls, the description included. That's the same in a plain sheet, a confirmation,
+a [`PickerSheet`](picker-sheet.md) and a drawer, and there's nothing to set.
+
+- **It opens at the top,** or at the field you mark as its starting place.
+- **A focused field stops clear** of the title and the buttons, with its whole focus ring in view. Don't put
+  the content in a scrolling box of your own: it cuts off the rings at its sides.
+- **Once it's scrolled,** 12px of the sheet's own fill stays between the title and what scrolls under it.
+- **The arrow and Page keys** scroll it from the title or a button, also when it holds only text.
+- **In a very short window,** such as a phone on its side with large text, the title scrolls away too when
+  less than 6rem (96px) would be left for the content. If that isn't enough, so do the buttons. They stay put
+  again as soon as there's room.
+- **A phone's keyboard** can cover the buttons while someone types. They're back when it closes.
+- **Without `actions`** only the title stays. Put the buttons in `actions`, not in the content, or they scroll
+  away with it. A form's Save goes there too, with `type="submit"` and the form's `id` in `form`.
+
+- **Don't set the sheet's padding.** The title and the buttons reach across it to the sheet's edges, and with
+  another padding they'd no longer line up.
 
 ## Buttons
 
@@ -166,7 +187,7 @@ a question for the title ("Delete 2 trails?"), what happens next as the descript
 
 14px corners, a 1px `--border`, a `--card` fill, the large shadow and 16px padding. On
 phones the panel sits 12px from the sides and bottom, or at the phone's safe areas where they're larger,
-and scrolls inside when its content is taller than the screen; from 601px it's 420px wide. The backdrop is `--overlay`. Sheets fade and rise in over 150ms,
+and is never taller than the screen; from 601px it's 420px wide. The backdrop is `--overlay`. Sheets fade and rise in over 150ms,
 without motion when the device asks for reduced motion.
 
 ## Rules

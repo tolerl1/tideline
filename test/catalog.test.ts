@@ -311,13 +311,13 @@ describe.each([
   [
     "sheet",
     "SheetStories",
-    ["Playground", "Form", "LongContent", "Drawer", "EditDrawer"],
+    ["Playground", "Form", "LongForm", "LongContent", "LongConfirmation", "Drawer", "EditDrawer"],
     ["<Sheet", "description=", 'placement="end"', "closeLabel="],
   ],
   [
     "picker-sheet",
     "PickerSheetStories",
-    ["Playground"],
+    ["Playground", "ManyChoices"],
     ["<PickerSheet", "<PickerChip", "expanded={open}", "description:"],
   ],
   [

@@ -54,3 +54,35 @@ export const Playground = meta.story({
     );
   },
 });
+
+const ALBUMS: ChipOption[] = Array.from({ length: 36 }, (_, index) => ({
+  value: `album-${index + 1}`,
+  label: `Album ${index + 1}`,
+}));
+
+/** More choices than fit the screen: the title, Cancel and Apply stay in view while the chips scroll. */
+export const ManyChoices = meta.story({
+  args: {
+    title: "Move to album",
+    legend: "Album",
+    options: ALBUMS,
+    value: "album-1",
+    children: undefined,
+  },
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    return (
+      <div style={opener}>
+        <PickerChip expanded={open} onClick={() => setOpen(true)}>
+          Album 1
+        </PickerChip>
+        <PickerSheet
+          {...args}
+          open={open}
+          onClose={() => setOpen(false)}
+          onApply={() => setOpen(false)}
+        />
+      </div>
+    );
+  },
+});

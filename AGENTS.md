@@ -111,7 +111,8 @@ React components and usage guidelines that apps install and build on.
   `pnpm test:late` finds the ones that don't wait. `vi.waitFor` gives up after one second, too soon for an
   animated scroll in WebKit on a busy machine: `expect.poll` allows five.
 - A test that waits, and still fails in the late run, has found a component problem: don't change it to pass.
-  Add it to `COMPONENT_PROBLEMS` in `test/late-setup.ts` and to `TASKS.md` (D-466, D-467).
+  Add it to `COMPONENT_PROBLEMS` in `test/late-setup.ts`, and to `TASKS.md` only if a person could run into it in
+  normal use (D-466, D-467, D-610).
 
 ## Security and data
 
@@ -142,6 +143,8 @@ React components and usage guidelines that apps install and build on.
 - The reference design is a baseline, not a spec. Keep its overall look, but improve on it where
   it falls short, such as accessibility, consistency or clarity, and list each deliberate
   difference in the PR (D-082).
+- Only add an entry to `TASKS.md` for a problem a person could run into in normal use, with the steps to see
+  it. Leave out guesses and preparation for future versions (D-603).
 
 ## Watch for
 
@@ -320,6 +323,13 @@ React components and usage guidelines that apps install and build on.
   white in every mode.
 - `DateField` draws the device's field until it knows the device (D-565), and its tests of the text box skip the
   emulated iPhone run: a check that must hold on both reads `data-date-field`.
+
+- A sheet scrolls as a whole, under its title and buttons, which stick to its edges (D-605): read `scrollTop` from the
+  dialog, not `.tl-sheet__body`, and what shows with `contentArea` (`test/sheet-gap.ts`).
+- `scroll-padding` for a sticky part also makes focus on that part scroll its box: set it only while focus is in the
+  content (`sheet.css`), or a long confirmation opens partway down.
+- WebKit skips a scroll to the cursor when the next key comes too soon (under about 50ms, longer on a busy machine), and
+  catches up at a later key: a test that reads the scroll while typing types on until it's right.
 
 ## Owner-only steps
 

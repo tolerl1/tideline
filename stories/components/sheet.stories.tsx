@@ -229,3 +229,97 @@ export const EditDrawer = meta.story({
     />
   ),
 });
+
+/** The fields of a long form, with what each starts with. */
+const EVENT = [
+  ["Name", "Garden day"],
+  ["Place", "Riverside Park"],
+  ["Meeting point", "The north gate"],
+  ["Starts", "9:00"],
+  ["Ends", "13:00"],
+  ["Host", "Sam"],
+  ["Phone", "555 0100"],
+  ["Places", "24"],
+  ["What to bring", "Gloves and water"],
+  ["Lunch", "Soup and bread"],
+  ["If it rains", "The hall next door"],
+];
+
+/** A form taller than the screen: the title and the buttons stay in view while the fields scroll between them. */
+export const LongForm = meta.story({
+  render: () => (
+    <Opener
+      label="Edit event"
+      sheet={(open, close) => (
+        <Sheet
+          open={open}
+          onClose={close}
+          title="Edit event"
+          description="Everyone who signed up sees the changes."
+          actions={
+            <>
+              <Button variant="outline" size="lg" onClick={close}>
+                Cancel
+              </Button>
+              <Button variant="accent" size="lg" type="submit" form="event">
+                Save
+              </Button>
+            </>
+          }
+        >
+          <form
+            id="event"
+            style={{ display: "grid", gap: "var(--space-5)" }}
+            onSubmit={(event) => {
+              event.preventDefault();
+              close();
+            }}
+          >
+            {EVENT.map(([label, value]) => (
+              <Field key={label} label={label}>
+                <Input defaultValue={value} />
+              </Field>
+            ))}
+          </form>
+        </Sheet>
+      )}
+    />
+  ),
+});
+
+/** What a long confirmation lists. */
+const PHOTOS = Array.from({ length: 24 }, (_, index) => `Photo ${index + 1}`);
+
+/** A confirmation with more to read than fits: Cancel and Delete stay in view, and it opens at the top. */
+export const LongConfirmation = meta.story({
+  render: () => (
+    <Opener
+      label="Delete 24 photos"
+      sheet={(open, close) => (
+        <Sheet
+          open={open}
+          onClose={close}
+          role="alertdialog"
+          title="Delete 24 photos?"
+          description="They're also removed from every shared album. You can undo this right after they're deleted."
+          actions={
+            <>
+              <Button variant="outline" size="lg" onClick={close}>
+                Cancel
+              </Button>
+              <Button variant="danger" size="lg" onClick={close}>
+                Delete
+              </Button>
+            </>
+          }
+        >
+          <ul style={{ margin: 0, paddingInlineStart: "var(--space-5)" }}>
+            {PHOTOS.map((photo) => (
+              <li key={photo}>{photo}</li>
+            ))}
+          </ul>
+        </Sheet>
+      )}
+    />
+  ),
+});

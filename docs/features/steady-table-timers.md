@@ -1,6 +1,6 @@
 # Data table tests that keep their own time
 
-Status: building
+Status: in review
 
 ## Goal
 
@@ -54,6 +54,29 @@ shows. The resize check first waits for the last scroll to be over and the toolt
 can hide it. Considered: listening for the tooltip's closing event. It can't miss it either, but would pass if the
 tooltip came straight back.
 
+## Results
+
+Failures with 12 busy processes on 4 cores, 4 workers, one engine at a time. All 12 tests ran 32 times on the emulated
+iPhone and 12 times each in WebKit and Chromium, before and after. After: no failures in any engine. Before:
+
+| Test                                                                          | iPhone   | WebKit  | Chromium |
+| ----------------------------------------------------------------------------- | -------- | ------- | -------- |
+| "a pending report is cancelled"                                               | 26 of 32 | 1 of 12 | 0 of 12  |
+| "hides when the table's box scrolls or the window resizes"                    | 3 of 32  | 0 of 12 | 0 of 12  |
+| "says what's wrong with a range, for screen readers too, and reports nothing" | 2 of 32  | 0 of 12 | 0 of 12  |
+| The other nine                                                                | 0 of 32  | 0 of 12 | 0 of 12  |
+
+With every answer 600ms late, all 12 failed before, on the iPhone and in Chromium; after, each passed 4 of 4 in both.
+No other test in the file failed that way.
+
+Fourteen breaks of the component, each in a scratch copy, made the tests fail that check that behavior, and each of the
+12 failed for at least one:
+
+- Tooltip: not hiding on a scroll; not hiding on a resize; showing at once; never showing for the mouse.
+- Closing an invalid range: reporting its valid half at once, or late; not putting the filter back.
+- Typing: no pause; never reporting after the pause; reporting each keystroke's old text late; reporting twice;
+  reporting an invalid range; the app's confirmation replacing newer typing; still reporting after unmounting.
+
 ## Out of scope
 
 - Component changes, other test files, and `TASKS.md`.
@@ -68,6 +91,6 @@ tooltip came straight back.
 
 ## Tasks
 
-- [ ] T1: the two tests — `DataTable.browser.test.tsx`
-- [ ] T2: the others the probe found — the same file
-- [ ] T3: the runs before and after, and the deliberate breaks — results in this doc and the PR
+- [x] T1: the two tests — `DataTable.browser.test.tsx`
+- [x] T2: the others the probe found — the same file
+- [x] T3: the runs before and after, and the deliberate breaks — results in this doc and the PR

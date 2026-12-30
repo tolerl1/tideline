@@ -2553,6 +2553,13 @@ const pointer = (element: Element, type: string, init: PointerEventInit = {}): b
   );
 };
 
+const PickingLate = (): React.ReactNode => {
+  const [keys, setKeys] = useState<string[]>(["t1"]);
+  return (
+    <Boxed selected={keys} onSelectionChange={(next) => void setTimeout(() => setKeys(next), 50)} />
+  );
+};
+
 describe("select mode", () => {
   describe("Select button", () => {
     it("follows search with selection on, and starts select mode with focus on the bar's checkbox", async () => {
@@ -3051,6 +3058,22 @@ describe("select mode", () => {
       expect(openMenu()).toBeNull();
     });
 
+    it("closes when a reload starts, with focus on Actions, and runs nothing", async () => {
+      const onAction = vi.fn<(ids: string[]) => void>();
+      const screen = await render(<Picking initial={["t1"]} onAction={onAction} />);
+      await userEvent.click(actionsButton());
+      await focusInside(openMenu);
+      const item = screen.getByRole("menuitem", { name: "Edit" }).element();
+      await screen.rerender(<Picking initial={["t1"]} onAction={onAction} loading />);
+      await expect.poll(openMenu).toBeNull();
+      expect(document.activeElement).toBe(actionsButton());
+      // A press that was already on its way.
+      if (item instanceof HTMLElement) {
+        item.click();
+      }
+      expect(onAction).not.toHaveBeenCalled();
+    });
+
     it("is off in No results, which keeps the bar and the selection", async () => {
       const screen = await render(<Picking initial={["t1"]} searchLabel="Search trails" />);
       await screen.rerender(
@@ -3135,6 +3158,15 @@ describe("select mode", () => {
       expect(
         document.querySelector(".tl-data-table__tools input, .tl-data-table__sheet-button"),
       ).not.toBeNull();
+    });
+
+    it("ends with ✕ when the app empties the selection a moment later", async () => {
+      await render(<PickingLate />);
+      await userEvent.click(stopButton());
+      await expect.poll(selectBar).toBeNull();
+      await wait(100);
+      expect(selectBar()).toBeNull();
+      expect(document.activeElement).toBe(selectButton());
     });
 
     it("stays on when the app leaves the selection after an action", async () => {
@@ -3498,5 +3530,68 @@ describe("whole phone table and motion", () => {
       await setMedia({});
       document.head.append(noMotion);
     }
+  });
+});
+
+const RegionFiltered = (): React.ReactNode => {
+  const [filters, setFilters] = useState<DataTableFilters>({ region: { values: ["Coast"] } });
+  return (
+    <Boxed
+      filters={filters}
+      onFiltersChange={setFilters}
+      rows={Object.keys(filters).length === 0 ? TRAILS : []}
+    />
+  );
+};
+
+const FailedLoad = (): React.ReactNode => {
+  const [loading, setLoading] = useState(false);
+  return (
+    <Boxed
+      rows={[]}
+      loading={loading}
+      error={loading ? null : FAILED}
+      onRetry={() => setLoading(true)}
+    />
+  );
+};
+
+describe("focus when its button goes", () => {
+  it("goes to the last row when Try again asks for more rows", async () => {
+    let asked = 0;
+    await render(
+      <Boxed
+        rows={MANY.slice(0, 10)}
+        total={60}
+        footer="scroll"
+        maxHeight={240}
+        onLoadMore={async () => {
+          asked += 1;
+          return asked === 1 ? Promise.reject(new Error("offline")) : new Promise<void>(() => {});
+        }}
+      />,
+    );
+    query(".tl-data-table__scroll").scrollTop = 10_000;
+    await expect.poll(() => document.querySelector(".tl-data-table__end button")).not.toBeNull();
+    query(".tl-data-table__end button").focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.poll(() => asked).toBe(2);
+    await expect.poll(focusedKey).toBe("m10");
+  });
+
+  it("goes to the filter button when Clear filters empties the filters of a table without search", async () => {
+    await render(<RegionFiltered />);
+    query(".tl-data-table__state button").focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.poll(() => stackedRows().length).toBe(3);
+    expect(document.activeElement).toBe(query(".tl-data-table__sheet-button"));
+  });
+
+  it("stays in the table when the error's Try again starts a load", async () => {
+    await render(<FailedLoad />);
+    query(".tl-data-table__state button").focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.poll(() => document.querySelector(".tl-data-table__state")).toBeNull();
+    expect(document.activeElement).toBe(query(".tl-data-table__list"));
   });
 });

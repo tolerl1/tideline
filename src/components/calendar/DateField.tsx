@@ -1,5 +1,4 @@
 import {
-  useCallback,
   useEffect,
   useEffectEvent,
   useId,
@@ -18,7 +17,7 @@ import { InputButton } from "../field/InputButton.js";
 import { onScreenMoves } from "../floating.js";
 import { moveFocus, useLastInput } from "../focus.js";
 import { usePressHold } from "../press-hold.js";
-import { setRef } from "../set-ref.js";
+import { useMergedRef } from "../set-ref.js";
 import {
   Calendar,
   CALENDAR_TEXT,
@@ -415,9 +414,21 @@ function OwnField({
   const shut = (): void => {
     setOpen(false);
   };
+  // Switched off while open: the calendar closes, as a Popover does (D-294). A field that can only be
+  // read still takes focus; one that's disabled can't.
+  const off = disabled === true || readOnly === true;
+  useLayoutEffect(() => {
+    if (!open || !off) {
+      return;
+    }
+    if (disabled !== true && popup.current?.contains(document.activeElement) === true) {
+      moveFocus(field.current, { preventScroll: true });
+    }
+    setOpen(false);
+  }, [open, off, disabled]);
   /** Opens the calendar, or with it open, only moves focus into it. */
   const reveal = (into: boolean): void => {
-    if (disabled === true || readOnly === true) {
+    if (off) {
       return;
     }
     if (open) {
@@ -584,13 +595,7 @@ function OwnField({
   /** Set by a press in the box: only a click that began there opens the calendar, not a label's. */
   const pressed = useRef(false);
 
-  const merged = useCallback(
-    (node: HTMLInputElement | null): void => {
-      field.current = node;
-      setRef(ref, node);
-    },
-    [ref],
-  );
+  const merged = useMergedRef(field, ref);
 
   const pick = (day: string): void => {
     // Focus first: the day it's on is about to go.
@@ -766,13 +771,7 @@ export function DateField({
     setTyped(now === first ? "" : now);
   }
   const { ref } = rest;
-  const merged = useCallback(
-    (node: HTMLInputElement | null): void => {
-      served.current = node;
-      setRef(ref, node);
-    },
-    [ref],
-  );
+  const merged = useMergedRef(served, ref);
 
   if (kind === "own") {
     return (

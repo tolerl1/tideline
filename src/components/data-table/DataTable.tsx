@@ -57,7 +57,7 @@ import {
   type DataTableViewText,
 } from "./view.js";
 import { ViewMenu } from "./ViewMenu.js";
-import { setRef } from "../set-ref.js";
+import { useMergedRef } from "../set-ref.js";
 import { DetailsSheet } from "./DetailsSheet.js";
 import { groupRows, linesOf, type DataTableStacked, type Group } from "./stacked.js";
 import { STACKED_TEXT, type DataTableStackedText } from "./stacked-text.js";
@@ -819,13 +819,7 @@ export function DataTable<Row>({
   const tipRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
-  const setRoot = useCallback(
-    (element: HTMLDivElement | null) => {
-      rootRef.current = element;
-      setRef(ref, element);
-    },
-    [ref],
-  );
+  const setRoot = useMergedRef(rootRef, ref);
   // Rows stack in a box 600px wide or narrower (D-218, D-374). Read before the first paint, so the
   // first frame has the right layout; a box with no width yet draws the table.
   const [stacked, setStacked] = useState(false);
@@ -1093,7 +1087,11 @@ export function DataTable<Row>({
   /** Try again: focus on it moves to the last row as it goes, never to the page (AC-4). */
   const retry = (button: HTMLButtonElement): void => {
     if (document.activeElement === button) {
-      const last = bodyRef.current?.querySelector<HTMLElement>(":scope > tr:last-child");
+      const last = [
+        ...((stacked ? listRef.current : bodyRef.current)?.querySelectorAll<HTMLElement>(
+          "[data-key]",
+        ) ?? []),
+      ].at(-1);
       if (last?.dataset["key"] !== undefined) {
         setUsedKey(last.dataset["key"]);
         moveFocus(last, { preventScroll: true });
@@ -1260,7 +1258,14 @@ export function DataTable<Row>({
       onFiltersChange?.({});
     }
     startOver();
-    moveFocus(searchRef.current ?? tableRef.current);
+    // Stacked without search, or in select mode, the toolbar has another control in its place.
+    moveFocus(
+      searchRef.current ??
+        tableRef.current ??
+        sheetButtonRef.current ??
+        barCheckRef.current ??
+        listRef.current,
+    );
   };
   const filterWords = filterWordsOf(filterText, dateOptions);
 
@@ -1439,9 +1444,7 @@ export function DataTable<Row>({
     if (next.length === chosen.length && next.every((key) => chosenSet.has(key))) {
       return;
     }
-    if (person) {
-      emptiedByPerson.current = next.length === 0;
-    }
+    emptiedByPerson.current = person && next.length === 0;
     if (selected === undefined) {
       setOwnSelected(next);
     }
@@ -1572,8 +1575,13 @@ export function DataTable<Row>({
   };
   /** ✕: ends select mode and empties the selection (D-240). */
   const stopSelecting = (): void => {
-    select([], true);
-    setSelectMode(false);
+    if (chosen.length === 0) {
+      setSelectMode(false);
+    } else {
+      // Ends once the selection is empty (above), which an app that keeps it may do a moment later. Not
+      // marked as the person's ticks, which keep select mode on.
+      select([]);
+    }
   };
   /** A row's tap or Space in select mode, or Space and a long press outside it (D-405). */
   const pick = (key: string): void => (selecting ? toggle(key) : startSelecting(key));
@@ -2026,6 +2034,9 @@ export function DataTable<Row>({
       <div
         className="tl-data-table__state"
         data-state={failed ? "error" : view === "results" ? "results" : "empty"}
+        // Stacked, it's beside the list, not in the body: its button's focus is kept here too.
+        onFocus={stacked ? onBodyFocus : undefined}
+        onBlur={stacked ? onBodyBlur : undefined}
       >
         {failed ? (
           <EmptyState
@@ -2134,8 +2145,11 @@ export function DataTable<Row>({
                           label: action.label,
                           ...(action.icon === undefined ? {} : { icon: action.icon }),
                           ...(action.tone === undefined ? {} : { tone: action.tone }),
-                          onSelect: () =>
-                            action.onSelect(rows.filter((row) => chosenSet.has(rowKey(row)))),
+                          onSelect: () => {
+                            if (!actionsOff) {
+                              action.onSelect(rows.filter((row) => chosenSet.has(rowKey(row))));
+                            }
+                          },
                         }))
                   }
                   actionsLabel={selectionWords.actions}

@@ -283,7 +283,9 @@ describe("the guides in the packed package", () => {
   });
 
   it("has the example's code, without its own package, lockfile or build (D-504, D-507)", () => {
-    const code = globSync("examples/basic/{src,scripts}/**/*.*", { cwd: root });
+    const code = globSync("examples/basic/{src,scripts}/**/*.*", { cwd: root }).map((path) =>
+      path.replaceAll("\\", "/"),
+    );
     expect(code).toContain("examples/basic/src/sections/Overview.tsx");
     expect(files.filter((path) => path.startsWith("examples/")).toSorted()).toEqual(
       [...code, "examples/basic/index.html", "examples/basic/vite.config.ts"].toSorted(),

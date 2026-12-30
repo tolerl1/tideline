@@ -13,7 +13,7 @@ import { moveFocus, quietFocus, useLastInput } from "../focus.js";
 import { Button } from "../button/Button.js";
 import { withClass } from "../class-name.js";
 import { Icon } from "../icon/Icon.js";
-import { setRef } from "../set-ref.js";
+import { useMergedRef } from "../set-ref.js";
 import { Tooltip } from "../tooltip/Tooltip.js";
 import { keepRoom, startAtTop } from "./room.js";
 
@@ -47,6 +47,9 @@ export interface SheetProps extends Omit<
 /** Controls that can take focus, for finding a confirmation's first action. */
 const FOCUSABLE =
   'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
+
+/** What a press outside closes: menus, popovers and calendars, not tooltips. */
+const POPUPS = '[popover]:popover-open:not([role="tooltip"], [aria-hidden="true"])';
 
 /** Whether a pointer event landed outside the panel's box, on the backdrop. */
 function onBackdrop(dialog: HTMLDialogElement, event: { clientX: number; clientY: number }) {
@@ -92,13 +95,7 @@ export function Sheet({
   isOpen.current = open;
   const pressedOnBackdrop = useRef(false);
 
-  const setDialog = useCallback(
-    (element: HTMLDialogElement | null) => {
-      dialog.current = element;
-      setRef(ref, element);
-    },
-    [ref],
-  );
+  const setDialog = useMergedRef(dialog, ref);
 
   useLastInput();
   /** What had focus when the sheet opened. */
@@ -143,6 +140,32 @@ export function Sheet({
       giveBack();
     }
   }, [open, giveBack]);
+
+  // Taken off the page while open, by an app that draws it only then: focus goes back all the same,
+  // unless something else has taken it by now.
+  useEffect(() => {
+    const element = dialog.current;
+    return () => {
+      const active = document.activeElement;
+      if (element?.isConnected === false && (active === null || active === document.body)) {
+        giveBack();
+      }
+    };
+  }, [giveBack]);
+
+  /** The menus, popovers and calendars that were open in the sheet as the last press began. */
+  const openAtPress = useRef<HTMLElement[]>([]);
+  useEffect(() => {
+    if (!open) {
+      return undefined;
+    }
+    // Before anything on the page hears the press: a date field's calendar closes as it begins.
+    const onPress = (): void => {
+      openAtPress.current = [...(dialog.current?.querySelectorAll<HTMLElement>(POPUPS) ?? [])];
+    };
+    window.addEventListener("pointerdown", onPress, { capture: true });
+    return () => window.removeEventListener("pointerdown", onPress, { capture: true });
+  }, [open]);
 
   const hasDescription = description !== undefined && description !== null && description !== false;
   const end = placement === "end";
@@ -194,11 +217,13 @@ export function Sheet({
       }}
       onClick={(event: MouseEvent<HTMLDialogElement>) => {
         // Only a press that starts and ends on the backdrop closes the sheet: a click on the
-        // panel's padding, or a drag out of the panel, doesn't.
+        // panel's padding, or a drag out of the panel, doesn't. Nor does one that closed a menu,
+        // popover or calendar in the sheet: that's all it does, as Escape would (D-614).
         const backdrop =
           pressedOnBackdrop.current &&
           event.target === event.currentTarget &&
-          onBackdrop(event.currentTarget, event);
+          onBackdrop(event.currentTarget, event) &&
+          !openAtPress.current.some((popup) => !popup.matches(":popover-open"));
         pressedOnBackdrop.current = false;
         onClick?.(event);
         if (backdrop) {

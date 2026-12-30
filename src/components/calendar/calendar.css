@@ -231,6 +231,12 @@
     color: HighlightText;
   }
 
+  /* One that can't be picked, such as a value before `min`: gray text can't be read on the highlight. */
+  .tl-calendar .tl-calendar__day[data-chosen]:disabled {
+    border: 2px solid GrayText;
+    background-color: Canvas;
+  }
+
   .tl-calendar .tl-calendar__day[data-between] {
     border-block: 2px solid Highlight;
   }

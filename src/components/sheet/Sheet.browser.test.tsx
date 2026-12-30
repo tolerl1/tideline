@@ -20,6 +20,8 @@ import {
 } from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
 import { Button } from "../button/Button.js";
+import { Menu } from "../menu/Menu.js";
+import { Popover } from "../popover/Popover.js";
 import { Sheet } from "./Sheet.js";
 
 const root = document.documentElement;
@@ -1048,5 +1050,79 @@ describe.each(combinations)("%s in %s mode", (palette, theme) => {
     );
     expect(Math.min(...icons)).toBeGreaterThanOrEqual(3);
     expect(textContrast(screen.getByRole("heading").element())).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+/** A page that draws its sheet only while it's open. */
+function Passing({ to }: { to?: string }): React.ReactNode {
+  const [open, setOpen] = useState(false);
+  const close = (): void => {
+    setOpen(false);
+    if (to !== undefined) {
+      // An app that moves focus itself as the sheet goes.
+      requestAnimationFrame(() => findIn(to).focus());
+    }
+  };
+  return (
+    <>
+      <button type="button" id="opener" onClick={() => setOpen(true)}>
+        Rename file
+      </button>
+      <button type="button" id="other">
+        Other
+      </button>
+      {open ? (
+        <Sheet open onClose={close} title="Rename file">
+          <button type="button" id="done" onClick={close}>
+            Done
+          </button>
+        </Sheet>
+      ) : null}
+    </>
+  );
+}
+
+describe("taken off the page while open", () => {
+  it.each([
+    ["gives focus back to what opened it", undefined, "opener"],
+    ["leaves focus where the app puts it", "#other", "other"],
+  ])("%s", async (_, to, expected) => {
+    await render(<Passing {...(to === undefined ? {} : { to })} />);
+    findIn("#opener").focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.poll(() => document.querySelector("dialog[open]")).not.toBeNull();
+    findIn("#done").focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.poll(() => document.querySelector("dialog")).toBeNull();
+    await expect.poll(() => document.activeElement?.id).toBe(expected);
+  });
+});
+
+const openPopup = (): Element | null => document.querySelector("dialog [popover]:popover-open");
+
+describe("a click on the backdrop with something open in the sheet (D-614)", () => {
+  it.each([
+    ["a menu", <Menu key="menu" label="More" items={[{ label: "Copy", onSelect: () => {} }]} />],
+    [
+      "a popover",
+      <Popover key="popover" label="Hints">
+        <button type="button">Got it</button>
+      </Popover>,
+    ],
+  ])("closes only %s, and the next click closes the sheet", async (_, inner) => {
+    const onClose = vi.fn<() => void>();
+    const screen = await render(
+      <Sheet open onClose={onClose} title="Rename file">
+        {inner}
+      </Sheet>,
+    );
+    await userEvent.click(findIn("dialog [aria-haspopup]"));
+    await expect.poll(openPopup).not.toBeNull();
+    const backdrop = { position: { x: -20, y: 20 } };
+    await userEvent.click(screen.getByRole("dialog", { name: "Rename file" }), backdrop);
+    await expect.poll(openPopup).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("dialog", { name: "Rename file" }), backdrop);
+    await expect.poll(() => onClose.mock.calls.length).toBe(1);
   });
 });

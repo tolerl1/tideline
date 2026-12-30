@@ -1268,3 +1268,5 @@ the agent for the owner to review.
   itself, so the machine's speed doesn't matter. (agent's call)
 - D-613 The PR that steadies those tests leaves alone what a typed field shows when the app confirms an older text or
   range after a newer one was reported; the tests check what they did before. (user)
+- D-614 With a menu, popover or calendar open in a sheet, a click on the backdrop closes only that, as Escape
+  and the table's Actions menu do (D-407). (user)

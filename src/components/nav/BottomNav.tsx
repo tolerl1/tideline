@@ -1,5 +1,4 @@
 import {
-  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -12,7 +11,7 @@ import { Button } from "../button/Button.js";
 import { withClass } from "../class-name.js";
 import { addFloating } from "../floating.js";
 import { Icon } from "../icon/Icon.js";
-import { setRef } from "../set-ref.js";
+import { useMergedRef } from "../set-ref.js";
 import { Sheet } from "../sheet/Sheet.js";
 import {
   NavContent,
@@ -69,13 +68,7 @@ export function BottomNav({
 }: BottomNavProps): ReactNode {
   const [open, setOpen] = useState(false);
   const bar = useRef<HTMLElement | null>(null);
-  const setBar = useCallback(
-    (element: HTMLElement | null) => {
-      bar.current = element;
-      setRef(ref, element);
-    },
-    [ref],
-  );
+  const setBar = useMergedRef(bar, ref);
   // So a table's capsule pager floats above it (D-455).
   useLayoutEffect(() => (bar.current === null ? undefined : addFloating("bar", bar.current)), []);
 

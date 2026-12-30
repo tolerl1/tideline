@@ -423,6 +423,28 @@ function Checklist(): React.ReactNode {
 }
 
 describe("edge cases", () => {
+  it("starts on the first control that shows in Safari 17.0 to 17.3, which has no checkVisibility", async () => {
+    const own = Object.getOwnPropertyDescriptor(Element.prototype, "checkVisibility");
+    if (own === undefined) {
+      throw new Error("no checkVisibility to take away");
+    }
+    Reflect.deleteProperty(Element.prototype, "checkVisibility");
+    try {
+      await render(
+        <Popover label="Filter Trail">
+          <button type="button" style={{ display: "none" }}>
+            Hidden
+          </button>
+          <button type="button">Clear</button>
+        </Popover>,
+      );
+      await openIt();
+      expect(focused()).toBe("Clear");
+    } finally {
+      Object.defineProperty(Element.prototype, "checkVisibility", own);
+    }
+  });
+
   it("closes when it's disabled while open", async () => {
     const screen = await render(<Popover label="Filter Trail">{TEXT_FILTER}</Popover>);
     await openIt();

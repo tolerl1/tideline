@@ -20,6 +20,7 @@ import { GROUPS, TABS } from "../../test/nav-fixtures.js";
 import { DataTable } from "../index.js";
 import { Alert } from "./alert/Alert.js";
 import { Button } from "./button/Button.js";
+import { Calendar } from "./calendar/Calendar.js";
 import { ChoiceChip } from "./chips/ChoiceChip.js";
 import { PickerChip } from "./chips/PickerChip.js";
 import { SegmentedControl } from "./chips/SegmentedControl.js";
@@ -235,6 +236,14 @@ function DetailsTable({ loading = false }: { loading?: boolean }): React.ReactNo
     </div>
   );
 }
+
+const stackedLook = (row: Element) => (): Record<string, string> => ({
+  row: getComputedStyle(row).backgroundColor === "rgba(0, 0, 0, 0)" ? "none" : colorsOf(row).fill,
+  quiet: colorsOf(findIn(".tl-data-table__secondary", row)).text,
+  icon: colorsOf(findIn(".tl-data-table__stacked-icon", row)).text,
+  box: colorsOf(findIn(".tl-data-table__stacked-check", row)).fill,
+  outline: paint(getComputedStyle(row).outlineColor).join(),
+});
 
 describe.skipIf(!isChromium)("in high-contrast mode", () => {
   it("chosen chips and options use the system's selection colors, unlike the others", async () => {
@@ -773,6 +782,87 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
     ]);
     const dot = findIn(".tl-data-table__filter-dot");
     expect(edge(dot)).toEqual(["solid", "shown"]);
+  });
+
+  it("a data table's filter button shows its press, on or off", async () => {
+    await render(
+      <DataTable
+        label="Trails"
+        columns={[
+          { key: "trail", label: "Trail" },
+          { key: "status", label: "Status", type: "options", options: [{ value: "open" }] },
+        ]}
+        rows={[{ id: "cedar", trail: "Cedar Hollow", status: "open" }]}
+        rowKey={(row) => row.id}
+        loadingLabel="Loading trails"
+        empty={{ title: "No trails yet" }}
+        defaultFilters={{ status: { values: ["open"] } }}
+        onFiltersChange={() => {}}
+      />,
+    );
+    const buttons = [...document.querySelectorAll(".tl-data-table__filter")];
+    expect(buttons.map((each) => each.hasAttribute("data-on"))).toEqual([false, true]);
+    const pressed = await sequentially(buttons, async (each) =>
+      whileForced(each, ["active"], () => colorsOf(each)),
+    );
+    const press = { fill: systemColor("Highlight"), text: systemColor("HighlightText") };
+    expect(pressed).toEqual([press, press]);
+  });
+
+  it("a chosen day that can't be picked is gray on the page's own fill, with an edge", async () => {
+    await render(<Calendar value="2026-12-10" min="2026-12-15" today="2026-12-28" />);
+    const day = findIn('.tl-calendar__day[data-day="2026-12-10"]');
+    expect(day.matches(":disabled[data-chosen]")).toBe(true);
+    expect(colorsOf(day)).toEqual({ fill: systemColor("Canvas"), text: systemColor("GrayText") });
+    const edge = getComputedStyle(day);
+    expect([edge.borderTopStyle, paint(edge.borderTopColor).join()]).toEqual([
+      "solid",
+      systemColor("GrayText"),
+    ]);
+  });
+
+  it("a stacked row's quiet text and box stay readable while it's hovered or pressed", async () => {
+    await render(
+      <div style={{ inlineSize: 360 }}>
+        <DataTable
+          label="Trails"
+          columns={[
+            { key: "trail", label: "Trail" },
+            { key: "region", label: "Region" },
+          ]}
+          stacked={{ secondary: ["region"], icon: () => "★" }}
+          rows={[
+            { id: "cedar", trail: "Cedar Hollow", region: "Foothills" },
+            { id: "otter", trail: "Otter Bend", region: "Foothills" },
+          ]}
+          rowKey={(row) => row.id}
+          loadingLabel="Loading trails"
+          empty={{ title: "No trails yet" }}
+          selected={["cedar"]}
+          onSelectionChange={() => {}}
+        />
+      </div>,
+    );
+    const highlight = systemColor("Highlight");
+    const inverse = systemColor("HighlightText");
+    const ticked = findIn('[data-key="cedar"]');
+    const other = findIn('[data-key="otter"]');
+    expect(await whileForced(other, ["hover"], stackedLook(other))).toMatchObject({
+      row: highlight,
+      quiet: inverse,
+      icon: inverse,
+    });
+    // Hovered, a ticked row stays as it was: its outline and box say it's ticked.
+    const rest = stackedLook(ticked)();
+    expect(rest).toMatchObject({ box: highlight });
+    expect(await whileForced(ticked, ["hover"], stackedLook(ticked))).toEqual(rest);
+    expect(await whileForced(ticked, ["hover", "active"], stackedLook(ticked))).toEqual({
+      row: highlight,
+      quiet: inverse,
+      icon: inverse,
+      box: inverse,
+      outline: inverse,
+    });
   });
 
   it("a data table's View button keeps its edge", async () => {

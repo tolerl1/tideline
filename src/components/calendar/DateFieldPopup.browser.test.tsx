@@ -772,3 +772,41 @@ describe.runIf(isChromium)("high-contrast mode (AC-28)", () => {
     expect(paint(edge.borderTopColor).join()).not.toBe(systemColor("Canvas"));
   });
 });
+
+describe.skipIf(isIphone)("switched off while its calendar is open", () => {
+  it.each([
+    ["disabled", { disabled: true }, false],
+    ["read-only", { readOnly: true }, true],
+  ])("%s, it closes and takes no day", async (_, off, keepsFocus) => {
+    const onChange = vi.fn<(day: string) => void>();
+    const draw = (props: DateFieldProps): React.ReactNode => (
+      <DateField aria-label="Due" today={TODAY} onChange={onChange} {...props} />
+    );
+    const screen = await render(draw({}));
+    field().focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await focusInside(popupOf);
+    await screen.rerender(draw(off));
+    await expect.poll(() => isOpen()).toBe(false);
+    expect(document.activeElement === field()).toBe(keepsFocus);
+    expect(onChange).not.toHaveBeenCalled();
+    // Back on, it doesn't open by itself.
+    await screen.rerender(draw({}));
+    await pause();
+    expect(isOpen()).toBe(false);
+  });
+});
+
+describe.skipIf(isIphone)("a click on a sheet's backdrop with the calendar open (D-614)", () => {
+  it("closes only the calendar, and the next one the sheet", async () => {
+    const onClose = vi.fn<() => void>();
+    const screen = await render(<InASheet onClose={onClose} />);
+    await openIt();
+    const sheet = screen.getByRole("dialog", { name: "New task" });
+    await userEvent.click(sheet, { position: { x: -20, y: 20 } });
+    await expect.poll(() => isOpen()).toBe(false);
+    expect(onClose).not.toHaveBeenCalled();
+    await userEvent.click(sheet, { position: { x: -20, y: 20 } });
+    await expect.poll(() => onClose.mock.calls.length).toBe(1);
+  });
+});

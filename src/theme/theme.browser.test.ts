@@ -4,7 +4,7 @@ import { setMedia } from "../../test/emulate.js";
 import { act, createElement, type ReactNode } from "react";
 import { createRoot, hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import bootScriptUrl from "./theme-boot.js?url";
 import { useTheme } from "./react.js";
 import {
@@ -15,6 +15,7 @@ import {
   readTheme,
   setTheme,
   startTheme,
+  subscribeTheme,
   type ThemeChoice,
   type ThemeStorage,
 } from "./theme.js";
@@ -228,6 +229,30 @@ describe("setTheme", () => {
     expect(container.innerHTML).toBe('<button aria-pressed="true">dark</button>');
     await act(async () => app?.unmount());
     container.remove();
+  });
+
+  it("tells every subscriber when starting again shows another choice, and only then", () => {
+    const light = memoryStorage('{"mode":"light","palette":"puget-sound"}');
+    stop = startTheme({ storage: light });
+    const heard = vi.fn<() => void>();
+    const unsubscribe = subscribeTheme(heard);
+    stop = startTheme({ storage: light });
+    expect(heard).not.toHaveBeenCalled();
+    stop = startTheme({ storage: memoryStorage('{"mode":"dark","palette":"puget-sound"}') });
+    expect(heard).toHaveBeenCalledTimes(1);
+    unsubscribe();
+  });
+
+  it("an older start's stop leaves a newer one to be replaced as usual", async () => {
+    const older = startTheme({ storage: memoryStorage() });
+    const newer = startTheme({ storage: memoryStorage() });
+    older();
+    stop = startTheme({ storage: memoryStorage() });
+    stop();
+    await emulateDevice("dark");
+    await new Promise((done) => setTimeout(done, 100));
+    expect(root.dataset["theme"]).toBe("light");
+    newer();
   });
 
   it("uses the app's storage key", () => {

@@ -89,6 +89,10 @@ export function BottomNav({
   }, [open]);
 
   const pages = groups.flatMap((group) => group.items);
+  // The sheet goes with its pages, so it mustn't open by itself when some come back.
+  if (open && pages.length === 0) {
+    setOpen(false);
+  }
   const onMorePage =
     pages.some((page) => page.href === current) && !items.some((item) => item.href === current);
 

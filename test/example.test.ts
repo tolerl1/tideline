@@ -8,12 +8,13 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  rmSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { isDeepStrictEqual } from "node:util";
 import { delimiter, join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { inDateFilter } from "../examples/basic/src/dates.js";
 import { latestOnly } from "../examples/basic/src/latest.js";
 
@@ -202,6 +203,38 @@ describe("the example's fake server", () => {
   });
 });
 
+/** What this checks of the example's server: its types need the example's own install. */
+interface ExampleServer {
+  failNextRequest: (onFailed: (() => void) | null) => void;
+  fetchSummary: (project: string | null, signal?: AbortSignal) => Promise<unknown>;
+}
+
+describe("the example's failing request", () => {
+  it("is the next one still wanted, not one given up at once, as StrictMode's first is", async () => {
+    const path = "../examples/basic/src/server.ts";
+    const server: ExampleServer = await import(path);
+    let failed = 0;
+    server.failNextRequest(() => {
+      failed += 1;
+    });
+    const stop = new AbortController();
+    const first = server.fetchSummary(null, stop.signal);
+    stop.abort();
+    const second = server.fetchSummary(null, new AbortController().signal);
+    await expect(first).rejects.toMatchObject({ name: "AbortError" });
+    await expect(second).rejects.toThrow("The server didn't answer.");
+    expect(failed).toBe(1);
+    await expect(server.fetchSummary(null)).resolves.toBeDefined();
+  });
+});
+
+const dirs: string[] = [];
+afterEach(() => {
+  for (const dir of dirs.splice(0)) {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 /**
  * Runs a copy of the build script in a stand-in repo, with stand-in `pnpm` and `tar` that log their
  * calls and fail on the call whose words contain `failOn`.
@@ -211,6 +244,7 @@ function runBuildScript(
   failOn = "",
 ): { status: number | null; calls: string[]; stderr: string } {
   const dir = mkdtempSync(join(tmpdir(), "tideline-example-script-"));
+  dirs.push(dir);
   const bin = join(dir, "bin");
   const repo = join(dir, "repo");
   const log = join(dir, "log");

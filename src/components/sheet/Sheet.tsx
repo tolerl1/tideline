@@ -9,6 +9,7 @@ import {
   type ReactNode,
   type SyntheticEvent,
 } from "react";
+import { hasContent } from "../has-content.js";
 import { moveFocus, quietFocus, useLastInput } from "../focus.js";
 import { Button } from "../button/Button.js";
 import { withClass } from "../class-name.js";
@@ -167,9 +168,9 @@ export function Sheet({
     return () => window.removeEventListener("pointerdown", onPress, { capture: true });
   }, [open]);
 
-  const hasDescription = description !== undefined && description !== null && description !== false;
+  const hasDescription = hasContent(description);
   const end = placement === "end";
-  const hasActions = actions !== undefined && actions !== null;
+  const hasActions = hasContent(actions);
   // Again when the parts it watches come or go.
   useEffect(() => {
     const element = dialog.current;
@@ -254,9 +255,7 @@ export function Sheet({
           {description}
         </p>
       ) : null}
-      {children !== undefined && children !== null ? (
-        <div className="tl-sheet__body">{children}</div>
-      ) : null}
+      {hasContent(children) ? <div className="tl-sheet__body">{children}</div> : null}
       {hasActions ? <div className="tl-sheet__actions">{actions}</div> : null}
     </dialog>
   );

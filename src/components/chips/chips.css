@@ -206,6 +206,21 @@
     forced-color-adjust: none;
   }
 
+  /* Disabled: the system's gray says it, not a dimmed highlight. */
+  .tl-picker-chip:disabled,
+  .tl-choice-chip:disabled,
+  .tl-segmented__option:disabled {
+    opacity: 1;
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  .tl-choice-chip[aria-pressed="true"]:disabled,
+  .tl-segmented__option[aria-pressed="true"]:disabled {
+    background-color: GrayText;
+    color: Canvas;
+  }
+
   .tl-picker-chip:active:not(:disabled),
   .tl-choice-chip:active:not(:disabled),
   .tl-segmented__option:active:not([aria-pressed="true"], :disabled) {

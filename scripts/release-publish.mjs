@@ -58,11 +58,11 @@ function publishedFrom(name) {
   return gitHead;
 }
 
-/** The newest vX.Y.Z tag this commit includes. */
+/** The newest vX.Y.Z tag this commit includes, other than this version's own: someone may have tagged it by hand. */
 function lastTag(commit) {
   const last = run("git", ["tag", "--merged", commit, "--sort=-version:refname"])
     .split("\n")
-    .find((name) => /^v\d+\.\d+\.\d+$/.test(name));
+    .find((name) => /^v\d+\.\d+\.\d+$/.test(name) && name !== tag);
   if (!last) {
     throw new Error("There's no version tag yet. The first version is published by hand.");
   }

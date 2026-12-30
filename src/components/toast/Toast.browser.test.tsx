@@ -314,6 +314,24 @@ describe("Toast", () => {
     }
   });
 
+  it("starts the count again when only its duration changes", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    try {
+      const onDismiss = vi.fn<() => void>();
+      const message = { text: "Saved" };
+      const screen = await render(
+        <Toast message={message} duration={10_000} onDismiss={onDismiss} />,
+      );
+      await screen.rerender(<Toast message={message} duration={2000} onDismiss={onDismiss} />);
+      vi.advanceTimersByTime(1999);
+      expect(onDismiss).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1);
+      expect(onDismiss).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("pauses while hovered, and resumes with the time left", async () => {
     const onDismiss = vi.fn<() => void>();
     const screen = await render(<Messages initial={MOVED} duration={3000} onDismiss={onDismiss} />);

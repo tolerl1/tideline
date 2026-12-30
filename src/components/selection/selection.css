@@ -276,6 +276,38 @@
     background-color: HighlightText;
   }
 
+  /* Disabled: the system's gray says it, not a dimmed highlight. */
+  .tl-selection:has(> :disabled) {
+    opacity: 1;
+  }
+
+  .tl-selection:has(> :disabled),
+  .tl-selection:has(> :disabled) > .tl-selection__text,
+  .tl-selection:has(> :disabled) .tl-selection__hint {
+    color: GrayText;
+  }
+
+  .tl-selection > :is(.tl-checkbox, .tl-radio, .tl-switch):disabled {
+    border-color: GrayText;
+  }
+
+  .tl-selection > .tl-switch:disabled::before {
+    background-color: GrayText;
+  }
+
+  .tl-selection
+    > :is(.tl-checkbox, .tl-radio, .tl-switch):is(:checked, .tl-checkbox:indeterminate):disabled {
+    background-color: GrayText;
+  }
+
+  .tl-selection
+    > :is(.tl-checkbox, .tl-radio, .tl-switch):is(
+      :checked,
+      .tl-checkbox:indeterminate
+    ):disabled::before {
+    background-color: Canvas;
+  }
+
   .tl-selection:active > :is(.tl-checkbox, .tl-radio, .tl-switch):not(:disabled) {
     background-color: Highlight;
     forced-color-adjust: none;

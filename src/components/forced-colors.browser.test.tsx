@@ -809,6 +809,32 @@ describe.skipIf(!isChromium)("in high-contrast mode", () => {
     expect(pressed).toEqual([press, press]);
   });
 
+  it("a disabled control says so in the system's gray, chosen or not", async () => {
+    await render(
+      <>
+        <Checkbox label="Send updates" checked disabled onChange={() => {}} />
+        <Switch label="Send photos" checked disabled onChange={() => {}} />
+        <ChoiceChip pressed disabled onPressedChange={() => {}}>
+          Mornings
+        </ChoiceChip>
+        <ChoiceChip pressed={false} disabled onPressedChange={() => {}}>
+          Evenings
+        </ChoiceChip>
+      </>,
+    );
+    const [gray, canvas] = [systemColor("GrayText"), systemColor("Canvas")];
+    for (const box of document.querySelectorAll("input")) {
+      expect(colorsOf(box).fill).toBe(gray);
+      expect(colorsOf(box, "::before").fill).toBe(canvas);
+      const row = findIn(".tl-selection:has(:disabled)");
+      expect([getComputedStyle(row).opacity, colorsOf(row).text]).toEqual(["1", gray]);
+    }
+    const [on, off] = [...document.querySelectorAll(".tl-choice-chip")];
+    expect(on === undefined ? null : colorsOf(on)).toEqual({ fill: gray, text: canvas });
+    expect(off === undefined ? null : colorsOf(off).text).toBe(gray);
+    expect(off === undefined ? null : getComputedStyle(off).opacity).toBe("1");
+  });
+
   it("a chosen day that can't be picked is gray on the page's own fill, with an edge", async () => {
     await render(<Calendar value="2026-12-10" min="2026-12-15" today="2026-12-28" />);
     const day = findIn('.tl-calendar__day[data-day="2026-12-10"]');

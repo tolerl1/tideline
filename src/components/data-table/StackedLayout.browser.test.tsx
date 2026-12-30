@@ -429,6 +429,21 @@ describe("groups", () => {
     expect(headings()[2]).not.toContain("2026");
   });
 
+  it("keeps a focused row clear of its group's stuck heading", async () => {
+    await render(<Boxed groupBy="status" rows={MANY} total={60} footer="scroll" maxHeight={300} />);
+    query(".tl-data-table__scroll").scrollTop = 900;
+    stackedRows()[20]!.focus();
+    await userEvent.keyboard("{ArrowUp}".repeat(8));
+    await expect.poll(() => document.activeElement).toBe(stackedRows()[12]);
+    const heading = query(".tl-data-table__group-heading");
+    await expect
+      .poll(
+        () =>
+          stackedRows()[12]!.getBoundingClientRect().top - heading.getBoundingClientRect().bottom,
+      )
+      .toBeGreaterThanOrEqual(-0.5);
+  });
+
   it("puts unreadable dates and empty values under Other", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(2026, 11, 18, 12));
@@ -3556,7 +3571,30 @@ const FailedLoad = (): React.ReactNode => {
   );
 };
 
+/** One chosen row, and an action for it. */
+const OneChosen = ({ width }: { width: number }): React.ReactNode => (
+  <Boxed
+    width={width}
+    selected={["t1"]}
+    onSelectionChange={() => {}}
+    selectionActions={[{ label: "Archive", onSelect: () => {} }]}
+  />
+);
+
 describe("focus when its button goes", () => {
+  it("goes to select mode's checkbox when a wide table with focus in its bar turns narrow", async () => {
+    await page.viewport(1000, 800);
+    const screen = await render(<OneChosen width={900} />);
+    const action = screen.getByRole("button", { name: "Archive" }).element();
+    if (!(action instanceof HTMLElement)) {
+      throw new Error("no button");
+    }
+    action.focus();
+    await screen.rerender(<OneChosen width={400} />);
+    await expect.poll(() => selectBar()).not.toBeNull();
+    await expect.poll(() => document.activeElement).toBe(barCheck());
+  });
+
   it("goes to the last row when Try again asks for more rows", async () => {
     let asked = 0;
     await render(

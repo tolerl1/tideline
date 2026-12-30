@@ -3,7 +3,7 @@
 import "../../tokens.css";
 import "../../components.css";
 import { useState } from "react";
-import { page, userEvent } from "vitest/browser";
+import { commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { contrast, resolveToken } from "../../../test/color.js";
@@ -808,5 +808,39 @@ describe.skipIf(isIphone)("a click on a sheet's backdrop with the calendar open 
     expect(onClose).not.toHaveBeenCalled();
     await userEvent.click(sheet, { position: { x: -20, y: 20 } });
     await expect.poll(() => onClose.mock.calls.length).toBe(1);
+  });
+});
+
+describe.skipIf(isIphone)("a press dragged out of the box", () => {
+  it("doesn't leave the label's next click opening the calendar (D-588)", async () => {
+    await page.viewport(800, 600);
+    await render(
+      <div style={{ padding: 100, inlineSize: 240 }}>
+        <Field label="Due">
+          <DateField today={TODAY} />
+        </Field>
+      </div>,
+    );
+    const box = field().getBoundingClientRect();
+    await commands.moveMouse(box.left + 20, box.top + box.height / 2);
+    await commands.pressMouse();
+    await commands.glideMouse(600, 500);
+    await commands.liftMouse();
+    await userEvent.click(page.getByText("Due", { exact: true }));
+    await expect.poll(() => document.activeElement).toBe(field());
+    await pause();
+    expect(isOpen()).toBe(false);
+  });
+});
+
+describe.skipIf(isIphone)("a window made smaller with the calendar open", () => {
+  it("keeps the whole calendar in the window", async () => {
+    await page.viewport(1000, 700);
+    await placed({ top: "150px", left: "20px" });
+    const before = await openIt();
+    expect(before.top).toBeGreaterThan(fieldBox().bottom);
+    await page.viewport(1000, 360);
+    await expect.poll(() => popupOf().getBoundingClientRect().bottom).toBeLessThanOrEqual(360);
+    expect(popupOf().getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
   });
 });

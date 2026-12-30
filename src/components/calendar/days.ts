@@ -177,6 +177,24 @@ export function deviceToday(): string {
   return dayText(now.getFullYear(), now.getMonth() + 1, now.getDate());
 }
 
+/** Each locale asked for, and the one its dates are written in. */
+const locales = new Map<string, string>();
+
+/** The locale, or English for one that isn't written as a language tag, such as "en_US". */
+function localeOf(locale: string): string {
+  let found = locales.get(locale);
+  if (found === undefined) {
+    try {
+      Intl.getCanonicalLocales(locale);
+      found = locale;
+    } catch {
+      found = "en-US";
+    }
+    locales.set(locale, found);
+  }
+  return found;
+}
+
 /** The formats a locale's names come from. Making one is slow, so each is kept. */
 const formats = new Map<string, Intl.DateTimeFormat>();
 
@@ -186,7 +204,11 @@ function format(locale: string, options: Intl.DateTimeFormatOptions): Intl.DateT
   if (made === undefined) {
     // The moments are UTC days, so the names are asked for in UTC too. And the days are this calendar's,
     // whichever one the locale would use by itself (Thai's years, Persian's months).
-    made = new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC", calendar: "gregory" });
+    made = new Intl.DateTimeFormat(localeOf(locale), {
+      ...options,
+      timeZone: "UTC",
+      calendar: "gregory",
+    });
     formats.set(key, made);
   }
   return made;
@@ -229,7 +251,7 @@ export function weekdayNames(
   // 2023-01-01 was a Sunday.
   const sunday = "2023-01-01";
   // English's three letters don't fit a 28px column beside their neighbors as well as its two do.
-  const english = /^en\b/i.test(locale);
+  const english = /^en\b/i.test(localeOf(locale));
   return Array.from({ length: 7 }, (_each, index) => {
     const day = moment(addDays(sunday, (weekStartsOn + index) % 7));
     const short = format(locale, { weekday: "short" }).format(day).replace(/\.$/, "");

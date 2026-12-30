@@ -144,28 +144,27 @@ export function Overview({
   const hideChip = useRef<HTMLButtonElement>(null);
   // The day the "Due on" calendar shows tasks for: the example's own today at first.
   const [dueDay, setDueDay] = useState(TODAY);
-  const [dueOn, setDueOn] = useState<{ day: string; tasks: Task[] } | null>(null);
+  const [dueOn, setDueOn] = useState<{ day: string; project: string; tasks: Task[] } | null>(null);
 
   useEffect(() => {
-    let current = true;
+    const stop = new AbortController();
+    const { signal } = stop;
     // The figures on screen stay until the new ones arrive: placeholders are for a first load.
     setFailed(false);
-    fetchSummary(project === ALL ? null : project).then(
+    fetchSummary(project === ALL ? null : project, signal).then(
       (next) => {
-        if (current) {
+        if (!signal.aborted) {
           setSummary(next);
         }
       },
       () => {
-        if (current) {
+        if (!signal.aborted) {
           setSummary(null);
           setFailed(true);
         }
       },
     );
-    return () => {
-      current = false;
-    };
+    return () => stop.abort();
   }, [project, shell.version, retries]);
 
   // After the figures' own request, so it's theirs that "Make the next request fail" fails.
@@ -173,24 +172,23 @@ export function Overview({
     if (dueDay === "") {
       return undefined;
     }
-    let current = true;
-    fetchDueOn(dueDay, project === ALL ? null : project).then(
+    const stop = new AbortController();
+    const { signal } = stop;
+    fetchDueOn(dueDay, project === ALL ? null : project, signal).then(
       (tasks) => {
-        if (current) {
-          setDueOn({ day: dueDay, tasks });
+        if (!signal.aborted) {
+          setDueOn({ day: dueDay, project, tasks });
         }
       },
       // As the figures do: the alert, and its "Try again" asks for both.
       () => {
-        if (current) {
+        if (!signal.aborted) {
           setSummary(null);
           setFailed(true);
         }
       },
     );
-    return () => {
-      current = false;
-    };
+    return () => stop.abort();
   }, [dueDay, project, shell.version, retries]);
 
   // The card first shows with its day's tasks; a day taken away before then has none to wait for.
@@ -302,7 +300,12 @@ export function Overview({
                         onChange={setDueDay}
                       />
                       {/* The last day's tasks stay until the picked day's arrive, as the figures do. */}
-                      <div aria-live="polite" aria-busy={dueDay !== "" && dueOn?.day !== dueDay}>
+                      <div
+                        aria-live="polite"
+                        aria-busy={
+                          dueDay !== "" && (dueOn?.day !== dueDay || dueOn.project !== project)
+                        }
+                      >
                         <DueOn
                           day={dueDay === "" ? "" : (dueOn?.day ?? "")}
                           tasks={dueOn?.tasks ?? []}

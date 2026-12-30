@@ -394,21 +394,29 @@ function OwnField({
     early();
   }, []);
 
-  // A form's reset puts back the first day, and drops what was typed.
+  // A form's reset puts back the first day, and drops what was typed. Heard on the way down, where an
+  // app's handler can't stop it, and acted on once every handler has had its chance to refuse it.
   useEffect(() => {
-    const stop = new AbortController();
-    document.addEventListener(
-      "reset",
-      (event) => {
-        if (event.target === field.current?.form && !event.defaultPrevented) {
+    const top = field.current?.getRootNode();
+    let timer = 0;
+    const reset = (event: Event): void => {
+      if (event.target !== field.current?.form) {
+        return;
+      }
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (!event.defaultPrevented) {
           setDraft(null);
           setProblem(null);
           setOwn(isDay(defaultValue) ? defaultValue : "");
         }
-      },
-      { signal: stop.signal },
-    );
-    return () => stop.abort();
+      });
+    };
+    top?.addEventListener("reset", reset, true);
+    return () => {
+      window.clearTimeout(timer);
+      top?.removeEventListener("reset", reset, true);
+    };
   }, [defaultValue]);
 
   const shut = (): void => {
@@ -484,6 +492,15 @@ function OwnField({
       });
     }
 
+    // Chosen once per opening, so it doesn't jump between months, but a window of another size may
+    // have no room left on that side.
+    window.addEventListener(
+      "resize",
+      () => {
+        side.current = null;
+      },
+      { capture: true, signal },
+    );
     const stopMoves = onScreenMoves(settle);
     // A month with more weeks is taller.
     const sized = new ResizeObserver(() => settle());
@@ -592,8 +609,16 @@ function OwnField({
     }
   };
 
-  /** Set by a press in the box: only a click that began there opens the calendar, not a label's. */
+  /** Whether the last press was in the box: only its click opens the calendar, not a label's (D-588). */
   const pressed = useRef(false);
+  useEffect(() => {
+    // Every press on the page: one that's dragged out of the box ends with no click to tell of it.
+    const onPress = (event: Event): void => {
+      pressed.current = field.current !== null && event.composedPath().includes(field.current);
+    };
+    window.addEventListener("pointerdown", onPress, { capture: true });
+    return () => window.removeEventListener("pointerdown", onPress, { capture: true });
+  }, []);
 
   const merged = useMergedRef(field, ref);
 
@@ -632,10 +657,6 @@ function OwnField({
         form={form}
         disabled={disabled}
         readOnly={readOnly}
-        onPointerDown={(event) => {
-          rest.onPointerDown?.(event);
-          pressed.current = true;
-        }}
         placeholder={placeholder}
         value={draft ?? shown}
         aria-describedby={described === "" ? undefined : described}

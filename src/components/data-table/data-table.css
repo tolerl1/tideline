@@ -345,7 +345,7 @@
   scroll-padding-block-start: var(--tl-data-table-head, 2.75rem);
 }
 
-.tl-data-table[data-scrolls] .tl-data-table__heading {
+.tl-data-table[data-scrolls] thead :is(.tl-data-table__heading, .tl-data-table__filler) {
   position: sticky;
   inset-block-start: 0;
   z-index: 1;
@@ -444,11 +444,11 @@ thead .tl-data-table__filler {
 }
 
 /* Stuck headings stay over the pinned cells, and the pinned headings over both (D-333). */
-.tl-data-table[data-scrolls] .tl-data-table__heading {
+.tl-data-table[data-scrolls] thead :is(.tl-data-table__heading, .tl-data-table__filler) {
   z-index: 2;
 }
 
-.tl-data-table[data-scrolls] .tl-data-table__heading[data-pinned] {
+.tl-data-table[data-scrolls] thead .tl-data-table__heading[data-pinned] {
   inset-block-start: 0;
   z-index: 3;
 }

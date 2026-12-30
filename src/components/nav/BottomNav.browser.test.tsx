@@ -98,6 +98,18 @@ describe("BottomNav", () => {
     await expect.element(screen.getByRole("button")).not.toBeInTheDocument();
   });
 
+  it("keeps the More sheet closed when its pages go while it's open, then come back", async () => {
+    const screen = await render(<BottomNav items={TABS} groups={GROUPS} />);
+    await openMore(screen);
+    await screen.rerender(<BottomNav items={TABS} groups={[]} />);
+    await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
+    await screen.rerender(<BottomNav items={TABS} groups={GROUPS} />);
+    await expect
+      .element(screen.getByRole("button", { name: "More" }))
+      .toHaveAttribute("aria-expanded", "false");
+    expect(document.querySelector("dialog[open]")).toBeNull();
+  });
+
   it("shows at 760px and narrower, and is out of reach at 761px", async () => {
     await page.viewport(760, 800);
     const screen = await render(<BottomNav items={TABS} groups={GROUPS} />);

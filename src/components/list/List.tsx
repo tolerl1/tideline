@@ -15,7 +15,8 @@ export interface ListProps extends ComponentPropsWithRef<"ul"> {
  */
 export function List({ className, children, ...rest }: ListProps): ReactNode {
   return (
-    <ul {...rest} className={withClass("tl-list", className)}>
+    // Safari drops a list's role when it has no bullets, so say it.
+    <ul role="list" {...rest} className={withClass("tl-list", className)}>
       {children}
     </ul>
   );

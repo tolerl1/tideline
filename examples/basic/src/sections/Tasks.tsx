@@ -27,10 +27,15 @@ const startHere = (field: HTMLInputElement | null): void => field?.setAttribute(
 function NewTaskSheet({
   open,
   onClose,
+  failed,
+  setFailed,
   shell,
 }: {
   open: boolean;
   onClose: () => void;
+  /** Whether the last save failed: the page says so too, for a sheet closed before it did. */
+  failed: boolean;
+  setFailed: (failed: boolean) => void;
   shell: Shell;
 }) {
   const [title, setTitle] = useState("");
@@ -39,13 +44,12 @@ function NewTaskSheet({
   const [priority, setPriority] = useState<Priority>("Normal");
   const [due, setDue] = useState(dayFrom(7));
   const [error, setError] = useState<string | undefined>(undefined);
-  const [failed, setFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const dueField = useRef<HTMLInputElement>(null);
   /** Counts the times the form closed: a new Due field each time drops text that wasn't a date. */
   const [closed, setClosed] = useState(0);
 
-  const close = (): void => {
+  const finish = (): void => {
     setTitle("");
     setNotes("");
     setClosed((count) => count + 1);
@@ -53,6 +57,8 @@ function NewTaskSheet({
     setFailed(false);
     onClose();
   };
+  /** Closed while the task is being saved, the form keeps its answers, in case that fails. */
+  const close = saving ? onClose : finish;
 
   const save = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
@@ -76,7 +82,7 @@ function NewTaskSheet({
       return;
     }
     setSaving(false);
-    close();
+    finish();
     shell.changed();
     // Toasts wait for the sheet: this one shows once it has closed.
     shell.notify({ text: `Added "${title.trim()}".` });
@@ -200,6 +206,7 @@ export function Tasks({
   heading: RefObject<HTMLHeadingElement | null>;
 }) {
   const [adding, setAdding] = useState(false);
+  const [unsaved, setUnsaved] = useState(false);
   const [resetting, setResetting] = useState(false);
   return (
     <section className="example-section" aria-labelledby="tasks-heading">
@@ -257,6 +264,26 @@ export function Tasks({
           </Button>
         </div>
       </header>
+      {unsaved && !adding ? (
+        <Alert
+          tone="danger"
+          title="The task wasn't saved"
+          actions={
+            <Button
+              variant="outline"
+              onClick={() => {
+                // The button goes with the alert, so focus has a place to come back to.
+                heading.current?.focus();
+                setAdding(true);
+              }}
+            >
+              Open the task
+            </Button>
+          }
+        >
+          Your answers are still there. Try again in a moment.
+        </Alert>
+      ) : null}
       <TaskTable shell={shell} heading={heading} />
       <ResetTasks
         open={resetting}
@@ -268,7 +295,13 @@ export function Tasks({
           shell.notify({ text: "The sample tasks are back as they were." });
         }}
       />
-      <NewTaskSheet open={adding} onClose={() => setAdding(false)} shell={shell} />
+      <NewTaskSheet
+        open={adding}
+        onClose={() => setAdding(false)}
+        failed={unsaved}
+        setFailed={setUnsaved}
+        shell={shell}
+      />
     </section>
   );
 }

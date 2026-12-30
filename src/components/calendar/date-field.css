@@ -74,6 +74,12 @@
     inline-size: 100%;
   }
 
+  /* A horizontal field places its control in its second column: this one is inside a box that's there. */
+  .tl-field--horizontal > .tl-field > .tl-input-picker > .tl-input[data-date-field="pending"] {
+    grid-area: auto;
+    align-self: auto;
+  }
+
   /* Not while it has focus: a date being typed there shows, and the words make way for it. */
   .tl-input-picker[data-empty] > [data-date-field="pending"]:not(:focus) {
     color: transparent;

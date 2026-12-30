@@ -42,8 +42,12 @@ export interface Summary {
 }
 
 /** Fetches the tasks due on one day, for one project or all with `null`. */
-export async function fetchDueOn(day: string, project: string | null): Promise<Task[]> {
-  await roundTrip();
+export async function fetchDueOn(
+  day: string,
+  project: string | null,
+  signal?: AbortSignal,
+): Promise<Task[]> {
+  await roundTrip(signal);
   return tasks.filter((task) => task.due === day && (project === null || task.project === project));
 }
 
@@ -63,9 +67,12 @@ let failNext: (() => void) | null = null;
 
 /**
  * Waits 300–600 ms, like a network round trip, and fails if asked to. The request made next is the
- * one that fails, decided as it starts: one still waiting from before never takes the failure.
+ * one that fails, decided as it starts: one still waiting from before never takes the failure. Nor
+ * does one given up at once, as React's StrictMode does with the first of each page's in development.
  */
-async function roundTrip(): Promise<void> {
+async function roundTrip(signal?: AbortSignal): Promise<void> {
+  await Promise.resolve();
+  signal?.throwIfAborted();
   const failed = failNext;
   failNext = null;
   await new Promise((done) => setTimeout(done, 300 + Math.random() * 300));
@@ -111,8 +118,8 @@ export function failNextRequest(onFailed: (() => void) | null): void {
 }
 
 /** Fetches one page of tasks that match a query. */
-export async function fetchTasks(query: TaskQuery): Promise<TaskPage> {
-  await roundTrip();
+export async function fetchTasks(query: TaskQuery, signal?: AbortSignal): Promise<TaskPage> {
+  await roundTrip(signal);
   const matches = tasks.filter(
     (task) =>
       passes(task.title, { contains: query.search }) &&
@@ -144,8 +151,8 @@ export function taskCounts(): Counts {
 }
 
 /** Sums up the tasks of one project, or all with `null`. */
-export async function fetchSummary(project: string | null): Promise<Summary> {
-  await roundTrip();
+export async function fetchSummary(project: string | null, signal?: AbortSignal): Promise<Summary> {
+  await roundTrip(signal);
   const mine = tasks.filter((task) => project === null || task.project === project);
   const open = mine.filter((task) => task.status !== "Done");
   const due = (from: number, to: number) =>

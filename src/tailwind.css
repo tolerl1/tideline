@@ -10,8 +10,11 @@
  * emitting its own copies, several of which share tideline's names (--radius-sm, --text-xs).
  */
 
-/* dark: utilities follow data-theme, not the system setting. */
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+/*
+ * dark: utilities follow data-theme, not the system setting. As the tokens do, they follow the nearest
+ * one: a light section on a dark page is light, and a dark one inside that is dark again.
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *):not(:where([data-theme="dark"] [data-theme="light"], [data-theme="dark"] [data-theme="light"] *):not(:where([data-theme="dark"] [data-theme="light"] [data-theme="dark"], [data-theme="dark"] [data-theme="light"] [data-theme="dark"] *))));
 
 @theme inline reference {
   --color-background: var(--background);

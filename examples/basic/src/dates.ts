@@ -8,13 +8,13 @@
 const DAY = 24 * 60 * 60 * 1000;
 
 /** How many days back and ahead each preset reaches, today included. */
-const SPANS: Record<string, [back: number, ahead: number] | undefined> = {
-  last7: [6, 0],
-  last14: [13, 0],
-  last30: [29, 0],
-  next7: [0, 6],
-  next30: [0, 29],
-};
+const SPANS = new Map<string, [back: number, ahead: number]>([
+  ["last7", [6, 0]],
+  ["last14", [13, 0]],
+  ["last30", [29, 0]],
+  ["next7", [0, 6]],
+  ["next30", [0, 29]],
+]);
 
 /** Whether a value is a real day, `YYYY-MM-DD`. */
 export function isDay(text: unknown): text is string {
@@ -46,7 +46,7 @@ export function inDateFilter(
   if (filter.preset === "month") {
     return date.slice(0, 7) === today.slice(0, 7);
   }
-  const span = SPANS[filter.preset];
+  const span = SPANS.get(filter.preset);
   if (span === undefined) {
     return false;
   }

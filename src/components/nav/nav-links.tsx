@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import { hasContent } from "../has-content.js";
 
 /** One page in the navigation. */
 export interface NavItem {
@@ -83,7 +84,7 @@ export function NavLinks({
     if (group.items.length === 0) {
       return null;
     }
-    const hasHeading = group.heading !== undefined && group.heading !== null;
+    const hasHeading = hasContent(group.heading);
     const headingId = `${id}-${index}`;
     return (
       <div className="tl-nav-group" key={headingId}>

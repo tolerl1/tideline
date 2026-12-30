@@ -76,7 +76,7 @@ export function Toast({
   dismiss.current = onDismiss;
   const remaining = useRef(duration);
 
-  // Each new message gets the full time.
+  // Each new message gets the full time, and so does a new duration.
   useEffect(() => {
     remaining.current = duration;
   }, [message, duration]);
@@ -92,7 +92,7 @@ export function Toast({
       clearTimeout(timer);
       remaining.current = Math.max(0, remaining.current - (Date.now() - started));
     };
-  }, [message, paused]);
+  }, [message, duration, paused]);
 
   const action = message?.action;
   return (

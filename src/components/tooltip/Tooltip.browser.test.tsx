@@ -301,7 +301,7 @@ describe("with a keyboard", () => {
       ({ textContent }) => textContent === "Add stop",
     );
     button?.blur();
-    await userEvent.keyboard("{Shift}");
+    await userEvent.keyboard("{F2}");
     button?.focus({ focusVisible: true });
     await expect.poll(isOpen).toBe(true);
     expect(document.elementFromPoint(...middle(tip()))).toBe(tip());
@@ -412,7 +412,7 @@ async function placeAt(
       </Tooltip>
     </div>,
   );
-  await userEvent.keyboard("{Shift}");
+  await userEvent.keyboard("{F2}");
   const button = query("button", screen.container);
   button.focus({ focusVisible: true });
   await expect.poll(isOpen).toBe(true);
@@ -552,7 +552,7 @@ it("without anchor positioning, hides when a box inside a sheet scrolls", async 
         </div>
       </Sheet>,
     );
-    await userEvent.keyboard("{Shift}");
+    await userEvent.keyboard("{F2}");
     const button = query('[aria-label="Add"]');
     button.blur();
     button.focus({ focusVisible: true });
@@ -754,6 +754,23 @@ function CanBeDisabled(): React.ReactNode {
     </>
   );
 }
+
+it("stays away after a click, even with a modifier key pressed since", async () => {
+  await render(
+    <>
+      <button type="button">Elsewhere</button>
+      <Tooltip text="More options">
+        <Input aria-label="Name" />
+      </Tooltip>
+    </>,
+  );
+  await userEvent.click(page.getByRole("button", { name: "Elsewhere" }));
+  await userEvent.keyboard("{Shift}");
+  // A field always counts as focused by the keyboard.
+  query("input").focus();
+  await wait(200);
+  expect(isOpen()).toBe(false);
+});
 
 it("hides when its element is disabled while it shows", async () => {
   await render(<CanBeDisabled />);

@@ -2010,6 +2010,32 @@ describe("endless scroll", () => {
     expect(query("th").getBoundingClientRect().top).toBe(boxOf().getBoundingClientRect().top + 1);
   });
 
+  it("keeps the empty column's heading over the rows too, after a resize", async () => {
+    await render(<Trails footer="scroll" rows={MANY.slice(0, 50)} total={240} />);
+    await nudge("Region", "ArrowLeft", 5);
+    await scrollBox(600);
+    const filler = fillerOf()!;
+    expect(widthOf(filler)).toBeGreaterThan(20);
+    const { left, top, width, height } = filler.getBoundingClientRect();
+    expect(top).toBe(query("th").getBoundingClientRect().top);
+    expect(document.elementFromPoint(left + width / 2, top + height / 2)).toBe(filler);
+    expect(paint(getComputedStyle(filler).backgroundColor)).toEqual(resolveToken("card"));
+  });
+
+  it("asks afresh when rows are deleted back to where an old request stood", async () => {
+    const onLoadMore = vi.fn<LoadMore>(async () => new Promise<void>(() => {}));
+    const table = (rows: number): React.ReactNode => (
+      <Trails footer="scroll" rows={MANY.slice(0, rows)} total={240} onLoadMore={onLoadMore} />
+    );
+    const screen = await render(table(5));
+    await vi.waitFor(() => expect(onLoadMore).toHaveBeenCalledTimes(1));
+    await screen.rerender(table(30));
+    await endLeft();
+    expect(onLoadMore).toHaveBeenCalledTimes(1);
+    await screen.rerender(table(5));
+    await vi.waitFor(() => expect(onLoadMore).toHaveBeenCalledTimes(2));
+  });
+
   it("takes the app's height", async () => {
     const screen = await render(
       <Trails footer="scroll" rows={MANY.slice(0, 50)} total={240} maxHeight={300} />,
@@ -4988,6 +5014,13 @@ const cutOff = (): boolean[] =>
     return text.scrollWidth > text.clientWidth;
   });
 
+/** The sample trails in a box this wide. */
+const InABox = ({ width }: { width: number }): React.ReactNode => (
+  <div style={{ inlineSize: width }}>
+    <Trails />
+  </div>
+);
+
 describe("resizing", () => {
   beforeEach(async () => {
     localStorage.clear();
@@ -5081,11 +5114,44 @@ describe("resizing", () => {
     await drag("Region", 50, false);
     // The last move may not be drawn yet while the button is still down.
     await vi.waitFor(() => expect(widthOf(headingOf("Region"))).toBe(start + 50));
-    handleOf("Region").dispatchEvent(new PointerEvent("pointercancel", { bubbles: true }));
+    handleOf("Region").dispatchEvent(
+      new PointerEvent("pointercancel", { bubbles: true, pointerId: 1 }),
+    );
     await commands.liftMouse();
     await vi.waitFor(() => expect(widthOf(headingOf("Region"))).toBe(start));
     expect(fillerOf()).toBeNull();
     expect(onViewChange).not.toHaveBeenCalled();
+  });
+
+  it.skipIf(!dragsByMouse)("a drag whose pointer is taken away puts the width back", async () => {
+    const onViewChange = vi.fn<OnView>();
+    await render(<Trails onViewChange={onViewChange} />);
+    const start = widthOf(headingOf("Region"));
+    await drag("Region", 50, false);
+    await vi.waitFor(() => expect(widthOf(headingOf("Region"))).toBe(start + 50));
+    const handle = handleOf("Region");
+    // Another pointer's moves and lift aren't this drag's.
+    for (const type of ["pointermove", "pointerup"]) {
+      handle.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 99, clientX: 0 }));
+    }
+    await settle();
+    expect(widthOf(headingOf("Region"))).toBe(start + 50);
+    handle.dispatchEvent(new PointerEvent("lostpointercapture", { bubbles: true, pointerId: 1 }));
+    await vi.waitFor(() => expect(widthOf(headingOf("Region"))).toBe(start));
+    await commands.liftMouse();
+    expect(onViewChange).not.toHaveBeenCalled();
+  });
+
+  it.skipIf(!dragsByMouse)("a table that stacks in the middle of a drag drops it", async () => {
+    const screen = await render(<InABox width={900} />);
+    const start = columnWidths();
+    await drag("Region", 50, false);
+    await vi.waitFor(() => expect(columnWidths()).not.toEqual(start));
+    await screen.rerender(<InABox width={400} />);
+    await vi.waitFor(() => expect(rowsOf()).toHaveLength(0));
+    await commands.liftMouse();
+    await screen.rerender(<InABox width={900} />);
+    await vi.waitFor(() => expect(columnWidths()).toEqual(start));
   });
 
   // On an iPhone a tap passes through the handle, which "no drag handle on a touch screen" covers.

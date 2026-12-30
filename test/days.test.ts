@@ -177,6 +177,11 @@ describe("days", () => {
     expect(fullDate("th-TH-u-nu-latn", "2026-12-28")).toContain("28");
   });
 
+  it("writes dates in English for a locale that isn't a language tag, as it reads them", () => {
+    expect(shortDate("en_US", "2026-12-28")).toBe("Dec 28, 2026");
+    expect(weekdayNames("en_US", 0)).toEqual(weekdayNames("en-US", 0));
+  });
+
   it("uses a weekday's narrow name where the short one is the whole word", () => {
     for (const name of weekdayNames("ar-EG", 0)) {
       expect(name.short.length).toBeLessThanOrEqual(4);

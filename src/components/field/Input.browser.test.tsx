@@ -402,6 +402,21 @@ describe("a picker field's empty state", () => {
     await expect.poll(() => [isEmpty(starts), isEmpty(ends)]).toEqual([false, true]);
   });
 
+  it("follows a reset the app keeps from the rest of the page", async () => {
+    const { container } = await render(
+      <form>
+        <Input type="date" aria-label="Ends" />
+        <button type="reset">Reset</button>
+      </form>,
+    );
+    findIn("form", container).addEventListener("reset", (event) => event.stopPropagation());
+    const ends = inputIn(container);
+    await userEvent.fill(ends, "2027-03-01");
+    await expect.poll(() => isEmpty(ends)).toBe(false);
+    await userEvent.click(page.getByRole("button", { name: "Reset" }));
+    await expect.poll(() => isEmpty(ends)).toBe(true);
+  });
+
   it("keeps the field, its focus and its form's reset when a button or an icon arrives", async () => {
     const { container } = await render(<Growing />);
     const input = inputIn(container);

@@ -153,6 +153,9 @@ before the page first appears, so the wrong mode never flashes.
    <script src="/theme-boot.js" data-storage-key="my-app.theme"></script>
    ```
 
+   Load it with a `<script>` tag, don't import it: an import runs too late to stop the flash, and can't
+   read `data-storage-key`.
+
    The script sets `data-theme` and `data-palette` from the saved choice, and colors the browser's bar
    with `--card`.
 

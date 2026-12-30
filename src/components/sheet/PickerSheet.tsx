@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { hasContent } from "../has-content.js";
 import { Button } from "../button/Button.js";
 import { ChoiceChipGroup } from "../chips/ChoiceChipGroup.js";
 import type { ChipOption } from "../chips/options.js";
@@ -87,9 +88,7 @@ export function PickerSheet({
         {...(marked === undefined ? {} : { value: marked })}
         onChange={setMarked}
       />
-      {children !== undefined && children !== null ? (
-        <div className="tl-picker__extra">{children}</div>
-      ) : null}
+      {hasContent(children) ? <div className="tl-picker__extra">{children}</div> : null}
     </Sheet>
   );
 }

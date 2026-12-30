@@ -333,6 +333,8 @@ React components and usage guidelines that apps install and build on.
   content (`sheet.css`), or a long confirmation opens partway down.
 - WebKit skips a scroll to the cursor when the next key comes too soon (under about 50ms, longer on a busy machine), and
   catches up at a later key: a test that reads the scroll while typing types on until it's right.
+- Check whether an optional part has something to show with `hasContent` (`src/components/has-content.ts`), never
+  `!== undefined`: `canSave && <Button>` gives `false`. Add a new part to `optional-parts.browser.test.tsx` (D-615).
 
 ## Owner-only steps
 

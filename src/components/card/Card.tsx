@@ -1,4 +1,5 @@
 import { useId, type ComponentPropsWithRef, type ReactNode } from "react";
+import { hasContent } from "../has-content.js";
 import { withClass } from "../class-name.js";
 
 /** Props for `Card`. Every native `<section>` prop is accepted too. */
@@ -29,7 +30,7 @@ export function Card({
   ...rest
 }: CardProps): ReactNode {
   const headingId = useId();
-  const hasTitle = title !== undefined && title !== null && title !== false;
+  const hasTitle = hasContent(title);
   const Heading = `h${headingLevel}` as const;
   const heading = hasTitle ? (
     <Heading className="tl-card__title" id={headingId}>
@@ -42,7 +43,7 @@ export function Card({
       {...rest}
       className={withClass("tl-card", className)}
     >
-      {hasTitle && actions !== undefined ? (
+      {hasTitle && hasContent(actions) ? (
         <div className="tl-card__header">
           {heading}
           {actions}

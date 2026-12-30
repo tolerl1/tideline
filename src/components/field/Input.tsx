@@ -2,7 +2,6 @@ import {
   Children,
   Fragment,
   isValidElement,
-  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -16,7 +15,7 @@ import { hasContent } from "../has-content.js";
 import { Icon, type IconName } from "../icon/Icon.js";
 import { useFieldControl } from "./Field.js";
 import { InputContext } from "./InputButton.js";
-import { setRef } from "../set-ref.js";
+import { useMergedRef } from "../set-ref.js";
 
 /**
  * The types whose field the browser draws with a picker, and what tideline adds to them on an iPhone
@@ -81,13 +80,7 @@ export function Input({
   });
   const picker = PICKERS[type];
   const own = useRef<HTMLInputElement>(null);
-  const merged = useCallback(
-    (node: HTMLInputElement | null) => {
-      own.current = node;
-      setRef(ref, node);
-    },
-    [ref],
-  );
+  const merged = useMergedRef(own, ref);
   // Whether a picker field is empty, which decides whether its words show. It's read from the field
   // itself, since its value changes in ways no prop tells: a pick, a form's reset, a default value, or
   // a date the app's props don't accept (D-542).
@@ -122,13 +115,15 @@ export function Input({
     for (const name of events) {
       node.addEventListener(name, look);
     }
-    document.addEventListener("reset", reset);
+    // Heard on the way down, where an app's handler can't stop it.
+    const root = node.getRootNode();
+    root.addEventListener("reset", reset, true);
     return () => {
       window.clearTimeout(timer);
       for (const name of events) {
         node.removeEventListener(name, look);
       }
-      document.removeEventListener("reset", reset);
+      root.removeEventListener("reset", reset, true);
     };
   }, [isPicker]);
   // An iPhone's picker has a Reset button, which puts back the field's starting value: its `value`

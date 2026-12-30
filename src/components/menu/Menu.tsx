@@ -9,6 +9,7 @@ import {
   type RefObject,
   type ToggleEvent,
 } from "react";
+import { hasContent } from "../has-content.js";
 import { moveFocus, useLastInput } from "../focus.js";
 import { Button } from "../button/Button.js";
 import { withClass } from "../class-name.js";
@@ -324,7 +325,7 @@ export function Menu({
             }
           }}
         >
-          {item.icon === undefined ? null : (
+          {!hasContent(item.icon) ? null : (
             <span className="tl-menu__icon" aria-hidden="true">
               {item.icon}
             </span>

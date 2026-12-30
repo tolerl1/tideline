@@ -57,7 +57,7 @@ import {
   type DataTableViewText,
 } from "./view.js";
 import { ViewMenu } from "./ViewMenu.js";
-import { setRef } from "../set-ref.js";
+import { useMergedRef } from "../set-ref.js";
 import { DetailsSheet } from "./DetailsSheet.js";
 import { groupRows, linesOf, type DataTableStacked, type Group } from "./stacked.js";
 import { STACKED_TEXT, type DataTableStackedText } from "./stacked-text.js";
@@ -819,13 +819,7 @@ export function DataTable<Row>({
   const tipRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
-  const setRoot = useCallback(
-    (element: HTMLDivElement | null) => {
-      rootRef.current = element;
-      setRef(ref, element);
-    },
-    [ref],
-  );
+  const setRoot = useMergedRef(rootRef, ref);
   // Rows stack in a box 600px wide or narrower (D-218, D-374). Read before the first paint, so the
   // first frame has the right layout; a box with no width yet draws the table.
   const [stacked, setStacked] = useState(false);
@@ -1073,6 +1067,8 @@ export function DataTable<Row>({
   useLayoutEffect(() => {
     if (rowCount.current !== rows.length) {
       rowCount.current = rows.length;
+      // The last request is over, whatever came of it: rows deleted later mustn't bring it back.
+      setAsk(null);
       setWatch((now) => now + 1);
     }
   }, [rows.length]);
@@ -1093,7 +1089,11 @@ export function DataTable<Row>({
   /** Try again: focus on it moves to the last row as it goes, never to the page (AC-4). */
   const retry = (button: HTMLButtonElement): void => {
     if (document.activeElement === button) {
-      const last = bodyRef.current?.querySelector<HTMLElement>(":scope > tr:last-child");
+      const last = [
+        ...((stacked ? listRef.current : bodyRef.current)?.querySelectorAll<HTMLElement>(
+          "[data-key]",
+        ) ?? []),
+      ].at(-1);
       if (last?.dataset["key"] !== undefined) {
         setUsedKey(last.dataset["key"]);
         moveFocus(last, { preventScroll: true });
@@ -1260,7 +1260,14 @@ export function DataTable<Row>({
       onFiltersChange?.({});
     }
     startOver();
-    moveFocus(searchRef.current ?? tableRef.current);
+    // Stacked without search, or in select mode, the toolbar has another control in its place.
+    moveFocus(
+      searchRef.current ??
+        tableRef.current ??
+        sheetButtonRef.current ??
+        barCheckRef.current ??
+        listRef.current,
+    );
   };
   const filterWords = filterWordsOf(filterText, dateOptions);
 
@@ -1398,6 +1405,9 @@ export function DataTable<Row>({
         )
       : null;
 
+  /** The groups there are, so what measures their headings looks again when they change. */
+  const groupIds = groups?.map((group) => group.id).join("\n");
+
   // The details sheet's row, with its newest values; it closes when the row goes, or when the
   // table stops stacking (D-383).
   const detailsRow =
@@ -1439,9 +1449,7 @@ export function DataTable<Row>({
     if (next.length === chosen.length && next.every((key) => chosenSet.has(key))) {
       return;
     }
-    if (person) {
-      emptiedByPerson.current = next.length === 0;
-    }
+    emptiedByPerson.current = person && next.length === 0;
     if (selected === undefined) {
       setOwnSelected(next);
     }
@@ -1572,8 +1580,13 @@ export function DataTable<Row>({
   };
   /** ✕: ends select mode and empties the selection (D-240). */
   const stopSelecting = (): void => {
-    select([], true);
-    setSelectMode(false);
+    if (chosen.length === 0) {
+      setSelectMode(false);
+    } else {
+      // Ends once the selection is empty (above), which an app that keeps it may do a moment later. Not
+      // marked as the person's ticks, which keep select mode on.
+      select([]);
+    }
   };
   /** A row's tap or Space in select mode, or Space and a long press outside it (D-405). */
   const pick = (key: string): void => (selecting ? toggle(key) : startSelecting(key));
@@ -1663,12 +1676,18 @@ export function DataTable<Row>({
   /** Whether focus is in the bar, so it isn't lost to the page when the bar goes. */
   const focusInBar = useRef(false);
   useLayoutEffect(() => {
-    if (barShown || !focusInBar.current) {
+    // Turned narrow, the select-mode bar comes a draw later (D-403): wait for it.
+    if ((barShown && !(stacked && selecting)) || !focusInBar.current) {
       return;
     }
     focusInBar.current = false;
     const active = document.activeElement;
     if (active === null || active === document.body) {
+      if (stacked) {
+        // The table turned narrow: to the select-mode bar, which shows the same selection.
+        moveFocus(barCheckRef.current ?? searchRef.current ?? listRef.current);
+        return;
+      }
       const all = selectAllRef.current;
       moveFocus(
         keys.length > 0 && showsRows && all !== null
@@ -1731,20 +1750,26 @@ export function DataTable<Row>({
     if (scroll === null) {
       return undefined;
     }
+    // What sticks to the top: the headings, or in the stacked layout each group's own (D-376).
     const head = tableRef.current?.tHead ?? null;
+    const heads: HTMLElement[] =
+      head === null
+        ? [...scroll.querySelectorAll<HTMLElement>(".tl-data-table__group-heading")]
+        : [head];
     const measure = (): void => {
       scroll.style.setProperty("--tl-data-table-box", `${scroll.clientWidth}px`);
       // Room kept above a focused row, so the stuck headings never cover it (D-333).
-      scroll.style.setProperty("--tl-data-table-head", `${head?.offsetHeight ?? 0}px`);
+      const tallest = Math.max(0, ...heads.map((each) => each.offsetHeight));
+      scroll.style.setProperty("--tl-data-table-head", `${tallest}px`);
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(scroll);
-    if (head !== null) {
-      observer.observe(head);
+    for (const each of heads) {
+      observer.observe(each);
     }
     return () => observer.disconnect();
-  }, [stacked]);
+  }, [stacked, groupIds]);
 
   // The box's and each heading's width, for the resize handles' values and the pinning cap (D-366).
   const shownKeys = shownColumns.map((column) => column.key).join("\n");
@@ -2026,6 +2051,9 @@ export function DataTable<Row>({
       <div
         className="tl-data-table__state"
         data-state={failed ? "error" : view === "results" ? "results" : "empty"}
+        // Stacked, it's beside the list, not in the body: its button's focus is kept here too.
+        onFocus={stacked ? onBodyFocus : undefined}
+        onBlur={stacked ? onBodyBlur : undefined}
       >
         {failed ? (
           <EmptyState
@@ -2134,8 +2162,11 @@ export function DataTable<Row>({
                           label: action.label,
                           ...(action.icon === undefined ? {} : { icon: action.icon }),
                           ...(action.tone === undefined ? {} : { tone: action.tone }),
-                          onSelect: () =>
-                            action.onSelect(rows.filter((row) => chosenSet.has(rowKey(row)))),
+                          onSelect: () => {
+                            if (!actionsOff) {
+                              action.onSelect(rows.filter((row) => chosenSet.has(rowKey(row))));
+                            }
+                          },
                         }))
                   }
                   actionsLabel={selectionWords.actions}

@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
+import { hasContent } from "../has-content.js";
 import { withClass } from "../class-name.js";
 import { NavLinks, type NavGroup, type RenderNavLink } from "./nav-links.js";
 
@@ -34,9 +35,7 @@ export function Sidebar({
 }: SidebarProps): ReactNode {
   return (
     <nav {...rest} aria-label={ariaLabel} className={withClass("tl-sidebar", className)}>
-      {header !== undefined && header !== null ? (
-        <div className="tl-sidebar__header">{header}</div>
-      ) : null}
+      {hasContent(header) ? <div className="tl-sidebar__header">{header}</div> : null}
       <NavLinks groups={groups} current={current} renderLink={renderLink} />
     </nav>
   );

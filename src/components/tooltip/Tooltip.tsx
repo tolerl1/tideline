@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { withClass } from "../class-name.js";
+import { pointerLast, useLastInput } from "../focus.js";
 
 /** The side of its element a tooltip sits on. `start` is the left in left-to-right text. */
 export type TooltipPlacement = "top" | "bottom" | "start" | "end";
@@ -95,9 +96,6 @@ function run(anchor: HTMLElement, tip: HTMLElement): () => void {
   let focused = false;
   let timer = 0;
   let shownAt = 0;
-  // Text fields count as keyboard focus even when tapped, so remember what was used last. Before
-  // any input, a screen that can't hover is most likely being touched.
-  let pointerLast = window.matchMedia("(hover: none)").matches;
 
   const isOpen = (): boolean => tip.matches(":popover-open");
   const isBlocked = (): boolean =>
@@ -159,7 +157,8 @@ function run(anchor: HTMLElement, tip: HTMLElement): () => void {
     hideIfUnused();
   };
   const onFocus = ({ target }: FocusEvent): void => {
-    if (!pointerLast && target instanceof Element && target.matches(":focus-visible")) {
+    // Text fields count as keyboard focus even when tapped, so ask what was used last.
+    if (!pointerLast() && target instanceof Element && target.matches(":focus-visible")) {
       focused = true;
       show();
     }
@@ -168,11 +167,7 @@ function run(anchor: HTMLElement, tip: HTMLElement): () => void {
     focused = false;
     hideIfUnused();
   };
-  const onAnyPointer = (): void => {
-    pointerLast = true;
-  };
   const onAnyKey = (event: KeyboardEvent): void => {
-    pointerLast = false;
     if (event.key === "Escape" && !event.isComposing && isOpen()) {
       // This press is for the tooltip only, not the sheet or menu it may be in.
       event.preventDefault();
@@ -194,7 +189,6 @@ function run(anchor: HTMLElement, tip: HTMLElement): () => void {
   anchor.addEventListener("click", onPress, { signal });
   anchor.addEventListener("focusin", onFocus, { signal });
   anchor.addEventListener("focusout", onBlur, { signal });
-  document.addEventListener("pointerdown", onAnyPointer, { signal, capture: true });
   document.addEventListener("keydown", onAnyKey, { signal, capture: true });
   if (!anchored) {
     // Captured, so it hears boxes that scroll inside the page too.
@@ -239,6 +233,7 @@ export function Tooltip({
   const shown = text.trim() !== "";
   const repeats = children.props["aria-label"]?.trim() === text.trim();
 
+  useLastInput();
   useEffect(() => {
     const tip = tipRef.current;
     const anchor = tip?.parentElement;

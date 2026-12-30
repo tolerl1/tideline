@@ -586,6 +586,19 @@ describe.each(["ltr", "rtl"] as const)("the strip above a wide table, %s", (dir)
     expect(tabStops()).toBe(1);
   });
 
+  it("keeps focus when the actions in the menu go, and ⋯ with them", async () => {
+    await page.viewport(1600, 800);
+    const table = { dir, searchLabel: "Search tools", selected: ["t1"], width: 900 } as const;
+    const screen = await render(<Tools {...table} selectionActions={MANY} />);
+    await expect.poll(names).toContain("More actions");
+    const fitting = names().length - 2;
+    expect(fitting).toBeGreaterThan(0);
+    button("More actions").focus();
+    await screen.rerender(<Tools {...table} selectionActions={MANY.slice(0, fitting)} />);
+    await expect.poll(names).not.toContain("More actions");
+    await expect.poll(focusedName).toBe(MANY[fitting - 1]?.label);
+  });
+
   // AC-8b
   it("leaves focus where it is when it isn't in the bar", async () => {
     await page.viewport(1600, 800);

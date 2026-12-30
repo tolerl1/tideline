@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
 
 /** How far one arrow key moves a column's edge, in px (D-370). */
 const STEP = 16;
@@ -46,8 +46,35 @@ export function ColumnResize({
   onStep,
   onFit,
 }: ColumnResizeProps): ReactNode {
-  /** The drag under way: where it started, the width then, and whether it changed, or `null`. */
-  const drag = useRef<{ x: number; width: number; sign: number; moved: boolean } | null>(null);
+  /** The drag under way: its pointer, where it started, the width then, and whether it changed. */
+  const drag = useRef<{
+    pointer: number;
+    x: number;
+    width: number;
+    sign: number;
+    moved: boolean;
+  } | null>(null);
+  const cancel = useRef(onCancel);
+  cancel.current = onCancel;
+  // The handle can go in the middle of a drag, such as when the table turns narrow and stacks its
+  // rows: the drag ends with it, or its widths would stand in for the saved ones from then on.
+  useEffect(
+    () => () => {
+      if (drag.current !== null) {
+        drag.current = null;
+        cancel.current();
+      }
+    },
+    [],
+  );
+  /** Ends the drag without a change, if it's this pointer's. */
+  const onLost = (event: PointerEvent<HTMLDivElement>): void => {
+    if (drag.current?.pointer === event.pointerId) {
+      drag.current = null;
+      delete event.currentTarget.dataset["dragging"];
+      onCancel();
+    }
+  };
   return (
     // A focusable separator is the ARIA way to move a boundary: it isn't an interactive element in
     // HTML, so the lint rule doesn't know it.
@@ -62,7 +89,7 @@ export function ColumnResize({
       tabIndex={0}
       className="tl-data-table__resize"
       onPointerDown={(event) => {
-        if (event.button !== 0 || event.pointerType === "touch") {
+        if (event.button !== 0 || event.pointerType === "touch" || drag.current !== null) {
           return;
         }
         // No text selection while dragging.
@@ -71,6 +98,7 @@ export function ColumnResize({
         handle.setPointerCapture(event.pointerId);
         handle.dataset["dragging"] = "";
         drag.current = {
+          pointer: event.pointerId,
           x: event.clientX,
           width: onStart(),
           sign: rtl(handle) ? -1 : 1,
@@ -79,7 +107,7 @@ export function ColumnResize({
       }}
       onPointerMove={(event) => {
         const now = drag.current;
-        if (now !== null) {
+        if (now?.pointer === event.pointerId) {
           const next = Math.min(
             max,
             Math.max(min, Math.round(now.width + (event.clientX - now.x) * now.sign)),
@@ -90,7 +118,7 @@ export function ColumnResize({
       }}
       onPointerUp={(event) => {
         const done = drag.current;
-        if (done !== null) {
+        if (done?.pointer === event.pointerId) {
           drag.current = null;
           delete event.currentTarget.dataset["dragging"];
           // A press with no change, such as a click, saves nothing and fixes no widths.
@@ -101,13 +129,9 @@ export function ColumnResize({
           }
         }
       }}
-      onPointerCancel={(event) => {
-        if (drag.current !== null) {
-          drag.current = null;
-          delete event.currentTarget.dataset["dragging"];
-          onCancel();
-        }
-      }}
+      onPointerCancel={onLost}
+      // After a lift there's no drag left to end: this is for a pointer that goes without one.
+      onLostPointerCapture={onLost}
       onDoubleClick={onFit}
       onKeyDown={(event) => {
         if (event.key === "Enter") {

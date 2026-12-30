@@ -45,6 +45,13 @@ export interface PopoverProps extends Omit<ComponentPropsWithRef<"div">, "childr
 const FOCUSABLE =
   "a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]";
 
+/** Whether an element shows. Safari has `checkVisibility` from 17.4, and tideline supports 17. */
+function isShown(element: HTMLElement): boolean {
+  return "checkVisibility" in element
+    ? element.checkVisibility()
+    : (element as HTMLElement).getClientRects().length > 0;
+}
+
 /**
  * Where focus starts in the panel: its first control, or for a radio group the chosen option, as Tab
  * would reach it (D-291).
@@ -54,7 +61,7 @@ const FOCUSABLE =
  */
 function firstControlIn(panel: HTMLElement): HTMLElement | undefined {
   return [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)].find((element) => {
-    if (element.tabIndex < 0 || !element.checkVisibility()) {
+    if (element.tabIndex < 0 || !isShown(element)) {
       return false;
     }
     if (!(element instanceof HTMLInputElement) || element.type !== "radio" || element.checked) {

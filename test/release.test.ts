@@ -343,6 +343,14 @@ describe("release-publish.mjs", () => {
     expect(repo.status()).toBe(repo.first);
   });
 
+  it("lists the changes since the version before when its own tag is already there", () => {
+    const repo = sandbox();
+    repo.tag("v0.1.1");
+    const result = publish(repo, { view: published(repo.first) });
+    expect(result.calls).toContain(`git-cliff --tag v0.1.1 --strip all v0.1.0..${repo.first}`);
+    expect(changes(result.calls)).toEqual([create(repo.first)]);
+  });
+
   it("publishes nothing once main has moved on, so an old retry can't become npm's latest", () => {
     const repo = sandbox();
     repo.commit("feat: newer");

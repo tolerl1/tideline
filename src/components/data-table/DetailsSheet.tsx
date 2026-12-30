@@ -71,7 +71,8 @@ export function DetailsSheet({
   // When any action has an icon, each row keeps the same space for one, so the labels line up (D-446).
   const icons = actions.some((action) => hasContent(action.icon));
   const iconOf = (icon: ReactNode): { iconStart?: ReactNode } =>
-    icons ? { iconStart: icon ?? null } : {};
+    // An empty fragment still counts as an icon, so its space stays.
+    icons ? { iconStart: hasContent(icon) ? icon : <></> } : {};
   let opener: ReactNode = null;
   if (open !== null && "run" in open) {
     opener = (

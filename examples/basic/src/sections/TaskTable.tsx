@@ -106,7 +106,8 @@ export function TaskTable({ shell, heading }: TaskTableProps) {
     setFailed(false);
     const limit = footer === "pager" ? pageSize : LOAD_MORE;
     const offset = footer === "pager" ? (page - 1) * pageSize : 0;
-    fetchLatest({ ...query, offset, limit }).then(
+    const stop = new AbortController();
+    fetchLatest({ ...query, offset, limit }, stop.signal).then(
       (answer) => {
         setRows(answer.rows);
         setTotal(answer.total);
@@ -117,6 +118,7 @@ export function TaskTable({ shell, heading }: TaskTableProps) {
         setLoading(false);
       },
     );
+    return () => stop.abort();
   }, [query, footer, page, pageSize, version, retries]);
 
   // Any change that worked, a new task or a reset included: the last failure no longer applies, nor does

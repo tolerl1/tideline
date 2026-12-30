@@ -1,5 +1,4 @@
 import {
-  useCallback,
   useLayoutEffect,
   useRef,
   type ChangeEvent,
@@ -7,7 +6,7 @@ import {
   type ReactNode,
 } from "react";
 import { withClass } from "../class-name.js";
-import { setRef } from "../set-ref.js";
+import { useMergedRef } from "../set-ref.js";
 import { SelectionRow, useSelectionText } from "./SelectionRow.js";
 
 /** Props for `Checkbox`. Every native `<input>` prop is accepted too, except `type`;
@@ -74,13 +73,7 @@ export function Checkbox({
     "aria-describedby": ariaDescribedBy,
   });
   const input = useRef<HTMLInputElement | null>(null);
-  const setInput = useCallback(
-    (element: HTMLInputElement | null) => {
-      input.current = element;
-      setRef(ref, element);
-    },
-    [ref],
-  );
+  const setInput = useMergedRef(input, ref);
 
   // HTML has no attribute for the mixed state, only this property.
   useLayoutEffect(() => {

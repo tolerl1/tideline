@@ -1059,6 +1059,29 @@ describe("a change that fails (D-487)", () => {
     }));
 });
 
+describe("a new task's sheet closed while it saves", () => {
+  it("keeps the answers and says so on the page when the save fails", () =>
+    using(1280, async ({ page }) => {
+      await go(page, "Tasks");
+      await rowsLoaded(page);
+      await failNext(page);
+      await page.getByRole("button", { name: "New task" }).click();
+      const sheet = page.getByRole("dialog", { name: "New task" });
+      await sheet.getByRole("textbox", { name: "Title" }).fill("Water the plants");
+      await sheet.getByRole("button", { name: "Add task" }).click();
+      await sheet.getByRole("button", { name: "Cancel" }).click();
+      const alert = page.getByRole("alert").filter({ hasText: "The task wasn't saved" });
+      await expect.poll(async () => alert.count()).toBe(1);
+      await alert.getByRole("button", { name: "Open the task" }).click();
+      await expect
+        .poll(async () => sheet.getByRole("textbox", { name: "Title" }).inputValue())
+        .toBe("Water the plants");
+      await sheet.getByRole("button", { name: "Add task" }).click();
+      await toastSays(page, 'Added "Water the plants".');
+      expect(await alert.count()).toBe(0);
+    }));
+});
+
 describe("the look the guidelines describe (D-488, D-490)", () => {
   it.each([390, 1280])("has 30px semibold titles and narrow forms at %i px", (width) =>
     using(width, async ({ page }) => {

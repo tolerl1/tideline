@@ -419,6 +419,23 @@ describe("a page a server drew (AC-4)", () => {
     host.remove();
   });
 
+  it.skipIf(isIphone)("fills its place in a horizontal field", () => {
+    const host = document.createElement("div");
+    host.style.inlineSize = "600px";
+    document.body.append(host);
+    host.innerHTML = renderToString(
+      <Field label="Due" orientation="horizontal">
+        <DateField today={TODAY} />
+      </Field>,
+    );
+    const input = asInput(host.querySelector("input"));
+    const [box, inner] = [findIn(".tl-input-picker", host), input].map((part) =>
+      part.getBoundingClientRect(),
+    );
+    expect([inner?.left, inner?.right]).toEqual([box?.left, box?.right]);
+    host.remove();
+  });
+
   it.skipIf(isIphone)("a filled one shows its date, not the words", () => {
     const { host } = served({ defaultValue: "2026-12-28" });
     const input = asInput(host.querySelector("input"));
@@ -1216,6 +1233,28 @@ describe.skipIf(isIphone)("in a form (AC-26, AC-32)", () => {
     await expect.poll(() => field().value).toBe("Dec 10, 2026");
     expect(new FormData(theForm()).get("due")).toBe("2026-12-10");
     expect(message()).toBe("");
+  });
+
+  it.each([
+    ["one the app keeps from the rest of the page is a reset all the same", false, "Dec 10, 2026"],
+    ["one the app refuses changes nothing", true, "soon"],
+  ])("a form's reset: %s", async (_, refused, after) => {
+    await render(
+      <form>
+        <DateField aria-label="Due" today={TODAY} defaultValue="2026-12-10" />
+        <button type="reset">Reset</button>
+      </form>,
+    );
+    theForm().addEventListener("reset", (event) => {
+      event.stopPropagation();
+      if (refused) {
+        event.preventDefault();
+      }
+    });
+    await enter("soon");
+    await userEvent.click(page.getByRole("button", { name: "Reset" }));
+    await pause();
+    await expect.poll(() => field().value).toBe(after);
   });
 
   it("`required` and empty blocks a form the browser checks", async () => {

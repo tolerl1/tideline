@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
+import { hasContent } from "../has-content.js";
 import { withClass } from "../class-name.js";
 
 /** A status color for a row's trailing text. */
@@ -41,14 +42,14 @@ export function ListRow({
       <div className="tl-list-row__line">
         <span className="tl-list-row__main">
           <span className="tl-list-row__title">{title}</span>
-          {meta === undefined ? null : (
+          {!hasContent(meta) ? null : (
             <>
               {" "}
               <span className="tl-list-row__meta">{meta}</span>
             </>
           )}
         </span>
-        {trailing === undefined ? null : (
+        {!hasContent(trailing) ? null : (
           <span className="tl-list-row__trailing" data-tone={trailingTone}>
             {trailing}
           </span>

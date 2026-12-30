@@ -154,6 +154,15 @@ export function SelectModeBar({
     }
   }, [crowded]);
 
+  // A reload or No results turns the actions off: an open menu closes, as the wide bar's does (D-523).
+  useLayoutEffect(() => {
+    const open = barRef.current?.querySelector<HTMLElement>(".tl-menu__list:popover-open");
+    if (actionsOff && open !== null && open !== undefined) {
+      moveFocus(barRef.current?.querySelector<HTMLElement>(".tl-data-table__select-actions"));
+      open.hidePopover();
+    }
+  }, [actionsOff]);
+
   // Actions goes when the selection empties: the checkbox takes the focus it had (D-450).
   const tookFocus = useRef(false);
   const hasActions = actions !== null;

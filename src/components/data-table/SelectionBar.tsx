@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { hasContent } from "../has-content.js";
 import { moveFocus } from "../focus.js";
 import { Button } from "../button/Button.js";
 import { Icon } from "../icon/Icon.js";
@@ -73,7 +74,7 @@ function menuItem(action: BarAction, off: boolean): MenuItem {
       }
     },
   };
-  if (action.icon !== undefined && action.icon !== null) {
+  if (hasContent(action.icon)) {
     item.icon = action.icon;
   }
   if (action.tone !== undefined) {
@@ -228,12 +229,12 @@ export function SelectionBar({
   }, [selected]);
 
   // A change in what fits: an open menu closes, and focus follows its button (D-517).
-  const lastShown = useRef(shown);
+  const last = useRef({ shown, folded });
   useLayoutEffect(() => {
-    if (lastShown.current === shown) {
+    if (last.current.shown === shown && last.current.folded === folded) {
       return;
     }
-    lastShown.current = shown;
+    last.current = { shown, folded };
     const bar = barRef.current;
     const open = bar?.querySelector<HTMLElement>(".tl-menu__list:popover-open") ?? null;
     const active = document.activeElement;
@@ -252,7 +253,7 @@ export function SelectionBar({
     // Only a button that's still there, with focus, counts from here on: never take focus from elsewhere.
     const now = document.activeElement?.closest<HTMLElement>("[data-bar-key]");
     focused.current = bar?.contains(now ?? null) === true ? (now?.dataset["barKey"] ?? null) : null;
-  }, [shown, total]);
+  }, [shown, folded, total]);
 
   // A reload or No results turns the actions off: an open ⋯ menu closes (D-523).
   useLayoutEffect(() => {

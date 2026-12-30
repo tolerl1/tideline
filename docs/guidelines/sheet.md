@@ -36,7 +36,8 @@ To pick one option from a handful, use a [`PickerSheet`](picker-sheet.md). To ch
 
 - **The app owns `open`.** Escape and a click on the dimmed backdrop call `onClose`; set `open`
   to false there. A click inside the panel, or a drag that starts inside and ends outside,
-  doesn't close it. A centred or bottom sheet has no × button: Cancel, Escape and the backdrop are
+  doesn't close it. With a menu, popover or calendar open in the sheet, the first Escape or backdrop click
+  closes only that. A centred or bottom sheet has no × button: Cancel, Escape and the backdrop are
   enough. (The navigation's More sheet has a Close button, because it has no Cancel.) A drawer has
   a × of its own.
 - **Focus** moves to the sheet's title when it opens and goes back to the button that opened it when

@@ -1268,3 +1268,11 @@ the agent for the owner to review.
   itself, so the machine's speed doesn't matter. (agent's call)
 - D-613 The PR that steadies those tests leaves alone what a typed field shows when the app confirms an older text or
   range after a newer one was reported; the tests check what they did before. (user)
+- D-614 With a menu, popover or calendar open in a sheet, a click on the backdrop closes only that, as Escape
+  and the table's Actions menu do (D-407). (user)
+- D-615 An optional part given nothing to show (`false`, `null` or empty text) draws no empty box, in every
+  component, so `canSave && <Button>` is safe. (agent's call)
+- D-616 A window that changes size with `DateField`'s calendar open picks the calendar's side again, so it's never
+  cut off. Changing months still never moves it to the other side. (agent's call)
+- D-617 In the example, a new task's sheet closed while it saves keeps its answers. If the save then fails, an alert on
+  the page says so and opens the sheet again. (agent's call)

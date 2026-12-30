@@ -1,9 +1,10 @@
 // The theme runtime and boot script in a real browser, with the device's setting emulated.
 import "../tokens.css";
 import { setMedia } from "../../test/emulate.js";
-import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { act, createElement, type ReactNode } from "react";
+import { createRoot, hydrateRoot, type Root } from "react-dom/client";
+import { renderToString } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import bootScriptUrl from "./theme-boot.js?url";
 import { useTheme } from "./react.js";
 import {
@@ -14,6 +15,7 @@ import {
   readTheme,
   setTheme,
   startTheme,
+  subscribeTheme,
   type ThemeChoice,
   type ThemeStorage,
 } from "./theme.js";
@@ -158,6 +160,11 @@ describe("following the device", () => {
   });
 });
 
+const ModeButton = (): ReactNode => {
+  const [{ mode }] = useTheme();
+  return createElement("button", { "aria-pressed": mode === "dark" }, mode);
+};
+
 describe("setTheme", () => {
   it("saves the choice, shows it and colors the browser bar with --card", () => {
     const storage = memoryStorage();
@@ -201,6 +208,51 @@ describe("setTheme", () => {
       app.unmount();
     });
     container.remove();
+  });
+
+  it("draws what the server did first, then the saved choice, with no complaint", async () => {
+    stop = startTheme({ storage: memoryStorage() });
+    const container = document.createElement("div");
+    document.body.append(container);
+    container.innerHTML = renderToString(createElement(ModeButton));
+    expect(container.textContent).toBe(DEFAULT_THEME.mode);
+    // The browser has a saved choice, which no server knows.
+    stop = startTheme({ storage: memoryStorage('{"mode":"dark","palette":"puget-sound"}') });
+    const complaints: unknown[] = [];
+    let app: Root | undefined;
+    await act(async () => {
+      app = hydrateRoot(container, createElement(ModeButton), {
+        onRecoverableError: (error) => complaints.push(error),
+      });
+    });
+    expect(complaints).toEqual([]);
+    expect(container.innerHTML).toBe('<button aria-pressed="true">dark</button>');
+    await act(async () => app?.unmount());
+    container.remove();
+  });
+
+  it("tells every subscriber when starting again shows another choice, and only then", () => {
+    const light = memoryStorage('{"mode":"light","palette":"puget-sound"}');
+    stop = startTheme({ storage: light });
+    const heard = vi.fn<() => void>();
+    const unsubscribe = subscribeTheme(heard);
+    stop = startTheme({ storage: light });
+    expect(heard).not.toHaveBeenCalled();
+    stop = startTheme({ storage: memoryStorage('{"mode":"dark","palette":"puget-sound"}') });
+    expect(heard).toHaveBeenCalledTimes(1);
+    unsubscribe();
+  });
+
+  it("an older start's stop leaves a newer one to be replaced as usual", async () => {
+    const older = startTheme({ storage: memoryStorage() });
+    const newer = startTheme({ storage: memoryStorage() });
+    older();
+    stop = startTheme({ storage: memoryStorage() });
+    stop();
+    await emulateDevice("dark");
+    await new Promise((done) => setTimeout(done, 100));
+    expect(root.dataset["theme"]).toBe("light");
+    newer();
   });
 
   it("uses the app's storage key", () => {

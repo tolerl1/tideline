@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
+import { hasContent } from "../has-content.js";
 import { withClass } from "../class-name.js";
 
 /** How strongly a button asks to be pressed, and what it does. */
@@ -71,7 +72,7 @@ export function Button({
       data-size={size}
       data-icon-only={iconOnly ? "" : undefined}
     >
-      {iconStart === undefined ? null : (
+      {!hasContent(iconStart) ? null : (
         <span className="tl-button__icon" data-icon="inline-start" aria-hidden="true">
           {iconStart}
         </span>
@@ -83,7 +84,7 @@ export function Button({
       ) : (
         children
       )}
-      {iconEnd === undefined ? null : (
+      {!hasContent(iconEnd) ? null : (
         <span className="tl-button__icon" data-icon="inline-end" aria-hidden="true">
           {iconEnd}
         </span>

@@ -113,6 +113,13 @@ let storage: ThemeStorage | undefined;
 let current: ThemeChoice | undefined;
 let stopFollowing: (() => void) | undefined;
 
+/** Tells every subscriber that the choice changed. */
+function tell(): void {
+  for (const listener of listeners) {
+    listener();
+  }
+}
+
 /** Re-shows the current choice, such as when the device's setting changes. */
 function reapply(): void {
   applyTheme(getTheme());
@@ -130,7 +137,8 @@ export function getTheme(): ThemeChoice {
 
 /**
  * Shows the saved choice and follows the device's setting as it changes, such as when a phone
- * switches to dark mode at sunset. Call once when the app starts.
+ * switches to dark mode at sunset. Call once when the app starts. If the saved choice isn't the one
+ * shown until now, such as with another `storageKey`, every subscriber hears of it.
  *
  * @param options - The storage key and storage to use.
  * @returns A function that stops following the device's setting.
@@ -139,15 +147,24 @@ export function startTheme(options: StartThemeOptions = {}): () => void {
   stopFollowing?.();
   storageKey = options.storageKey ?? DEFAULT_STORAGE_KEY;
   storage = options.storage;
+  const before = current;
   current = undefined;
   reapply();
+  const now = getTheme();
+  if (before !== undefined && (before.mode !== now.mode || before.palette !== now.palette)) {
+    tell();
+  }
   const query = darkQuery();
   query?.addEventListener("change", reapply);
-  stopFollowing = () => {
+  const stop = (): void => {
     query?.removeEventListener("change", reapply);
-    stopFollowing = undefined;
+    // An older call's stop leaves a newer one alone.
+    if (stopFollowing === stop) {
+      stopFollowing = undefined;
+    }
   };
-  return stopFollowing;
+  stopFollowing = stop;
+  return stop;
 }
 
 /**
@@ -163,13 +180,11 @@ export function setTheme(choice: ThemeChoice): void {
     // Private browsing can refuse storage; the choice still applies until the page closes.
   }
   applyTheme(choice);
-  for (const listener of listeners) {
-    listener();
-  }
+  tell();
 }
 
 /**
- * Calls `listener` whenever `setTheme` changes the choice.
+ * Calls `listener` whenever `setTheme` or `startTheme` changes the choice.
  *
  * @param listener - Called with no arguments after each change.
  * @returns A function that unsubscribes.

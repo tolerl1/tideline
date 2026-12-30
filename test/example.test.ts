@@ -380,5 +380,7 @@ describe("the example server's date filter (D-528, D-529, D-533)", () => {
     expect(keeps("2026-12-20", { preset: "custom", to: "never" })).toBe(true);
     expect(keeps("2026-12-20", { preset: "quarter" })).toBe(false);
     expect(keeps("2026-12-20", { preset: "" })).toBe(false);
+    // Nor for a name every object has.
+    expect(keeps("2026-12-20", { preset: "constructor" })).toBe(false);
   });
 });

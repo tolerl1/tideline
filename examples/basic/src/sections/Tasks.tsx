@@ -62,6 +62,9 @@ function NewTaskSheet({
 
   const save = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
+    if (saving) {
+      return;
+    }
     if (title.trim() === "") {
       setError("Give the task a title.");
       event.currentTarget.querySelector<HTMLInputElement>('input[name="title"]')?.focus();

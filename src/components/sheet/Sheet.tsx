@@ -165,7 +165,11 @@ export function Sheet({
       openAtPress.current = [...(dialog.current?.querySelectorAll<HTMLElement>(POPUPS) ?? [])];
     };
     window.addEventListener("pointerdown", onPress, { capture: true });
-    return () => window.removeEventListener("pointerdown", onPress, { capture: true });
+    return () => {
+      window.removeEventListener("pointerdown", onPress, { capture: true });
+      // A closed sheet holds on to none of them.
+      openAtPress.current = [];
+    };
   }, [open]);
 
   const hasDescription = hasContent(description);

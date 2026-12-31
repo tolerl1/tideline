@@ -6089,6 +6089,26 @@ describe("wrapped columns", () => {
   });
 });
 
+const measureHeading = async (sortable: boolean) => {
+  const view = await render(<Trails sortable={sortable} />);
+  const heading = query(".tl-data-table__heading");
+  const label = query(".tl-data-table__label", heading);
+  const hRect = heading.getBoundingClientRect();
+  const lRect = label.getBoundingClientRect();
+  const result = {
+    headingHeight: hRect.height,
+    labelOffsetX: lRect.left - hRect.left,
+    labelCenterY: lRect.top + lRect.height / 2 - hRect.top,
+  };
+  await view.unmount();
+  return result;
+};
+
+const readHeadingColors = (el: Element): [string, string] => {
+  const style = getComputedStyle(el);
+  return [style.backgroundColor, style.color];
+};
+
 describe("sortable={false}", () => {
   afterEach(() => setForcedColors(false));
 
@@ -6111,32 +6131,19 @@ describe("sortable={false}", () => {
     for (const heading of headings) {
       expect(heading.hasAttribute("aria-sort")).toBe(false);
     }
-    for (const label of ["Trail", "Region", "Last report", "Distance"]) {
-      await expect.element(screen.getByRole("columnheader", { name: label })).toBeVisible();
-    }
+    await Promise.all(
+      ["Trail", "Region", "Last report", "Distance"].map((label) =>
+        expect.element(screen.getByRole("columnheader", { name: label })).toBeVisible(),
+      ),
+    );
     await screen.getByRole("columnheader", { name: "Trail" }).click();
     await screen.getByRole("columnheader", { name: "Distance" }).click();
     expect(onSortChange).not.toHaveBeenCalled();
   });
 
   it("matches heading height and label position with sortable={true}", async () => {
-    const measure = async (sortable: boolean) => {
-      const view = await render(<Trails sortable={sortable} />);
-      const heading = query(".tl-data-table__heading");
-      const label = query(".tl-data-table__label", heading);
-      const hRect = heading.getBoundingClientRect();
-      const lRect = label.getBoundingClientRect();
-      const result = {
-        headingHeight: hRect.height,
-        labelOffsetX: lRect.left - hRect.left,
-        labelCenterY: lRect.top + lRect.height / 2 - hRect.top,
-      };
-      await view.unmount();
-      return result;
-    };
-
-    const withSort = await measure(true);
-    const withoutSort = await measure(false);
+    const withSort = await measureHeading(true);
+    const withoutSort = await measureHeading(false);
     expect(withoutSort.headingHeight).toBe(withSort.headingHeight);
     expect(Math.abs(withoutSort.labelOffsetX - withSort.labelOffsetX)).toBeLessThanOrEqual(1);
     expect(Math.abs(withoutSort.labelCenterY - withSort.labelCenterY)).toBeLessThanOrEqual(1);
@@ -6175,7 +6182,8 @@ describe("sortable={false}", () => {
       <Trails sortable={false} onFiltersChange={onFiltersChange} onViewChange={onViewChange} />,
     );
     await screen.getByRole("button", { name: "Filter Trail" }).click();
-    await expect.element(screen.getByRole("textbox", { name: "Trail contains" })).toBeVisible();
+    const contains = screen.getByRole("textbox", { name: "Trail contains" });
+    await expect.element(contains).toHaveFocus();
     await userEvent.keyboard("Cedar{Enter}");
     await expect.poll(() => onFiltersChange.mock.calls.length).toBe(1);
     expect(onFiltersChange.mock.calls[0]![0]).toEqual({ trail: { contains: "Cedar" } });
@@ -6195,24 +6203,32 @@ describe("sortable={false}", () => {
     await render(<Trails sortable={false} />);
     const heading = query(".tl-data-table__heading");
     const label = query(".tl-data-table__label", heading);
-    const read = (el: Element): [string, string] => {
-      const style = getComputedStyle(el);
-      return [style.backgroundColor, style.color];
-    };
 
-    const restLabel = read(label);
-    const restHeading = read(heading);
-    expect(await whileForced(label, ["hover"], () => read(label))).toEqual(restLabel);
-    expect(await whileForced(label, ["active"], () => read(label))).toEqual(restLabel);
-    expect(await whileForced(heading, ["hover"], () => read(heading))).toEqual(restHeading);
-    expect(await whileForced(heading, ["active"], () => read(heading))).toEqual(restHeading);
+    const restLabel = readHeadingColors(label);
+    const restHeading = readHeadingColors(heading);
+    expect(await whileForced(label, ["hover"], () => readHeadingColors(label))).toEqual(restLabel);
+    expect(await whileForced(label, ["active"], () => readHeadingColors(label))).toEqual(restLabel);
+    expect(await whileForced(heading, ["hover"], () => readHeadingColors(heading))).toEqual(
+      restHeading,
+    );
+    expect(await whileForced(heading, ["active"], () => readHeadingColors(heading))).toEqual(
+      restHeading,
+    );
 
     await setForcedColors(true);
-    const forcedRestLabel = read(label);
-    const forcedRestHeading = read(heading);
-    expect(await whileForced(label, ["hover"], () => read(label))).toEqual(forcedRestLabel);
-    expect(await whileForced(label, ["active"], () => read(label))).toEqual(forcedRestLabel);
-    expect(await whileForced(heading, ["hover"], () => read(heading))).toEqual(forcedRestHeading);
-    expect(await whileForced(heading, ["active"], () => read(heading))).toEqual(forcedRestHeading);
+    const forcedRestLabel = readHeadingColors(label);
+    const forcedRestHeading = readHeadingColors(heading);
+    expect(await whileForced(label, ["hover"], () => readHeadingColors(label))).toEqual(
+      forcedRestLabel,
+    );
+    expect(await whileForced(label, ["active"], () => readHeadingColors(label))).toEqual(
+      forcedRestLabel,
+    );
+    expect(await whileForced(heading, ["hover"], () => readHeadingColors(heading))).toEqual(
+      forcedRestHeading,
+    );
+    expect(await whileForced(heading, ["active"], () => readHeadingColors(heading))).toEqual(
+      forcedRestHeading,
+    );
   });
 });

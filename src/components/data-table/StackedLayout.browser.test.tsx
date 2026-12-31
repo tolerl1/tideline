@@ -3939,7 +3939,13 @@ describe("sortable={false}", () => {
   });
 
   it("omits the filter button and toolbar when onFiltersChange is set but every column has filter: false", async () => {
-    const noFilterColumns = COLUMNS.map((column) => ({ ...column, filter: false }));
+    const noFilterColumns: DataTableColumn<Trail>[] = [
+      { key: "trail", label: "Trail", filter: false },
+      { key: "region", label: "Region", type: "options", filter: false },
+      { key: "report", label: "Last report", type: "date", filter: false },
+      { key: "distance", label: "Distance", type: "number", unit: "mi", filter: false },
+      { key: "status", label: "Status", type: "options", filter: false },
+    ];
     await render(<Boxed sortable={false} columns={noFilterColumns} onFiltersChange={() => {}} />);
     expect(document.querySelector(".tl-data-table__sheet-button")).toBeNull();
     expect(document.querySelector(".tl-data-table__toolbar")).toBeNull();

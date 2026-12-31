@@ -259,6 +259,7 @@ describe("the data table props table", () => {
       "sort",
       "defaultSort",
       "onSortChange",
+      "sortable",
       "onRowOpen",
       "rowHref",
       "renderLink",

@@ -6110,8 +6110,6 @@ const readHeadingColors = (el: Element): [string, string] => {
 };
 
 describe("sortable={false}", () => {
-  afterEach(() => setForcedColors(false));
-
   it("draws plain headings with no sort buttons or aria-sort, and ignores sort and defaultSort", async () => {
     const onSortChange = vi.fn<(sort: DataTableSort) => void>();
     const screen = await render(
@@ -6199,7 +6197,7 @@ describe("sortable={false}", () => {
     expect(headings[0]!.getBoundingClientRect().width).toBeGreaterThan(before);
   });
 
-  it("has no hover or pressed look on plain headings, including in forced-colors mode", async () => {
+  it("has no hover or pressed look on plain headings", async () => {
     await render(<Trails sortable={false} />);
     const heading = query(".tl-data-table__heading");
     const label = query(".tl-data-table__label", heading);
@@ -6214,21 +6212,32 @@ describe("sortable={false}", () => {
     expect(await whileForced(heading, ["active"], () => readHeadingColors(heading))).toEqual(
       restHeading,
     );
+  });
 
-    await setForcedColors(true);
-    const forcedRestLabel = readHeadingColors(label);
-    const forcedRestHeading = readHeadingColors(heading);
-    expect(await whileForced(label, ["hover"], () => readHeadingColors(label))).toEqual(
-      forcedRestLabel,
-    );
-    expect(await whileForced(label, ["active"], () => readHeadingColors(label))).toEqual(
-      forcedRestLabel,
-    );
-    expect(await whileForced(heading, ["hover"], () => readHeadingColors(heading))).toEqual(
-      forcedRestHeading,
-    );
-    expect(await whileForced(heading, ["active"], () => readHeadingColors(heading))).toEqual(
-      forcedRestHeading,
-    );
+  // Only Chromium can emulate forced colors (test/forced-colors.ts).
+  describe.skipIf(!isChromium)("in high-contrast mode", () => {
+    afterEach(async () => setForcedColors(false));
+
+    it("has no hover or pressed look on plain headings", async () => {
+      await setForcedColors(true);
+      await render(<Trails sortable={false} />);
+      const heading = query(".tl-data-table__heading");
+      const label = query(".tl-data-table__label", heading);
+
+      const forcedRestLabel = readHeadingColors(label);
+      const forcedRestHeading = readHeadingColors(heading);
+      expect(await whileForced(label, ["hover"], () => readHeadingColors(label))).toEqual(
+        forcedRestLabel,
+      );
+      expect(await whileForced(label, ["active"], () => readHeadingColors(label))).toEqual(
+        forcedRestLabel,
+      );
+      expect(await whileForced(heading, ["hover"], () => readHeadingColors(heading))).toEqual(
+        forcedRestHeading,
+      );
+      expect(await whileForced(heading, ["active"], () => readHeadingColors(heading))).toEqual(
+        forcedRestHeading,
+      );
+    });
   });
 });

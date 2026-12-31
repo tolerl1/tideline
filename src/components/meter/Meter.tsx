@@ -9,7 +9,7 @@ interface MeterBaseProps extends Omit<
   /** The amount, such as 7 tasks done. Above `max`, the meter shows it's over its limit. */
   value: number;
   /** The limit or target, such as 10 tasks: 100 unless set. Must be above 0. */
-  max?: number;
+  max?: number | undefined;
   /**
    * What a screen reader says for the value, with its unit and limit, such as "7 of 10 tasks
    * done" or "12 GB of 10 GB used". Over the limit, it carries the real amount.
@@ -19,12 +19,15 @@ interface MeterBaseProps extends Omit<
    * The meter's name, such as "Storage". Required unless `aria-labelledby` points at visible
    * text that names it.
    */
-  label?: string;
+  label?: string | undefined;
 }
 
 /** Props for `Meter`. Name it with `label` or `aria-labelledby`. */
 export type MeterProps = MeterBaseProps &
-  ({ label: string; "aria-labelledby"?: never } | { label?: never; "aria-labelledby": string });
+  (
+    | { label: string; "aria-labelledby"?: undefined }
+    | { label?: undefined; "aria-labelledby": string }
+  );
 
 /**
  * A bar that shows an amount within a known limit, such as storage used or steps toward a goal.

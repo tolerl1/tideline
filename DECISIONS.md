@@ -1276,3 +1276,8 @@ the agent for the owner to review.
   cut off. Changing months still never moves it to the other side. (agent's call)
 - D-617 In the example, a new task's sheet closed while it saves keeps its answers. If the save then fails, an alert on
   the page says so and opens the sheet again. (agent's call)
+- D-618 Every optional prop on an exported component or exported object type includes `| undefined`, so apps with
+  `exactOptionalPropertyTypes: true` can pass `T | undefined` without TS2375. Passing `undefined` behaves like
+  leaving the prop out: defaults merged from objects use `mergeDefaults`, never a spread that lets `undefined`
+  overwrite a default. `test/optional-props.test.ts` checks every type exported from `src/index.ts`, and
+  Storybook's `spellOutOptions` strips `undefined` so props tables and Controls stay clean. (user)

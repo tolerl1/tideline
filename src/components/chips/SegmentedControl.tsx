@@ -12,7 +12,7 @@ export interface SegmentedControlProps extends Omit<
   /** The options, in order: two to four short ones. */
   options: ChipOption[];
   /** The chosen option's value. */
-  value?: string;
+  value?: string | undefined;
   /** Called with an option's value when someone chooses a different one. */
   onChange: (value: string) => void;
 }

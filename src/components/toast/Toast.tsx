@@ -19,7 +19,7 @@ export interface ToastMessage {
   /** What happened, such as "Photo moved to Archive". */
   text: ReactNode;
   /** An optional button, such as one that undoes what happened. */
-  action?: ToastAction;
+  action?: ToastAction | undefined;
 }
 
 /** Props for `Toast`. Every native `<output>` prop is accepted too. */
@@ -29,7 +29,7 @@ export interface ToastProps extends Omit<ComponentPropsWithRef<"output">, "child
   /** Called when the message should go away: its time is up, or its action was pressed. */
   onDismiss: () => void;
   /** How long a message stays, in milliseconds: 6000 unless set. */
-  duration?: number;
+  duration?: number | undefined;
 }
 
 /**

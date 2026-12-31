@@ -7,7 +7,7 @@ export interface CardProps extends Omit<ComponentPropsWithRef<"section">, "title
   /** The card's heading. It also names the card's region for screen readers. */
   title?: ReactNode;
   /** The heading's level: 2 unless set. Pick the level that fits the page's outline. */
-  headingLevel?: 2 | 3 | 4 | 5 | 6;
+  headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined;
   /** Buttons or links at the heading's end, such as "See all". Shown only with a `title`. */
   actions?: ReactNode;
   /** The card's content. */

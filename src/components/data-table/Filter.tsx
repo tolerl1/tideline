@@ -29,9 +29,9 @@ export interface DataTableOption {
   /** What `filters` holds when it's ticked. */
   value: string;
   /** What the checklist shows; `value` unless set. */
-  label?: string;
+  label?: string | undefined;
   /** How many rows have it, from the app's server (D-259). */
-  count?: number;
+  count?: number | undefined;
 }
 
 /** A text column's filter: rows whose value contains the text. */
@@ -64,14 +64,14 @@ export type DataTableDatePreset =
  */
 export interface DataTableDateFilter {
   preset: DataTableDatePreset;
-  from?: string;
-  to?: string;
+  from?: string | undefined;
+  to?: string | undefined;
 }
 
 /** A number column's filter: rows from `min` to `max`, either one left out for no limit (D-353). */
 export interface DataTableNumberFilter {
-  min?: number;
-  max?: number;
+  min?: number | undefined;
+  max?: number | undefined;
 }
 
 /** One column's filter (D-345). */

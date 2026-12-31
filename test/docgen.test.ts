@@ -8,8 +8,23 @@ import { describe, expect, it } from "vitest";
 const src = join(import.meta.dirname, "..", "src");
 
 /** The props react-docgen finds in a component file. */
-/** How a props table spells a type: its source text, or a single literal's value. */
-function typeOf(type: { name: string; raw?: string; value?: unknown }): string {
+/** How a props table spells a type: its source text without trailing `undefined`, or a literal. */
+function typeOf(type: {
+  name: string;
+  raw?: string;
+  value?: unknown;
+  elements?: { name: string; raw?: string; value?: unknown }[];
+}): string {
+  if (type.name === "union" && type.elements !== undefined) {
+    const rest = type.elements.filter((element) => element.name !== "undefined");
+    if (rest.length === 1 && rest[0] !== undefined && rest[0].name !== "unknown") {
+      return typeOf(rest[0]);
+    }
+    if (rest.length !== type.elements.length && type.raw !== undefined) {
+      const cleaned = type.raw.replace(/\s*\|\s*undefined\s*$/, "");
+      return cleaned.startsWith("(") && cleaned.endsWith(")") ? cleaned.slice(1, -1) : cleaned;
+    }
+  }
   if (type.raw !== undefined) {
     return type.raw;
   }

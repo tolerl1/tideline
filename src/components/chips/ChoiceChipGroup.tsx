@@ -13,7 +13,7 @@ export interface ChoiceChipGroupProps extends Omit<
   /** The choices, in order. */
   options: ChipOption[];
   /** The chosen option's value, or nothing before a first choice. */
-  value?: string;
+  value?: string | undefined;
   /** Called with an option's value when someone chooses a different one. */
   onChange: (value: string) => void;
 }

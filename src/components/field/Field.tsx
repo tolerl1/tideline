@@ -34,13 +34,13 @@ export interface FieldProps extends ComponentPropsWithRef<"div"> {
    * Marks the field as required: an asterisk after the label, and `aria-required` on the control.
    * It doesn't turn on the browser's own validation; show a missing value with `error`.
    */
-  required?: boolean;
+  required?: boolean | undefined;
   /**
    * `vertical` puts the label above the control. `horizontal` makes a settings row for a `Select` or
    * `Input`: the label, hint and error on one side and the control on the other. It stacks like a
    * vertical field when the field is narrower than 25rem (400px).
    */
-  orientation?: "vertical" | "horizontal";
+  orientation?: "vertical" | "horizontal" | undefined;
   /** One control: `Input`, `Textarea` or `Select`. */
   children: ReactNode;
 }

@@ -6,9 +6,9 @@ export interface PickerChipProps extends ComponentPropsWithRef<"button"> {
   /** The chip's label: the current choice, such as "This week". */
   children: ReactNode;
   /** Whether what it opens is open now. Sets `aria-expanded`. */
-  expanded?: boolean;
+  expanded?: boolean | undefined;
   /** What it opens, for screen readers: a `dialog`, such as a `PickerSheet`, unless set. */
-  "aria-haspopup"?: "menu" | "listbox" | "dialog" | "grid" | "tree";
+  "aria-haspopup"?: "menu" | "listbox" | "dialog" | "grid" | "tree" | undefined;
 }
 
 /**

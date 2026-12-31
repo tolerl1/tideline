@@ -40,9 +40,9 @@ export interface SheetProps extends Omit<
    * on wider screens. `"end"`: a drawer at the end edge (right in left-to-right text), the full
    * height of the screen, with a × to close it; on phones it fills the screen.
    */
-  placement?: "auto" | "end";
+  placement?: "auto" | "end" | undefined;
   /** The name of an end sheet's × button, and its tooltip. */
-  closeLabel?: string;
+  closeLabel?: string | undefined;
 }
 
 /** Controls that can take focus, for finding a confirmation's first action. */

@@ -7,7 +7,7 @@ export interface EmptyStateProps extends Omit<ComponentPropsWithRef<"div">, "tit
   /** What's empty, such as "No messages yet". */
   title: ReactNode;
   /** Makes the title a heading of this level. Leave it out when a card already has a heading. */
-  headingLevel?: 2 | 3 | 4 | 5 | 6;
+  headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined;
   /** A decorative icon above the title, such as `<Icon name="list" />`. Screen readers skip it. */
   icon?: ReactNode;
   /** Buttons or links that fill it, such as "New message". */

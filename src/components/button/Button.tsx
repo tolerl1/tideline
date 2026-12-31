@@ -22,9 +22,9 @@ interface ButtonBaseProps extends ComponentPropsWithRef<"button"> {
    * sheet (Save, Apply). `outline`, `secondary` and `ghost` are quieter, `danger` is for
    * destructive actions, and `link` looks like a link.
    */
-  variant?: ButtonVariant;
+  variant?: ButtonVariant | undefined;
   /** Height preset: 24, 28, 32 or 36px on desktop; at least 44px on phones. */
-  size?: ButtonSize;
+  size?: ButtonSize | undefined;
   /** An icon before the label. Decorative: the label names the button. */
   iconStart?: ReactNode;
   /** An icon after the label. Decorative: the label names the button. */
@@ -33,15 +33,15 @@ interface ButtonBaseProps extends ComponentPropsWithRef<"button"> {
    * Shows only an icon (pass it as `children`) in a square button. Requires `aria-label` or
    * `aria-labelledby`, since there is no visible label.
    */
-  iconOnly?: boolean;
+  iconOnly?: boolean | undefined;
   /** `button` unless set, so a button inside a form never submits it by accident. */
-  type?: "button" | "submit" | "reset";
+  type?: "button" | "submit" | "reset" | undefined;
 }
 
 /** Props for `Button`. An icon-only button must be named with `aria-label` or `aria-labelledby`. */
 export type ButtonProps = ButtonBaseProps &
   (
-    | { iconOnly?: false }
+    | { iconOnly?: false | undefined }
     | { iconOnly: true; "aria-label": string }
     | { iconOnly: true; "aria-labelledby": string }
   );

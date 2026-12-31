@@ -12,6 +12,7 @@ import {
 } from "react";
 import { withClass } from "../class-name.js";
 import { moveFocus, useLastInput } from "../focus.js";
+import { mergeDefaults } from "../merge-defaults.js";
 import { Icon } from "../icon/Icon.js";
 import {
   addDays,
@@ -60,32 +61,32 @@ export interface CalendarProps extends Omit<
   "onChange" | "defaultValue" | "children"
 > {
   /** The chosen day as `YYYY-MM-DD`, or `""` for none, when the app keeps it. */
-  value?: string;
+  value?: string | undefined;
   /** The day chosen at first, when the calendar keeps it. */
-  defaultValue?: string;
+  defaultValue?: string | undefined;
   /** Called with the day that was picked, as `YYYY-MM-DD`, or with `""` by Clear. */
-  onChange?: (value: string) => void;
+  onChange?: ((value: string) => void) | undefined;
   /** The earliest day that can be picked, as `YYYY-MM-DD`. */
-  min?: string;
+  min?: string | undefined;
   /** The latest day that can be picked. */
-  max?: string;
+  max?: string | undefined;
   /** The first day of a range to shade. It only shows the range: picking still reports one day. */
-  rangeStart?: string;
+  rangeStart?: string | undefined;
   /** The last day of the range. */
-  rangeEnd?: string;
+  rangeEnd?: string | undefined;
   /** A day in the month to show first when no day is chosen. Today's month unless set. */
-  defaultMonth?: string;
+  defaultMonth?: string | undefined;
   /**
    * The day marked as today, and picked by Today. The device's own day unless set. Set it on a page a
    * server draws, which can't know the device's day.
    */
-  today?: string;
+  today?: string | undefined;
   /** The first column's day: `0` for Sunday (the default) to `6` for Saturday. */
-  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | undefined;
   /** The language of month and weekday names, such as `"en-GB"`. `"en-US"` unless set. */
-  locale?: string;
+  locale?: string | undefined;
   /** Any of the calendar's words, in place of the English ones. */
-  text?: Partial<CalendarText>;
+  text?: Partial<CalendarText> | undefined;
 }
 
 /**
@@ -123,7 +124,7 @@ export function Calendar({
   className,
   ...rest
 }: CalendarProps): ReactNode {
-  const text = { ...CALENDAR_TEXT, ...ownText };
+  const text = mergeDefaults(CALENDAR_TEXT, ownText);
   const titleId = useId();
   const grid = useRef<HTMLDivElement>(null);
   /** Set by a key or a press that moves the day with the keyboard's place: focus follows it. */

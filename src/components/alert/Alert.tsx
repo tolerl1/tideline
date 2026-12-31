@@ -8,7 +8,7 @@ export type AlertTone = "info" | "positive" | "warning" | "danger";
 /** Props for `Alert`. Every native `<div>` prop is accepted too. */
 export interface AlertProps extends Omit<ComponentPropsWithRef<"div">, "title"> {
   /** What the alert is about. Sets its color, its mark and the word screen readers hear. */
-  tone?: "info" | "positive" | "warning" | "danger";
+  tone?: "info" | "positive" | "warning" | "danger" | undefined;
   /** A short summary above the message. */
   title?: ReactNode;
   /** Buttons that deal with it, such as Retry. */
@@ -17,7 +17,7 @@ export interface AlertProps extends Omit<ComponentPropsWithRef<"div">, "title"> 
    * The word screen readers hear first: "Note", "Success", "Warning" or "Error" unless set. Use it
    * to translate the word. An empty one leaves the word out: make the tone clear in the text.
    */
-  toneLabel?: string;
+  toneLabel?: string | undefined;
   /** The message: what happened, and what to do about it. */
   children?: ReactNode;
 }

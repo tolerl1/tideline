@@ -36,7 +36,7 @@ let files: string[] = [];
 let manifest: unknown;
 
 beforeAll(() => {
-  execFileSync("pnpm", ["run", "build"], { cwd: root, stdio: "pipe" });
+  // Packing builds dist/ through the package's prepare script.
   execFileSync("pnpm", ["pack", "--pack-destination", workdir], { cwd: root, stdio: "pipe" });
   const tarball = execFileSync("sh", ["-c", "ls *.tgz"], { cwd: workdir, encoding: "utf8" }).trim();
   files = execFileSync("tar", ["-tzf", join(workdir, tarball)], { encoding: "utf8" })

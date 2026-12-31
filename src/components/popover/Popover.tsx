@@ -36,9 +36,9 @@ export interface PopoverProps extends Omit<ComponentPropsWithRef<"div">, "childr
    * Draws your own button instead, such as an icon-only filter button. Spread the props it gets onto
    * the button, and name the button if it has no text.
    */
-  renderTrigger?: (props: PopoverTriggerProps) => ReactNode;
+  renderTrigger?: ((props: PopoverTriggerProps) => ReactNode) | undefined;
   /** Stops the panel being opened, and closes it if it's open. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 /** Controls that can take focus. Hidden ones, and ones taken out of the tab order, are skipped. */

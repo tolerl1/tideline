@@ -26,7 +26,7 @@ export interface NavLinkProps {
   /** tideline's class for the link. */
   className: string;
   /** Set on the current page's link only. */
-  "aria-current"?: "page";
+  "aria-current"?: "page" | undefined;
   /** The link's icon and label. */
   children: ReactNode;
 }

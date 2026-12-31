@@ -16,6 +16,7 @@ import { Input, type InputProps } from "../field/Input.js";
 import { InputButton } from "../field/InputButton.js";
 import { onScreenMoves } from "../floating.js";
 import { moveFocus, useLastInput } from "../focus.js";
+import { mergeDefaults } from "../merge-defaults.js";
 import { usePressHold } from "../press-hold.js";
 import { useMergedRef } from "../set-ref.js";
 import {
@@ -57,52 +58,52 @@ export interface DateFieldProps extends Omit<
   "value" | "defaultValue" | "onChange" | "onBlur" | "min" | "max" | "type" | "placeholder"
 > {
   /** The chosen day as `YYYY-MM-DD`, or `""` for none, when the app keeps it. */
-  value?: string;
+  value?: string | undefined;
   /** The day chosen at first, when the field keeps it. A form's reset puts it back. */
-  defaultValue?: string;
+  defaultValue?: string | undefined;
   /**
    * Called with the new day as `YYYY-MM-DD`, or `""` when the field is emptied: on a pick, and for typed
    * text on Enter and on leaving the field, never key by key.
    */
-  onChange?: (value: string) => void;
+  onChange?: ((value: string) => void) | undefined;
   /**
    * Called when focus leaves the field (its text box, button and calendar together), after `onChange`
    * for text typed there: a check on blur sees the new day.
    */
-  onBlur?: (event: FocusEvent<HTMLElement>) => void;
+  onBlur?: ((event: FocusEvent<HTMLElement>) => void) | undefined;
   /** The earliest day that can be picked or typed, as `YYYY-MM-DD`. */
-  min?: string;
+  min?: string | undefined;
   /** The latest day that can be picked or typed. */
-  max?: string;
+  max?: string | undefined;
   /** The first day of a range to shade in the calendar, such as another field's day. */
-  rangeStart?: string;
+  rangeStart?: string | undefined;
   /** The last day of the range. */
-  rangeEnd?: string;
+  rangeEnd?: string | undefined;
   /** A day in the month the calendar shows first when the field is empty. Today's month unless set. */
-  defaultMonth?: string;
+  defaultMonth?: string | undefined;
   /**
    * The day marked as today, picked by Today, and nearest to which a date typed without a year is
    * read. The device's own day unless set.
    */
-  today?: string;
+  today?: string | undefined;
   /** The calendar's first column: `0` for Sunday (the default) to `6` for Saturday. */
-  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | undefined;
   /**
    * The language and order of dates, such as `"en-GB"`: the names, what a chosen day shows as, whether
    * typed 1/2 is January 2 or 1 February, and the message's example. `"en-US"` unless set.
    */
-  locale?: string;
+  locale?: string | undefined;
   /** Any of the field's and the calendar's words, in place of the English ones. */
-  text?: Partial<DateFieldText>;
+  text?: Partial<DateFieldText> | undefined;
   /** The words an empty field shows. */
-  placeholder?: string;
+  placeholder?: string | undefined;
   /** What a chosen day shows as, from its `YYYY-MM-DD`. The locale's "Dec 28, 2026" unless set. */
-  formatDate?: (value: string) => string;
+  formatDate?: ((value: string) => string) | undefined;
   /**
    * Reads edited text before tideline does: returns the day as `YYYY-MM-DD`, or `null` to leave the
    * text to tideline. For a `formatDate` whose text tideline can't read.
    */
-  parseDate?: (text: string) => string | null;
+  parseDate?: ((text: string) => string | null) | undefined;
 }
 
 /** Which field a device gets, or `pending` where no device is known yet: on a server. */
@@ -801,7 +802,7 @@ export function DateField({
         seed={typed}
         weekStartsOn={weekStartsOn}
         locale={locale}
-        text={{ ...DATE_FIELD_TEXT, ...text }}
+        text={mergeDefaults(DATE_FIELD_TEXT, text)}
         placeholder={placeholder}
       />
     );

@@ -6,14 +6,14 @@ export type DataTableDensity = "comfortable" | "compact";
 /** What a person chose in View: kept by the table, saved under `settingsKey`, or by the app. */
 export interface DataTableView {
   /** `comfortable` unless set. */
-  density?: DataTableDensity;
+  density?: DataTableDensity | undefined;
   /** The keys of the columns that are hidden. The first column always shows (D-363). */
-  hidden?: string[];
+  hidden?: string[] | undefined;
   /**
    * Column widths in px, by column key, once someone has resized a column (D-369). A column
    * without one takes its `width`, else 120px.
    */
-  widths?: Record<string, number>;
+  widths?: Record<string, number> | undefined;
 }
 
 /** The View menu's words, which the app can replace. */

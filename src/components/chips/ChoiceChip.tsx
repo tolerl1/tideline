@@ -6,9 +6,9 @@ export interface ChoiceChipProps extends Omit<ComponentPropsWithRef<"button">, "
   /** The chip's label. Long labels wrap onto more lines. */
   children: ReactNode;
   /** Whether it's chosen now. Sets `aria-pressed` and the ink look. */
-  pressed?: boolean;
+  pressed?: boolean | undefined;
   /** Called with the new state when someone presses it. */
-  onPressedChange?: (pressed: boolean) => void;
+  onPressedChange?: ((pressed: boolean) => void) | undefined;
 }
 
 /**

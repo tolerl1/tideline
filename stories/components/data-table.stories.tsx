@@ -980,3 +980,87 @@ export const ViewAndSettings = meta.story({
     );
   },
 });
+
+/**
+ * A column with `wrap: true` wraps long text onto multiple lines instead of cutting it off with "…",
+ * so notes and descriptions can be read in place. While any wrapped column is shown, the table's rows
+ * align to the top, and single-line rows keep their normal height.
+ */
+export const WrappedText = meta.story({
+  name: "Wrapped text",
+  render: () => {
+    const [selected, setSelected] = useState<string[]>([]);
+    const notes: {
+      id: string;
+      trail: string;
+      region: string;
+      report: string;
+      notes: string;
+    }[] = [
+      {
+        id: "w1",
+        trail: "Cedar Hollow Loop",
+        region: "Foothills",
+        report: "2026-12-14",
+        notes: "Dry underfoot most of the way. Short boardwalk section near mile two.",
+      },
+      {
+        id: "w2",
+        trail: "Lantern Ridge",
+        region: "North Ridge",
+        report: "2026-12-11",
+        notes:
+          "Fallen cedar across the lower switchback, easy to step over for now. Upper meadow holds shallow puddles after Tuesday's rain, so waterproof boots are worth bringing. Full survey at https://example.org/trails/lantern-ridge/2026-12-11-report.",
+      },
+      {
+        id: "w3",
+        trail: "Otter Bend",
+        region: "River Valley",
+        report: "2026-12-02",
+        notes: "Bridge repair finished.",
+      },
+      {
+        id: "w4",
+        trail: "Heron Marsh Boardwalk",
+        region: "Lowlands",
+        report: "2026-12-16",
+        notes:
+          "Frost on the railings before nine in the morning. Clear and flat once the sun reaches the marsh.",
+      },
+    ];
+    const wrappedColumns: DataTableColumn<(typeof notes)[number]>[] = [
+      { key: "trail", label: "Trail", width: 200 },
+      { key: "region", label: "Region", type: "options", width: 140 },
+      {
+        key: "notes",
+        label: "Notes",
+        wrap: true,
+        width: 300,
+      },
+      {
+        key: "report",
+        label: "Last report",
+        type: "date",
+        width: 130,
+        cell: (row) => DATE.format(new Date(`${row.report}T12:00`)),
+      },
+    ];
+    return (
+      <div
+        style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--space-3)" }}
+      >
+        <DataTable
+          label="Trail notes"
+          columns={wrappedColumns}
+          rows={notes}
+          rowKey={(row) => row.id}
+          {...WORDING}
+          selected={selected}
+          onSelectionChange={setSelected}
+          rowActions={ACTIONS}
+          stacked={{ primary: "trail", secondary: ["notes"], trailing: "report" }}
+        />
+      </div>
+    );
+  },
+});

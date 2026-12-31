@@ -21,6 +21,7 @@ import {
   whileForced,
 } from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
+import { Badge } from "../chips/Badge.js";
 import { Icon, type IconName } from "../icon/Icon.js";
 import {
   DataTable,
@@ -5685,6 +5686,404 @@ describe("whole table", () => {
     } finally {
       await setMedia({});
       document.head.append(noMotion);
+    }
+  });
+});
+
+describe("wrapped columns", () => {
+  interface NoteRow {
+    id: string;
+    title: string;
+    note: string;
+    tag: string;
+    distance: number;
+  }
+
+  const LONG_NOTE =
+    "Fallen cedar across the lower switchback, easy to step over for now. Upper meadow holds shallow puddles after Tuesday rain. Survey at https://example.org/trails/lantern-ridge/2026-12-11-very-long-unbroken-report-slug.";
+
+  const NOTE_ROWS: NoteRow[] = [
+    { id: "n1", title: "Cedar Hollow", note: "Short note.", tag: "Open", distance: 4.2 },
+    { id: "n2", title: "Lantern Ridge", note: LONG_NOTE, tag: "Muddy", distance: 7.8 },
+    {
+      id: "n3",
+      title: "Very long trail title that definitely overflows its narrow column",
+      note: LONG_NOTE,
+      tag: "Closed",
+      distance: 2.5,
+    },
+  ];
+
+  const WRAPPED_COLUMNS: DataTableColumn<NoteRow>[] = [
+    { key: "title", label: "Trail", width: 160 },
+    { key: "note", label: "Note", width: 220, wrap: true },
+    { key: "tag", label: "Status", width: 120 },
+    { key: "distance", label: "Distance", type: "number", unit: "mi", width: 120 },
+  ];
+
+  const PLAIN_COLUMNS: DataTableColumn<NoteRow>[] = WRAPPED_COLUMNS.map(
+    ({ key, label, type, unit, width }) => ({
+      key,
+      label,
+      ...(type === undefined ? {} : { type }),
+      ...(unit === undefined ? {} : { unit }),
+      ...(width === undefined ? {} : { width }),
+    }),
+  );
+
+  const renderHeightPair = async (
+    density: "comfortable" | "compact",
+  ): Promise<[number, number]> => {
+    const twoShort: NoteRow[] = [
+      NOTE_ROWS[0]!,
+      { id: "n1b", title: "Pine Creek", note: "Clear.", tag: "Open", distance: 3.1 },
+    ];
+    const first = await render(
+      <DataTable
+        label="Plain"
+        columns={PLAIN_COLUMNS}
+        rows={twoShort}
+        rowKey={(r) => r.id}
+        view={{ density }}
+        loadingLabel="Loading"
+        empty={{ title: "Empty" }}
+      />,
+    );
+    const plainHeight = rowsOf()[0]!.getBoundingClientRect().height;
+    await first.unmount();
+
+    const second = await render(
+      <DataTable
+        label="Wrapped"
+        columns={WRAPPED_COLUMNS}
+        rows={twoShort}
+        rowKey={(r) => r.id}
+        view={{ density }}
+        loadingLabel="Loading"
+        empty={{ title: "Empty" }}
+      />,
+    );
+    const wrappedHeight = rowsOf()[0]!.getBoundingClientRect().height;
+    await second.unmount();
+    return [plainHeight, wrappedHeight];
+  };
+
+  it("wraps long text and unbroken URLs without showing a tooltip, while siblings still truncate", async () => {
+    await render(
+      <DataTable
+        label="Trail notes"
+        columns={WRAPPED_COLUMNS}
+        rows={NOTE_ROWS}
+        rowKey={(r) => r.id}
+        loadingLabel="Loading"
+        empty={{ title: "Empty" }}
+      />,
+    );
+    const table = query(".tl-data-table__table");
+    expect(table.hasAttribute("data-wrap")).toBe(true);
+
+    const rows = rowsOf();
+    const noteCell = rows[1]!.cells[1]!;
+    const wrappedSpan = query(".tl-data-table__text", noteCell);
+    expect(noteCell.hasAttribute("data-wrap")).toBe(true);
+    expect(rows[1]!.getBoundingClientRect().height).toBeGreaterThan(60);
+    expect(wrappedSpan.scrollWidth).toBeLessThanOrEqual(wrappedSpan.clientWidth);
+
+    // Hovering wrapped text does not show a tooltip.
+    const noteBox = wrappedSpan.getBoundingClientRect();
+    await withStillClock(async () => {
+      await commands.moveMouse(noteBox.left + 10, noteBox.top + 8);
+      await framesUntil(() => wrappedSpan.matches(":hover"));
+      vi.advanceTimersByTime(600);
+      expect(tipShown()).toBe(null);
+    });
+
+    // An unwrapped sibling column still truncates and shows its full-text tooltip.
+    const titleSpan = query(".tl-data-table__text", rows[2]!.cells[0]);
+    expect(titleSpan.scrollWidth).toBeGreaterThan(titleSpan.clientWidth);
+    const titleBox = titleSpan.getBoundingClientRect();
+    await withStillClock(async () => {
+      await commands.moveMouse(titleBox.left + 10, titleBox.top + 5);
+      await framesUntil(() => titleSpan.matches(":hover"));
+      vi.advanceTimersByTime(500);
+      expect(tipShown()).toBe(NOTE_ROWS[2]!.title);
+    });
+  });
+
+  it("still truncates and shows a tooltip for an unwrappable Badge inside a wrapped cell", async () => {
+    const badgeText = "Very long status badge label that cannot wrap";
+    const cols: DataTableColumn<NoteRow>[] = [
+      { key: "title", label: "Trail", width: 320 },
+      {
+        key: "note",
+        label: "Note",
+        width: 180,
+        wrap: true,
+        cell: () => <Badge>{badgeText}</Badge>,
+      },
+      { key: "tag", label: "Status", width: 320 },
+      { key: "distance", label: "Distance", type: "number", width: 320 },
+    ];
+    await render(
+      <div style={{ inlineSize: "640px" }}>
+        <DataTable
+          label="Trail notes"
+          columns={cols}
+          rows={[NOTE_ROWS[0]!]}
+          rowKey={(r) => r.id}
+          loadingLabel="Loading"
+          empty={{ title: "Empty" }}
+        />
+      </div>,
+    );
+    const badgeSpan = query(".tl-data-table__text", rowsOf()[0]!.cells[1]);
+    expect(badgeSpan.scrollWidth).toBeGreaterThan(badgeSpan.clientWidth);
+    const box = badgeSpan.getBoundingClientRect();
+    await withStillClock(async () => {
+      await commands.moveMouse(box.left + 10, box.top + 8);
+      await framesUntil(() => badgeSpan.matches(":hover"));
+      vi.advanceTimersByTime(500);
+      expect(tipShown()).toBe(badgeText);
+    });
+  });
+
+  it("keeps single-line row heights unchanged in comfortable and compact densities", async () => {
+    const [plainComf, wrappedComf] = await renderHeightPair("comfortable");
+    expect(wrappedComf).toBe(plainComf);
+    expect(wrappedComf).toBe(44);
+
+    const [plainCompact, wrappedCompact] = await renderHeightPair("compact");
+    expect(wrappedCompact).toBe(plainCompact);
+    // Phones keep 44px tap areas in compact rows (D-258, D-364).
+    expect(wrappedCompact).toBe(isIphone ? 44 : 34);
+  });
+
+  it("keeps the checkbox aligned with the first line and ticks when clicked near the bottom", async () => {
+    const onRowOpen = vi.fn<() => void>();
+    function Selectable(): React.ReactNode {
+      const [selected, setSelected] = useState<string[]>([]);
+      return (
+        <DataTable
+          label="Trail notes"
+          columns={WRAPPED_COLUMNS}
+          rows={[NOTE_ROWS[1]!]}
+          rowKey={(r) => r.id}
+          selected={selected}
+          onSelectionChange={setSelected}
+          onRowOpen={onRowOpen}
+          rowActions={[{ label: "Edit", onSelect: () => {} }]}
+          loadingLabel="Loading"
+          empty={{ title: "Empty" }}
+        />
+      );
+    }
+    await render(<Selectable />);
+    const row = rowsOf()[0]!;
+    const rowBox = row.getBoundingClientRect();
+    expect(rowBox.height).toBeGreaterThan(80);
+
+    const checkEl = row.cells[0]!.querySelector<HTMLInputElement>("input.tl-checkbox");
+    if (checkEl === null) {
+      throw new Error("missing row checkbox");
+    }
+    const checkBox = checkEl.getBoundingClientRect();
+    const wrappedSpan = query(".tl-data-table__text", row.cells[2]);
+    const noteTop = wrappedSpan.getBoundingClientRect().top;
+    // Checkbox sits level with the first line, not centered down in the tall row.
+    expect(checkBox.top - rowBox.top).toBeLessThan(20);
+    expect(Math.abs(checkBox.top - noteTop)).toBeLessThanOrEqual(4);
+
+    // Clicking near the bottom of the tall checkbox cell still ticks the row and doesn't open it.
+    const cellBox = row.cells[0]!.getBoundingClientRect();
+    await commands.moveMouse(cellBox.left + cellBox.width / 2, cellBox.bottom - 6);
+    await commands.pressMouse();
+    await commands.liftMouse();
+    await expect.poll(() => checkEl.checked).toBe(true);
+    expect(onRowOpen).not.toHaveBeenCalled();
+  });
+
+  it("removes data-wrap and restores centered alignment when the last wrapped column is hidden", async () => {
+    await render(
+      <DataTable
+        label="Trail notes"
+        columns={WRAPPED_COLUMNS}
+        rows={[NOTE_ROWS[1]!]}
+        rowKey={(r) => r.id}
+        loadingLabel="Loading"
+        empty={{ title: "Empty" }}
+      />,
+    );
+    const table = query(".tl-data-table__table");
+    expect(table.hasAttribute("data-wrap")).toBe(true);
+    expect(getComputedStyle(rowsOf()[0]!.cells[0]!).verticalAlign).toBe("top");
+
+    await openView();
+    await userEvent.click(viewItem("Note"));
+    await expect.poll(() => table.hasAttribute("data-wrap")).toBe(false);
+    expect(getComputedStyle(rowsOf()[0]!.cells[0]!).verticalAlign).toBe("middle");
+  });
+
+  it("wraps a pinned first column link cleanly", async () => {
+    const cols: DataTableColumn<NoteRow>[] = [
+      { key: "note", label: "Note", width: 200, wrap: true },
+      { key: "title", label: "Trail", width: 320 },
+      { key: "tag", label: "Status", width: 320 },
+      { key: "distance", label: "Distance", type: "number", width: 320 },
+    ];
+    await render(
+      <div style={{ inlineSize: "640px" }}>
+        <DataTable
+          label="Trail notes"
+          columns={cols}
+          rows={[NOTE_ROWS[1]!]}
+          rowKey={(r) => r.id}
+          rowHref={(r) => `#${r.id}`}
+          loadingLabel="Loading"
+          empty={{ title: "Empty" }}
+        />
+      </div>,
+    );
+    const pinnedFirst = rowsOf()[0]!.cells[0]!;
+    expect(pinnedFirst.hasAttribute("data-pinned")).toBe(true);
+    expect(pinnedFirst.hasAttribute("data-wrap")).toBe(true);
+    const link = query(".tl-data-table__link", pinnedFirst);
+    expect(link.getBoundingClientRect().height).toBeGreaterThan(40);
+  });
+
+  it("auto-fits a wrapped column up to 960px without jumping scrollTop when width stays capped", async () => {
+    const onViewChange = vi.fn<(view: DataTableView) => void>();
+    const manyNotes: NoteRow[] = Array.from({ length: 30 }, (_, index) => ({
+      id: `s${index + 1}`,
+      title: `Trail ${index + 1}`,
+      note:
+        index === 29
+          ? `${LONG_NOTE} Extra words to make sure the unwrapped width clearly exceeds the starting width.`
+          : "Fallen cedar across the lower switchback near mile two. Muddy after rain.",
+      tag: "Open",
+      distance: 3.5,
+    }));
+    await render(
+      <DataTable
+        label="Trail notes"
+        columns={WRAPPED_COLUMNS}
+        rows={manyNotes}
+        total={manyNotes.length}
+        footer="scroll"
+        maxHeight={320}
+        onViewChange={onViewChange}
+        rowKey={(r) => r.id}
+        loadingLabel="Loading"
+        empty={{ title: "Empty" }}
+      />,
+    );
+    const scroll = query(".tl-data-table__scroll");
+    const headings = [
+      ...document.querySelectorAll<HTMLTableCellElement>(".tl-data-table__heading"),
+    ];
+    const startWidth = headings[1]!.getBoundingClientRect().width;
+    const handle = query(".tl-data-table__resize", headings[1]);
+
+    // First auto-fit widens the wrapped column up to the 960px cap.
+    handle.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.poll(() => onViewChange.mock.calls.length).toBe(1);
+    await expect.poll(() => headings[1]!.getBoundingClientRect().width).toBeGreaterThan(startWidth);
+    const fitted = headings[1]!.getBoundingClientRect().width;
+    expect(fitted).toBeLessThanOrEqual(960);
+
+    // Scroll all the way to the bottom, then auto-fit again: row heights don't change, and because
+    // fitWidth measures an offscreen copy instead of unwrapping in place, scrollTop stays put.
+    scroll.scrollTop = scroll.scrollHeight;
+    await expect.poll(() => scroll.scrollTop).toBeGreaterThan(0);
+    const beforeScroll = scroll.scrollTop;
+
+    handle.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.poll(() => onViewChange.mock.calls.length).toBe(2);
+    // Let any late scroll adjustment settle before reading scrollTop.
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );
+    expect(scroll.scrollTop).toBe(beforeScroll);
+  });
+
+  it("auto-fits a wrapped number column in compact density with the compact font", async () => {
+    const numRows = [{ id: "m1", title: "Peak", amount: "1,234,567,890.25" }];
+    const fitAmount = async (wrap: boolean): Promise<number> => {
+      const onViewChange = vi.fn<(view: DataTableView) => void>();
+      const cols: DataTableColumn<(typeof numRows)[number]>[] = [
+        { key: "title", label: "Trail", width: 160 },
+        { key: "amount", label: "Amount", type: "number", width: 100, wrap },
+      ];
+      const view = await render(
+        <DataTable
+          label="Amounts"
+          columns={cols}
+          rows={numRows}
+          rowKey={(r) => r.id}
+          defaultView={{ density: "compact" }}
+          onViewChange={onViewChange}
+          loadingLabel="Loading"
+          empty={{ title: "Empty" }}
+        />,
+      );
+      const headings = [
+        ...document.querySelectorAll<HTMLTableCellElement>(".tl-data-table__heading"),
+      ];
+      const handle = query(".tl-data-table__resize", headings[1]);
+      handle.focus();
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(() => onViewChange.mock.calls.length).toBe(1);
+      const fitted = onViewChange.mock.calls[0]![0].widths?.["amount"] ?? 0;
+      await view.unmount();
+      return fitted;
+    };
+
+    const plainWidth = await fitAmount(false);
+    const wrappedWidth = await fitAmount(true);
+    expect(Math.abs(wrappedWidth - plainWidth)).toBeLessThanOrEqual(2);
+  });
+
+  it("auto-fits a wrapped column using app-scoped styles around the table", async () => {
+    const style = document.createElement("style");
+    style.textContent = ".wrap-fit-scope .wrap-fit-tag { padding-inline: 24px; }";
+    document.head.append(style);
+    try {
+      const tagRows = [{ id: "g1", title: "Cedar", tag: "Maintenance" }];
+      const onViewChange = vi.fn<(view: DataTableView) => void>();
+      const cols: DataTableColumn<(typeof tagRows)[number]>[] = [
+        { key: "title", label: "Trail", width: 160 },
+        {
+          key: "tag",
+          label: "Tag",
+          width: 100,
+          wrap: true,
+          cell: (row) => <span className="wrap-fit-tag">{row.tag}</span>,
+        },
+      ];
+      await render(
+        <div className="wrap-fit-scope">
+          <DataTable
+            label="Tags"
+            columns={cols}
+            rows={tagRows}
+            rowKey={(r) => r.id}
+            onViewChange={onViewChange}
+            loadingLabel="Loading"
+            empty={{ title: "Empty" }}
+          />
+        </div>,
+      );
+      const headings = [
+        ...document.querySelectorAll<HTMLTableCellElement>(".tl-data-table__heading"),
+      ];
+      const handle = query(".tl-data-table__resize", headings[1]);
+      handle.focus();
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(() => onViewChange.mock.calls.length).toBe(1);
+      await expect.poll(() => rowsOf()[0]!.getBoundingClientRect().height).toBe(44);
+    } finally {
+      style.remove();
     }
   });
 });

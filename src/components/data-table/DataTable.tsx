@@ -114,10 +114,17 @@ export interface DataTableColumn<Row> {
   /** The column's width in px. Columns without one share what's left, each at least 120px. */
   width?: number | undefined;
   /**
-   * What a cell shows, such as a formatted date or a `Badge`. Keep it to one line. Without it, a
-   * string, number or true/false value shows as text, and anything else shows nothing.
+   * What a cell shows, such as a formatted date or a `Badge`. Keep it to one line, unless the
+   * column sets `wrap`. Without it, a string, number or true/false value shows as text, and
+   * anything else shows nothing.
    */
   cell?: ((row: Row) => ReactNode) | undefined;
+  /**
+   * `true` wraps long text onto multiple lines instead of cutting it off with "…". While any
+   * wrapped column is shown, the table's rows align to the top. On phones, the primary or
+   * secondary line wraps when a column it shows sets `wrap`. Off by default.
+   */
+  wrap?: boolean | undefined;
   /**
    * `false` leaves the column without a filter button, such as when the app's server can't filter
    * it. Columns have one when the table has `onFiltersChange` (D-341).
@@ -474,11 +481,57 @@ function fitWidth(heading: HTMLTableCellElement, body: HTMLTableSectionElement |
     }
     widest += paddingOf(heading);
   }
-  for (const row of body?.querySelectorAll<HTMLTableRowElement>(".tl-data-table__row") ?? []) {
-    const cell = row.cells[heading.cellIndex];
-    if (cell !== undefined) {
-      widest = Math.max(widest, textWidth(cell.firstElementChild ?? cell) + paddingOf(cell));
+  let probe: HTMLDivElement | null = null;
+  try {
+    for (const row of body?.querySelectorAll<HTMLTableRowElement>(".tl-data-table__row") ?? []) {
+      const cell = row.cells[heading.cellIndex];
+      if (cell === undefined) {
+        continue;
+      }
+      const content = cell.firstElementChild ?? cell;
+      if (cell.hasAttribute("data-wrap")) {
+        // Measure a hidden copy instead of unwrapping the cell in place, which shrinks the table
+        // for a moment and lets WebKit move the scroll position when it's near the end.
+        if (probe === null) {
+          probe = document.createElement("div");
+          probe.style.position = "fixed";
+          probe.style.inset = "0 auto auto 0";
+          probe.style.visibility = "hidden";
+          probe.style.pointerEvents = "none";
+          probe.style.whiteSpace = "nowrap";
+          // Mount inside the table root (outside the scrolling box) so app-scoped CSS and custom
+          // properties around the table apply to the measured copy.
+          (heading.closest(".tl-data-table") ?? document.body).append(probe);
+        }
+        const style = getComputedStyle(cell);
+        // Copy individual font properties: Chromium leaves shorthand `font` empty when
+        // `font-variant-numeric` isn't `normal` (such as tabular-nums on number columns).
+        probe.style.fontFamily = style.fontFamily;
+        probe.style.fontSize = style.fontSize;
+        probe.style.fontWeight = style.fontWeight;
+        probe.style.fontStyle = style.fontStyle;
+        probe.style.fontStretch = style.fontStretch;
+        probe.style.fontVariantNumeric = style.fontVariantNumeric;
+        probe.style.letterSpacing = style.letterSpacing;
+        const copy = content.cloneNode(true);
+        if (copy instanceof HTMLElement) {
+          copy.style.display = "inline";
+          copy.style.whiteSpace = "nowrap";
+          copy.style.overflow = "visible";
+          // Avoid duplicate ids or stealing a checked radio button from the live row.
+          for (const el of [copy, ...copy.querySelectorAll("[id], [name]")]) {
+            el.removeAttribute("id");
+            el.removeAttribute("name");
+          }
+        }
+        probe.replaceChildren(copy);
+        widest = Math.max(widest, probe.getBoundingClientRect().width + paddingOf(cell));
+      } else {
+        widest = Math.max(widest, textWidth(content) + paddingOf(cell));
+      }
     }
+  } finally {
+    probe?.remove();
   }
   return Math.ceil(widest);
 }
@@ -869,6 +922,8 @@ export function DataTable<Row>({
   const hidden = new Set((settings.hidden ?? []).filter((key) => key !== firstKey));
   /** The columns drawn: every place that walks columns uses these. */
   const shownColumns = columns.filter((column) => !hidden.has(column.key));
+  /** Whether any shown column wraps: hiding the last one restores centered rows. */
+  const hasWrap = shownColumns.some((column) => column.wrap === true);
   const viewWords = mergeDefaults(VIEW_TEXT, viewText);
 
   // Column widths: saved, kept or passed in with the rest of the view (D-220, D-369, D-370).
@@ -2326,6 +2381,8 @@ export function DataTable<Row>({
               busy={loading}
               count={counted && groups === null ? (paging ? count : loaded) : null}
               firstIndex={firstIndex}
+              wrapPrimary={lineColumns.primary?.wrap === true}
+              wrapSecondary={lineColumns.secondary.some((column) => column.wrap === true)}
               onOpen={(key) => {
                 setUsedKey(key);
                 setDetails(key);
@@ -2342,6 +2399,7 @@ export function DataTable<Row>({
             ref={tableRef}
             tabIndex={-1}
             className="tl-data-table__table"
+            data-wrap={hasWrap ? "" : undefined}
             aria-label={label}
             aria-busy={loading ? true : undefined}
             aria-rowcount={counted ? (paging ? count : loaded) + 1 : undefined}
@@ -2508,6 +2566,7 @@ export function DataTable<Row>({
                         className="tl-data-table__cell"
                         data-type={column.type ?? "text"}
                         data-pinned={index === 0 ? firstPin : undefined}
+                        data-wrap={column.wrap ? "" : undefined}
                       >
                         <span className="tl-data-table__text">
                           {cellOf(row, column, index, tab)}

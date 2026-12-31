@@ -91,6 +91,9 @@ reorders rows itself, so what people see always matches what the server sent.
 - **`sort`** is the order shown, when the app keeps it, such as in the page's address. `null` is
   unsorted.
 - **`defaultSort`** is the order to start from when the app doesn't keep it.
+- **`sortable={false}`** turns off sorting: headings are plain text with no sort button or arrow,
+  `sort` and `defaultSort` are ignored, and on phones the Sort button and the Sort option in the
+  filter sheet are left out.
 
 The sorted heading shows an arrow for its direction, and screen readers hear it.
 
@@ -291,7 +294,8 @@ you replace), `dateFrom` and `dateTo` (the fields' labels), `datePlaceholder` (w
 `fromAfterTo` and `dateIncomplete` (for a device's own field with a part missing); and for ranges, `min` and `max` (the fields' names), `minPlaceholder`,
 `maxPlaceholder`, `rangeTo`, the summaries `between`, `atLeast` and `upTo` ("2–8 mi", "at least 5 mi",
 "up to 8 mi"), `notANumber` and `minAboveMax`. On phones it also names the filter button and its
-sheet: `filterAndSort`, `filtersOn` (a function of the count), `sortOnly`, `chip`, `removeChip`,
+sheet: `filterAndSort`, `filtersOn` (a function of the count), `sortOnly`, `filterOnly`,
+`filterOnlyOn` (a function of the count), `chip`, `removeChip`,
 `chipsLabel`, `sortBy`, `noSort`, `sortSummary` (such as "Last report, newest first"; its fourth argument is the column's `dates`, for
 "Due, soonest first"), `ascending`,
 `descending`, `order`, `anyValue`, `back`, `clear`, `clearAll`, `cancel` and `apply`.
@@ -436,7 +440,9 @@ so the two layouts could take turns.
 - **Sort and filters** are behind one button at the end of the search field, after its ×, with a
   badge counting the filters that are on. Its name says the count: "Filter and sort, 2 filters on".
   With no search field it stands alone above the rows. Without `onFiltersChange` it's named Sort and
-  sorts only, since phones have no headings to tap.
+  sorts only, since phones have no headings to tap. With `sortable={false}` and filters, it's named
+  "Filter" and the sheet leaves out Sort. With `sortable={false}` and no filters, the button isn't
+  shown; with no search or selection either, there's no toolbar above the rows.
 - **Its sheet** opens on a first page, with focus on its title: Sort by, with the sort that's on (or
   None), then one row per shown column that filters, with its filter's summary (or Any). Each row opens
   its own page, with Back and the page's heading: Sort lists every column, then Ascending and

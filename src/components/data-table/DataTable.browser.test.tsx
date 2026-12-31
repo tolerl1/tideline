@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vite
 import { contrast, resolveToken, type Rgb } from "../../../test/color.js";
 import { hasTouch, isChromium, isIphone, setMedia, setTouch } from "../../../test/emulate.js";
 import { focusInside } from "../../../test/find.js";
+import { setForcedColors } from "../../../test/forced-colors.js";
 import {
   composite,
   paint,
@@ -6085,5 +6086,158 @@ describe("wrapped columns", () => {
     } finally {
       style.remove();
     }
+  });
+});
+
+const measureHeading = async (sortable: boolean) => {
+  const view = await render(<Trails sortable={sortable} />);
+  const heading = query(".tl-data-table__heading");
+  const label = query(".tl-data-table__label", heading);
+  const hRect = heading.getBoundingClientRect();
+  const lRect = label.getBoundingClientRect();
+  const result = {
+    headingHeight: hRect.height,
+    labelOffsetX: lRect.left - hRect.left,
+    labelCenterY: lRect.top + lRect.height / 2 - hRect.top,
+  };
+  await view.unmount();
+  return result;
+};
+
+const readHeadingColors = (el: Element): [string, string] => {
+  const style = getComputedStyle(el);
+  return [style.backgroundColor, style.color];
+};
+
+describe("sortable={false}", () => {
+  it("draws plain headings with no sort buttons or aria-sort, and ignores sort and defaultSort", async () => {
+    const onSortChange = vi.fn<(sort: DataTableSort) => void>();
+    const screen = await render(
+      <Trails
+        sortable={false}
+        sort={{ key: "distance", direction: "descending" }}
+        defaultSort={{ key: "trail", direction: "ascending" }}
+        onSortChange={onSortChange}
+      />,
+    );
+    expect(document.querySelectorAll(".tl-data-table__sort")).toHaveLength(0);
+    expect(document.querySelectorAll(".tl-data-table__sort-icon")).toHaveLength(0);
+    const headings = [
+      ...document.querySelectorAll<HTMLTableCellElement>(".tl-data-table__heading"),
+    ];
+    expect(headings).toHaveLength(4);
+    for (const heading of headings) {
+      expect(heading.hasAttribute("aria-sort")).toBe(false);
+    }
+    await Promise.all(
+      ["Trail", "Region", "Last report", "Distance"].map((label) =>
+        expect.element(screen.getByRole("columnheader", { name: label })).toBeVisible(),
+      ),
+    );
+    await screen.getByRole("columnheader", { name: "Trail" }).click();
+    await screen.getByRole("columnheader", { name: "Distance" }).click();
+    expect(onSortChange).not.toHaveBeenCalled();
+  });
+
+  it("matches heading height and label position with sortable={true}", async () => {
+    const withSort = await measureHeading(true);
+    const withoutSort = await measureHeading(false);
+    expect(withoutSort.headingHeight).toBe(withSort.headingHeight);
+    expect(Math.abs(withoutSort.labelOffsetX - withSort.labelOffsetX)).toBeLessThanOrEqual(1);
+    expect(Math.abs(withoutSort.labelCenterY - withSort.labelCenterY)).toBeLessThanOrEqual(1);
+  });
+
+  it("auto-fits a cut-off plain heading label", async () => {
+    const onViewChange = vi.fn<(view: DataTableView) => void>();
+    const longCols: DataTableColumn<Trail>[] = [
+      { key: "trail", label: "Trail", width: 200 },
+      { key: "region", label: "A very long region heading label", width: 100 },
+      { key: "status", label: "Status" },
+    ];
+    await render(
+      <div style={{ inlineSize: "700px" }}>
+        <Trails sortable={false} columns={longCols} onViewChange={onViewChange} />
+      </div>,
+    );
+    const headings = [
+      ...document.querySelectorAll<HTMLTableCellElement>(".tl-data-table__heading"),
+    ];
+    const label = query(".tl-data-table__label", headings[1]);
+    expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
+    const handle = query(".tl-data-table__resize", headings[1]);
+    handle.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.poll(() => onViewChange.mock.calls.length).toBe(1);
+    const fitted = onViewChange.mock.calls[0]![0].widths?.["region"] ?? 0;
+    expect(fitted).toBeGreaterThan(100);
+    await expect.poll(() => label.scrollWidth <= label.clientWidth + 1).toBe(true);
+  });
+
+  it("keeps column filters and resizing working", async () => {
+    const onFiltersChange = vi.fn<(filters: DataTableFilters) => void>();
+    const onViewChange = vi.fn<(view: DataTableView) => void>();
+    const screen = await render(
+      <Trails sortable={false} onFiltersChange={onFiltersChange} onViewChange={onViewChange} />,
+    );
+    await screen.getByRole("button", { name: "Filter Trail" }).click();
+    const contains = screen.getByRole("textbox", { name: "Trail contains" });
+    await expect.element(contains).toHaveFocus();
+    await userEvent.keyboard("Cedar{Enter}");
+    await expect.poll(() => onFiltersChange.mock.calls.length).toBe(1);
+    expect(onFiltersChange.mock.calls[0]![0]).toEqual({ trail: { contains: "Cedar" } });
+
+    const headings = [
+      ...document.querySelectorAll<HTMLTableCellElement>(".tl-data-table__heading"),
+    ];
+    const handle = query(".tl-data-table__resize", headings[0]);
+    const before = headings[0]!.getBoundingClientRect().width;
+    handle.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect.poll(() => onViewChange.mock.calls.length).toBe(1);
+    await expect.poll(() => headings[0]!.getBoundingClientRect().width).toBeGreaterThan(before);
+  });
+
+  it("has no hover or pressed look on plain headings", async () => {
+    await render(<Trails sortable={false} />);
+    const heading = query(".tl-data-table__heading");
+    const label = query(".tl-data-table__label", heading);
+
+    const restLabel = readHeadingColors(label);
+    const restHeading = readHeadingColors(heading);
+    expect(await whileForced(label, ["hover"], () => readHeadingColors(label))).toEqual(restLabel);
+    expect(await whileForced(label, ["active"], () => readHeadingColors(label))).toEqual(restLabel);
+    expect(await whileForced(heading, ["hover"], () => readHeadingColors(heading))).toEqual(
+      restHeading,
+    );
+    expect(await whileForced(heading, ["active"], () => readHeadingColors(heading))).toEqual(
+      restHeading,
+    );
+  });
+
+  // Only Chromium can emulate forced colors (test/forced-colors.ts).
+  describe.skipIf(!isChromium)("in high-contrast mode", () => {
+    afterEach(async () => setForcedColors(false));
+
+    it("has no hover or pressed look on plain headings", async () => {
+      await setForcedColors(true);
+      await render(<Trails sortable={false} />);
+      const heading = query(".tl-data-table__heading");
+      const label = query(".tl-data-table__label", heading);
+
+      const forcedRestLabel = readHeadingColors(label);
+      const forcedRestHeading = readHeadingColors(heading);
+      expect(await whileForced(label, ["hover"], () => readHeadingColors(label))).toEqual(
+        forcedRestLabel,
+      );
+      expect(await whileForced(label, ["active"], () => readHeadingColors(label))).toEqual(
+        forcedRestLabel,
+      );
+      expect(await whileForced(heading, ["hover"], () => readHeadingColors(heading))).toEqual(
+        forcedRestHeading,
+      );
+      expect(await whileForced(heading, ["active"], () => readHeadingColors(heading))).toEqual(
+        forcedRestHeading,
+      );
+    });
   });
 });

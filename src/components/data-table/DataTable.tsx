@@ -227,6 +227,11 @@ export interface DataTableProps<Row> extends Omit<ComponentPropsWithRef<"div">, 
   defaultSort?: DataTableSort | undefined;
   /** Called with the new order when a heading is pressed. Fetch the rows in that order. */
   onSortChange?: ((sort: DataTableSort) => void) | undefined;
+  /**
+   * `false` turns off sorting: column headings don't sort, and on phones the Sort button and Sort
+   * sheet option are left out. `sort` and `defaultSort` are ignored while off.
+   */
+  sortable?: boolean | undefined;
   /** Called when a row is opened: with Enter, or a click anywhere but a control. Off by default. */
   onRowOpen?: ((row: Row) => void) | undefined;
   /** Makes the first column a link to the row's own page. Opening the row follows it. */
@@ -473,7 +478,7 @@ function fitWidth(heading: HTMLTableCellElement, body: HTMLTableSectionElement |
     );
     const gaps = (head.children.length - 1) * (parseFloat(getComputedStyle(head).columnGap) || 0);
     widest = parts + gaps - label.getBoundingClientRect().width + textWidth(label);
-    // The sort button's fill reaches into the padding by its negative margins.
+    // The first child is either the sort button (negative margins) or the plain label (zero margins).
     const sort = head.firstElementChild;
     if (sort !== null) {
       const style = getComputedStyle(sort);
@@ -811,6 +816,7 @@ export function DataTable<Row>({
   sort,
   defaultSort,
   onSortChange,
+  sortable = true,
   onRowOpen,
   rowHref,
   renderLink,
@@ -1342,12 +1348,19 @@ export function DataTable<Row>({
       key: column.key,
       text: filterWords.chip(column.label, summaryOf(column, filtered[column.key], filterWords)),
     }));
-  const sheetButtonLabel =
+  const hasSheet = sortable || sheetFilters.length > 0;
+  const sheetButtonText =
     onFiltersChange === undefined
       ? filterWords.sortOnly
-      : chips.length === 0
+      : sortable
         ? filterWords.filterAndSort
-        : filterWords.filtersOn(chips.length);
+        : filterWords.filterOnly;
+  const sheetButtonLabel =
+    onFiltersChange === undefined || chips.length === 0
+      ? sheetButtonText
+      : sortable
+        ? filterWords.filtersOn(chips.length)
+        : filterWords.filterOnlyOn(chips.length);
   const [sheetOpen, setSheetOpen] = useState(false);
   const sheetButtonRef = useRef<HTMLButtonElement>(null);
   /** Where focus goes once the sheet has closed: its button, or, turned wide, search or the table. */
@@ -1356,15 +1369,23 @@ export function DataTable<Row>({
     sheetRefocus.current = true;
     setSheetOpen(false);
   };
-  // The sheet closes, dropping its draft, when the table turns wide (D-400).
-  const sheetShown = sheetOpen && stacked;
+  // The sheet closes, dropping its draft, when the table turns wide (D-400) or loses Sort/Filter.
+  const sheetShown = sheetOpen && stacked && hasSheet;
   useLayoutEffect(() => {
-    if (sheetOpen && !stacked) {
+    if (sheetOpen && (!stacked || !hasSheet)) {
       closeSheet();
     }
     if (!sheetShown && sheetRefocus.current) {
       sheetRefocus.current = false;
-      moveFocus(sheetButtonRef.current ?? searchRef.current ?? tableRef.current);
+      const list = listRef.current;
+      moveFocus(
+        sheetButtonRef.current ??
+          searchRef.current ??
+          tableRef.current ??
+          selectButtonRef.current ??
+          list?.querySelector<HTMLElement>("[data-key][tabindex='0']") ??
+          list,
+      );
     }
   });
   const applySheet = (changed: Partial<FilterDraft>): void => {
@@ -1403,7 +1424,7 @@ export function DataTable<Row>({
         className="tl-data-table__sheet-button"
         onClick={() => setSheetOpen(true)}
       >
-        {onFiltersChange === undefined ? filterWords.sortOnly : filterWords.filterAndSort}
+        {sheetButtonText}
         {chips.length > 0 ? (
           <span className="tl-data-table__sheet-count" aria-hidden="true">
             {chips.length > 99 ? "99+" : chips.length}
@@ -1418,7 +1439,7 @@ export function DataTable<Row>({
   const firstIndex = paging ? (shownPage - 1) * size : 0;
 
   const shown = sort === undefined ? ownSort : sort;
-  const sorted = columns.some((column) => column.key === shown?.key) ? shown : null;
+  const sorted = sortable && columns.some((column) => column.key === shown?.key) ? shown : null;
   const keys = rows.map(rowKey);
   const stopKey = usedKey !== null && keys.includes(usedKey) ? usedKey : (keys[0] ?? null);
   const opens = (onRowOpen !== undefined || rowHref !== undefined) && !paused;
@@ -1729,6 +1750,8 @@ export function DataTable<Row>({
   const hasSearch = searchLabel !== undefined;
   /** The wide layout's strip: there with search, View or rows to select, whatever is selected (D-518). */
   const hasStrip = hasSearch || viewShown || selectable;
+  /** The stacked layout's toolbar: there with search, the filter/sort button or selection (D-620). */
+  const hasStackedToolbar = hasSearch || hasSheet || selectable;
   /** Whether focus is in the bar, so it isn't lost to the page when the bar goes. */
   const focusInBar = useRef(false);
   useLayoutEffect(() => {
@@ -2166,7 +2189,7 @@ export function DataTable<Row>({
       data-pin-first={pinFirst ? "" : undefined}
       data-overflows={measured.over ? "" : undefined}
     >
-      {!hasStrip && !stacked ? null : (
+      {(!stacked && !hasStrip) || (stacked && !hasStackedToolbar) ? null : (
         <div className="tl-data-table__toolbar">
           <div className="tl-data-table__tools">
             {selecting ? (
@@ -2255,7 +2278,7 @@ export function DataTable<Row>({
                   }
                 }}
                 end={
-                  typedSearch.draft === "" && !stacked ? undefined : (
+                  typedSearch.draft === "" && !(stacked && hasSheet) ? undefined : (
                     <>
                       {typedSearch.draft === "" ? null : (
                         <InputButton
@@ -2265,12 +2288,12 @@ export function DataTable<Row>({
                         />
                       )}
                       {/* The filter button last, at the very end (D-394). */}
-                      {stacked ? sheetButton : null}
+                      {stacked && hasSheet ? sheetButton : null}
                     </>
                   )
                 }
               />
-            ) : stacked ? (
+            ) : stacked && hasSheet ? (
               sheetButton
             ) : null}
             {stacked && selectable && !selecting ? (
@@ -2476,25 +2499,31 @@ export function DataTable<Row>({
                       aria-labelledby={`${labelId}-${index}`}
                     >
                       <div className="tl-data-table__head">
-                        <button
-                          type="button"
-                          className="tl-data-table__sort"
-                          onClick={() => press(column)}
-                        >
+                        {sortable ? (
+                          <button
+                            type="button"
+                            className="tl-data-table__sort"
+                            onClick={() => press(column)}
+                          >
+                            <span id={`${labelId}-${index}`} className="tl-data-table__label">
+                              {column.label}
+                            </span>
+                            <Icon
+                              name={
+                                direction === undefined
+                                  ? "sort"
+                                  : direction === "ascending"
+                                    ? "arrow-up"
+                                    : "arrow-down"
+                              }
+                              className="tl-data-table__sort-icon"
+                            />
+                          </button>
+                        ) : (
                           <span id={`${labelId}-${index}`} className="tl-data-table__label">
                             {column.label}
                           </span>
-                          <Icon
-                            name={
-                              direction === undefined
-                                ? "sort"
-                                : direction === "ascending"
-                                  ? "arrow-up"
-                                  : "arrow-down"
-                            }
-                            className="tl-data-table__sort-icon"
-                          />
-                        </button>
+                        )}
                         {filterable(column)}
                       </div>
                       {resizer(column)}
@@ -2667,6 +2696,7 @@ export function DataTable<Row>({
           filterColumns={sheetFilters}
           start={{ sort: sorted, filters: onesOn(filtered) }}
           filters={onFiltersChange !== undefined}
+          sortable={sortable}
           text={filterWords}
           dates={dateOptions}
           onApply={applySheet}

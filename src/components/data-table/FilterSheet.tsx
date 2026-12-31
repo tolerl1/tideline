@@ -44,6 +44,8 @@ interface FilterSheetProps {
   start: FilterDraft;
   /** Whether the table has filters at all: without, the sheet is Sort alone (D-393). */
   filters: boolean;
+  /** Whether the table can be sorted: without, Sort is left out of the sheet (D-620). */
+  sortable: boolean;
   text: FilterWords;
   /** The app's language, today and first weekday for From and To. */
   dates?: DataTableDateOptions | undefined;
@@ -92,6 +94,7 @@ export function FilterSheet({
   filterColumns,
   start,
   filters: hasFilters,
+  sortable,
   text,
   dates,
   onApply,
@@ -155,6 +158,7 @@ export function FilterSheet({
     const { sort, filters } = draft.current;
     const changed: Partial<FilterDraft> = {};
     if (
+      sortable &&
       sort !== null &&
       (sort.key !== opened.sort?.key || sort.direction !== opened.sort.direction)
     ) {
@@ -178,7 +182,8 @@ export function FilterSheet({
         );
   const shownColumn = filterColumns.find((column) => column.key === chosenPage);
   // A filter page whose column has gone shows the first page.
-  const page = chosenPage === SORT_PAGE || shownColumn !== undefined ? chosenPage : null;
+  const page =
+    (sortable && chosenPage === SORT_PAGE) || shownColumn !== undefined ? chosenPage : null;
   const shownFilter =
     shownColumn === undefined ? undefined : draft.current.filters[shownColumn.key];
 
@@ -213,7 +218,7 @@ export function FilterSheet({
   if (page === null) {
     content = (
       <div className="tl-data-table__sheet-rows">
-        {row(SORT_PAGE, text.sortBy, sortSummary, false)}
+        {sortable ? row(SORT_PAGE, text.sortBy, sortSummary, false) : null}
         {filterColumns.map((column) => {
           const filter = draft.current.filters[column.key];
           const on = isFilterOn(filter);
@@ -330,7 +335,7 @@ export function FilterSheet({
     <Sheet
       open
       onClose={onClose}
-      title={hasFilters ? text.filterAndSort : text.sortOnly}
+      title={hasFilters ? (sortable ? text.filterAndSort : text.filterOnly) : text.sortOnly}
       className="tl-data-table__filter-sheet"
       actions={foot}
     >

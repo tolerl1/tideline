@@ -621,12 +621,14 @@ thead .tl-data-table__filler {
   text-overflow: ellipsis;
 }
 
-/* A heading's sort button, then its filter button (D-347). */
+/* A heading's sort button (or plain label), then its filter button (D-347). */
 .tl-data-table__head {
   display: flex;
   align-items: center;
   gap: 0.125rem;
   min-inline-size: 0;
+  /* Keeps a plain label the same height as a sort button when sortable is false. */
+  min-block-size: 2rem;
 }
 
 .tl-data-table__heading[data-type="number"] > .tl-data-table__head {
@@ -1169,6 +1171,7 @@ thead .tl-data-table__filler {
 
 /* Phones and touch screens: comfortable tap targets (D-042). */
 @media (max-width: 760px), (pointer: coarse) {
+  .tl-data-table__head,
   .tl-data-table__sort {
     min-block-size: 2.75rem;
   }

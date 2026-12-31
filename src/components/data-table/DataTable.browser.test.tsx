@@ -5951,6 +5951,7 @@ describe("wrapped columns", () => {
   });
 
   it("auto-fits a wrapped column up to 960px without jumping scrollTop when width stays capped", async () => {
+    const onViewChange = vi.fn<(view: DataTableView) => void>();
     const manyNotes: NoteRow[] = Array.from({ length: 30 }, (_, index) => ({
       id: `s${index + 1}`,
       title: `Trail ${index + 1}`,
@@ -5969,6 +5970,7 @@ describe("wrapped columns", () => {
         total={manyNotes.length}
         footer="scroll"
         maxHeight={320}
+        onViewChange={onViewChange}
         rowKey={(r) => r.id}
         loadingLabel="Loading"
         empty={{ title: "Empty" }}
@@ -5984,6 +5986,7 @@ describe("wrapped columns", () => {
     // First auto-fit widens the wrapped column up to the 960px cap.
     handle.focus();
     await userEvent.keyboard("{Enter}");
+    await expect.poll(() => onViewChange.mock.calls.length).toBe(1);
     await expect.poll(() => headings[1]!.getBoundingClientRect().width).toBeGreaterThan(startWidth);
     const fitted = headings[1]!.getBoundingClientRect().width;
     expect(fitted).toBeLessThanOrEqual(960);
@@ -5996,7 +5999,91 @@ describe("wrapped columns", () => {
 
     handle.focus();
     await userEvent.keyboard("{Enter}");
-    await expect.poll(() => headings[1]!.getBoundingClientRect().width).toBe(fitted);
+    await expect.poll(() => onViewChange.mock.calls.length).toBe(2);
+    // Let any late scroll adjustment settle before reading scrollTop.
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );
     expect(scroll.scrollTop).toBe(beforeScroll);
+  });
+
+  it("auto-fits a wrapped number column in compact density with the compact font", async () => {
+    const numRows = [{ id: "m1", title: "Peak", amount: "1,234,567,890.25" }];
+    const fitAmount = async (wrap: boolean): Promise<number> => {
+      const onViewChange = vi.fn<(view: DataTableView) => void>();
+      const cols: DataTableColumn<(typeof numRows)[number]>[] = [
+        { key: "title", label: "Trail", width: 160 },
+        { key: "amount", label: "Amount", type: "number", width: 100, wrap },
+      ];
+      const view = await render(
+        <DataTable
+          label="Amounts"
+          columns={cols}
+          rows={numRows}
+          rowKey={(r) => r.id}
+          defaultView={{ density: "compact" }}
+          onViewChange={onViewChange}
+          loadingLabel="Loading"
+          empty={{ title: "Empty" }}
+        />,
+      );
+      const headings = [
+        ...document.querySelectorAll<HTMLTableCellElement>(".tl-data-table__heading"),
+      ];
+      const handle = query(".tl-data-table__resize", headings[1]);
+      handle.focus();
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(() => onViewChange.mock.calls.length).toBe(1);
+      const fitted = onViewChange.mock.calls[0]![0].widths?.["amount"] ?? 0;
+      await view.unmount();
+      return fitted;
+    };
+
+    const plainWidth = await fitAmount(false);
+    const wrappedWidth = await fitAmount(true);
+    expect(Math.abs(wrappedWidth - plainWidth)).toBeLessThanOrEqual(2);
+  });
+
+  it("auto-fits a wrapped column using app-scoped styles around the table", async () => {
+    const style = document.createElement("style");
+    style.textContent = ".wrap-fit-scope .wrap-fit-tag { padding-inline: 24px; }";
+    document.head.append(style);
+    try {
+      const tagRows = [{ id: "g1", title: "Cedar", tag: "Maintenance" }];
+      const onViewChange = vi.fn<(view: DataTableView) => void>();
+      const cols: DataTableColumn<(typeof tagRows)[number]>[] = [
+        { key: "title", label: "Trail", width: 160 },
+        {
+          key: "tag",
+          label: "Tag",
+          width: 100,
+          wrap: true,
+          cell: (row) => <span className="wrap-fit-tag">{row.tag}</span>,
+        },
+      ];
+      await render(
+        <div className="wrap-fit-scope">
+          <DataTable
+            label="Tags"
+            columns={cols}
+            rows={tagRows}
+            rowKey={(r) => r.id}
+            onViewChange={onViewChange}
+            loadingLabel="Loading"
+            empty={{ title: "Empty" }}
+          />
+        </div>,
+      );
+      const headings = [
+        ...document.querySelectorAll<HTMLTableCellElement>(".tl-data-table__heading"),
+      ];
+      const handle = query(".tl-data-table__resize", headings[1]);
+      handle.focus();
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(() => onViewChange.mock.calls.length).toBe(1);
+      await expect.poll(() => rowsOf()[0]!.getBoundingClientRect().height).toBe(44);
+    } finally {
+      style.remove();
+    }
   });
 });

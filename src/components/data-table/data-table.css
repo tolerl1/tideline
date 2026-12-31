@@ -1434,6 +1434,14 @@ thead .tl-data-table__filler {
   align-items: flex-start;
 }
 
+.tl-data-table__stacked-row[data-wrap][data-single] {
+  padding-block: 1.1875rem;
+}
+
+.tl-data-table__stacked-row[data-wrap][data-single] > .tl-data-table__stacked-icon {
+  margin-block: -0.375rem;
+}
+
 .tl-data-table__stacked-row[data-wrap] > .tl-data-table__stacked-check,
 .tl-data-table__stacked-row[data-wrap] > .tl-data-table__trailing {
   margin-block-start: 0.125rem;
@@ -1441,8 +1449,6 @@ thead .tl-data-table__filler {
 
 .tl-data-table__primary[data-wrap],
 .tl-data-table__secondary[data-wrap] {
-  overflow: visible;
-  text-overflow: clip;
   white-space: normal;
   overflow-wrap: anywhere;
 }

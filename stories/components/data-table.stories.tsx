@@ -946,6 +946,41 @@ const WIDE_COLUMNS: DataTableColumn<Report>[] = COLUMNS.map((column, index) =>
  * so they're still there after a reload; an app can keep them with the person's account instead,
  * through `view` and `onViewChange`.
  */
+export const ViewAndSettings = meta.story({
+  name: "View and saved settings",
+  render: () => {
+    const [note, setNote] = useState("No changes yet.");
+    const [selected, setSelected] = useState<string[]>([]);
+    return (
+      <div
+        style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--space-3)" }}
+      >
+        <DataTable
+          label="Trail reports"
+          columns={WIDE_COLUMNS}
+          rows={matching("", {}).slice(0, 8)}
+          rowKey={(row) => row.id}
+          {...WORDING}
+          searchLabel="Search trails"
+          selected={selected}
+          onSelectionChange={setSelected}
+          settingsKey="storybook-trail-reports"
+          onViewChange={(view) =>
+            setNote(
+              `${view.density === "compact" ? "Compact" : "Comfortable"} rows, ${
+                view.hidden?.length ?? 0
+              } hidden, ${view.widths === undefined ? "default widths" : "widths set"}`,
+            )
+          }
+        />
+        <p role="status" style={{ margin: 0, color: "var(--muted-foreground)" }}>
+          {note}
+        </p>
+      </div>
+    );
+  },
+});
+
 /**
  * A column with `wrap: true` wraps long text onto multiple lines instead of cutting it off with "…",
  * so notes and descriptions can be read in place. While any wrapped column is shown, the table's rows
@@ -1025,41 +1060,6 @@ export const WrappedText = meta.story({
           rowActions={ACTIONS}
           stacked={{ primary: "notes", secondary: ["trail", "region"], trailing: "report" }}
         />
-      </div>
-    );
-  },
-});
-
-export const ViewAndSettings = meta.story({
-  name: "View and saved settings",
-  render: () => {
-    const [note, setNote] = useState("No changes yet.");
-    const [selected, setSelected] = useState<string[]>([]);
-    return (
-      <div
-        style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--space-3)" }}
-      >
-        <DataTable
-          label="Trail reports"
-          columns={WIDE_COLUMNS}
-          rows={matching("", {}).slice(0, 8)}
-          rowKey={(row) => row.id}
-          {...WORDING}
-          searchLabel="Search trails"
-          selected={selected}
-          onSelectionChange={setSelected}
-          settingsKey="storybook-trail-reports"
-          onViewChange={(view) =>
-            setNote(
-              `${view.density === "compact" ? "Compact" : "Comfortable"} rows, ${
-                view.hidden?.length ?? 0
-              } hidden, ${view.widths === undefined ? "default widths" : "widths set"}`,
-            )
-          }
-        />
-        <p role="status" style={{ margin: 0, color: "var(--muted-foreground)" }}>
-          {note}
-        </p>
       </div>
     );
   },

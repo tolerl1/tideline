@@ -234,6 +234,7 @@ export function StackedRows({
           className="tl-data-table__stacked-row"
           data-key={line.key}
           data-wrap={wrapPrimary || wrapSecondary ? "" : undefined}
+          data-single={secondary.length === 0 ? "" : undefined}
           tabIndex={isStop ? 0 : -1}
           role={selecting ? "checkbox" : undefined}
           aria-checked={selecting ? isChosen : undefined}

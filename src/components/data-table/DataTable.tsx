@@ -499,10 +499,18 @@ function fitWidth(heading: HTMLTableCellElement, body: HTMLTableSectionElement |
           probe.style.visibility = "hidden";
           probe.style.pointerEvents = "none";
           probe.style.whiteSpace = "nowrap";
-          document.body.append(probe);
+          // Mount inside the table root (outside the scrolling box) so app-scoped CSS and custom
+          // properties around the table apply to the measured copy.
+          (heading.closest(".tl-data-table") ?? document.body).append(probe);
         }
         const style = getComputedStyle(cell);
-        probe.style.font = style.font;
+        // Copy individual font properties: Chromium leaves shorthand `font` empty when
+        // `font-variant-numeric` isn't `normal` (such as tabular-nums on number columns).
+        probe.style.fontFamily = style.fontFamily;
+        probe.style.fontSize = style.fontSize;
+        probe.style.fontWeight = style.fontWeight;
+        probe.style.fontStyle = style.fontStyle;
+        probe.style.fontStretch = style.fontStretch;
         probe.style.fontVariantNumeric = style.fontVariantNumeric;
         probe.style.letterSpacing = style.letterSpacing;
         const copy = content.cloneNode(true);

@@ -20,6 +20,7 @@ import {
   whileForced,
 } from "../../../test/states.js";
 import { PALETTES, THEMES } from "../../tokens/palettes.js";
+import { Badge } from "../chips/Badge.js";
 import { Icon } from "../icon/Icon.js";
 import {
   DataTable,
@@ -3781,5 +3782,79 @@ describe("wrapped lines", () => {
     expect(rowBox.height).toBeGreaterThan(80);
     expect(checkBox.top - rowBox.top).toBeLessThan(20);
     expect(Math.abs(checkBox.top - primary.getBoundingClientRect().top)).toBeLessThanOrEqual(4);
+  });
+
+  it("clips a long Badge inside a wrapped primary line without overflowing or overlapping trailing", async () => {
+    const cols: DataTableColumn<NoteRow>[] = [
+      {
+        key: "note",
+        label: "Note",
+        wrap: true,
+        cell: () => <Badge>Very long unwrappable status badge label that must stay clipped</Badge>,
+      },
+      { key: "region", label: "Region" },
+      { key: "distance", label: "Distance", type: "number" },
+    ];
+    await render(
+      <div style={{ inlineSize: "360px" }}>
+        <DataTable
+          label="Trail notes"
+          columns={cols}
+          rows={SHORT_ROWS}
+          rowKey={(r) => r.id}
+          loadingLabel="Loading"
+          empty={{ title: "Empty" }}
+        />
+      </div>,
+    );
+    const list = query(".tl-data-table__list");
+    const row = stackedRows()[0]!;
+    const primary = query(".tl-data-table__primary", row);
+    const trailing = query(".tl-data-table__trailing", row);
+    expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth);
+    expect(getComputedStyle(primary).overflow).toBe("hidden");
+    expect(getComputedStyle(primary).textOverflow).toBe("ellipsis");
+    expect(primary.getBoundingClientRect().right).toBeLessThanOrEqual(
+      trailing.getBoundingClientRect().left,
+    );
+  });
+
+  it("centers a short primary-only wrapped row and keeps its icon and trailing aligned", async () => {
+    const cols: DataTableColumn<NoteRow>[] = [
+      { key: "note", label: "Note", wrap: true },
+      { key: "distance", label: "Distance", type: "number" },
+    ];
+    await render(
+      <div style={{ inlineSize: "360px" }}>
+        <DataTable
+          label="Trail notes"
+          columns={cols}
+          rows={SHORT_ROWS}
+          rowKey={(r) => r.id}
+          stacked={{
+            primary: "note",
+            secondary: [],
+            trailing: "distance",
+            icon: () => <Icon name="clock" />,
+          }}
+          loadingLabel="Loading"
+          empty={{ title: "Empty" }}
+        />
+      </div>,
+    );
+    const row = stackedRows()[0]!;
+    expect(row.hasAttribute("data-single")).toBe(true);
+    const rowBox = row.getBoundingClientRect();
+    const primaryBox = query(".tl-data-table__primary", row).getBoundingClientRect();
+    const iconBox = query(".tl-data-table__stacked-icon", row).getBoundingClientRect();
+    const trailingBox = query(".tl-data-table__trailing", row).getBoundingClientRect();
+    const topGap = primaryBox.top - rowBox.top;
+    const bottomGap = rowBox.bottom - primaryBox.bottom;
+    expect(Math.abs(topGap - bottomGap)).toBeLessThanOrEqual(2);
+    const primaryCenter = (primaryBox.top + primaryBox.bottom) / 2;
+    const iconCenter = (iconBox.top + iconBox.bottom) / 2;
+    const trailingCenter = (trailingBox.top + trailingBox.bottom) / 2;
+    expect(Math.abs(iconCenter - primaryCenter)).toBeLessThanOrEqual(2);
+    expect(Math.abs(trailingCenter - primaryCenter)).toBeLessThanOrEqual(2);
   });
 });

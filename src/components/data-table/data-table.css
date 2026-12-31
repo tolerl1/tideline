@@ -1171,6 +1171,7 @@ thead .tl-data-table__filler {
 
 /* Phones and touch screens: comfortable tap targets (D-042). */
 @media (max-width: 760px), (pointer: coarse) {
+  .tl-data-table__head,
   .tl-data-table__sort {
     min-block-size: 2.75rem;
   }

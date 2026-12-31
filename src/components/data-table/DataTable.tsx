@@ -1348,12 +1348,17 @@ export function DataTable<Row>({
       key: column.key,
       text: filterWords.chip(column.label, summaryOf(column, filtered[column.key], filterWords)),
     }));
+  const hasSheet = sortable || sheetFilters.length > 0;
   const sheetButtonLabel =
     onFiltersChange === undefined
       ? filterWords.sortOnly
-      : chips.length === 0
-        ? filterWords.filterAndSort
-        : filterWords.filtersOn(chips.length);
+      : sortable
+        ? chips.length === 0
+          ? filterWords.filterAndSort
+          : filterWords.filtersOn(chips.length)
+        : chips.length === 0
+          ? filterWords.filterOnly
+          : filterWords.filterOnlyOn(chips.length);
   const [sheetOpen, setSheetOpen] = useState(false);
   const sheetButtonRef = useRef<HTMLButtonElement>(null);
   /** Where focus goes once the sheet has closed: its button, or, turned wide, search or the table. */
@@ -1362,15 +1367,23 @@ export function DataTable<Row>({
     sheetRefocus.current = true;
     setSheetOpen(false);
   };
-  // The sheet closes, dropping its draft, when the table turns wide (D-400).
-  const sheetShown = sheetOpen && stacked;
+  // The sheet closes, dropping its draft, when the table turns wide (D-400) or loses Sort/Filter.
+  const sheetShown = sheetOpen && stacked && hasSheet;
   useLayoutEffect(() => {
-    if (sheetOpen && !stacked) {
+    if (sheetOpen && (!stacked || !hasSheet)) {
       closeSheet();
     }
     if (!sheetShown && sheetRefocus.current) {
       sheetRefocus.current = false;
-      moveFocus(sheetButtonRef.current ?? searchRef.current ?? tableRef.current);
+      const list = listRef.current;
+      moveFocus(
+        sheetButtonRef.current ??
+          searchRef.current ??
+          tableRef.current ??
+          selectButtonRef.current ??
+          list?.querySelector<HTMLElement>("[data-key][tabindex='0']") ??
+          list,
+      );
     }
   });
   const applySheet = (changed: Partial<FilterDraft>): void => {
@@ -1409,7 +1422,11 @@ export function DataTable<Row>({
         className="tl-data-table__sheet-button"
         onClick={() => setSheetOpen(true)}
       >
-        {onFiltersChange === undefined ? filterWords.sortOnly : filterWords.filterAndSort}
+        {onFiltersChange === undefined
+          ? filterWords.sortOnly
+          : sortable
+            ? filterWords.filterAndSort
+            : filterWords.filterOnly}
         {chips.length > 0 ? (
           <span className="tl-data-table__sheet-count" aria-hidden="true">
             {chips.length > 99 ? "99+" : chips.length}
@@ -1735,6 +1752,8 @@ export function DataTable<Row>({
   const hasSearch = searchLabel !== undefined;
   /** The wide layout's strip: there with search, View or rows to select, whatever is selected (D-518). */
   const hasStrip = hasSearch || viewShown || selectable;
+  /** The stacked layout's toolbar: there with search, the filter/sort button or selection (D-620). */
+  const hasStackedToolbar = hasSearch || hasSheet || selectable;
   /** Whether focus is in the bar, so it isn't lost to the page when the bar goes. */
   const focusInBar = useRef(false);
   useLayoutEffect(() => {
@@ -2172,7 +2191,7 @@ export function DataTable<Row>({
       data-pin-first={pinFirst ? "" : undefined}
       data-overflows={measured.over ? "" : undefined}
     >
-      {!hasStrip && !stacked ? null : (
+      {(!stacked && !hasStrip) || (stacked && !hasStackedToolbar) ? null : (
         <div className="tl-data-table__toolbar">
           <div className="tl-data-table__tools">
             {selecting ? (
@@ -2261,7 +2280,7 @@ export function DataTable<Row>({
                   }
                 }}
                 end={
-                  typedSearch.draft === "" && !stacked ? undefined : (
+                  typedSearch.draft === "" && !(stacked && hasSheet) ? undefined : (
                     <>
                       {typedSearch.draft === "" ? null : (
                         <InputButton
@@ -2271,12 +2290,12 @@ export function DataTable<Row>({
                         />
                       )}
                       {/* The filter button last, at the very end (D-394). */}
-                      {stacked ? sheetButton : null}
+                      {stacked && hasSheet ? sheetButton : null}
                     </>
                   )
                 }
               />
-            ) : stacked ? (
+            ) : stacked && hasSheet ? (
               sheetButton
             ) : null}
             {stacked && selectable && !selecting ? (
@@ -2679,6 +2698,7 @@ export function DataTable<Row>({
           filterColumns={sheetFilters}
           start={{ sort: sorted, filters: onesOn(filtered) }}
           filters={onFiltersChange !== undefined}
+          sortable={sortable}
           text={filterWords}
           dates={dateOptions}
           onApply={applySheet}

@@ -92,6 +92,10 @@ export interface DataTableFilterText {
   filtersOn: (count: number) => string;
   /** The phone's button and sheet title when the table has no filters, only sort (D-393). */
   sortOnly: string;
+  /** The phone's filter button and its sheet's title when sorting is off (D-620). */
+  filterOnly?: string | undefined;
+  /** The phone's filter button's name with filters on and sorting off, such as "Filter, 2 filters on". */
+  filterOnlyOn?: ((count: number) => string) | undefined;
   /** A chip's text, such as "Region: North" (D-395). */
   chip: (label: string, summary: string) => string;
   /** A chip's name, such as "Remove Region: North". */
@@ -213,6 +217,8 @@ export const FILTER_TEXT: FilterWords = {
   filterAndSort: "Filter and sort",
   filtersOn: (count) => `Filter and sort, ${count} ${count === 1 ? "filter" : "filters"} on`,
   sortOnly: "Sort",
+  filterOnly: "Filter",
+  filterOnlyOn: (count) => `Filter, ${count} ${count === 1 ? "filter" : "filters"} on`,
   chip: (label, summary) => `${label}: ${summary}`,
   removeChip: (chip) => `Remove ${chip}`,
   chipsLabel: "Filters on",

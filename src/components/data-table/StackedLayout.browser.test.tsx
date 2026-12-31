@@ -3858,3 +3858,129 @@ describe("wrapped lines", () => {
     expect(Math.abs(trailingCenter - primaryCenter)).toBeLessThanOrEqual(2);
   });
 });
+
+describe("sortable={false}", () => {
+  it("omits the Sort button and toolbar without search, filters, or selection, and keeps groupBy", async () => {
+    await render(<Boxed sortable={false} groupBy="status" />);
+    expect(document.querySelector(".tl-data-table__sheet-button")).toBeNull();
+    expect(document.querySelector(".tl-data-table__toolbar")).toBeNull();
+    expect([...document.querySelectorAll(".tl-data-table__group-heading")].map((h) => h.textContent)).toEqual([
+      "Open",
+      "Closed",
+    ]);
+  });
+
+  it("shows search without a filter/sort button when only searchLabel is set", async () => {
+    const onSearchChange = vi.fn<(search: string) => void>();
+    const screen = await render(
+      <Boxed sortable={false} searchLabel="Search trails" onSearchChange={onSearchChange} />,
+    );
+    expect(document.querySelector(".tl-data-table__sheet-button")).toBeNull();
+    const field = screen.getByRole("searchbox", { name: "Search trails" });
+    await expect.element(field).toBeVisible();
+    expect(document.querySelector(".tl-input-button")).toBeNull();
+    await field.fill("Cedar");
+    await expect.poll(() => onSearchChange.mock.calls.at(-1)?.[0]).toBe("Cedar");
+    await expect.element(screen.getByRole("button", { name: "Clear search" })).toBeVisible();
+    await screen.getByRole("button", { name: "Clear search" }).click();
+    await expect.poll(() => onSearchChange.mock.calls.at(-1)?.[0]).toBe("");
+    await expect.element(field).toHaveValue("");
+  });
+
+  it("shows only Select in the toolbar when only selection is enabled", async () => {
+    await render(<Boxed sortable={false} onSelectionChange={() => {}} />);
+    expect(document.querySelector(".tl-data-table__sheet-button")).toBeNull();
+    const tools = query(".tl-data-table__tools");
+    expect([...tools.children].map((child) => child.textContent)).toEqual(["Select"]);
+  });
+
+  it("names the button and sheet Filter without Sort when filters are enabled", async () => {
+    const onFiltersChange = vi.fn<(filters: DataTableFilters) => void>();
+    const onSortChange = vi.fn<(sort: DataTableSort) => void>();
+    const screen = await render(
+      <Boxed
+        sortable={false}
+        columns={FILTER_COLUMNS}
+        onFiltersChange={onFiltersChange}
+        onSortChange={onSortChange}
+        filters={{ region: { values: ["Foothills"] } }}
+      />,
+    );
+    const button = screen.getByRole("button", { name: "Filter, 1 filter on" });
+    await expect.element(button).toBeVisible();
+    expect(button.element().textContent).toBe("Filter1");
+
+    await button.click();
+    const dialogEl = screen.getByRole("dialog", { name: "Filter" });
+    await expect.element(dialogEl).toBeVisible();
+    expect(dialogEl.element().querySelector("[data-page='\u0000sort']")).toBeNull();
+    expect(screen.getByRole("button", { name: /Sort by/ }).query()).toBeNull();
+
+    await screen.getByRole("button", { name: /Trail,/ }).click();
+    const contains = screen.getByRole("textbox", { name: "Trail contains" });
+    await expect.element(contains).toBeVisible();
+    await contains.fill("Cedar");
+    await screen.getByRole("button", { name: "Apply" }).click();
+    await expect.poll(() => onFiltersChange.mock.calls.length).toBe(1);
+    expect(onFiltersChange.mock.calls[0]![0]).toEqual({
+      region: { values: ["Foothills"] },
+      trail: { contains: "Cedar" },
+    });
+    expect(onSortChange).not.toHaveBeenCalled();
+
+    await screen.rerender(
+      <Boxed
+        sortable={false}
+        columns={FILTER_COLUMNS}
+        onFiltersChange={onFiltersChange}
+        onSortChange={onSortChange}
+      />,
+    );
+    await expect.element(screen.getByRole("button", { name: "Filter", exact: true })).toBeVisible();
+  });
+
+  it("omits the filter button and toolbar when onFiltersChange is set but every column has filter: false", async () => {
+    const noFilterColumns = COLUMNS.map((column) => ({ ...column, filter: false }));
+    await render(
+      <Boxed sortable={false} columns={noFilterColumns} onFiltersChange={() => {}} />,
+    );
+    expect(document.querySelector(".tl-data-table__sheet-button")).toBeNull();
+    expect(document.querySelector(".tl-data-table__toolbar")).toBeNull();
+  });
+
+  it("closes the open sort-only sheet cleanly and restores focus to the Tab-stop row", async () => {
+    const screen = await render(<Boxed sortable />);
+    await screen.getByRole("button", { name: "Sort", exact: true }).click();
+    await expect.element(screen.getByRole("dialog", { name: "Sort" })).toBeVisible();
+
+    await screen.rerender(<Boxed sortable={false} />);
+    await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
+    expect(document.querySelector(".tl-data-table__sheet-button")).toBeNull();
+    await expect
+      .poll(() => document.activeElement)
+      .toBe(query(".tl-data-table__list [data-key][tabindex='0']"));
+  });
+
+  it("closes the open sort-only sheet and moves focus to Select when selection is enabled", async () => {
+    const screen = await render(<Boxed sortable onSelectionChange={() => {}} />);
+    await screen.getByRole("button", { name: "Sort", exact: true }).click();
+    await expect.element(screen.getByRole("dialog", { name: "Sort" })).toBeVisible();
+
+    await screen.rerender(<Boxed sortable={false} onSelectionChange={() => {}} />);
+    await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
+    await expect
+      .poll(() => document.activeElement)
+      .toBe(screen.getByRole("button", { name: "Select", exact: true }).element());
+  });
+
+  it("closes the open sort-only sheet and moves focus to the list when there are no rows", async () => {
+    const screen = await render(<Boxed sortable rows={[]} />);
+    await screen.getByRole("button", { name: "Sort", exact: true }).click();
+    await expect.element(screen.getByRole("dialog", { name: "Sort" })).toBeVisible();
+
+    await screen.rerender(<Boxed sortable={false} rows={[]} />);
+    await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
+    await expect.poll(() => document.activeElement).toBe(query(".tl-data-table__list"));
+    expect(document.activeElement).not.toBe(document.body);
+  });
+});

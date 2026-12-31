@@ -222,7 +222,7 @@ describe("release-plan.mjs", () => {
     expect(result.summary).toBe(`Next version: 0.1.1\n\n${NOTES}\n`);
     // The same command and range the publish script writes the release notes with.
     expect(result.calls).toEqual([
-      "git-cliff --bumped-version",
+      "git-cliff --bumped-version --unreleased",
       `git-cliff --tag v0.1.1 --strip all v0.1.0..${repo.first}`,
     ]);
   });

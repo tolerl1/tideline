@@ -5854,7 +5854,8 @@ describe("wrapped columns", () => {
 
     const [plainCompact, wrappedCompact] = await renderHeightPair("compact");
     expect(wrappedCompact).toBe(plainCompact);
-    expect(wrappedCompact).toBe(34);
+    // Phones keep 44px tap areas in compact rows (D-258, D-364).
+    expect(wrappedCompact).toBe(isIphone ? 44 : 34);
   });
 
   it("keeps the checkbox aligned with the first line and ticks when clicked near the bottom", async () => {

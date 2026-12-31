@@ -182,7 +182,8 @@ export function FilterSheet({
         );
   const shownColumn = filterColumns.find((column) => column.key === chosenPage);
   // A filter page whose column has gone shows the first page.
-  const page = (sortable && chosenPage === SORT_PAGE) || shownColumn !== undefined ? chosenPage : null;
+  const page =
+    (sortable && chosenPage === SORT_PAGE) || shownColumn !== undefined ? chosenPage : null;
   const shownFilter =
     shownColumn === undefined ? undefined : draft.current.filters[shownColumn.key];
 

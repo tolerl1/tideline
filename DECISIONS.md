@@ -372,7 +372,7 @@ the agent for the owner to review.
   View → Reset column widths clears the widths. (user)
 - D-221 The table has no built-in actions: row actions, selection actions and what opening a row does
   all come from the app. (user)
-- D-222 (amended by D-527) Every column sorts. Clicking a heading sorts by it, and clicking it again reverses the order. A
+- D-222 (amended by D-527, D-620) Every column sorts. Clicking a heading sorts by it, and clicking it again reverses the order. A
   new column starts in its default direction: newest first for dates, A→Z otherwise. (user)
 - D-223 Every column has a filter button beside its heading. Types: text contains; date presets (Any
   time, Last 7 days, Last 14 days, This month); number range (min and max, with the column's unit); a
@@ -786,7 +786,7 @@ the agent for the owner to review.
   every browser. Amends D-281's "phone table". (user: every width; agent's call: the rest)
 - D-392 The phone filter sheet has pages, as in the reference design: a first page with Sort and each
   filter's summary, each opening its own page with Back. (user)
-- D-393 The phone filter button shows whenever the table is stacked, so phones can always sort: with
+- D-393 (amended by D-620) The phone filter button shows whenever the table is stacked, so phones can always sort: with
   `onFiltersChange` it's "Filter and sort" with a badge counting the filters on; without it, "Sort",
   and the sheet opens straight on Sort, titled "Sort". With no search field it stands alone above the
   rows. Its words are in `filterText`. (agent's call)
@@ -1289,3 +1289,9 @@ the agent for the owner to review.
   cells in a hidden offscreen copy so WebKit doesn't jump the scroll position. On phones, `primary` and `secondary`
   wrap when any column they show sets `wrap`, items align to the top, and `trailing` stays on one line. Amends
   D-225 and D-375. (user)
+- D-620 `DataTable` takes `sortable?: boolean | undefined` (default `true`). `sortable={false}` turns off sorting
+  in both layouts: wide column headings are plain text without sort buttons or `aria-sort`, and on phones the
+  Sort button and Sort sheet option are omitted (with no search, filters or selection, the stacked toolbar is
+  omitted completely; with filters, the button and sheet are named "Filter" via `filterOnly` and `filterOnlyOn`
+  in `filterText`). While `sortable={false}`, `sort` and `defaultSort` are ignored, so `groupBy` expects rows in
+  the group's order. Amends D-222 and D-393. (user)

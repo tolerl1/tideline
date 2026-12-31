@@ -6172,11 +6172,7 @@ describe("sortable={false}", () => {
     const onFiltersChange = vi.fn<(filters: DataTableFilters) => void>();
     const onViewChange = vi.fn<(view: DataTableView) => void>();
     const screen = await render(
-      <Trails
-        sortable={false}
-        onFiltersChange={onFiltersChange}
-        onViewChange={onViewChange}
-      />,
+      <Trails sortable={false} onFiltersChange={onFiltersChange} onViewChange={onViewChange} />,
     );
     await screen.getByRole("button", { name: "Filter Trail" }).click();
     await expect.element(screen.getByRole("textbox", { name: "Trail contains" })).toBeVisible();

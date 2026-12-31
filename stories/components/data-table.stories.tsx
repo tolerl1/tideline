@@ -206,6 +206,22 @@ export const Sorting = meta.story({
   },
 });
 
+/** Without sorting: headings are plain text, and phones leave out the Sort button. */
+export const NotSortable = meta.story({
+  name: "Without sorting",
+  render: () => (
+    <DataTable
+      label="Trail reports"
+      columns={COLUMNS}
+      rows={REPORTS}
+      rowKey={(row) => row.id}
+      {...WORDING}
+      sortable={false}
+      viewMenu={false}
+    />
+  ),
+});
+
 /**
  * Rows that open: each trail is a link to its page, and Enter or a click anywhere else in the row
  * follows it. Each row's ⋯ menu holds its actions.

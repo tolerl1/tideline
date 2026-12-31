@@ -3864,10 +3864,9 @@ describe("sortable={false}", () => {
     await render(<Boxed sortable={false} groupBy="status" />);
     expect(document.querySelector(".tl-data-table__sheet-button")).toBeNull();
     expect(document.querySelector(".tl-data-table__toolbar")).toBeNull();
-    expect([...document.querySelectorAll(".tl-data-table__group-heading")].map((h) => h.textContent)).toEqual([
-      "Open",
-      "Closed",
-    ]);
+    expect(
+      [...document.querySelectorAll(".tl-data-table__group-heading")].map((h) => h.textContent),
+    ).toEqual(["Open", "Closed"]);
   });
 
   it("shows search without a filter/sort button when only searchLabel is set", async () => {
@@ -3941,9 +3940,7 @@ describe("sortable={false}", () => {
 
   it("omits the filter button and toolbar when onFiltersChange is set but every column has filter: false", async () => {
     const noFilterColumns = COLUMNS.map((column) => ({ ...column, filter: false }));
-    await render(
-      <Boxed sortable={false} columns={noFilterColumns} onFiltersChange={() => {}} />,
-    );
+    await render(<Boxed sortable={false} columns={noFilterColumns} onFiltersChange={() => {}} />);
     expect(document.querySelector(".tl-data-table__sheet-button")).toBeNull();
     expect(document.querySelector(".tl-data-table__toolbar")).toBeNull();
   });

@@ -86,12 +86,13 @@ export function Input({
   // a date the app's props don't accept (D-542).
   const [empty, setEmpty] = useState(() => isBlank(value ?? defaultValue));
   const isPicker = picker !== undefined;
-  // After every draw: the app's own value has just been written to the field.
+  // Reads the field after the app's own value, or the field's type, changes. Picks and form resets
+  // are handled by the event listeners in the effect below.
   useLayoutEffect(() => {
     if (isPicker && own.current !== null) {
       setEmpty(own.current.value === "");
     }
-  });
+  }, [isPicker, type, value, defaultValue]);
   useEffect(() => {
     // Read here, not kept in state: a new field only ever comes as `isPicker` changes (D-546).
     const node = own.current;

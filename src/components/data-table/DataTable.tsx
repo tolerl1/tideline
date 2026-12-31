@@ -227,6 +227,11 @@ export interface DataTableProps<Row> extends Omit<ComponentPropsWithRef<"div">, 
   defaultSort?: DataTableSort | undefined;
   /** Called with the new order when a heading is pressed. Fetch the rows in that order. */
   onSortChange?: ((sort: DataTableSort) => void) | undefined;
+  /**
+   * `false` turns off sorting: column headings don't sort, and on phones the Sort button and Sort
+   * sheet option are left out. `sort` and `defaultSort` are ignored while off.
+   */
+  sortable?: boolean | undefined;
   /** Called when a row is opened: with Enter, or a click anywhere but a control. Off by default. */
   onRowOpen?: ((row: Row) => void) | undefined;
   /** Makes the first column a link to the row's own page. Opening the row follows it. */
@@ -473,7 +478,7 @@ function fitWidth(heading: HTMLTableCellElement, body: HTMLTableSectionElement |
     );
     const gaps = (head.children.length - 1) * (parseFloat(getComputedStyle(head).columnGap) || 0);
     widest = parts + gaps - label.getBoundingClientRect().width + textWidth(label);
-    // The sort button's fill reaches into the padding by its negative margins.
+    // The first child is either the sort button (negative margins) or the plain label (zero margins).
     const sort = head.firstElementChild;
     if (sort !== null) {
       const style = getComputedStyle(sort);
@@ -811,6 +816,7 @@ export function DataTable<Row>({
   sort,
   defaultSort,
   onSortChange,
+  sortable = true,
   onRowOpen,
   rowHref,
   renderLink,
@@ -1418,7 +1424,7 @@ export function DataTable<Row>({
   const firstIndex = paging ? (shownPage - 1) * size : 0;
 
   const shown = sort === undefined ? ownSort : sort;
-  const sorted = columns.some((column) => column.key === shown?.key) ? shown : null;
+  const sorted = sortable && columns.some((column) => column.key === shown?.key) ? shown : null;
   const keys = rows.map(rowKey);
   const stopKey = usedKey !== null && keys.includes(usedKey) ? usedKey : (keys[0] ?? null);
   const opens = (onRowOpen !== undefined || rowHref !== undefined) && !paused;
@@ -2476,25 +2482,31 @@ export function DataTable<Row>({
                       aria-labelledby={`${labelId}-${index}`}
                     >
                       <div className="tl-data-table__head">
-                        <button
-                          type="button"
-                          className="tl-data-table__sort"
-                          onClick={() => press(column)}
-                        >
+                        {sortable ? (
+                          <button
+                            type="button"
+                            className="tl-data-table__sort"
+                            onClick={() => press(column)}
+                          >
+                            <span id={`${labelId}-${index}`} className="tl-data-table__label">
+                              {column.label}
+                            </span>
+                            <Icon
+                              name={
+                                direction === undefined
+                                  ? "sort"
+                                  : direction === "ascending"
+                                    ? "arrow-up"
+                                    : "arrow-down"
+                              }
+                              className="tl-data-table__sort-icon"
+                            />
+                          </button>
+                        ) : (
                           <span id={`${labelId}-${index}`} className="tl-data-table__label">
                             {column.label}
                           </span>
-                          <Icon
-                            name={
-                              direction === undefined
-                                ? "sort"
-                                : direction === "ascending"
-                                  ? "arrow-up"
-                                  : "arrow-down"
-                            }
-                            className="tl-data-table__sort-icon"
-                          />
-                        </button>
+                        )}
                         {filterable(column)}
                       </div>
                       {resizer(column)}

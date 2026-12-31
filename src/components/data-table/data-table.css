@@ -621,12 +621,13 @@ thead .tl-data-table__filler {
   text-overflow: ellipsis;
 }
 
-/* A heading's sort button, then its filter button (D-347). */
+/* A heading's sort button (or plain label), then its filter button (D-347). */
 .tl-data-table__head {
   display: flex;
   align-items: center;
   gap: 0.125rem;
   min-inline-size: 0;
+  min-block-size: 2rem;
 }
 
 .tl-data-table__heading[data-type="number"] > .tl-data-table__head {

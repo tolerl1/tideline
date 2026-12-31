@@ -1281,3 +1281,11 @@ the agent for the owner to review.
   leaving the prop out: defaults merged from objects use `mergeDefaults`, never a spread that lets `undefined`
   overwrite a default. `test/optional-props.test.ts` checks every type exported from `src/index.ts`, and
   Storybook's `spellOutOptions` strips `undefined` so props tables and Controls stay clean. (user)
+- D-619 `DataTableColumn` takes an opt-in `wrap` flag (column-level only, default `false`). Wrapped cells use
+  `white-space: normal` and `overflow-wrap: anywhere`, keeping `overflow: hidden` and `text-overflow: ellipsis` so
+  unwrappable children like a long `Badge` still truncate with a tooltip. While any shown column wraps, the wide
+  table's rows align to the top with padding that keeps single-line rows their normal height; the checkbox label
+  stays full height with its box at the top so clicks low in a tall row still tick it. Auto-fit measures wrapped
+  cells in a hidden offscreen copy so WebKit doesn't jump the scroll position. On phones, `primary` and `secondary`
+  wrap when any column they show sets `wrap`, items align to the top, and `trailing` stays on one line. Amends
+  D-225 and D-375. (user)

@@ -68,6 +68,9 @@ interface StackedRowsProps {
   /** With a footer and no groups: the full count and where these rows start (D-338). */
   count: number | null;
   firstIndex: number;
+  /** Whether the primary or secondary line wraps onto multiple lines. */
+  wrapPrimary: boolean;
+  wrapSecondary: boolean;
   onOpen: (key: string) => void;
   /** An arrow key moved between rows. */
   onMoved: () => void;
@@ -97,6 +100,8 @@ export function StackedRows({
   busy,
   count,
   firstIndex,
+  wrapPrimary,
+  wrapSecondary,
   onOpen,
   onMoved,
   onFocus,
@@ -228,6 +233,7 @@ export function StackedRows({
           type="button"
           className="tl-data-table__stacked-row"
           data-key={line.key}
+          data-wrap={wrapPrimary || wrapSecondary ? "" : undefined}
           tabIndex={isStop ? 0 : -1}
           role={selecting ? "checkbox" : undefined}
           aria-checked={selecting ? isChosen : undefined}
@@ -285,9 +291,11 @@ export function StackedRows({
             </span>
           ) : null}
           <span className="tl-data-table__stacked-text">
-            <span className="tl-data-table__primary">{line.primary}</span>
+            <span className="tl-data-table__primary" data-wrap={wrapPrimary ? "" : undefined}>
+              {line.primary}
+            </span>
             {secondary.length === 0 ? null : (
-              <span className="tl-data-table__secondary">
+              <span className="tl-data-table__secondary" data-wrap={wrapSecondary ? "" : undefined}>
                 {secondary.map((part, index) => (
                   <Fragment key={index}>
                     {index === 0 ? null : " · "}

@@ -294,11 +294,10 @@ describe("the root lint", () => {
 });
 
 describe("scripts/build-example.mjs", () => {
-  it("builds, packs, unpacks, installs from the lockfile, lints, type-checks and builds, in order", () => {
+  it("packs, unpacks, installs from the lockfile, lints, type-checks and builds, in order", () => {
     const { status, calls } = runBuildScript([]);
     expect(status).toBe(0);
     expect(calls).toEqual([
-      "pnpm run build @ repo",
       "pnpm pack --pack-destination <tmp> @ repo",
       expect.stringMatching(
         /^tar -xzf <tmp>\/tolerl1-tideline-0\.0\.0\.tgz -C \S+\/examples\/basic\/\.tideline --strip-components=1 @ repo$/,
@@ -311,13 +310,12 @@ describe("scripts/build-example.mjs", () => {
   });
 
   it.each([
-    ["the package build", "run build @ repo", 1],
-    ["the pack", "pack", 2],
-    ["the unpacking", "tar", 3],
-    ["the install", "install --frozen-lockfile", 4],
-    ["the lint", "oxlint", 5],
-    ["the type check", "typecheck", 6],
-    ["the example's build", "run build @ basic", 7],
+    ["the pack", "pack", 1],
+    ["the unpacking", "tar", 2],
+    ["the install", "install --frozen-lockfile", 3],
+    ["the lint", "oxlint", 4],
+    ["the type check", "typecheck", 5],
+    ["the example's build", "run build @ basic", 6],
   ])("stops at %s when it fails", (_, failOn, calls) => {
     const result = runBuildScript([], failOn);
     expect(result.status).not.toBe(0);
@@ -332,7 +330,7 @@ describe("scripts/build-example.mjs", () => {
   it("refreshes the lockfile with a plain install, and builds nothing after it, with install", () => {
     const { status, calls } = runBuildScript(["install"]);
     expect(status).toBe(0);
-    expect(calls.slice(3)).toEqual(["pnpm install @ basic"]);
+    expect(calls.slice(2)).toEqual(["pnpm install @ basic"]);
   });
 });
 

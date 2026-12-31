@@ -19,7 +19,7 @@ export interface InputButtonProps extends Omit<
    */
   label: string;
   /** A number for the badge on its corner, such as how many filters are on. No badge at 0 or unset. */
-  count?: number;
+  count?: number | undefined;
 }
 
 /**

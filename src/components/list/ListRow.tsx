@@ -17,7 +17,7 @@ export interface ListRowProps extends Omit<ComponentPropsWithRef<"li">, "title">
    * Colors the trailing text by status. Status text belongs on cards, and color is never the
    * only signal: the text itself must say what the status means.
    */
-  trailingTone?: ListRowTone;
+  trailingTone?: ListRowTone | undefined;
   /** Content below the row's top line, such as a `Meter`. */
   children?: ReactNode;
 }

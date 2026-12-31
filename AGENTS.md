@@ -92,6 +92,8 @@ React components and usage guidelines that apps install and build on.
   `src/theme/theme.ts` (default key, palettes, default palette); a test keeps them in step.
 - Component class names start with `tl-`. Each component has a `.tsx` and a `.css` in
   `src/components/<name>/`.
+- Every optional prop on an exported component or exported object type includes `| undefined`
+  (checked by `test/optional-props.test.ts`, D-618); merge object defaults with `mergeDefaults`.
 - The package must stay registry-agnostic: standard `exports` and `files`, no registry config.
   Apps install it from npm, not from `github:tolerl1/tideline`.
 - `dist/` is generated: never edit or commit it.

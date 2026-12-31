@@ -31,12 +31,12 @@ export interface CheckboxProps extends Omit<ComponentPropsWithRef<"input">, "typ
    * Where the box goes: `start`, before its text, or `end`, at the far end of the row like a `Switch`,
    * for a list of settings. It stays there on narrow screens.
    */
-  controlPosition?: "start" | "end";
+  controlPosition?: "start" | "end" | undefined;
   /**
    * Shows a dash instead of a tick, for a checkbox that stands for a set where only some are
    * chosen. It's only a look: `checked` still holds the value.
    */
-  indeterminate?: boolean;
+  indeterminate?: boolean | undefined;
 }
 
 /**

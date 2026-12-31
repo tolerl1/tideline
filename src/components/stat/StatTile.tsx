@@ -18,12 +18,12 @@ export interface StatTrend {
    * Sets the color: `neutral` unless set. Color is never the only signal, so the tile's label or
    * note must make clear whether the change is good or bad.
    */
-  tone?: StatTrendTone;
+  tone?: StatTrendTone | undefined;
   /**
    * The word screen readers hear before the value: "Up", "Down" or "Flat" unless set. Use it to
    * translate the word.
    */
-  directionLabel?: string;
+  directionLabel?: string | undefined;
 }
 
 /** Props for `StatTile`. Every native `<div>` prop except `children` is accepted too. */
@@ -33,11 +33,11 @@ export interface StatTileProps extends Omit<ComponentPropsWithRef<"div">, "child
   /** The figure, such as "128" or "7.4 GB". Without one, the tile shows `emptyText`. */
   value?: ReactNode;
   /** How the figure changed: a direction, a short value and a tone. Shown only with a `value`. */
-  trend?: StatTrend;
+  trend?: StatTrend | undefined;
   /** A short line under the figure, such as "Since Monday". */
   note?: ReactNode;
   /** What to show when there's no value. */
-  emptyText?: string;
+  emptyText?: string | undefined;
 }
 
 const DIRECTION_LABELS: Record<StatTrendDirection, string> = {

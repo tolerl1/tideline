@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { moveFocus, useLastInput } from "../focus.js";
+import { mergeDefaults } from "../merge-defaults.js";
 import { Button } from "../button/Button.js";
 import { withClass } from "../class-name.js";
 import { EmptyState } from "../empty-state/EmptyState.js";
@@ -100,30 +101,30 @@ export interface DataTableColumn<Row> {
    * `date` sorts newest first when first pressed; `number` and `options` (a fixed set of values, such
    * as a status) and `text` sort low to high. Number columns line up at the end edge.
    */
-  type?: DataTableColumnType;
+  type?: DataTableColumnType | undefined;
   /**
    * For a `date` column: whether its dates are mostly `past`, such as when something was added, or
    * `future`, such as when it's due. It sets the filter's choices (Last or Next 7 and 30 days, and
    * Custom dates) and the first sort: `future` starts soonest first. Without it, the choices are Last
    * 7 days, Last 14 days and This month, and the column starts newest first (D-525 to D-527).
    */
-  dates?: DataTableColumnDates;
+  dates?: DataTableColumnDates | undefined;
   /** The unit of a number column, such as "mi". */
-  unit?: string;
+  unit?: string | undefined;
   /** The column's width in px. Columns without one share what's left, each at least 120px. */
-  width?: number;
+  width?: number | undefined;
   /**
    * What a cell shows, such as a formatted date or a `Badge`. Keep it to one line. Without it, a
    * string, number or true/false value shows as text, and anything else shows nothing.
    */
-  cell?: (row: Row) => ReactNode;
+  cell?: ((row: Row) => ReactNode) | undefined;
   /**
    * `false` leaves the column without a filter button, such as when the app's server can't filter
    * it. Columns have one when the table has `onFiltersChange` (D-341).
    */
-  filter?: boolean;
+  filter?: boolean | undefined;
   /** An `options` column's choices and their counts, for its checklist filter (D-259). */
-  options?: DataTableOption[];
+  options?: DataTableOption[] | undefined;
 }
 
 /** The order the rows are in. The app's server sorts them (D-219). */
@@ -142,7 +143,7 @@ export interface DataTableRowAction<Row> {
   /** An icon before the label. Decorative. */
   icon?: ReactNode;
   /** `danger` is for actions that can't be undone, such as Delete. */
-  tone?: "danger";
+  tone?: "danger" | undefined;
 }
 
 /** One action in the bar that shows while rows are selected (D-227, D-358). */
@@ -154,7 +155,7 @@ export interface DataTableSelectionAction<Row> {
   /** An icon before the label. Decorative. */
   icon?: ReactNode;
   /** `danger` is for actions that can't be undone, such as Delete. */
-  tone?: "danger";
+  tone?: "danger" | undefined;
 }
 
 /** What `renderLink` gets. Spread all of it onto your router's link. */
@@ -214,36 +215,36 @@ export interface DataTableProps<Row> extends Omit<ComponentPropsWithRef<"div">, 
   /** A key that stays the same for a row across sorts and reloads, such as its ID. */
   rowKey: (row: Row) => string;
   /** The order to show, when the app keeps it, such as in the address. `null` is unsorted. */
-  sort?: DataTableSort | null;
+  sort?: DataTableSort | null | undefined;
   /** The order to start from when `sort` isn't given. */
-  defaultSort?: DataTableSort;
+  defaultSort?: DataTableSort | undefined;
   /** Called with the new order when a heading is pressed. Fetch the rows in that order. */
-  onSortChange?: (sort: DataTableSort) => void;
+  onSortChange?: ((sort: DataTableSort) => void) | undefined;
   /** Called when a row is opened: with Enter, or a click anywhere but a control. Off by default. */
-  onRowOpen?: (row: Row) => void;
+  onRowOpen?: ((row: Row) => void) | undefined;
   /** Makes the first column a link to the row's own page. Opening the row follows it. */
-  rowHref?: (row: Row) => string;
+  rowHref?: ((row: Row) => string) | undefined;
   /** Draws the row's link with your router. Spread the props it gets onto the link. */
-  renderLink?: (props: DataTableLinkProps) => ReactNode;
+  renderLink?: ((props: DataTableLinkProps) => ReactNode) | undefined;
   /** The actions in each row's ⋯ menu. Leave it out for no ⋯ button. */
-  rowActions?: DataTableRowAction<Row>[];
+  rowActions?: DataTableRowAction<Row>[] | undefined;
   /** The ⋯ button's name. "Actions for" and the row's first column by default. */
-  rowActionsLabel?: (row: Row) => string;
+  rowActionsLabel?: ((row: Row) => string) | undefined;
   /** Tells screen readers how to move between rows, when Tab lands on them. */
-  rowKeysHint?: string;
+  rowKeysHint?: string | undefined;
   /**
    * Whether rows are on their way. With no rows yet, placeholder rows show; with rows, they fade and
    * pause until the new ones arrive.
    */
-  loading?: boolean;
+  loading?: boolean | undefined;
   /** What's loading, such as "Loading trails". Read by screen readers, not shown. */
   loadingLabel: string;
   /** What the table says when there are no rows at all. */
   empty: DataTableEmpty;
   /** Set when the rows couldn't load: the table shows it in place of the rows. */
-  error?: DataTableError | null;
+  error?: DataTableError | null | undefined;
   /** Called by the error state's Try again button. Load the rows again. */
-  onRetry?: () => void;
+  onRetry?: (() => void) | undefined;
   /**
    * `pager` adds Rows per page, Previous and Next below the rows (on phones, the range with
    * Previous and Next). `scroll` scrolls the rows in the table's own box and asks for more near the
@@ -252,120 +253,120 @@ export interface DataTableProps<Row> extends Omit<ComponentPropsWithRef<"div">, 
    * content and the last thing on it, and `pager` when it shares the page or has something below it.
    * Leave `footer` out to show every row.
    */
-  footer?: DataTableFooter;
+  footer?: DataTableFooter | undefined;
   /**
    * Called when a switch between the wide and stacked layouts changes how rows load, with the new
    * way. The table goes back to page 1 and its top: set `loading`, set `page` to 1 if you keep it,
    * and load the first page or the first rows. Pager and capsule page alike, so a switch between
    * them calls nothing.
    */
-  onFooterChange?: (loading: "pager" | "scroll") => void;
+  onFooterChange?: ((loading: "pager" | "scroll") => void) | undefined;
   /**
    * The matching rows on the server, for "1–10 of 60" or "Showing 50 of 240". Pass it: without it,
    * the table counts the rows it's given, so endless scroll never asks for more.
    */
-  total?: number;
+  total?: number | undefined;
   /** The page shown, from 1. Pass it with `onPageChange` to keep the page yourself. */
-  page?: number;
+  page?: number | undefined;
   /** The first page shown when the table keeps the page itself. */
-  defaultPage?: number;
+  defaultPage?: number | undefined;
   /**
    * Called with the page to show. Load that page's rows: the table never slices `rows` itself. Past
    * the last page, such as after the total shrinks, it asks for the last.
    */
-  onPageChange?: (page: number) => void;
+  onPageChange?: ((page: number) => void) | undefined;
   /** The rows on a page. Pass it with `onPageSizeChange` to keep the size yourself. */
-  pageSize?: number;
+  pageSize?: number | undefined;
   /** The first page size when the table keeps it itself. The first of `pageSizes` unless set. */
-  defaultPageSize?: number;
+  defaultPageSize?: number | undefined;
   /** The sizes Rows per page offers. */
-  pageSizes?: number[];
+  pageSizes?: number[] | undefined;
   /** Called with a new page size; `onPageChange(1)` follows. */
-  onPageSizeChange?: (size: number) => void;
+  onPageSizeChange?: ((size: number) => void) | undefined;
   /**
    * Endless scroll: called near the end for the next rows. Add them to `rows`, keeping `loading` off:
    * `loading` is for a new query. Return a promise, and if it fails the table offers Try again.
    */
-  onLoadMore?: (request: DataTableLoadMore) => Promise<unknown> | void;
+  onLoadMore?: ((request: DataTableLoadMore) => Promise<unknown> | void) | undefined;
   /** How many rows endless scroll asks for at a time. */
-  loadMoreSize?: number;
+  loadMoreSize?: number | undefined;
   /** Endless scroll: the box's greatest height, such as `"32rem"`; a number is px. */
-  maxHeight?: number | string;
+  maxHeight?: number | string | undefined;
   /** Replaces any of the footers' words, such as `{ next: "Later" }`. */
-  footerText?: Partial<DataTableFooterText>;
+  footerText?: Partial<DataTableFooterText> | undefined;
   /** Shows a search field above the table, named and filled in with this, such as "Search trails". */
-  searchLabel?: string;
+  searchLabel?: string | undefined;
   /** The search, when the app keeps it, such as in the address. */
-  search?: string;
+  search?: string | undefined;
   /** The search to start from when `search` isn't given. */
-  defaultSearch?: string;
+  defaultSearch?: string | undefined;
   /** Called with the search once typing pauses, or at once on Enter. Fetch the matching rows. */
-  onSearchChange?: (search: string) => void;
+  onSearchChange?: ((search: string) => void) | undefined;
   /** The filters that are on, by column key, when the app keeps them. */
-  filters?: DataTableFilters;
+  filters?: DataTableFilters | undefined;
   /** The filters to start from when `filters` isn't given. */
-  defaultFilters?: DataTableFilters;
+  defaultFilters?: DataTableFilters | undefined;
   /**
    * Called with every filter that's on when one changes. Fetch the matching rows. Columns get filter
    * buttons only with this.
    */
-  onFiltersChange?: (filters: DataTableFilters) => void;
+  onFiltersChange?: ((filters: DataTableFilters) => void) | undefined;
   /** Replaces any of No results' words, shown when a search or filter matches nothing. */
-  noResults?: Partial<DataTableNoResults>;
+  noResults?: Partial<DataTableNoResults> | undefined;
   /** Replaces any of the filter panels' words, such as `{ clearFilter: "Reset" }`. */
-  filterText?: Partial<DataTableFilterText>;
+  filterText?: Partial<DataTableFilterText> | undefined;
   /**
    * How Custom dates' From and To read and show days: `locale` (`"en-US"` unless set), the app's own
    * `today` and `weekStartsOn`, as on `DateField`. A phone's or tablet's own picker follows the device.
    */
-  dateOptions?: DataTableDateOptions;
+  dateOptions?: DataTableDateOptions | undefined;
   /**
    * The bar's actions while rows are selected, such as Edit and Delete. With these or
    * `onSelectionChange`, each row gets a checkbox (D-356).
    */
-  selectionActions?: DataTableSelectionAction<Row>[];
+  selectionActions?: DataTableSelectionAction<Row>[] | undefined;
   /**
    * The selected rows' keys, when the app keeps the selection, such as to clear it after an action
    * (D-234). Without it, the table keeps its own.
    */
-  selected?: readonly string[];
+  selected?: readonly string[] | undefined;
   /** Called with the selected rows' keys after every change, the table's own clears included. */
-  onSelectionChange?: (keys: string[]) => void;
+  onSelectionChange?: ((keys: string[]) => void) | undefined;
   /** A row's checkbox name, if "Select" and the row's first column text isn't clear enough. */
-  selectLabel?: (row: Row) => string;
+  selectLabel?: ((row: Row) => string) | undefined;
   /** Replaces any of the selection's words, such as `{ clear: "Deselect" }`. */
-  selectionText?: Partial<DataTableSelectionText>;
+  selectionText?: Partial<DataTableSelectionText> | undefined;
   /** `false` leaves out the toolbar's View button, with its density and column choices. */
-  viewMenu?: boolean;
+  viewMenu?: boolean | undefined;
   /** Replaces any of the View menu's words, such as `{ compact: "Dense" }`. */
-  viewText?: Partial<DataTableViewText>;
+  viewText?: Partial<DataTableViewText> | undefined;
   /**
    * Saves each person's View settings in this browser under this key, such as `"trail-reports"`,
    * and starts from them next time. Leave it out to save nothing, or keep them yourself with `view`.
    */
-  settingsKey?: string;
+  settingsKey?: string | undefined;
   /**
    * The View settings, when the app keeps them, such as with the person's account (D-365). The
    * table then never reads or writes browser storage.
    */
-  view?: DataTableView;
+  view?: DataTableView | undefined;
   /** The View settings to start from when nothing is saved and `view` isn't given. */
-  defaultView?: DataTableView;
+  defaultView?: DataTableView | undefined;
   /** Called with all the View settings after each change. */
-  onViewChange?: (view: DataTableView) => void;
+  onViewChange?: ((view: DataTableView) => void) | undefined;
   /**
    * In a box 600px wide or narrower, where rows stack (D-218): which columns fill each row's lines,
    * by key, and an optional icon. Every column has a default (D-372).
    */
-  stacked?: DataTableStacked<Row>;
+  stacked?: DataTableStacked<Row> | undefined;
   /**
    * Stacked rows group under a heading by this column's key, such as a date (by day) or a status
    * (D-376). Sort by it on the server first; groups show only while the table is sorted by it or
    * not sorted (D-384).
    */
-  groupBy?: string;
+  groupBy?: string | undefined;
   /** Replaces any of the stacked layout's words: its group headings and its details sheet. */
-  stackedText?: Partial<DataTableStackedText>;
+  stackedText?: Partial<DataTableStackedText> | undefined;
 }
 
 /** At this box width and narrower, rows stack (D-218, D-374). */
@@ -868,7 +869,7 @@ export function DataTable<Row>({
   const hidden = new Set((settings.hidden ?? []).filter((key) => key !== firstKey));
   /** The columns drawn: every place that walks columns uses these. */
   const shownColumns = columns.filter((column) => !hidden.has(column.key));
-  const viewWords = { ...VIEW_TEXT, ...viewText };
+  const viewWords = mergeDefaults(VIEW_TEXT, viewText);
 
   // Column widths: saved, kept or passed in with the rest of the view (D-220, D-369, D-370).
   /** A column's least and most width when resized. */
@@ -1355,7 +1356,7 @@ export function DataTable<Row>({
         ) : null}
       </Button>
     );
-  const noResultsWords = { ...NO_RESULTS, ...noResults };
+  const noResultsWords = mergeDefaults(NO_RESULTS, noResults);
 
   /** The full count for screen readers, with either footer (D-338). */
   const counted = shownFooter !== undefined && showsRows;
@@ -1369,7 +1370,7 @@ export function DataTable<Row>({
   const hasActions = rowActions !== undefined && rowActions.length > 0;
 
   // The stacked layout: each row's lines (D-235, D-372, D-380) and its groups (D-376, D-384).
-  const stackedWords = { ...STACKED_TEXT, ...stackedText };
+  const stackedWords = mergeDefaults(STACKED_TEXT, stackedText);
   const contentOf = (row: Row, column: DataTableColumn<Row> | undefined): ReactNode =>
     column === undefined
       ? null
@@ -1429,7 +1430,7 @@ export function DataTable<Row>({
 
   // Selection (D-227, D-231 to D-234, D-249, D-356 to D-361).
   const selectable = selectionActions !== undefined || onSelectionChange !== undefined;
-  const selectionWords = { ...SELECTION_TEXT, ...selectionText };
+  const selectionWords = mergeDefaults(SELECTION_TEXT, selectionText);
   const [ownSelected, setOwnSelected] = useState<readonly string[]>([]);
   /** Phone select mode, asked for (D-240); it shows only while stacked. */
   const [selectMode, setSelectMode] = useState(false);
@@ -2559,7 +2560,7 @@ export function DataTable<Row>({
             shown={rows.length}
             total={loaded}
             status={moreStatus}
-            text={{ ...FOOTER_TEXT, ...footerText }}
+            text={mergeDefaults(FOOTER_TEXT, footerText)}
             onRetry={retry}
           />
         ) : null}
@@ -2573,7 +2574,7 @@ export function DataTable<Row>({
           size={size}
           sizes={pageSizes}
           total={count}
-          text={{ ...FOOTER_TEXT, ...footerText }}
+          text={mergeDefaults(FOOTER_TEXT, footerText)}
           onPage={goTo}
           onSize={resize}
         />

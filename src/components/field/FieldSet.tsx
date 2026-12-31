@@ -12,7 +12,7 @@ export interface FieldSetProps extends ComponentPropsWithRef<"fieldset"> {
   /** What the fields have in common, such as "Address". Names the group. */
   legend: ReactNode;
   /** `section` is a heading for part of a form; `label` is small, for a list of checkboxes. */
-  legendSize?: LegendSize;
+  legendSize?: LegendSize | undefined;
   /** Help text under the legend. Stays visible with an error. */
   hint?: ReactNode;
   /**
@@ -25,9 +25,9 @@ export interface FieldSetProps extends ComponentPropsWithRef<"fieldset"> {
    * after the legend, and `requiredText` for screen readers. It doesn't check anything; show a
    * missing answer with `error`.
    */
-  required?: boolean;
+  required?: boolean | undefined;
   /** The word screen readers hear after the legend of a required group. Set it to translate it. */
-  requiredText?: string;
+  requiredText?: string | undefined;
   /** The fields, checkboxes or other form parts, spaced apart. */
   children: ReactNode;
 }

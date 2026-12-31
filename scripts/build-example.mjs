@@ -30,10 +30,9 @@ function run(command, args, cwd, hint) {
 
 const refresh = process.argv[2] === "install";
 
-run("pnpm", ["run", "build"], root);
-
 const packs = mkdtempSync(join(tmpdir(), "tideline-example-"));
 try {
+  // Packing builds dist/ through the package's prepare script.
   run("pnpm", ["pack", "--pack-destination", packs], root);
   const archive = readdirSync(packs).find((name) => name.endsWith(".tgz"));
   if (archive === undefined) {

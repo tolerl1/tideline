@@ -102,9 +102,9 @@ export function applyTheme(
 /** Options for `startTheme`. */
 export interface StartThemeOptions {
   /** Where the choice is saved. Must match `data-storage-key` on the boot script's tag. */
-  storageKey?: string;
+  storageKey?: string | undefined;
   /** Storage to use instead of `localStorage`. */
-  storage?: ThemeStorage;
+  storage?: ThemeStorage | undefined;
 }
 
 const listeners = new Set<() => void>();

@@ -5,7 +5,7 @@ import { useFieldControl } from "./Field.js";
 /** Props for `Textarea`. Every native `<textarea>` prop is accepted too. */
 export interface TextareaProps extends ComponentPropsWithRef<"textarea"> {
   /** Visible lines of text before it scrolls. People can drag it taller. */
-  rows?: number;
+  rows?: number | undefined;
 }
 
 /**

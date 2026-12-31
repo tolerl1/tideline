@@ -7,7 +7,7 @@ export interface FieldGroupProps extends ComponentPropsWithRef<"div"> {
    * Puts the fields side by side, in these proportions: `[2, 1, 1]` makes the first twice as wide as
    * the others. They stack when the group is narrower than 25rem (400px). Leave it out to always stack.
    */
-  columns?: readonly number[];
+  columns?: readonly number[] | undefined;
   /** The fields, or other groups. */
   children: ReactNode;
 }

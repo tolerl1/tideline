@@ -18,7 +18,7 @@ export interface TabItem {
   /** What shows below the row while this tab is chosen. Rendered from the start, but hidden. */
   panel: ReactNode;
   /** Shows the tab but stops it being chosen. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 /** Props for `Tabs`. Every native `<div>` prop is accepted too. */

@@ -7,5 +7,5 @@ export interface ChipOption {
   /** What the option shows: text, or text with an icon or badge. */
   label: ReactNode;
   /** Shows the option but stops it being chosen. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }

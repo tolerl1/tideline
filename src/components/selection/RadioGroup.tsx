@@ -13,7 +13,7 @@ export interface RadioOption {
   /** Help text under the label. */
   hint?: ReactNode;
   /** Shows the option but stops it being chosen. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 /** Props for `RadioGroup`. Every native `<fieldset>` prop is accepted too. */
@@ -27,15 +27,15 @@ export interface RadioGroupProps extends Omit<
    * Hides the legend on screen, for a group inside a `FieldSet` whose legend already says it. Screen
    * readers still hear it. The asterisk from `required` hides too, so set `required` on the FieldSet.
    */
-  legendHidden?: boolean;
+  legendHidden?: boolean | undefined;
   /** The options, in order. */
   options: RadioOption[];
   /** The chosen option's value, or nothing before a first choice. */
-  value?: string;
+  value?: string | undefined;
   /** Called with an option's value when someone chooses it. */
   onChange: (value: string) => void;
   /** The name the choice is submitted under in a form. Unique per group; made up if left out. */
-  name?: string;
+  name?: string | undefined;
   /** Help text below the options. */
   hint?: ReactNode;
   /**
@@ -48,7 +48,7 @@ export interface RadioGroupProps extends Omit<
    * For a group that starts with no option chosen. It doesn't turn on the browser's own
    * validation; show a missing choice with `error`.
    */
-  required?: boolean;
+  required?: boolean | undefined;
 }
 
 /** One option's radio and text. */

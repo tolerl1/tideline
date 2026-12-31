@@ -25,7 +25,7 @@ export interface TooltipProps extends Omit<ComponentPropsWithRef<"span">, "child
    * The side it opens on. Where it doesn't fit, it takes the opposite side, and `start` and `end`
    * then try above and below.
    */
-  placement?: TooltipPlacement;
+  placement?: TooltipPlacement | undefined;
   /**
    * The one element it's for, such as a `Button`. It must pass `aria-describedby` on to its native
    * element, and an icon-only one still needs its own `aria-label`.

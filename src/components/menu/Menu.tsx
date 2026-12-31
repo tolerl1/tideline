@@ -18,7 +18,7 @@ import { Icon } from "../icon/Icon.js";
 /** One action in a menu. */
 export interface MenuItem {
   /** Leave it out: an entry with no `type` is an action. */
-  type?: "action";
+  type?: "action" | undefined;
   /** What the action does, such as "Rename". Typing its first letters moves to it. */
   label: string;
   /** Called once when it's chosen, after the menu closes and focus is back on the button. */
@@ -26,9 +26,9 @@ export interface MenuItem {
   /** An icon before the label. Decorative: the label names the action. */
   icon?: ReactNode;
   /** `danger` is for actions that can't be undone, such as Delete. */
-  tone?: "danger";
+  tone?: "danger" | undefined;
   /** Shows the action but stops it being chosen. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 /** A setting that's on or off, such as whether a column shows. Choosing it leaves the menu open. */
@@ -44,7 +44,7 @@ export interface MenuCheckboxItem {
    */
   onCheckedChange: (checked: boolean) => void;
   /** Shows the setting but stops it being changed. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 /** A heading over related actions and checkbox items, such as "Show columns". */
@@ -63,7 +63,7 @@ export interface MenuRadioOption {
   /** The choice's text, such as "Compact". Typing its first letters moves to it. */
   label: string;
   /** Shows the choice but stops it being chosen. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 /** A heading over choices of which exactly one is on, such as "Row density". */
@@ -110,9 +110,9 @@ export interface MenuProps extends Omit<ComponentPropsWithRef<"div">, "children"
    * Draws your own button instead, such as an icon-only one. Spread the props it gets onto the
    * button, and name the button if it has no text.
    */
-  renderTrigger?: (props: MenuTriggerProps) => ReactNode;
+  renderTrigger?: ((props: MenuTriggerProps) => ReactNode) | undefined;
   /** Stops the menu being opened. A menu with no actions is disabled too. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 /** How long typed letters count as one word, in milliseconds. */

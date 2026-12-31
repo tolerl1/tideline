@@ -34,7 +34,7 @@ const isBlank = (value: unknown): boolean => value === undefined || value === nu
 /** Props for `Input`. Every native `<input>` prop is accepted too. */
 export interface InputProps extends ComponentPropsWithRef<"input"> {
   /** The kind of text it takes: `text` unless set (`email`, `number`, `search` and so on). */
-  type?: string;
+  type?: string | undefined;
   /**
    * An example or a prompt, shown while the field is empty. A `date`, `time`, `datetime-local` or
    * `month` field shows it only on an iPhone or iPad, in place of the browser's blank field: there it's
@@ -42,7 +42,7 @@ export interface InputProps extends ComponentPropsWithRef<"input"> {
    */
   placeholder?: string | undefined;
   /** A decorative icon inside the field's start, such as `search`. Screen readers skip it. */
-  icon?: IconName;
+  icon?: IconName | undefined;
   /**
    * A button inside the field's end: an `InputButton`, such as a search field's filter button. Put two
    * in one fragment, `<>…</>`, so the text stops before both.

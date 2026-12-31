@@ -6,19 +6,19 @@ import type { DataTableStackedText } from "./stacked-text.js";
 /** The least a column needs here: its key and its type. */
 interface Column {
   key: string;
-  type?: "text" | "date" | "number" | "options";
+  type?: "text" | "date" | "number" | "options" | undefined;
 }
 
 /** Which columns fill a stacked row's lines, by key (D-372). */
 export interface DataTableStacked<Row> {
   /** The first line, which names the row. Default: the first column. */
-  primary?: string;
+  primary?: string | undefined;
   /** The second line's columns, joined by " · ". Default: the next two others. */
-  secondary?: string[];
+  secondary?: string[] | undefined;
   /** The value at the row's end. Default: the first number column other than the primary. */
-  trailing?: string;
+  trailing?: string | undefined;
   /** A decorative icon before the lines, such as one for the record's kind. */
-  icon?: (row: Row) => ReactNode;
+  icon?: ((row: Row) => ReactNode) | undefined;
 }
 
 /** The columns that fill each line. */
@@ -40,7 +40,13 @@ export interface Lines<C> {
  */
 export function linesOf<C extends Column>(
   columns: readonly C[],
-  stacked: { primary?: string; secondary?: string[]; trailing?: string } | undefined,
+  stacked:
+    | {
+        primary?: string | undefined;
+        secondary?: string[] | undefined;
+        trailing?: string | undefined;
+      }
+    | undefined,
   groupBy: string | undefined,
 ): Lines<C> {
   const byKey = (key: string | undefined): C | undefined =>

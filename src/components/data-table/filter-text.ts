@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import type { DateFieldProps, DateFieldText } from "../calendar/DateField.js";
 import { deviceToday, isDay, shortDate, shortDay } from "../calendar/days.js";
+import { mergeDefaults } from "../merge-defaults.js";
 import type { DataTableColumnDates, DataTableColumnType } from "./DataTable.js";
 import type { DataTableDatePreset } from "./Filter.js";
 
@@ -14,7 +15,7 @@ export interface DataTableDateOptions extends Pick<DateFieldProps, "today" | "we
    * The language and order of dates, such as `"en-GB"`, for what people type, what From and To show, and
    * the month names and day order in the filter's summary. `"en-US"` unless set.
    */
-  locale?: string;
+  locale?: string | undefined;
 }
 
 /** The filter panels' and search's words, in English unless the app passes its own (D-343). */
@@ -40,31 +41,31 @@ export interface DataTableFilterText {
    * `next30` and `custom`, D-526) may be left out: each falls back to English (D-532).
    */
   datePresets: Record<FirstDateChoices, string> &
-    Partial<Record<Exclude<DataTableDatePreset, FirstDateChoices>, string>>;
+    Partial<Record<Exclude<DataTableDatePreset, FirstDateChoices>, string | undefined>>;
   /** The label of Custom dates' first field (D-530). */
-  dateFrom?: string;
+  dateFrom?: string | undefined;
   /** The label of Custom dates' second field. */
-  dateTo?: string;
+  dateTo?: string | undefined;
   /**
    * What an empty From or To says on a computer, and on an iPhone or iPad, whose date field is blank
    * while empty (D-541). Other devices show their own field, and not these words.
    */
-  datePlaceholder?: string;
+  datePlaceholder?: string | undefined;
   /**
    * Any of the words of From's and To's `DateField` on a computer: its calendar's, its button's and its
    * messages (D-596).
    */
-  dateField?: Partial<DateFieldText>;
+  dateField?: Partial<DateFieldText> | undefined;
   /** Custom dates' summary with both ends, such as "Dec 28 to Jan 31, 2027". Each is `YYYY-MM-DD`. */
-  datesBetween?: (from: string, to: string) => string;
+  datesBetween?: ((from: string, to: string) => string) | undefined;
   /** Custom dates' summary with only a first day, such as "From Dec 28". */
-  datesFrom?: (from: string) => string;
+  datesFrom?: ((from: string) => string) | undefined;
   /** Custom dates' summary with only a last day, such as "Until Jan 31, 2027". */
-  datesUntil?: (to: string) => string;
+  datesUntil?: ((to: string) => string) | undefined;
   /** What Custom dates says when From is later than To. */
-  fromAfterTo?: string;
+  fromAfterTo?: string | undefined;
   /** What Custom dates says on Apply when a device's own date field has a part missing (D-531). */
-  dateIncomplete?: string;
+  dateIncomplete?: string | undefined;
   /** A number range's first field name, such as "Minimum distance". */
   min: (label: string) => string;
   /** A number range's second field name, such as "Maximum distance". */
@@ -142,7 +143,12 @@ const withUnit = (text: string, unit?: string): string =>
   unit === undefined || unit === "" ? text : `${text} ${unit}`;
 
 /** Every word, as the table reads them: the app's own, or English (D-532). */
-export type FilterWords = Required<Omit<DataTableFilterText, "datePresets">> & {
+export type FilterWords = {
+  [K in keyof Omit<DataTableFilterText, "datePresets">]-?: Exclude<
+    DataTableFilterText[K],
+    undefined
+  >;
+} & {
   datePresets: Record<"any" | DataTableDatePreset, string>;
 };
 
@@ -254,11 +260,10 @@ export function filterWordsOf(
   own: Partial<DataTableFilterText> | undefined,
   dates: DataTableDateOptions = {},
 ): FilterWords {
+  const { datePresets, ...rest } = own ?? {};
   return {
-    ...FILTER_TEXT,
-    ...dateSummaries(dates),
-    ...own,
-    datePresets: { ...FILTER_TEXT.datePresets, ...own?.datePresets },
+    ...mergeDefaults(mergeDefaults(FILTER_TEXT, dateSummaries(dates)), rest),
+    datePresets: mergeDefaults(FILTER_TEXT.datePresets, datePresets),
   };
 }
 

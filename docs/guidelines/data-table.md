@@ -59,7 +59,7 @@ const columns: DataTableColumn<Report>[] = [
 - **`width`** is a column's width in px. Columns without one share the rest, and are never narrower
   than 120px. Give the first column, which names the row, room for its usual text. A heading is cut off
   too, and its sort and filter buttons take about 80px: "Times borrowed" needs 190.
-- **`cell`** draws a cell, such as a formatted date or an amount with its unit. Keep each cell to one line. For an
+- **`cell`** draws a cell, such as a formatted date or an amount with its unit. Keep each cell to one line, unless the column sets `wrap`. For an
   icon beside its text, make the icon 16px and wrap both in a `<span>` with this style. Without its last line, the
   text sits higher than its neighbors'. If the icon shows a status, color the icon and not the text, which would be
   too faint on a selected row:
@@ -70,6 +70,8 @@ const columns: DataTableColumn<Report>[] = [
   gap: var(--space-1);
   vertical-align: bottom;
   ```
+
+- **`wrap`** wraps long text in a column onto multiple lines instead of cutting it off with "…", such as notes or descriptions people should read without opening the row. Leave it off for numbers, dates and short values, where wrapping would split them awkwardly. While any wrapped column is shown, the table's rows align to the top, and single-line rows stay the same height. Hiding the last wrapped column in the View menu restores centered rows.
 
 - **An empty value** can stay empty. If you show a dash, hide it from screen readers and give them words, such as "No
   due date".
@@ -379,7 +381,7 @@ Each column's heading has a handle on its end edge.
   table scrolls sideways when the columns don't fit.
 - **With the keyboard**, Tab to the handle, after the heading's sort and filter buttons, and use the
   Left and Right arrows (16px a press). Enter, or a double-click, fits the column to its widest text
-  and its heading.
+  and its heading. On a wrapped column, that fits its unwrapped text, up to 960px.
 - A column is 80px to 960px wide; the first column is at least 120px. The checkbox and ⋯ columns keep
   their own widths.
 - Widths are saved with the rest of the view, and a hidden column keeps its width for when it shows
@@ -408,7 +410,10 @@ so the two layouts could take turns.
   `secondary` (a list, joined by " · "; the next two columns unless set), `trailing` (the first number
   column unless set) and `icon(row)`, a decorative icon. Set `trailing` to what people look for first, such as
   the status or an amount with its unit: a bare number doesn't say what it counts. Every column counts here, even one hidden in
-  the View menu, and values use each column's `cell`. A key that isn't a column is skipped.
+  the View menu, and values use each column's `cell`. A key that isn't a column is skipped. The `primary` or
+  `secondary` line wraps when a column it shows has `wrap: true`, and items align to the first line; `trailing`
+  stays one line. Keep long wrapped notes in `primary` rather than `secondary`, since wrapped lines have no
+  height limit on phones.
 - **`groupBy`** puts rows under headings by a column's key, such as a date or a status. A date column
   groups by day: Today, Yesterday, then the day, from a `Date`, a time in ms or an ISO date. Other
   columns group by their value; an empty value, or a date that can't be read, goes under Other. The
@@ -528,6 +533,9 @@ on it, when a row gets keyboard focus (for its first cut-off cell in view), or w
 doesn't open. A scroll or a new window size hides it, and it's back once the mouse has rested on the text
 again. One shows at a time. Screen readers already read the full text, so they skip the tooltip.
 
+Columns with `wrap: true` wrap onto multiple lines instead of ending in "…". Unwrappable content inside a
+wrapped cell, such as a long [`Badge`](badge.md), still ends in "…" and shows its tooltip.
+
 ## Loading, no data and errors
 
 The table shows what's happening in place of its rows, under its headings. Every word in these states
@@ -557,7 +565,8 @@ page.
 ## Rules
 
 1. **The server sorts.** Pass the rows in the order asked for; the table only marks the heading.
-2. **One line per cell.** Long text is cut off, not wrapped, so rows stay the same height.
+2. **One line per cell by default.** Long text is cut off, not wrapped, so rows stay the same height. Use
+   `wrap: true` on a column only when people need to read long text in place without opening the row.
 3. **Name the table.** `label` is what screen readers call it, such as "Trail reports".
 4. **Keep the ⋯ menu short.** A row's few actions go there; actions on many rows go in
    `selectionActions`.

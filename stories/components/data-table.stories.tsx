@@ -1058,7 +1058,7 @@ export const WrappedText = meta.story({
           selected={selected}
           onSelectionChange={setSelected}
           rowActions={ACTIONS}
-          stacked={{ primary: "notes", secondary: ["trail", "region"], trailing: "report" }}
+          stacked={{ primary: "trail", secondary: ["notes"], trailing: "report" }}
         />
       </div>
     );

@@ -518,6 +518,11 @@ function fitWidth(heading: HTMLTableCellElement, body: HTMLTableSectionElement |
           copy.style.display = "inline";
           copy.style.whiteSpace = "nowrap";
           copy.style.overflow = "visible";
+          // Avoid duplicate ids or stealing a checked radio button from the live row.
+          for (const el of [copy, ...copy.querySelectorAll("[id], [name]")]) {
+            el.removeAttribute("id");
+            el.removeAttribute("name");
+          }
         }
         probe.replaceChildren(copy);
         widest = Math.max(widest, probe.getBoundingClientRect().width + paddingOf(cell));

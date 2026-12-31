@@ -412,8 +412,8 @@ so the two layouts could take turns.
   the status or an amount with its unit: a bare number doesn't say what it counts. Every column counts here, even one hidden in
   the View menu, and values use each column's `cell`. A key that isn't a column is skipped. The `primary` or
   `secondary` line wraps when a column it shows has `wrap: true`, and items align to the first line; `trailing`
-  stays one line. Keep long wrapped notes in `primary` rather than `secondary`, since wrapped lines have no
-  height limit on phones.
+  stays one line. Because `primary` is also the details sheet's sticky title, keep the row's short name in
+  `primary` and put wrapped notes in `secondary`, or leave them for the details sheet.
 - **`groupBy`** puts rows under headings by a column's key, such as a date or a status. A date column
   groups by day: Today, Yesterday, then the day, from a `Date`, a time in ms or an ISO date. Other
   columns group by their value; an empty value, or a date that can't be read, goes under Other. The

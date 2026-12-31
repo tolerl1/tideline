@@ -6194,7 +6194,7 @@ describe("sortable={false}", () => {
     handle.focus();
     await userEvent.keyboard("{ArrowRight}");
     await expect.poll(() => onViewChange.mock.calls.length).toBe(1);
-    expect(headings[0]!.getBoundingClientRect().width).toBeGreaterThan(before);
+    await expect.poll(() => headings[0]!.getBoundingClientRect().width).toBeGreaterThan(before);
   });
 
   it("has no hover or pressed look on plain headings", async () => {

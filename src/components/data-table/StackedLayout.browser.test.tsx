@@ -3912,7 +3912,6 @@ describe("sortable={false}", () => {
     await button.click();
     const dialogEl = screen.getByRole("dialog", { name: "Filter" });
     await expect.element(dialogEl).toBeVisible();
-    expect(dialogEl.element().querySelector("[data-page='\u0000sort']")).toBeNull();
     expect(screen.getByRole("button", { name: /Sort by/ }).query()).toBeNull();
 
     await screen.getByRole("button", { name: /Trail,/ }).click();

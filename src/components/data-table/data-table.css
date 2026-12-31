@@ -627,6 +627,7 @@ thead .tl-data-table__filler {
   align-items: center;
   gap: 0.125rem;
   min-inline-size: 0;
+  /* Keeps a plain label the same height as a sort button when sortable is false. */
   min-block-size: 2rem;
 }
 

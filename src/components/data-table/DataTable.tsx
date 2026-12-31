@@ -1349,16 +1349,18 @@ export function DataTable<Row>({
       text: filterWords.chip(column.label, summaryOf(column, filtered[column.key], filterWords)),
     }));
   const hasSheet = sortable || sheetFilters.length > 0;
-  const sheetButtonLabel =
+  const sheetButtonText =
     onFiltersChange === undefined
       ? filterWords.sortOnly
       : sortable
-        ? chips.length === 0
-          ? filterWords.filterAndSort
-          : filterWords.filtersOn(chips.length)
-        : chips.length === 0
-          ? filterWords.filterOnly
-          : filterWords.filterOnlyOn(chips.length);
+        ? filterWords.filterAndSort
+        : filterWords.filterOnly;
+  const sheetButtonLabel =
+    onFiltersChange === undefined || chips.length === 0
+      ? sheetButtonText
+      : sortable
+        ? filterWords.filtersOn(chips.length)
+        : filterWords.filterOnlyOn(chips.length);
   const [sheetOpen, setSheetOpen] = useState(false);
   const sheetButtonRef = useRef<HTMLButtonElement>(null);
   /** Where focus goes once the sheet has closed: its button, or, turned wide, search or the table. */
@@ -1422,11 +1424,7 @@ export function DataTable<Row>({
         className="tl-data-table__sheet-button"
         onClick={() => setSheetOpen(true)}
       >
-        {onFiltersChange === undefined
-          ? filterWords.sortOnly
-          : sortable
-            ? filterWords.filterAndSort
-            : filterWords.filterOnly}
+        {sheetButtonText}
         {chips.length > 0 ? (
           <span className="tl-data-table__sheet-count" aria-hidden="true">
             {chips.length > 99 ? "99+" : chips.length}

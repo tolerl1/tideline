@@ -35,7 +35,7 @@ function plan() {
   if (tags.length === 0) {
     return { reason: "there's no version tag yet; the first version is published by hand" };
   }
-  const next = run("git-cliff", "--bumped-version");
+  const next = run("git-cliff", "--bumped-version", "--unreleased");
   if (!isVersionTag(next)) {
     throw new Error(`git-cliff gave "${next}", which isn't a version.`);
   }

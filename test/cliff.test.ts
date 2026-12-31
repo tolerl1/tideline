@@ -50,18 +50,18 @@ describe.skipIf(!installed && !process.env["CI"])("cliff.toml", () => {
     ["v1.0.0", ["chore!: a"]],
     ["v1.0.0", ["fix: a\n\nBREAKING CHANGE: b"]],
   ])("releases %s after %j", (version, messages) => {
-    expect(repo(...messages)("--bumped-version")).toBe(version);
+    expect(repo(...messages)("--bumped-version", "--unreleased")).toBe(version);
   });
 
   it.each(["docs", "test", "ci", "build", "chore", "refactor(theme)"])(
     "doesn't release for %s",
     (type) => {
-      expect(repo(`${type}: a`)("--bumped-version")).toBe("v0.1.0");
+      expect(repo(`${type}: a`)("--bumped-version", "--unreleased")).toBe("v0.1.0");
     },
   );
 
   it("doesn't release for a title that isn't conventional", () => {
-    expect(repo("Update a thing")("--bumped-version")).toBe("v0.1.0");
+    expect(repo("Update a thing")("--bumped-version", "--unreleased")).toBe("v0.1.0");
   });
 
   it("writes a changelog of what changed for apps, breaking changes first", () => {
